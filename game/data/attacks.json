@@ -1456,5 +1456,204 @@
       "launch": 2.4,
       "mp": 0.07
     }
+  },
+  "atk_s_lance": {
+    "startup": 10,
+    "active": 2,
+    "recovery": 20,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_s_charge": {
+    "startup": 8,
+    "active": 34,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      -4,
+      -28,
+      36,
+      28
+    ],
+    "mul": 0.7,
+    "hits": 7,
+    "hitstop": 4,
+    "hitstun": 26,
+    "kb": [
+      1.8,
+      0.0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_s_bulwark": {
+    "startup": 30,
+    "active": 1,
+    "recovery": 12,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_g_volley": {
+    "startup": 8,
+    "active": 1,
+    "recovery": 18,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_g_cluster": {
+    "startup": 10,
+    "active": 1,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_g_storm": {
+    "startup": 12,
+    "active": 72,
+    "recovery": 14,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_l_spark": {
+    "startup": 10,
+    "active": 30,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_l_thunder": {
+    "startup": 10,
+    "active": 1,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_l_tempest": {
+    "startup": 10,
+    "active": 102,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
   }
 }

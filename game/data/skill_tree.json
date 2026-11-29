@@ -16,6 +16,10 @@
       [
         "silver",
         "은빛"
+      ],
+      [
+        "special",
+        "특수"
       ]
     ],
     "tab_cols": {
@@ -38,6 +42,11 @@
         "",
         "",
         ""
+      ],
+      "special": [
+        "위력",
+        "범위",
+        "보조"
       ]
     },
     "nodes": {
@@ -578,6 +587,259 @@
         "effect": {
           "gold_wave": 1
         }
+      },
+      "sk_s_lance": {
+        "name": "은빛 투창",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 7,
+        "pre": [
+          "sk_crescent"
+        ],
+        "cost": 2,
+        "desc": "빠른 은빛 창을 던져 맞은 적을 띄운다."
+      },
+      "sk_s_charge": {
+        "name": "기사단 연환 돌격",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_cross"
+        ],
+        "cost": 2,
+        "desc": "길게 돌진하며 7연타, 끝에 양옆으로 검기 파동."
+      },
+      "sk_s_bulwark": {
+        "name": "은빛 성채",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [
+          "sk_dawn"
+        ],
+        "cost": 3,
+        "desc": "성채의 충격파로 주위를 밀어내고 12초간 공격 +15%·치명 +15%·경직 없음."
+      },
+      "ps_s_master": {
+        "name": "검의 경지",
+        "kind": "passive",
+        "tab": "sword",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "ps_back"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2%/레벨",
+        "effect": {
+          "atk_pct": 0.02
+        }
+      },
+      "ps_s_wall": {
+        "name": "철벽",
+        "kind": "passive",
+        "tab": "guard",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 4,
+        "req_lv": 10,
+        "pre": [
+          "ps_armor"
+        ],
+        "cost": 1,
+        "desc": "방어력 +5%/레벨",
+        "effect": {
+          "def_pct": 0.05
+        }
+      },
+      "ps_s_shine": {
+        "name": "은빛 광휘",
+        "kind": "passive",
+        "tab": "silver",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 7,
+        "pre": [
+          "ps_mpgain"
+        ],
+        "cost": 1,
+        "desc": "MP 획득량 +6%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.06
+        }
+      },
+      "ps_s_edge": {
+        "name": "은빛 칼끝",
+        "kind": "passive",
+        "tab": "silver",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "ps_afterglow"
+        ],
+        "cost": 1,
+        "desc": "치명타 확률 +1.5%/레벨",
+        "effect": {
+          "crit_add": 0.015
+        }
+      },
+      "sp_power": {
+        "name": "은빛 돌파 강화",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 2,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 피해 +10%/레벨",
+        "effect": {
+          "special_pct": 0.1
+        }
+      },
+      "sp_reach": {
+        "name": "은빛 돌파 확장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 4,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 거리·범위 +12%/레벨",
+        "effect": {
+          "special_range": 0.12
+        }
+      },
+      "sp_guard": {
+        "name": "몸놀림",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 3,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 무적 시간 +8프레임/레벨",
+        "effect": {
+          "special_invuln": 8
+        }
+      },
+      "sp_finish": {
+        "name": "마무리 일격",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 9,
+        "pre": [
+          "sp_power"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +8%/레벨 (추가)",
+        "effect": {
+          "special_pct": 0.08
+        }
+      },
+      "sp_mana": {
+        "name": "흐름 읽기",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [
+          "sp_guard"
+        ],
+        "cost": 1,
+        "desc": "특수 공격을 쓰면 MP 0.12칸/레벨 회복",
+        "effect": {
+          "special_mp": 0.12
+        }
+      },
+      "sp_wide": {
+        "name": "넓은 여파",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 2,
+        "req_lv": 12,
+        "pre": [
+          "sp_reach"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 거리·범위 +10%/레벨 (추가)",
+        "effect": {
+          "special_range": 0.1
+        }
+      },
+      "sp_master": {
+        "name": "특수 공격 달인",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 15,
+        "pre": [
+          "sp_finish",
+          "sp_wide"
+        ],
+        "cost": 2,
+        "desc": "특수 공격 피해 +20%, 무적 +10프레임",
+        "effect": {
+          "special_pct": 0.2,
+          "special_invuln": 10
+        }
       }
     }
   },
@@ -598,6 +860,10 @@
       [
         "trap",
         "덫"
+      ],
+      [
+        "special",
+        "특수"
       ]
     ],
     "tab_cols": {
@@ -620,6 +886,11 @@
         "",
         "",
         ""
+      ],
+      "special": [
+        "위력",
+        "범위",
+        "보조"
       ]
     },
     "nodes": {
@@ -1160,6 +1431,259 @@
         "effect": {
           "shrapnel": 1
         }
+      },
+      "sk_g_volley": {
+        "name": "삼단 연사",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 7,
+        "pre": [
+          "sk_g_net"
+        ],
+        "cost": 2,
+        "desc": "거의 한 줄로 빠른 화살 3발을 몰아 쏜다."
+      },
+      "sk_g_cluster": {
+        "name": "산탄 수류탄",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_g_spikes"
+        ],
+        "cost": 2,
+        "desc": "폭발 범위가 넓은 대형 수류탄."
+      },
+      "sk_g_storm": {
+        "name": "폭풍 화살비",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [
+          "sk_g_hunt"
+        ],
+        "cost": 3,
+        "desc": "넓은 하늘을 화살로 뒤덮는다."
+      },
+      "ps_g_eye": {
+        "name": "명사수의 호흡",
+        "kind": "passive",
+        "tab": "shoot",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "cb_rapid"
+        ],
+        "cost": 1,
+        "desc": "치명타 확률 +1.5%/레벨",
+        "effect": {
+          "crit_add": 0.015
+        }
+      },
+      "ps_g_tough": {
+        "name": "사냥꾼의 체력",
+        "kind": "passive",
+        "tab": "hunt",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 4,
+        "req_lv": 10,
+        "pre": [
+          "ps_g_mp"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +4%/레벨",
+        "effect": {
+          "hp_pct": 0.04
+        }
+      },
+      "ps_g_cord": {
+        "name": "질긴 덫줄",
+        "kind": "passive",
+        "tab": "trap",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 9,
+        "pre": [
+          "ps_snare"
+        ],
+        "cost": 1,
+        "desc": "덫·가시 유지 시간 +15%/레벨",
+        "effect": {
+          "trap_dur": 0.15
+        }
+      },
+      "ps_g_blast": {
+        "name": "화약 배합",
+        "kind": "passive",
+        "tab": "trap",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 4,
+        "req_lv": 12,
+        "pre": [
+          "ps_trap_count"
+        ],
+        "cost": 1,
+        "desc": "폭발 피해 +8%/레벨",
+        "effect": {
+          "boom_pct": 0.08
+        }
+      },
+      "sp_power": {
+        "name": "구르며 쏘기 강화",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 2,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 피해 +10%/레벨",
+        "effect": {
+          "special_pct": 0.1
+        }
+      },
+      "sp_reach": {
+        "name": "구르며 쏘기 확장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 4,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 거리·범위 +12%/레벨",
+        "effect": {
+          "special_range": 0.12
+        }
+      },
+      "sp_guard": {
+        "name": "몸놀림",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 3,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 무적 시간 +8프레임/레벨",
+        "effect": {
+          "special_invuln": 8
+        }
+      },
+      "sp_finish": {
+        "name": "마무리 일격",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 9,
+        "pre": [
+          "sp_power"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +8%/레벨 (추가)",
+        "effect": {
+          "special_pct": 0.08
+        }
+      },
+      "sp_mana": {
+        "name": "흐름 읽기",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [
+          "sp_guard"
+        ],
+        "cost": 1,
+        "desc": "특수 공격을 쓰면 MP 0.12칸/레벨 회복",
+        "effect": {
+          "special_mp": 0.12
+        }
+      },
+      "sp_wide": {
+        "name": "넓은 여파",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 2,
+        "req_lv": 12,
+        "pre": [
+          "sp_reach"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 거리·범위 +10%/레벨 (추가)",
+        "effect": {
+          "special_range": 0.1
+        }
+      },
+      "sp_master": {
+        "name": "특수 공격 달인",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 15,
+        "pre": [
+          "sp_finish",
+          "sp_wide"
+        ],
+        "cost": 2,
+        "desc": "특수 공격 피해 +20%, 무적 +10프레임",
+        "effect": {
+          "special_pct": 0.2,
+          "special_invuln": 10
+        }
       }
     }
   },
@@ -1180,6 +1704,10 @@
       [
         "ward",
         "수호"
+      ],
+      [
+        "special",
+        "특수"
       ]
     ],
     "tab_cols": {
@@ -1202,6 +1730,11 @@
         "",
         "",
         ""
+      ],
+      "special": [
+        "위력",
+        "범위",
+        "보조"
       ]
     },
     "nodes": {
@@ -1722,6 +2255,259 @@
         "desc": "던전마다 한 번, 쓰러질 공격을 HP 1로 버틴다",
         "effect": {
           "last_stand": 1
+        }
+      },
+      "sk_l_spark": {
+        "name": "번개 구슬",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 7,
+        "pre": [
+          "sk_l_chain"
+        ],
+        "cost": 2,
+        "desc": "번개 구슬 3개를 이어 쏜다."
+      },
+      "sk_l_thunder": {
+        "name": "천둥 사슬",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_l_storm"
+        ],
+        "cost": 2,
+        "desc": "더 멀리, 더 많이 튀는 번개 사슬."
+      },
+      "sk_l_tempest": {
+        "name": "뇌우 폭풍",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [
+          "sk_l_judgment"
+        ],
+        "cost": 3,
+        "desc": "넓은 범위에 번개가 쉴 새 없이 떨어진다."
+      },
+      "ps_l_reso": {
+        "name": "원소 공명",
+        "kind": "passive",
+        "tab": "elem",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 4,
+        "req_lv": 11,
+        "pre": [
+          "ps_elem_dur"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2.5%/레벨",
+        "effect": {
+          "atk_pct": 0.025
+        }
+      },
+      "ps_l_flow": {
+        "name": "마력 순환",
+        "kind": "passive",
+        "tab": "mana",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [
+          "ps_charge3"
+        ],
+        "cost": 1,
+        "desc": "MP 획득량 +6%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.06
+        }
+      },
+      "ps_l_focus": {
+        "name": "집중 영창",
+        "kind": "passive",
+        "tab": "mana",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "ps_combo_elem"
+        ],
+        "cost": 1,
+        "desc": "차지 공격 피해 +15%/레벨",
+        "effect": {
+          "charge_pct": 0.15
+        }
+      },
+      "ps_l_veil": {
+        "name": "별빛 장막",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 4,
+        "req_lv": 9,
+        "pre": [
+          "cb_blink2"
+        ],
+        "cost": 1,
+        "desc": "방어력 +5%/레벨",
+        "effect": {
+          "def_pct": 0.05
+        }
+      },
+      "sp_power": {
+        "name": "원소 파열 강화",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 2,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 피해 +10%/레벨",
+        "effect": {
+          "special_pct": 0.1
+        }
+      },
+      "sp_reach": {
+        "name": "원소 파열 확장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 4,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 거리·범위 +12%/레벨",
+        "effect": {
+          "special_range": 0.12
+        }
+      },
+      "sp_guard": {
+        "name": "몸놀림",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 3,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 무적 시간 +8프레임/레벨",
+        "effect": {
+          "special_invuln": 8
+        }
+      },
+      "sp_finish": {
+        "name": "마무리 일격",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 9,
+        "pre": [
+          "sp_power"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +8%/레벨 (추가)",
+        "effect": {
+          "special_pct": 0.08
+        }
+      },
+      "sp_mana": {
+        "name": "흐름 읽기",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [
+          "sp_guard"
+        ],
+        "cost": 1,
+        "desc": "특수 공격을 쓰면 MP 0.12칸/레벨 회복",
+        "effect": {
+          "special_mp": 0.12
+        }
+      },
+      "sp_wide": {
+        "name": "넓은 여파",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 2,
+        "req_lv": 12,
+        "pre": [
+          "sp_reach"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 거리·범위 +10%/레벨 (추가)",
+        "effect": {
+          "special_range": 0.1
+        }
+      },
+      "sp_master": {
+        "name": "특수 공격 달인",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 15,
+        "pre": [
+          "sp_finish",
+          "sp_wide"
+        ],
+        "cost": 2,
+        "desc": "특수 공격 피해 +20%, 무적 +10프레임",
+        "effect": {
+          "special_pct": 0.2,
+          "special_invuln": 10
         }
       }
     }

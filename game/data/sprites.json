@@ -153,6 +153,21 @@
         "row": 14,
         "frames": 3,
         "phased": true
+      },
+      "atk_s_lance": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_s_charge": {
+        "row": 14,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_s_bulwark": {
+        "row": 15,
+        "frames": 3,
+        "phased": true
       }
     },
     "portrait": "res://assets/sprites/portrait_silver.png",
@@ -348,6 +363,21 @@
         "row": 8,
         "frames": 3,
         "phased": true
+      },
+      "atk_g_volley": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_g_cluster": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_g_storm": {
+        "row": 13,
+        "frames": 3,
+        "phased": true
       }
     },
     "dye": {
@@ -512,6 +542,21 @@
       },
       "atk_sp_lumina": {
         "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_l_spark": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_l_thunder": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_l_tempest": {
+        "row": 9,
         "frames": 3,
         "phased": true
       }

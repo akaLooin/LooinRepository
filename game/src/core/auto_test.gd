@@ -146,8 +146,8 @@ func _menu_tour() -> void:
 		GameState.char_data()["lv"] = 12
 		for sid in ["sk_rush", "sk_mp2", "sk_thrust", "cb_up", "cb_down", "ps_atk", "ps_atk", "ps_crit", "ps_hp", "ps_def", "ps_gold", "ps_goldpow", "ps_cut", "ps_mpgain"]:
 			Meta.learn("cls_silver", sid)
-		for tb in ["mp", "sword", "guard", "silver"]:
-			main.go("skills", { "tab": tb })
+		for tb in ["mp", "sword", "guard", "silver", "special"]:
+			main.go("skills", { "tab": tb, "sel": "sk_s_lance" if tb == "mp" else "" })
 			await _frames(20)
 			await shot("skills_" + tb)
 	if dungeon_id != "dgn_01":
@@ -275,7 +275,7 @@ func _bot_input() -> Dictionary:
 	var dx: float = target.position.x - p.position.x
 	var dy: float = target.position.y - p.position.y
 	# 콤보 도중 가끔 대시 → 특수 공격
-	if p.state == "atk" and p.combo.has(p.cur_atk_id) and p.t >= int(p.cur_atk.get("cancel", 99)) and k % 7 == 0 and k % 140 < 30:
+	if p.state == "atk" and p.combo.has(p.cur_atk_id) and p.t >= int(p.cur_atk.get("cancel", 99)) and k % 7 == 0 and k % 140 < 30 and (not p.ranged or absf(dx) < 60.0):
 		f["dash_p"] = true
 		return f
 	if p.ranged:
@@ -362,7 +362,7 @@ func _bot_ranged(f: Dictionary, p: Player, target: Fighter, dx: float, dy: float
 		f["x"] = want
 	elif p.facing != want and p.state in ["idle", "run"]:
 		f["x"] = want        # 돌아보기
-	if dy < -40.0 and adx < 90.0 and k % 20 == 0:
+	if dy < -40.0 and adx < 130.0 and k % 20 == 0:
 		f["jump_p"] = true
 	if adx < 210.0 and k % 7 == 0:
 		f["attack_p"] = true

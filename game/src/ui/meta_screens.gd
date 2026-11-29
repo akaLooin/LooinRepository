@@ -333,8 +333,17 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 	canvas.tab = tab
 	canvas.nodes = nodes
 	canvas.columns = tree.get("tab_cols", {}).get(tab, [])
-	canvas.custom_minimum_size = Vector2(220, 196)
-	left.add_child(canvas)
+	var max_row := 0
+	for sid in nodes:
+		if nodes[sid]["tab"] == tab:
+			max_row = maxi(max_row, int(nodes[sid]["pos"][1]))
+	canvas.custom_minimum_size = Vector2(220, maxf(196.0, canvas.node_pos([0, max_row]).y + 26.0))
+	# 줄이 많으면 위아래로 밀어서 본다
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(228, 196)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left.add_child(scroll)
+	scroll.add_child(canvas)
 	var lo := Meta.loadout(cls)
 	for sid in nodes:
 		var n: Dictionary = nodes[sid]
@@ -350,6 +359,8 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 			tile.badge = "E"
 		tile.position = canvas.node_pos(n["pos"]) - Vector2(18, 18)
 		canvas.add_child(tile)
+		if sid == sel:
+			scroll.ensure_control_visible.call_deferred(tile)
 
 	# 오른쪽 위: SP + 필살기 장착 칸
 	var top := HBoxContainer.new()

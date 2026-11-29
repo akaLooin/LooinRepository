@@ -378,5 +378,167 @@
       "mul": 5.6,
       "elem": "bolt"
     }
+  },
+  "sk_s_lance": {
+    "name": "은빛 투창",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_s_lance",
+    "invuln": 30,
+    "cutin": false,
+    "projectile": {
+      "kind": "slash",
+      "speed": 8.0,
+      "mul": 2.0,
+      "hitstop": 6,
+      "hitstun": 30,
+      "kb": [
+        1.6,
+        0.0
+      ],
+      "launch": 3.4
+    }
+  },
+  "sk_s_charge": {
+    "name": "기사단 연환 돌격",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_s_charge",
+    "invuln": 30,
+    "cutin": false,
+    "rush": 7.5,
+    "waves": {
+      "mul": 1.0,
+      "speed": 4.5,
+      "hitstop": 5,
+      "hitstun": 26,
+      "kb": [
+        2.0,
+        0.0
+      ],
+      "launch": 2.6
+    }
+  },
+  "sk_s_bulwark": {
+    "name": "은빛 성채",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_s_bulwark",
+    "invuln": 30,
+    "cutin": true,
+    "buff": {
+      "frames": 720,
+      "atk_pct": 0.15,
+      "crit_add": 0.15,
+      "armor": true
+    },
+    "waves": {
+      "mul": 1.8,
+      "speed": 3.5,
+      "hitstop": 8,
+      "hitstun": 34,
+      "kb": [
+        2.6,
+        0.0
+      ],
+      "launch": 3.6
+    }
+  },
+  "sk_g_volley": {
+    "name": "삼단 연사",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_g_volley",
+    "invuln": 30,
+    "cutin": false,
+    "fan": {
+      "count": 3,
+      "spread": 6,
+      "mul": 1.5,
+      "speed": 9.0
+    }
+  },
+  "sk_g_cluster": {
+    "name": "산탄 수류탄",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_g_cluster",
+    "invuln": 30,
+    "cutin": false,
+    "throw": {
+      "vel": [
+        3.6,
+        -4.4
+      ],
+      "gravity": 0.22,
+      "radius": 58,
+      "mul": 3.4,
+      "hitstop": 8,
+      "hitstun": 36,
+      "kb": [
+        3.4,
+        0.0
+      ],
+      "launch": 4.6,
+      "mp": 0.0
+    }
+  },
+  "sk_g_storm": {
+    "name": "폭풍 화살비",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_g_storm",
+    "invuln": 30,
+    "cutin": true,
+    "arrowrain": {
+      "count": 42,
+      "width": 240,
+      "offset": 60,
+      "mul": 0.85
+    }
+  },
+  "sk_l_spark": {
+    "name": "번개 구슬",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_l_spark",
+    "invuln": 30,
+    "cutin": false,
+    "split": {
+      "count": 3,
+      "gap": 8,
+      "mul": 1.4,
+      "speed": 6.5,
+      "elem": "bolt"
+    }
+  },
+  "sk_l_thunder": {
+    "name": "천둥 사슬",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_l_thunder",
+    "invuln": 30,
+    "cutin": false,
+    "chain": {
+      "mul": 2.4,
+      "jumps": 7,
+      "range": 220,
+      "elem": "bolt"
+    }
+  },
+  "sk_l_tempest": {
+    "name": "뇌우 폭풍",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_l_tempest",
+    "invuln": 30,
+    "cutin": true,
+    "storm": {
+      "offset": 70,
+      "width": 220,
+      "interval": 5,
+      "mul": 1.15,
+      "elem": "bolt"
+    }
   }
 }

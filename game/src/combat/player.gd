@@ -465,6 +465,8 @@ func _start_special(f: Dictionary) -> void:
 	start_attack(sid, a)
 	invuln = maxi(invuln, int(a["startup"]) + int(a["active"]) + 6 + int(_fx("special_invuln")))
 	_count("special")
+	if _fx("special_mp") > 0.0:
+		gain_mp(_fx("special_mp"))
 	world.spawn_dust(position, 4)
 	world.banner(SPECIAL_NAMES.get(sid, "특수 공격"), Tk.GOLD)
 
