@@ -39,11 +39,11 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			var ts := TitleScreen.new()
 			ts.router = self
 			current = ts
-		"town":
+		"lounge":
 			var tw := TownScreen.new()
 			tw.router = self
 			current = tw
-		"map", "books":
+		"town", "map", "books":
 			var bm := BookMapScreen.new()
 			bm.router = self
 			bm.sel = args.get("sel", "")

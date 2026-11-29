@@ -97,7 +97,7 @@ func _menu_tour() -> void:
 	Meta.add_item("eq_top_03")
 	Meta.learn("cls_silver", "sk_mp2")
 	Meta.learn("cls_silver", "sk_mp3")
-	var tour := ["title", "select", "town", "equip", "skills", "enhance", "shop", "pets", "missions", "options", "layout", "map", "room", "loading"]
+	var tour := ["title", "select", "town", "lounge", "equip", "skills", "enhance", "shop", "pets", "missions", "options", "layout", "map", "room", "loading"]
 	if shots_dir.contains("luminatabs"):
 		GameState.current_class = "cls_lumina"
 		GameState.char_data()["lv"] = 12

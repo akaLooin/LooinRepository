@@ -26,50 +26,12 @@ func _ready() -> void:
 	_build_spots(sz)
 	_build_topbar()
 	_build_bottombar(sz)
-	var dlg := DialogBox.show_once(self, "intro")
-	if dlg == null:
-		for did in DataDB.tables["dungeons"]:
-			var dd: Dictionary = DataDB.tables["dungeons"][did]
-			if GameState.data["progress"]["cleared"].has(did + ":normal") and dd.has("dialogs"):
-				if DialogBox.show_once(self, dd["dialogs"]["after_first_clear"]) != null:
-					return
-		_attendance()
-
-
-## 출석 보상: 하루에 한 번, 7일째마다 부활 책갈피 추가.
-func _attendance() -> void:
-	var at: Dictionary = GameState.data["progress"]["attend"]
-	var today := Time.get_date_string_from_system()
-	if at["last"] == today:
-		return
-	at["last"] = today
-	at["count"] = int(at["count"]) + 1
-	var acc: Dictionary = GameState.data["account"]
-	var bonus := int(at["count"]) % 7 == 0
-	acc["gold"] = int(acc["gold"]) + 100
-	acc["pages"] = int(acc["pages"]) + 1
-	if bonus:
-		acc["revives"] = int(acc["revives"]) + 1
-	GameState.save_game()
-	Sfx.play("coin", 0.0)
-	var p := UiKit.paper_panel()
-	p.position = Vector2(get_viewport_rect().size.x / 2.0 - 100, 60)
-	p.custom_minimum_size = Vector2(200, 0)
-	add_child(p)
-	var v := VBoxContainer.new()
-	p.add_child(v)
-	v.add_child(UiKit.label("출석 %d일째!" % int(at["count"]), Tk.LEATHER))
-	v.add_child(UiKit.label("골드 100 · 페이지 조각 1%s" % (" · 부활 책갈피 1" if bonus else ""), Tk.INK))
-	v.add_child(UiKit.label("7일째마다 부활 책갈피를 더 받아요.", Color("5a4a3a")))
-	var ok := UiKit.button("받았어요", func(): router.go("town"), true)
-	v.add_child(ok)
-	ok.grab_focus.call_deferred()
 
 
 func _build_spots(sz: Vector2) -> void:
 	var cx := sz.x / 2.0
 	_spots = [
-		[Rect2(14, 64, 92, 120), "서가 · 책 지도", "map"],
+		[Rect2(14, 64, 92, 120), "서가 · 책 지도", "town"],
 		[Rect2(cx - 50, 116, 100, 60), "사서장 · 미션", "missions"],
 		[Rect2(sz.x - 196, 118, 80, 60), "제본대 · 강화", "enhance"],
 		[Rect2(sz.x - 106, 104, 92, 74), "매점", "shop"],
@@ -90,45 +52,12 @@ func _build_spots(sz: Vector2) -> void:
 
 
 func _build_topbar() -> void:
-	var cd := GameState.char_data()
-	var cls: Dictionary = DataDB.get_row("classes", GameState.current_class)
-	var acc: Dictionary = GameState.data["account"]
-	var top := HBoxContainer.new()
-	top.position = Vector2(40, 4)
-	top.add_theme_constant_override("separation", 6)
-	add_child(top)
-	var name_col := VBoxContainer.new()
-	name_col.add_theme_constant_override("separation", 0)
-	top.add_child(name_col)
-	name_col.add_child(UiKit.label("%s  Lv%d" % [cls["name"], cd["lv"]], Tk.PAPER, 11, true))
-	var sp := Meta.sp_left(GameState.current_class)
-	name_col.add_child(UiKit.label("EXP %d/%d%s" % [cd["exp"], GameState.exp_to_next(int(cd["lv"])), ("  · SP %d" % sp) if sp > 0 else ""], Tk.GOLD if sp > 0 else Tk.PAPER_DIM, 11, true))
-	var cur := HBoxContainer.new()
-	cur.add_theme_constant_override("separation", 6)
-	cur.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	cur.position = Vector2(get_viewport_rect().size.x - 196, 6)
-	add_child(cur)
-	cur.add_child(UiKit.currency("gold", int(acc["gold"])))
-	cur.add_child(UiKit.currency("page", int(acc["pages"])))
-	cur.add_child(UiKit.currency("potion", int(acc["potions"])))
-	cur.add_child(UiKit.currency("revive", int(acc["revives"])))
+	MainChrome.topbar(self, router)
 
 
-func _build_bottombar(sz: Vector2) -> void:
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 0)
-	bar.position = Vector2(6, sz.y - 36)
-	add_child(bar)
-	var mcount := Meta.claimable_count()
-	for e in [["char", "캐릭터", "equip"], ["skill", "스킬", "skills"], ["enhance", "강화", "enhance"], ["shop", "상점", "shop"],
-			["pet", "펫", "pets"], ["mission", "미션", "missions"], ["star", "인물", "select"], ["options", "옵션", "options"]]:
-		var target: String = e[2]
-		var badge := mcount if target == "missions" else (Meta.sp_left(GameState.current_class) if target == "skills" else 0)
-		bar.add_child(UiKit.icon_button(e[0], e[1], func(): router.go(target), badge))
-	var go := UiKit.button("책 펼치기", func(): router.go("map"), true, "map")
-	go.custom_minimum_size = Vector2(92, 26)
-	go.position = Vector2(sz.x - 98, sz.y - 32)
-	add_child(go)
+func _build_bottombar(_sz: Vector2) -> void:
+	var go := UiKit.button("책 지도", func(): router.go("town"), true, "map")
+	MainChrome.bottombar(self, router, "lounge", go)
 	go.grab_focus.call_deferred()
 
 
@@ -225,11 +154,7 @@ func _draw() -> void:
 	if _sheet:
 		var fr := (_t / 15) % 4
 		draw_texture_rect_region(_sheet, Rect2(px - 24, py - 44, 48, 48), Rect2(fr * 48, 0, 48, 48))
-	# 장서표 초상 틀
-	draw_rect(Rect2(4, 4, 32, 24), Tk.GOLD.darkened(0.3))
-	draw_rect(Rect2(5, 5, 30, 22), Color("3f2b4f"))
-	if _portrait:
-		draw_texture_rect_region(_portrait, Rect2(5, 5, 30, 22), Rect2(1, 2, 30, 22))
+
 	# 장소 이름표
 	for sp in _spots:
 		var r: Rect2 = sp[0]
@@ -237,6 +162,3 @@ func _draw() -> void:
 		var lx := r.get_center().x - w / 2.0
 		draw_rect(Rect2(lx, r.position.y - 13, w, 13), Color(Tk.INK, 0.75))
 		UiKit.text(self, Vector2(r.get_center().x, r.position.y - 3), sp[1], Tk.PAPER, 11, true, Color(0, 0, 0, 0))
-	# 하단 메뉴바 바탕
-	draw_rect(Rect2(0, sz.y - 40, sz.x, 40), Color(Tk.INK, 0.85))
-	draw_rect(Rect2(0, sz.y - 40, sz.x, 1), Tk.GOLD.darkened(0.3))

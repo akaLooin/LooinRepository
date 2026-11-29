@@ -25,18 +25,15 @@ func _init() -> void:
 
 func _ready() -> void:
 	var sz := get_viewport_rect().size
-	_book = Rect2(10, 26, sz.x - 186, sz.y - 40)
+	_book = Rect2(12, 52, sz.x - 190, sz.y - 102)
 	if sel == "":
 		for did in NODES:
 			if _unlocked(did):
 				sel = did
-	var back := UiKit.button("열람실", func(): router.go("town"), false, "back")
-	back.position = Vector2(6, 4)
-	back.custom_minimum_size = Vector2(60, 18)
-	add_child(back)
+	MainChrome.topbar(self, router)
 	# 모드 탭: 모험(던전)만 열려 있고 나머지는 이후 업데이트
 	var tabs_row := HBoxContainer.new()
-	tabs_row.position = Vector2(72, 4)
+	tabs_row.position = Vector2(12, 33)
 	tabs_row.add_theme_constant_override("separation", 3)
 	add_child(tabs_row)
 	for m in [["모험", true], ["영웅 던전 (준비 중)", false], ["대전 (온라인 예정)", false]]:
@@ -66,13 +63,15 @@ func _ready() -> void:
 		tb.disabled = not tabs[i][1]
 		tb.visible = false   # 공간이 좁으면 카드와 겹치므로 그림으로만 표시
 	var card_panel := UiKit.paper_panel()
-	card_panel.position = Vector2(sz.x - 170, 26)
-	card_panel.custom_minimum_size = Vector2(164, sz.y - 40)
+	card_panel.position = Vector2(sz.x - 172, 34)
+	card_panel.custom_minimum_size = Vector2(166, sz.y - 76)
 	add_child(card_panel)
 	_card = VBoxContainer.new()
 	_card.add_theme_constant_override("separation", 3)
 	card_panel.add_child(_card)
 	_fill_card()
+	MainChrome.bottombar(self, router, "map")
+	MainChrome.on_enter(self, router)
 
 
 func _unlocked(did: String) -> bool:
@@ -95,11 +94,10 @@ func _fill_card() -> void:
 	_card.add_child(nm)
 	var cd := GameState.char_data()
 	var rec := int(d["rec_lv"])
-	_card.add_child(UiKit.label("권장 Lv%d  (지금 Lv%d)" % [rec, cd["lv"]], Tk.DANGER.darkened(0.2) if int(cd["lv"]) < rec else Color("3f6a3a")))
 	var pages := 0
 	for _k in d["stages"]:
 		pages += 1
-	_card.add_child(UiKit.label("페이지 %d · 보스 1" % pages, Color("5a4a3a")))
+	_card.add_child(UiKit.label("권장 Lv%d · 페이지 %d" % [rec, pages], Tk.DANGER.darkened(0.2) if int(cd["lv"]) < rec else Color("3f6a3a")))
 	# 난이도
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
@@ -116,7 +114,7 @@ func _fill_card() -> void:
 	# 얻을 수 있는 장비 (상위 3개)
 	var tbl: Array = d.get("drops", {}).get("table", [])
 	var names: PackedStringArray = []
-	for i in range(mini(3, tbl.size())):
+	for i in range(mini(2, tbl.size())):
 		names.append(Meta.item_def(tbl[i][0])["name"])
 	if not names.is_empty():
 		var dl := UiKit.label("획득 가능: " + ", ".join(names) + " 등", Color("5a4a3a"))
@@ -127,7 +125,7 @@ func _fill_card() -> void:
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_card.add_child(sp)
 	var go := UiKit.button("대기실로 입장", func(): router.go("room", { "dungeon": sel, "difficulty": diff }), true, "map")
-	go.custom_minimum_size = Vector2(0, 24)
+	go.custom_minimum_size = Vector2(0, 22)
 	go.disabled = not _unlocked(sel) or not Meta.difficulty_unlocked(sel, diff)
 	_card.add_child(go)
 	go.grab_focus.call_deferred()
