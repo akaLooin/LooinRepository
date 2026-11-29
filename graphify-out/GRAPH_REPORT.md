@@ -1,18 +1,18 @@
 # Graph Report - LooinRepository  (2026-11-29)
 
 ## Corpus Check
-- 69 files · ~61,167 words
+- 69 files · ~65,798 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 376 file(s) not represented in the graph (top: .import 266, .gd 49, .uid 49)
-- WARNING: 376 of 715 files seen (53%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 425 file(s) not represented in the graph (top: .import 315, .gd 49, .uid 49)
+- WARNING: 425 of 813 files seen (52%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 489 nodes · 693 edges · 40 communities (34 shown, 6 thin omitted)
+- 492 nodes · 696 edges · 40 communities (34 shown, 6 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `378edb09`
+- Built from commit: `477d92ec`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -67,7 +67,7 @@
 7. `Recon map: {{app}} ({{platform}})` - 10 edges
 8. `Recon map: 그랜드체이스 (PC 원작 / Classic) → 모바일 픽셀 리디자인 (Android 우선)` - 10 edges
 9. `draw_gear()` - 9 edges
-10. `read_png()` - 9 edges
+10. `캐릭터 시트 — 실버 (슬롯 1 · 근접 입문형)` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `4. 시스템 인터페이스 ("API")` --references--> `load()`  [INFERRED]
@@ -87,8 +87,8 @@
 ## Communities (40 total, 6 thin omitted)
 
 ### Community 0 - "캐릭터 시트 — 루미나 (슬롯 3 · 마법사)"
-Cohesion: 0.14
-Nodes (13): v0.12 확장 (2026-11-29), 게임 설계 제안 (1차 「마법사」), 구현 메모, 마력, 수호, 스킬 트리 (1차 「마법사」, SP 2/레벨, 전부 찍으려면 172), 스킬 트리 탭 (약 30노드 목표), 원소 (+5 more)
+Cohesion: 0.13
+Nodes (14): 2차 전직 「마도사」 (v0.14, 2026-11-29), v0.12 확장 (2026-11-29), 게임 설계 제안 (1차 「마법사」), 구현 메모, 마력, 수호, 스킬 트리 (1차 「마법사」, SP 2/레벨, 전부 찍으려면 172), 스킬 트리 탭 (약 30노드 목표) (+6 more)
 
 ### Community 1 - "imgdiff.py"
 Cohesion: 0.12
@@ -207,16 +207,16 @@ Cohesion: 0.40
 Nodes (4): 게임 진행 흐름 — 원작 방식 대응표, 로비에서 할 수 있는 것 (성장·관리), 한 판의 흐름, 화면 이동도
 
 ### Community 36 - "캐릭터 시트 — 실버 (슬롯 1 · 근접 입문형)"
-Cohesion: 0.15
-Nodes (12): v0.12 확장 (2026-11-29), 검술, 게임 설계 제안 (1차 직업 「기사」), 구현 메모, 디자인 v0.9, 수호, 스킬 트리 v0.9 (1차 「기사」), 은빛 (+4 more)
+Cohesion: 0.14
+Nodes (13): 2차 전직 「수호자」 (v0.14, 2026-11-29), v0.12 확장 (2026-11-29), 검술, 게임 설계 제안 (1차 직업 「기사」), 구현 메모, 디자인 v0.9, 수호, 스킬 트리 v0.9 (1차 「기사」) (+5 more)
 
 ### Community 37 - "Icon"
 Cohesion: 0.16
 Nodes (3): flake(), Icon, make()
 
 ### Community 38 - "캐릭터 시트 — 글렌 (슬롯 2 · 원거리 기동형)"
-Cohesion: 0.14
-Nodes (13): v0.12 확장 (2026-11-29), 게임 설계 제안 (1차 「사냥꾼」), 구현 메모, 덫, 사격, 사냥, 스킬 트리 (1차 「사냥꾼」, SP 2/레벨, 전부 찍으려면 168), 스킬 트리 탭 (약 30노드 목표) (+5 more)
+Cohesion: 0.13
+Nodes (14): 2차 전직 「대궁수」 (v0.14, 2026-11-29), v0.12 확장 (2026-11-29), 게임 설계 제안 (1차 「사냥꾼」), 구현 메모, 덫, 사격, 사냥, 스킬 트리 (1차 「사냥꾼」, SP 2/레벨, 전부 찍으려면 168) (+6 more)
 
 ### Community 39 - "gen_glenn.py"
 Cohesion: 0.08
@@ -231,7 +231,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `장비 레이어 (v0.13)` connect `gen_glenn.py` to `아트 규격서 — 테일즈토피아 RPG`?**
   _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `캐릭터 시트 — 루미나 (슬롯 3 · 마법사)` be split into smaller, more focused modules?**
-  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Why does `아트 규격서 — 테일즈토피아 RPG` connect `아트 규격서 — 테일즈토피아 RPG` to `gen_glenn.py`?**
   _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Should `imgdiff.py` be split into smaller, more focused modules?**
