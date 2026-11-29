@@ -9,6 +9,7 @@ var _t := 0
 var _spots: Array = []   # [rect, label, target]
 var _sheet: Texture2D = null
 var _portrait: Texture2D = null
+var _doll_at: AtlasTexture = null
 
 
 func _init() -> void:
@@ -24,6 +25,19 @@ func _ready() -> void:
 			_portrait = load(spd["portrait"])
 	var sz := get_viewport_rect().size
 	_build_spots(sz)
+	if _sheet:
+		# 지금 고른 인물 (장비 외형 셰이더를 쓰려고 TextureRect 로 그린다)
+		_doll_at = AtlasTexture.new()
+		_doll_at.atlas = _sheet
+		_doll_at.region = Rect2(0, 0, 48, 48)
+		var doll := TextureRect.new()
+		doll.texture = _doll_at
+		doll.position = Vector2(sz.x / 2.0 + 74.0 - 24.0, 196.0 - 44.0)
+		doll.size = Vector2(48, 48)
+		doll.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		doll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		doll.material = Look.material(GameState.current_class)
+		add_child(doll)
 	_build_topbar()
 	_build_bottombar(sz)
 
@@ -63,6 +77,8 @@ func _build_bottombar(_sz: Vector2) -> void:
 
 func _process(_d: float) -> void:
 	_t += 1
+	if _doll_at:
+		_doll_at.region = Rect2(((_t / 15) % 4) * 48, 0, 48, 48)
 	queue_redraw()
 
 
@@ -151,9 +167,6 @@ func _draw() -> void:
 	var px := cx + 74.0
 	var py := 196.0
 	draw_rect(Rect2(px - 10, py, 20, 2), Color(Tk.INK, 0.4))
-	if _sheet:
-		var fr := (_t / 15) % 4
-		draw_texture_rect_region(_sheet, Rect2(px - 24, py - 44, 48, 48), Rect2(fr * 48, 0, 48, 48))
 
 	# 장소 이름표
 	for sp in _spots:

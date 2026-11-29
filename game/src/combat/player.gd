@@ -78,6 +78,7 @@ func setup(class_id: String, st: Dictionary) -> void:
 	def = float(st["def"])
 	crit = float(st["crit"])
 	load_sprite(class_id)
+	material = Look.material(class_id)
 	skill_lv = st.get("skills", {})
 	skill_mul = st.get("skill_mul", {})
 	loadout = st.get("loadout", cls["skills"])

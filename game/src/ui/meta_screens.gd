@@ -18,74 +18,153 @@ static func _wrap(l: Label, w: float) -> Label:
 
 # ───────────────────────── S02 등장인물 선택 ─────────────────────────
 
-const SLOT_PREVIEW := [
-	["근접 입문형", "cls_silver", "판타지아"],
-	["원거리 기동형", "cls_glenn", "판타지아"],
-	["마법 원소형", "cls_lumina", "판타지아"],
-	["쌍검 암살형", "", ""],
-]
+const ROLE_COL := {"근접": Color("c8524a"), "원거리": Color("5b9a4a"), "마법": Color("8a5ac8"), "기교": Color("d6a23a"), "지원": Color("4a8ac8")}
 
 
-static func select(router: Node) -> MenuScreen:
+## 등장인물 고르기 — 24칸 격자(역할 필터) + 오른쪽 상세 카드.
+## 왼쪽: 역할 탭 · 6×4 초상 격자 (빈 칸은 '합류 예정'). 오른쪽: 큰 그림 · 이름 · 역할 · 별점 · 소개 · 선택.
+static func select(router: Node, args: Dictionary = {}) -> MenuScreen:
 	var s := MenuScreen.new()
 	s.router = router
-	var root := VBoxContainer.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 6)
-	root.alignment = BoxContainer.ALIGNMENT_CENTER
-	s.add_child(root)
-	var t := UiParts.ribbon_title("등장인물 — 함께 책 속으로 들어갈 인물을 고르세요")
-	t.custom_minimum_size = Vector2(320, 22)
-	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	root.add_child(t)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
-	root.add_child(row)
-	for slot in SLOT_PREVIEW:
-		var cls: String = slot[1]
-		var card := PanelContainer.new()
-		var cur := cls == GameState.current_class
-		card.add_theme_stylebox_override("panel", UiKit.tbox("panel_paper" if cur else "panel_dark", 6, 6))
-		card.custom_minimum_size = Vector2(104, 170)
-		row.add_child(card)
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 2)
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		card.add_child(v)
-		var ink := Tk.INK if cur else Tk.PAPER
-		var role := UiKit.label(slot[0], Tk.LEATHER if cur else Tk.GOLD, 11, false, true)
-		role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(role)
-		if cls != "":
-			var spr := UiParts.char_sprite(cls, 2.0)
-			spr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			v.add_child(spr)
-			var cd := GameState.char_data(cls)
-			var nm := UiKit.label(String(DataDB.get_row("classes", cls)["name"]), ink, 13, false, true)
-			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(nm)
-			var lv := UiKit.label("Lv%d · 「%s」" % [int(cd["lv"]), slot[2]], Tk.LEATHER if cur else Tk.TEXT_DIM, 11)
-			lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(lv)
-			v.add_child(UiKit.button("이 인물로" if not cur else "선택됨 ✓", func():
-				GameState.current_class = cls
-				GameState.save_game()
-				router.go("town"), true))
-		else:
-			var spr := UiParts.char_sprite("cls_silver", 2.0, 0, 0, true)
-			spr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			v.add_child(spr)
-			var q := UiKit.label("???", Tk.TEXT_DIM, 13, false, true)
-			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(q)
-			var soon := UiKit.label("합류 예정", Tk.TEXT_DIM, 11)
-			soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			v.add_child(soon)
-	var back := UiKit.button("시작 화면으로", func(): router.go("title"), false, "back")
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	root.add_child(back)
+	var roster: Array = DataDB.tables.get("roster", {}).get("slots", [])
+	var filt: String = args.get("role", "")
+	var sel_no: int = int(args.get("sel", 0))
+	if sel_no == 0:
+		for r in roster:
+			if String(r.get("cls", "")) == GameState.current_class:
+				sel_no = int(r["no"])
+	var re := func(extra: Dictionary):
+		var a := {"role": filt, "sel": sel_no}
+		a.merge(extra, true)
+		router.go("select", a)
+	var sz: Vector2 = router.get_viewport().get_visible_rect().size
+	# 머리: 뒤로 + 리본
+	var bb := UiKit.button("", func(): router.go("town" if GameState.data["progress"].get("seen", {}).size() > 0 else "title"), false, "back")
+	bb.position = Vector2(8, 6)
+	s.add_child(bb)
+	var joined := 0
+	for r in roster:
+		if String(r.get("cls", "")) != "":
+			joined += 1
+	var t := UiParts.ribbon_title("등장인물 · 합류 %d / %d" % [joined, roster.size()])
+	t.position = Vector2(40, 6)
+	t.size = Vector2(192, 20)
+	s.add_child(t)
+	# 역할 탭
+	var tabs := HBoxContainer.new()
+	tabs.position = Vector2(10, 30)
+	tabs.add_theme_constant_override("separation", 1)
+	s.add_child(tabs)
+	for role in [""] + Array(DataDB.tables["roster"]["roles"]):
+		var rr: String = role
+		var b := UiKit.button("전체" if rr == "" else rr, func(): re.call({"role": rr}), rr == filt)
+		b.custom_minimum_size = Vector2(34, 18)
+		tabs.add_child(b)
+	# 격자 6×4
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.position = Vector2(10, 54)
+	grid.add_theme_constant_override("h_separation", 3)
+	grid.add_theme_constant_override("v_separation", 3)
+	s.add_child(grid)
+	var sel_row: Dictionary = {}
+	var first: Button = null
+	for r in roster:
+		var no := int(r["no"])
+		if no == sel_no:
+			sel_row = r
+		var cls: String = r.get("cls", "")
+		var shown := filt == "" or String(r["role"]) == filt
+		var tex: Texture2D = _portrait_tex(cls) if cls != "" else null
+		var tb := UiParts.icon_tile(tex, func(): re.call({"sel": no}), no == sel_no, 34.0, ROLE_COL.get(r["role"], Color.GRAY), cls == "" or not shown)
+		tb.corner = ("Lv%d" % int(GameState.char_data(cls)["lv"])) if cls != "" else "%02d" % no
+		if cls == GameState.current_class and cls != "":
+			tb.badge = "♥"
+		if not shown:
+			tb.modulate = Color(1, 1, 1, 0.35)
+		grid.add_child(tb)
+		if no == sel_no or (first == null and shown):
+			first = tb
+	if first:
+		first.grab_focus.call_deferred()
+	# 범례
+	var leg := HBoxContainer.new()
+	leg.position = Vector2(10, 207)
+	leg.add_theme_constant_override("separation", 8)
+	s.add_child(leg)
+	for role in DataDB.tables["roster"]["roles"]:
+		leg.add_child(UiKit.label("■ " + String(role), ROLE_COL[role], 11))
+	var hint := UiKit.label("빈 칸은 앞으로 합류할 인물의 자리예요.", Tk.TEXT_DIM, 11)
+	hint.position = Vector2(10, 224)
+	s.add_child(hint)
+	# 상세 카드
+	var card := UiKit.paper_panel()
+	card.position = Vector2(244, 30)
+	card.custom_minimum_size = Vector2(sz.x - 252, sz.y - 38)
+	s.add_child(card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	card.add_child(v)
+	if sel_row.is_empty():
+		v.add_child(UiKit.label("인물을 골라 주세요.", Tk.INK))
+		return s
+	var cls2: String = sel_row.get("cls", "")
+	var rcol: Color = ROLE_COL.get(sel_row["role"], Color.GRAY)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	v.add_child(head)
+	var spr := UiParts.char_sprite(cls2 if cls2 != "" else "cls_silver", 1.75, 0, 0, cls2 == "")
+	head.add_child(spr)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 1)
+	head.add_child(info)
+	info.add_child(UiKit.label("No.%02d · %s" % [int(sel_row["no"]), sel_row["role"]], rcol.darkened(0.25), 11))
+	if cls2 != "":
+		info.add_child(UiKit.label(String(DataDB.get_row("classes", cls2)["name"]), Tk.INK, 13, false, true))
+		info.add_child(UiKit.label(String(sel_row["style"]), Color("5a4a3a"), 11))
+		info.add_child(UiKit.label("「%s」 · Lv%d" % [sel_row.get("book", "?"), int(GameState.char_data(cls2)["lv"])], Tk.LEATHER, 11))
+		var stars: Array = sel_row.get("stars", [1, 1, 1])
+		var names := ["난이도", "사거리", "생존력"]
+		for i in range(3):
+			var rw := HBoxContainer.new()
+			var nl := UiKit.label(names[i], Color("5a4a3a"), 11)
+			nl.custom_minimum_size = Vector2(40, 0)
+			rw.add_child(nl)
+			rw.add_child(UiKit.label("★".repeat(int(stars[i])) + "☆".repeat(3 - int(stars[i])), Tk.GOLD.darkened(0.2), 11))
+			info.add_child(rw)
+		var d := UiKit.label(String(sel_row.get("desc", "")), Tk.INK, 11)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.custom_minimum_size = Vector2(sz.x - 268, 0)
+		v.add_child(d)
+		var sp := Control.new()
+		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(sp)
+		var cur := cls2 == GameState.current_class
+		var go := UiKit.button("선택됨 — 책 지도로" if cur else "이 인물로 읽기", func():
+			GameState.current_class = cls2
+			GameState.save_game()
+			router.go("town"), true, "map")
+		go.custom_minimum_size = Vector2(0, 22)
+		v.add_child(go)
+	else:
+		info.add_child(UiKit.label("???", Tk.INK, 13, false, true))
+		info.add_child(UiKit.label(String(sel_row["style"]), Color("5a4a3a"), 11))
+		info.add_child(UiKit.label("합류 예정", Tk.TEXT_DIM.darkened(0.3), 11))
+		var d2 := UiKit.label("아직 비어 있는 책갈피예요. 인물 의뢰서가 도착하면 이 자리에 새 인물이 합류합니다.", Tk.INK, 11)
+		d2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d2.custom_minimum_size = Vector2(sz.x - 268, 0)
+		v.add_child(d2)
 	return s
+
+
+static func _portrait_tex(cls: String) -> Texture2D:
+	var spd: Dictionary = DataDB.tables.get("sprites", {}).get(cls, {})
+	if not spd.has("portrait") or not ResourceLoader.exists(spd["portrait"]):
+		return null
+	var at := AtlasTexture.new()
+	at.atlas = load(spd["portrait"])
+	at.region = Rect2(3, 1, 26, 26)
+	return at
 
 
 # ───────────────────────── S12/S13 캐릭터 · 가방 ─────────────────────────

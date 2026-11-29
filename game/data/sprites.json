@@ -155,7 +155,25 @@
         "phased": true
       }
     },
-    "portrait": "res://assets/sprites/portrait_silver.png"
+    "portrait": "res://assets/sprites/portrait_silver.png",
+    "dye": {
+      "weapon": [
+        "f6f9fc",
+        "b4c0cf"
+      ],
+      "top": [
+        "3f6fc0",
+        "2a4a8a"
+      ],
+      "helm": [
+        "e8b64c",
+        "b4842f"
+      ],
+      "bottom": [
+        "737f92",
+        "4a5364"
+      ]
+    }
   },
   "mon_inkblob": {
     "sheet": "res://assets/sprites/mon_inkblob.png",
@@ -331,6 +349,24 @@
         "frames": 3,
         "phased": true
       }
+    },
+    "dye": {
+      "weapon": [
+        "a8743c"
+      ],
+      "top": [
+        "2f5a3a",
+        "1f3f2a"
+      ],
+      "bottom": [
+        "6b4a2e"
+      ],
+      "shoe": [
+        "4a3220"
+      ],
+      "glove": [
+        "b07a48"
+      ]
     }
   },
   "cls_lumina": {
@@ -479,6 +515,24 @@
         "frames": 3,
         "phased": true
       }
+    },
+    "dye": {
+      "weapon": [
+        "a8743c"
+      ],
+      "top": [
+        "6b3fa0",
+        "4a2a78"
+      ],
+      "shoe": [
+        "3a2a52"
+      ],
+      "helm": [
+        "e8b64c"
+      ],
+      "glove": [
+        "8a5a3c"
+      ]
     }
   }
 }

@@ -1,7 +1,7 @@
 extends Node
 ## 정적 게임 데이터 로더. res://data/*.json 을 읽고 id 참조 무결성을 검사한다.
 
-const FILES := ["classes", "attacks", "skills", "monsters", "dungeons", "items", "skill_tree", "pets", "dialogs", "missions", "sprites"]
+const FILES := ["classes", "attacks", "skills", "monsters", "dungeons", "items", "skill_tree", "pets", "dialogs", "missions", "sprites", "roster"]
 
 var tables: Dictionary = {}
 var errors: PackedStringArray = []
@@ -45,6 +45,13 @@ func _need(table: String, id: String, ctx: String) -> void:
 
 
 func _validate() -> void:
+	var nos := {}
+	for r in tables.get("roster", {}).get("slots", []):
+		nos[int(r["no"])] = true
+		if String(r.get("cls", "")) != "":
+			_need("classes", r["cls"], "roster#%d" % int(r["no"]))
+	if nos.size() != 24:
+		errors.append("roster: need 24 unique slots, got %d" % nos.size())
 	for cid in tables["classes"]:
 		var c: Dictionary = tables["classes"][cid]
 		for a in c["combo"]:

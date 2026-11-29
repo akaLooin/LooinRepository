@@ -55,6 +55,16 @@ func begin(args: PackedStringArray) -> void:
 		var cls0 := GameState.current_class
 		for sid in Meta.tree(cls0):
 			GameState.char_data(cls0)["skills"][sid] = int(Meta.tree(cls0)[sid]["max"])
+	var gi := args.find("--gear")
+	if gi >= 0:
+		# 외형 검증용: 지정 등급 장비를 모두 착용 (--gear epic / rare)
+		var g: String = args[gi + 1]
+		var cls1 := GameState.current_class
+		GameState.char_data(cls1)["lv"] = maxi(int(GameState.char_data(cls1)["lv"]), 5)
+		for iid in DataDB.tables["items"]:
+			var d: Dictionary = DataDB.tables["items"][iid]
+			if d["grade"] == g and String(d.get("class", cls1)) == cls1:
+				Meta.equip(cls1, Meta.add_item(iid))
 	var lo := args.find("--loadout")
 	if lo >= 0:
 		GameState.char_data(GameState.current_class)["loadout"] = String(args[lo + 1]).split(",")

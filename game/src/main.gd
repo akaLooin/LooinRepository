@@ -52,7 +52,7 @@ func go(screen: String, args: Dictionary = {}) -> void:
 		"options":
 			current = Screens.options(self, args)
 		"select":
-			current = MetaScreens.select(self)
+			current = MetaScreens.select(self, args)
 		"equip":
 			current = MetaScreens.equip(self, args)
 		"skills":

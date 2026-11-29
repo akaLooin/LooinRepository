@@ -73,6 +73,8 @@ static func char_sprite(class_id: String, scale: float = 2.0, row: int = 0, col:
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if not silhouette:
+		t.material = Look.material(class_id)
 	t.custom_minimum_size = Vector2(fw, fh) * scale
 	if silhouette:
 		t.modulate = Color(0.05, 0.04, 0.09, 0.9)
