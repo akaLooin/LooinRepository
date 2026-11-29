@@ -52,7 +52,8 @@
     "start_gear": [
       "eq_wpn_01",
       "eq_top_01"
-    ]
+    ],
+    "special": "atk_sp_silver"
   },
   "cls_glenn": {
     "name": "글렌 · 사냥꾼",
@@ -107,7 +108,8 @@
     "start_gear": [
       "eq_bow_01",
       "eq_top_01"
-    ]
+    ],
+    "special": "atk_sp_glenn"
   },
   "cls_lumina": {
     "name": "루미나 · 마법사",
@@ -174,6 +176,7 @@
       "eq_staff_01",
       "eq_top_01"
     ],
-    "shield_base": 0.1
+    "shield_base": 0.1,
+    "special": "atk_sp_lumina"
   }
 }

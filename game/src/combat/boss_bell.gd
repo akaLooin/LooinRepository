@@ -126,3 +126,27 @@ func _draw() -> void:
 		px(22, -40 + sway, 4, 28, Color("6b4f2a"))
 		px(18, -16 + sway, 12, 10, brass)
 	draw_debug_boxes()
+
+
+
+func pattern_label() -> String:
+	return { "hammer": "망치 내려치기", "toll": "타종 — 사방으로 음표", "bells": "종 낙하 — 머리 위를 조심" }.get(pattern, "강한 공격")
+
+
+func danger_zones() -> Array:
+	if not telegraphing():
+		return []
+	match pattern:
+		"hammer":
+			return [{ "rect": attack_rect(cur_atk) }]
+		"toll":
+			return [{ "circle": position + Vector2(0, -34), "r": 120.0 }]
+		"bells":
+			var p: Fighter = world.player
+			var n := 5 if phase == 2 else 3
+			var out: Array = []
+			for i in range(n):
+				var x := clampf(p.position.x + (i - (n - 1) / 2.0) * 46.0, 10.0, float(world.width) - 10.0)
+				out.append({ "rect": Rect2(x - 10, 0, 20, world.ground_below(Vector2(x, 0))) })
+			return out
+	return []

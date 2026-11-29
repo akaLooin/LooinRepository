@@ -1355,5 +1355,106 @@
       "mp": 0.08,
       "angle": -60
     }
+  },
+  "atk_sp_silver": {
+    "startup": 4,
+    "active": 12,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      -4,
+      -28,
+      36,
+      28
+    ],
+    "mul": 0.75,
+    "hits": 2,
+    "hitstop": 6,
+    "hitstun": 30,
+    "kb": [
+      2.6,
+      0.0
+    ],
+    "launch": 3.8,
+    "lunge": 0.0,
+    "mp": 0.08,
+    "dashlunge": 5.0,
+    "special": true
+  },
+  "atk_sp_glenn": {
+    "startup": 8,
+    "active": 1,
+    "recovery": 14,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": -4.2,
+    "mp": 0.0,
+    "special": true,
+    "arrow": {
+      "angle": 0,
+      "speed": 7.0,
+      "mul": 1.1,
+      "hitstop": 4,
+      "hitstun": 22,
+      "kb": [
+        2.0,
+        0.0
+      ],
+      "launch": 0.0,
+      "mp": 0.06
+    },
+    "arrows": [
+      -8,
+      0,
+      8
+    ]
+  },
+  "atk_sp_lumina": {
+    "startup": 6,
+    "active": 1,
+    "recovery": 18,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0,
+    "special": true,
+    "burst": {
+      "radius": 40,
+      "mul": 1.6,
+      "hitstop": 6,
+      "hitstun": 28,
+      "kb": [
+        3.0,
+        0.0
+      ],
+      "launch": 2.4,
+      "mp": 0.07
+    }
   }
 }

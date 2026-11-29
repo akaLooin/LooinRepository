@@ -66,6 +66,9 @@ func start(dgn_id: String, seed_v: int = -1, diff_id: String = "normal") -> void
 
 	bg = StageBackground.new()
 	add_child(bg)
+	var danger := DangerLayer.new()
+	danger.run = self
+	add_child(danger)
 	world_layer = Node2D.new()
 	add_child(world_layer)
 	cam = Camera2D.new()
@@ -318,6 +321,8 @@ func _apply_hit(att: Fighter, o: Fighter, a: Dictionary, from_pos = null) -> voi
 	var gold := false
 	if att == player and from_pos == null:
 		mul *= player.attack_mul(player.cur_atk_id)
+		if a.get("special", false):
+			mul *= 1.0 + player._fx("special_pct")
 		gold = player.gold_attack
 		if gold:
 			mul *= player.gold_mul

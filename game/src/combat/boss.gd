@@ -155,3 +155,34 @@ func _draw() -> void:
 		px(20, -44 + lift, 10, 26, Tk.B_SPINE)
 		px(-30, -44 + lift, 10, 26, Tk.B_SPINE)
 	draw_debug_boxes()
+
+
+# ───────── 위험 예고 ─────────
+
+const PATTERN_LABELS := { "swipe": "휘두르기", "slam": "내려찍기 — 바닥 충격파", "charge": "돌진" }
+
+
+func pattern_label() -> String:
+	return PATTERN_LABELS.get(pattern, "강한 공격")
+
+
+## 예고 중인가 (공격 준비 단계)
+func telegraphing() -> bool:
+	return state == "atk" and not cur_atk.is_empty() and t < int(cur_atk.get("startup", 0))
+
+
+## 지금 위험한 영역들 (월드 좌표). { "rect": Rect2 } 또는 { "circle": Vector2, "r": float }
+func danger_zones() -> Array:
+	if not telegraphing():
+		return []
+	var gy := position.y
+	match pattern:
+		"swipe":
+			return [{ "rect": attack_rect(cur_atk) }]
+		"slam":
+			return [{ "rect": attack_rect(cur_atk) }, { "rect": Rect2(0, gy - 16, float(world.width), 16) }]
+		"charge":
+			var x0 := position.x
+			var x1 := float(world.width) if facing > 0 else 0.0
+			return [{ "rect": Rect2(minf(x0, x1), gy - h, absf(x1 - x0), h) }]
+	return []

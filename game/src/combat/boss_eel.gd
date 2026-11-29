@@ -177,3 +177,23 @@ func _draw() -> void:
 	var lc := Color(Tk.GOLD, 0.6 + 0.4 * glow) if phase == 2 else Color(Tk.GOLD, 0.45)
 	px(-6, -rise_h * 0.5 - 6, 8, 6, lc)
 	draw_debug_boxes()
+
+
+
+func pattern_label() -> String:
+	return { "bite": "물어뜯기 돌진", "spit": "잉크 3연발", "lantern": "따라오는 등불" }.get(pattern, "강한 공격")
+
+
+func danger_zones() -> Array:
+	if mode == "rise":
+		return [{ "circle": position + Vector2(0, -10), "r": 26.0 }]
+	if not telegraphing():
+		return []
+	match pattern:
+		"bite":
+			var x0 := position.x
+			var x1 := clampf(position.x + facing * 4.4 * 34.0, 0.0, float(world.width))
+			return [{ "rect": Rect2(minf(x0, x1), position.y - 30, absf(x1 - x0), 30) }]
+		"spit":
+			return [{ "rect": Rect2(position.x + (30.0 if facing > 0 else -150.0), position.y - 10, 120, 10) }]
+	return []

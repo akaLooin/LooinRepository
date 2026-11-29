@@ -148,6 +148,11 @@
         "row": 17,
         "frames": 1,
         "col": 1
+      },
+      "atk_sp_silver": {
+        "row": 14,
+        "frames": 3,
+        "phased": true
       }
     },
     "portrait": "res://assets/sprites/portrait_silver.png"
@@ -320,6 +325,11 @@
         "row": 14,
         "frames": 1,
         "col": 1
+      },
+      "atk_sp_glenn": {
+        "row": 8,
+        "frames": 3,
+        "phased": true
       }
     }
   },
@@ -461,6 +471,11 @@
       },
       "atk_l_up": {
         "row": 9,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_sp_lumina": {
+        "row": 10,
         "frames": 3,
         "phased": true
       }

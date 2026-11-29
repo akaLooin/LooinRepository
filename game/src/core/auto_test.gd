@@ -14,6 +14,7 @@ var charge_fired := 0
 var run: DungeonRun = null
 var k := 0
 var _shot_marks: Dictionary = {}
+var _first_warn := ""
 var _deadline := 60 * 60 * 8
 var _wall := 0
 
@@ -215,6 +216,8 @@ func _physics_process(_d: float) -> void:
 		"stage2_branch": run.stage_id.ends_with("_2") and not run.portals.is_empty(),
 		"boss": run.stage_id.ends_with("_boss") and run.ticks % 60 == 0 and run.boss() != null and run.boss().hp < run.boss().max_hp * 0.8 and run.boss().state == "atk",
 		"guard": run.player.state == "guard" and run.player.t == 10,
+		"warn": run.boss() != null and run.boss().telegraphing() and run.boss().t == 18 and not run.boss().danger_zones().is_empty(),
+		"warn2": run.boss() != null and run.boss().telegraphing() and run.boss().t == 18 and _shot_marks.has("warn") and run.boss().pattern != _first_warn,
 		"orb": run.projectiles.filter(func(pr): return pr.kind == "orb").size() >= 2,
 		"boom": run.fx_list.any(func(fx): return fx.kind == "ring" and fx.life == 10 and fx.color == Color("ffb347")),
 		"trap": run.projectiles.any(func(pr): return pr.kind in ["trap", "spike"] and pr.life % 200 == 100),
@@ -223,6 +226,8 @@ func _physics_process(_d: float) -> void:
 		"slash": run.projectiles.any(func(pr): return pr.kind == "slash" and pr.life == 62),
 		"cutin": run.hud._cutin_t > 0 and run.hud._cutin_t < run.hud._cutin_max - 12,
 	}
+	if run.boss() != null and _first_warn == "" and run.boss().telegraphing():
+		_first_warn = run.boss().pattern
 	for m in marks:
 		if marks[m] and not _shot_marks.has(m):
 			_shot_marks[m] = true
@@ -259,6 +264,10 @@ func _bot_input() -> Dictionary:
 		return f
 	var dx: float = target.position.x - p.position.x
 	var dy: float = target.position.y - p.position.y
+	# 콤보 도중 가끔 대시 → 특수 공격
+	if p.state == "atk" and p.combo.has(p.cur_atk_id) and p.t >= int(p.cur_atk.get("cancel", 99)) and k % 7 == 0 and k % 140 < 30:
+		f["dash_p"] = true
+		return f
 	if p.ranged:
 		return _bot_ranged(f, p, target, dx, dy)
 	if not p.elements.is_empty():

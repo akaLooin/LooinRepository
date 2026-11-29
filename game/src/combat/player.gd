@@ -344,6 +344,8 @@ func _try_skill(f: Dictionary) -> bool:
 				return true
 			var a := _atk(sk["attack"])
 			start_attack(sk["attack"], a)
+			# 필살기를 쓰는 동안은 무적 (동작이 끝날 때까지)
+			invuln = maxi(invuln, atk_total(a) + 6)
 			if sk.has("leap"):
 				vel.y = -float(sk["leap"])
 				on_ground = false
@@ -453,6 +455,22 @@ func _air(f: Dictionary) -> void:
 			start_attack(cls["air_attack"], _atk(cls["air_attack"]))
 
 
+## 콤보 도중 대시 = 특수 공격 (인물마다 다름). 나가는 동안 무적.
+func _start_special(f: Dictionary) -> void:
+	if f["x"] != 0:
+		facing = f["x"]
+	var sid: String = cls["special"]
+	var a := _atk(sid)
+	start_attack(sid, a)
+	invuln = maxi(invuln, int(a["startup"]) + int(a["active"]) + 6 + int(_fx("special_invuln")))
+	_count("special")
+	world.spawn_dust(position, 4)
+	world.banner(SPECIAL_NAMES.get(sid, "특수 공격"), Tk.GOLD)
+
+
+const SPECIAL_NAMES := { "atk_sp_silver": "은빛 돌파", "atk_sp_glenn": "구르며 쏘기", "atk_sp_lumina": "원소 파열" }
+
+
 func _start_dash(f: Dictionary) -> void:
 	if f["x"] != 0:
 		facing = f["x"]
@@ -508,10 +526,32 @@ func fire_arrow(ang: float, ad: Dictionary, kind: String = "arrow", from: Vector
 	return pr
 
 
+func _special_effects(a: Dictionary, startup: int) -> void:
+	if not a.get("special", false):
+		return
+	var sp_mul := 1.0 + _fx("special_pct")
+	if a.has("dashlunge") and t >= startup and t < startup + int(a["active"]):
+		vel.x = facing * float(a["dashlunge"]) * (1.0 + _fx("special_range"))
+	if a.has("burst") and t == startup:
+		var bd: Dictionary = (a["burst"] as Dictionary).duplicate()
+		bd["mul"] = float(bd["mul"]) * attack_mul("") * sp_mul * elem_mul()
+		bd["radius"] = float(bd["radius"]) * (1.0 + _fx("special_range"))
+		bd["elem"] = elem()
+		bd["fx"] = elem()
+		world.explode(self, position + Vector2(0, -6), bd)
+
+
 func _ranged_shots(a: Dictionary, startup: int) -> void:
 	if not a.has("arrow") or t != startup:
 		return
 	var ad: Dictionary = a["arrow"]
+	if a.has("arrows"):
+		var ad2 := ad.duplicate()
+		ad2["mul"] = float(ad["mul"]) * (1.0 + _fx("special_pct"))
+		for ang2 in a["arrows"]:
+			fire_arrow(float(ang2), ad2)
+		Sfx.play("dash", 0.05)
+		return
 	var ang := float(ad["angle"])
 	if cur_atk_id == cls["moves"].get("charge", "") and _fx("multi") > 0.0:
 		for off in [-10.0, 0.0, 10.0]:
@@ -666,6 +706,7 @@ func _caster_skill_effects(a: Dictionary, startup: int) -> void:
 
 
 func _skill_effects(a: Dictionary, startup: int) -> void:
+	_special_effects(a, startup)
 	_ranged_shots(a, startup)
 	_caster_shots(a, startup)
 	if cur_skill.is_empty() or cur_atk_id != cur_skill.get("attack", ""):
@@ -738,7 +779,9 @@ func _attacking(f: Dictionary) -> void:
 		pass
 	elif cur_skill.has("leap") and cur_atk_id == cur_skill.get("attack", ""):
 		vel.x *= 0.9
-	elif t <= startup + 2 and lunge > 0.0:
+	elif a.has("dashlunge") and t >= startup and t < startup + int(a["active"]):
+		pass
+	elif t <= startup + 2 and lunge != 0.0:
 		vel.x = facing * lunge
 	else:
 		vel.x *= 0.75
@@ -763,7 +806,10 @@ func _attacking(f: Dictionary) -> void:
 			start_attack(combo[combo_idx], _atk(combo[combo_idx]))
 			return
 		if f["dash_p"] and on_ground:
-			_start_dash(f)
+			if is_combo and cls.has("special"):
+				_start_special(f)
+			else:
+				_start_dash(f)
 			return
 		if f["jump_p"] and on_ground:
 			_jump()

@@ -9,6 +9,9 @@ var _title_t := 0
 var _banner := ""
 var _banner_col := Tk.GOLD
 var _banner_t := 0
+var _warn := ""
+var _warn_t := 0
+var _last_warn_key := ""
 var _cutin := ""
 var _cutin_t := 0
 var _cutin_max := 1
@@ -67,6 +70,21 @@ func _process(_d: float) -> void:
 		_banner_t -= 1
 	if _cutin_t > 0:
 		_cutin_t -= 1
+	if _warn_t > 0:
+		_warn_t -= 1
+	if run and run.has_method("boss"):
+		var b: Boss = run.boss()
+		if b and b.telegraphing():
+			var key := "%s:%d" % [b.pattern, b.get_instance_id()]
+			if b.t <= 2 or key != _last_warn_key:
+				if key != _last_warn_key or b.t <= 2:
+					_warn = b.pattern_label()
+					_warn_t = 70
+					if b.t <= 2:
+						Sfx.play("hurt", 0.0)
+				_last_warn_key = key
+		elif b and not b.telegraphing():
+			_last_warn_key = ""
 	queue_redraw()
 
 
@@ -192,6 +210,17 @@ func _draw() -> void:
 			_text(Vector2(vw / 2.0, 115), _title, Color(Color("3b2a22"), a), 11, true, false)
 	if _banner_t > 0:
 		_text(Vector2(vw / 2.0, 140), _banner, _banner_col, 11, true)
+	if _warn_t > 0:
+		var blink := (_warn_t / 6) % 2 == 0
+		var ww := 220.0
+		var wx := vw / 2.0 - ww / 2.0
+		draw_rect(Rect2(wx, 80, ww, 20), Color(0.35, 0.02, 0.06, 0.85))
+		draw_rect(Rect2(wx, 80, ww, 20), Color(1, 0.3, 0.3, 0.9 if blink else 0.5), false, 1.5)
+		for i in range(2):
+			var sx := wx + 10.0 if i == 0 else wx + ww - 22.0
+			draw_colored_polygon(PackedVector2Array([Vector2(sx + 6, 83), Vector2(sx + 12, 97), Vector2(sx, 97)]), Color("ffd23f") if blink else Color("ff8a3c"))
+			UiKit.text(self, Vector2(sx + 6, 96), "!", Tk.INK, 11, true, Color(0, 0, 0, 0))
+		_text(Vector2(vw / 2.0, 95), "위험 — " + _warn, Color("ffdede"), 12, true)
 	# 필살기 컷인
 	if _cutin_t > 0:
 		var kk := 1.0 - float(_cutin_t) / float(_cutin_max)
