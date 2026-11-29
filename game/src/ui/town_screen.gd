@@ -9,7 +9,6 @@ var _t := 0
 var _spots: Array = []   # [rect, label, target]
 var _sheet: Texture2D = null
 var _portrait: Texture2D = null
-var _doll_at: AtlasTexture = null
 
 
 func _init() -> void:
@@ -26,17 +25,15 @@ func _ready() -> void:
 	var sz := get_viewport_rect().size
 	_build_spots(sz)
 	if _sheet:
-		# 지금 고른 인물 (장비 외형 셰이더를 쓰려고 TextureRect 로 그린다)
-		_doll_at = AtlasTexture.new()
-		_doll_at.atlas = _sheet
-		_doll_at.region = Rect2(0, 0, 48, 48)
-		var doll := TextureRect.new()
-		doll.texture = _doll_at
+		# 지금 고른 인물 + 착용 장비 레이어
+		var doll := CharDoll.new()
+		doll.sheet = _sheet
+		doll.layers = Look.layers(GameState.current_class)
+		doll.anim_frames = 4
 		doll.position = Vector2(sz.x / 2.0 + 74.0 - 24.0, 196.0 - 44.0)
 		doll.size = Vector2(48, 48)
 		doll.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		doll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		doll.material = Look.material(GameState.current_class)
 		add_child(doll)
 	_build_topbar()
 	_build_bottombar(sz)
@@ -77,8 +74,6 @@ func _build_bottombar(_sz: Vector2) -> void:
 
 func _process(_d: float) -> void:
 	_t += 1
-	if _doll_at:
-		_doll_at.region = Rect2(((_t / 15) % 4) * 48, 0, 48, 48)
 	queue_redraw()
 
 

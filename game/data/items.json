@@ -20,8 +20,7 @@
       "crit": 0.03
     },
     "price": 900,
-    "class": "cls_silver",
-    "look": "7fc0ff"
+    "class": "cls_silver"
   },
   "eq_wpn_03": {
     "name": "잉크를 베는 서문검",
@@ -33,8 +32,7 @@
       "crit": 0.06
     },
     "price": 2400,
-    "class": "cls_silver",
-    "look": "8a6ae0"
+    "class": "cls_silver"
   },
   "eq_hel_01": {
     "name": "낡은 독서모",
@@ -56,8 +54,7 @@
       "def": 14,
       "hp": 140
     },
-    "price": 700,
-    "look": "c8524a"
+    "price": 700
   },
   "eq_top_01": {
     "name": "견습 외투",
@@ -79,8 +76,7 @@
       "def": 26,
       "hp": 220
     },
-    "price": 950,
-    "look": "d6a63a"
+    "price": 950
   },
   "eq_top_03": {
     "name": "장정(裝幀) 갑옷",
@@ -91,8 +87,7 @@
       "def": 46,
       "hp": 400
     },
-    "price": 2600,
-    "look": "8a2a3a"
+    "price": 2600
   },
   "eq_bot_01": {
     "name": "천 바지",
@@ -114,8 +109,7 @@
       "def": 18,
       "hp": 170
     },
-    "price": 800,
-    "look": "8a5a3a"
+    "price": 800
   },
   "eq_glv_01": {
     "name": "잉크 묻은 장갑",
@@ -137,8 +131,7 @@
       "atk": 12,
       "crit": 0.03
     },
-    "price": 750,
-    "look": "5a8a4a"
+    "price": 750
   },
   "eq_sho_01": {
     "name": "서가 장화",
@@ -161,8 +154,7 @@
       "hp": 120,
       "atk": 4
     },
-    "price": 700,
-    "look": "7a3a2a"
+    "price": 700
   },
   "eq_hel_03": {
     "name": "제본사의 투구",
@@ -173,8 +165,7 @@
       "def": 26,
       "hp": 260
     },
-    "price": 2200,
-    "look": "d8e0ea"
+    "price": 2200
   },
   "eq_bot_03": {
     "name": "종탑지기 각반",
@@ -185,8 +176,7 @@
       "def": 32,
       "hp": 300
     },
-    "price": 2300,
-    "look": "3f7a6a"
+    "price": 2300
   },
   "eq_glv_03": {
     "name": "등불 장갑",
@@ -197,8 +187,7 @@
       "atk": 24,
       "crit": 0.05
     },
-    "price": 2400,
-    "look": "e8b64c"
+    "price": 2400
   },
   "eq_sho_03": {
     "name": "물길 장화",
@@ -210,8 +199,7 @@
       "hp": 220,
       "atk": 8
     },
-    "price": 2300,
-    "look": "3a7ab0"
+    "price": 2300
   },
   "eq_bow_01": {
     "name": "사냥꾼의 나무 활",
@@ -236,8 +224,7 @@
     },
     "price": 900,
     "class": "cls_glenn",
-    "icon": "bow",
-    "look": "5aa04a"
+    "icon": "bow"
   },
   "eq_bow_03": {
     "name": "황금 깃 사냥활",
@@ -250,8 +237,7 @@
     },
     "price": 2400,
     "class": "cls_glenn",
-    "icon": "bow",
-    "look": "f0c64c"
+    "icon": "bow"
   },
   "eq_staff_01": {
     "name": "견습 마법사의 나무 지팡이",
@@ -276,8 +262,7 @@
     },
     "price": 900,
     "class": "cls_lumina",
-    "icon": "staff",
-    "look": "a06ae0"
+    "icon": "staff"
   },
   "eq_staff_03": {
     "name": "별빛 연구자의 지팡이",
@@ -290,7 +275,6 @@
     },
     "price": 2400,
     "class": "cls_lumina",
-    "icon": "staff",
-    "look": "4a6ad8"
+    "icon": "staff"
   }
 }

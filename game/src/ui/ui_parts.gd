@@ -59,26 +59,22 @@ static func bar(value: float, maxv: float, col: Color, w: float = 80.0, h: float
 
 ## 캐릭터 스프라이트 한 프레임을 크게 (없으면 빈 칸)
 static func char_sprite(class_id: String, scale: float = 2.0, row: int = 0, col: int = 0, silhouette: bool = false) -> Control:
-	var t := TextureRect.new()
+	var d := CharDoll.new()
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var sp: Dictionary = DataDB.tables.get("sprites", {}).get(class_id, {})
 	if sp.is_empty() or not ResourceLoader.exists(sp["sheet"]):
-		t.custom_minimum_size = Vector2(48, 48) * scale
-		return t
-	var at := AtlasTexture.new()
-	at.atlas = load(sp["sheet"])
+		d.custom_minimum_size = Vector2(48, 48) * scale
+		return d
+	d.sheet = load(sp["sheet"])
 	var fw := float(sp["frame"][0])
 	var fh := float(sp["frame"][1])
-	at.region = Rect2(col * fw, row * fh, fw, fh)
-	t.texture = at
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if not silhouette:
-		t.material = Look.material(class_id)
-	t.custom_minimum_size = Vector2(fw, fh) * scale
+	d.region = Rect2(col * fw, row * fh, fw, fh)
+	d.layers = Look.layers(class_id)
+	d.custom_minimum_size = Vector2(fw, fh) * scale
 	if silhouette:
-		t.modulate = Color(0.05, 0.04, 0.09, 0.9)
-	return t
+		d.modulate = Color(0.05, 0.04, 0.09, 0.9)
+	return d
 
 
 ## 능력치 비교 문자열: 새 장비가 지금 착용한 것보다 얼마나 나은지

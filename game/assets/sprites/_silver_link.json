@@ -1,0 +1,173 @@
+{
+ "sheet": "res://assets/sprites/hero_silver.png",
+ "frame": [
+  48,
+  48
+ ],
+ "origin": [
+  24,
+  44
+ ],
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 4,
+   "fps": 4
+  },
+  "run": {
+   "row": 1,
+   "frames": 6,
+   "fps": 12
+  },
+  "air": {
+   "row": 2,
+   "frames": 1,
+   "col": 0
+  },
+  "dash": {
+   "row": 3,
+   "frames": 1
+  },
+  "atk": {
+   "row": 4,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_g1": {
+   "row": 4,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_g2": {
+   "row": 5,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_g3": {
+   "row": 6,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_g4": {
+   "row": 7,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_g5": {
+   "row": 8,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_up": {
+   "row": 9,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_down": {
+   "row": 10,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_air": {
+   "row": 11,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_dash": {
+   "row": 12,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_dash2": {
+   "row": 13,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_counter": {
+   "row": 8,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_mp1": {
+   "row": 7,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_mp2": {
+   "row": 8,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_mp3": {
+   "row": 15,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_rush": {
+   "row": 14,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_crescent": {
+   "row": 8,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_thrust": {
+   "row": 14,
+   "frames": 3,
+   "fps": 20
+  },
+  "atk_cross": {
+   "row": 10,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_oath": {
+   "row": 15,
+   "frames": 3,
+   "phased": true
+  },
+  "atk_dawn": {
+   "row": 15,
+   "frames": 3,
+   "phased": true
+  },
+  "guard": {
+   "row": 16,
+   "frames": 1
+  },
+  "hurt": {
+   "row": 17,
+   "frames": 1,
+   "col": 0
+  },
+  "down": {
+   "row": 17,
+   "frames": 1,
+   "col": 1
+  }
+ },
+ "portrait": "res://assets/sprites/portrait_silver.png",
+ "gear": {
+  "eq_wpn_01": "res://assets/sprites/gear/silver_eq_wpn_01.png",
+  "eq_wpn_02": "res://assets/sprites/gear/silver_eq_wpn_02.png",
+  "eq_wpn_03": "res://assets/sprites/gear/silver_eq_wpn_03.png",
+  "eq_hel_01": "res://assets/sprites/gear/silver_eq_hel_01.png",
+  "eq_hel_02": "res://assets/sprites/gear/silver_eq_hel_02.png",
+  "eq_hel_03": "res://assets/sprites/gear/silver_eq_hel_03.png",
+  "eq_top_01": "res://assets/sprites/gear/silver_eq_top_01.png",
+  "eq_top_02": "res://assets/sprites/gear/silver_eq_top_02.png",
+  "eq_top_03": "res://assets/sprites/gear/silver_eq_top_03.png",
+  "eq_bot_01": "res://assets/sprites/gear/silver_eq_bot_01.png",
+  "eq_bot_02": "res://assets/sprites/gear/silver_eq_bot_02.png",
+  "eq_bot_03": "res://assets/sprites/gear/silver_eq_bot_03.png",
+  "eq_sho_01": "res://assets/sprites/gear/silver_eq_sho_01.png",
+  "eq_sho_02": "res://assets/sprites/gear/silver_eq_sho_02.png",
+  "eq_sho_03": "res://assets/sprites/gear/silver_eq_sho_03.png",
+  "eq_glv_01": "res://assets/sprites/gear/silver_eq_glv_01.png",
+  "eq_glv_02": "res://assets/sprites/gear/silver_eq_glv_02.png",
+  "eq_glv_03": "res://assets/sprites/gear/silver_eq_glv_03.png"
+ },
+ "default_weapon": "eq_wpn_01"
+}

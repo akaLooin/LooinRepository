@@ -9,6 +9,13 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gear  # noqa: E402
+
+LAYER = "body"
+GEAR = {}
+WEAPONS = ["eq_staff_01", "eq_staff_02", "eq_staff_03"]
+
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
 
@@ -62,13 +69,39 @@ def stamp(cells, grid, ox, oy):
 
 
 def staff(cells, hx, hy, ang, glow=None, ln=16):
+    style = GEAR.get("weapon", "eq_staff_01")
     a = math.radians(ang)
     dx, dy = math.cos(a), math.sin(a)
+    nx, ny = -dy, dx
+    shaft, shaft2 = P["w"], P["W"]
+    if style == "eq_staff_02":
+        shaft, shaft2 = C("6b4a3a"), C("4a3226")
+    elif style == "eq_staff_03":
+        shaft, shaft2, ln = C("33406e"), C("232c50"), ln + 2
     for k in range(-4, ln):
-        cells[(round(hx + dx * k), round(hy + dy * k))] = P["w"] if k < ln - 4 else P["W"]
+        cells[(round(hx + dx * k), round(hy + dy * k))] = shaft if k < ln - 4 else shaft2
     tx, ty = hx + dx * ln, hy + dy * ln
-    for ox, oy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-        cells[(round(tx + ox), round(ty + oy))] = P["y"]
+    if style == "eq_staff_02":      # 자수정: 두 갈래 발톱이 감싼 보라 보석
+        for k in (-2, 2):
+            cells[(round(tx - dx + nx * k), round(ty - dy + ny * k))] = C("b4842f")
+            cells[(round(tx + nx * k), round(ty + ny * k))] = C("b4842f")
+        for ox in (-1, 0, 1):
+            for oy in (-1, 0, 1):
+                if abs(ox) + abs(oy) < 2:
+                    cells[(round(tx + dx + ox), round(ty + dy + oy))] = C("a06ae0")
+        cells[(round(tx + dx), round(ty + dy) - 1)] = C("e0c8ff")
+    elif style == "eq_staff_03":    # 별빛: 다섯 갈래 별 + 반짝임
+        cx, cy = tx + dx, ty + dy
+        for d in range(5):
+            r = math.radians(-90 + d * 72)
+            for rr in (1, 2, 3):
+                cells[(round(cx + math.cos(r) * rr), round(cy + math.sin(r) * rr))] = C("fff1b8") if rr < 3 else C("ffd23f")
+        cells[(round(cx), round(cy))] = C("ffffff")
+        cells.setdefault((round(cx + 4), round(cy - 4)), C("bfe3ff", 200))
+        cells.setdefault((round(cx - 4), round(cy + 3)), C("bfe3ff", 200))
+    else:
+        for ox, oy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            cells[(round(tx + ox), round(ty + oy))] = P["y"]
     if glow:
         for r in range(2, 5):
             for d in range(0, 360, 30):
@@ -77,8 +110,8 @@ def staff(cells, hx, hy, ang, glow=None, ln=16):
 
 
 def frame(legs="stand", ang=-70, hand=(11, 11), bob=0, lean=0, glow=None, book=(-6, 7), arms_up=False):
-    im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
-    cells = {}
+    parts = gear.new_parts()
+    cells = parts["body"]
     by = 44 - 23 + bob
     x = 17 + lean
     if book:
@@ -87,28 +120,24 @@ def frame(legs="stand", ang=-70, hand=(11, 11), bob=0, lean=0, glow=None, book=(
     stamp(cells, TORSO, x, by + 9)
     stamp(cells, LEGS[legs], x, by + 18)
     hx, hy = x + hand[0], by + hand[1]
+    arm = []
     for k in range(3):
-        cells[(round(x + 9 + (hand[0] - 9) * k / 2), round(by + 11 + (hand[1] - 11) * k / 2))] = P["r"]
+        p = (round(x + 9 + (hand[0] - 9) * k / 2), round(by + 11 + (hand[1] - 11) * k / 2))
+        cells[p] = P["r"]
+        arm.append(p)
     cells[(hx, hy)] = P["s"]
     if arms_up:
         cells[(x + 1, by + 8)] = P["s"]
         cells[(x + 1, by + 10)] = P["r"]
-    staff(cells, hx, hy, ang, glow)
-    for (cx, cy), c in list(cells.items()):
-        if c[3] < 255:
-            continue
-        for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            n = (cx + ddx, cy + ddy)
-            if n not in cells and 0 <= n[0] < 48 and 0 <= n[1] < 48:
-                im.putpixel(n, OL)
-    for (cx, cy), c in cells.items():
-        if 0 <= cx < 48 and 0 <= cy < 48:
-            im.putpixel((cx, cy), c)
-    return im
+    gear.draw_gear(parts, GEAR, {"x": x, "by": by, "legs": LEGS[legs], "arm": arm, "hand": (hx, hy)})
+    staff(parts["weapon"], hx, hy, ang, glow)
+    return gear.compose(parts, LAYER)
 
 
 def down_frame():
     im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    if LAYER != "body" and LAYER != "full":
+        return im
     cells = {}
     body = [
         "....hhhhhh............",
@@ -132,29 +161,33 @@ def down_frame():
 
 GL = C("ffe680", 150)
 PURP = C("c77dff", 150)
-ROWS = [
-    ("idle", [frame(), frame(), frame(bob=1), frame(bob=1)]),
-    ("run", [frame("run1", -40, (10, 12)), frame("run2", -40, (10, 12), bob=-1), frame("run3", -40, (10, 12)),
-             frame("run1", -40, (10, 12)), frame("run2", -40, (10, 12), bob=-1), frame("run3", -40, (10, 12))]),
-    ("air", [frame("air", -100, (9, 9), bob=-1), frame("air", -60, (10, 11))]),
-    ("dash", [frame("air", 0, (12, 11), glow=PURP, book=None)]),
-    ("atk_l1", [frame("stand", -130, (6, 8), lean=-1), frame("run3", 10, (12, 12), lean=1, glow=GL), frame("stand", 50, (10, 13))]),
-    ("atk_l2", [frame("stand", 60, (10, 14)), frame("run1", -30, (12, 10), lean=1, glow=GL), frame("stand", -80, (9, 9))]),
-    ("atk_l3", [frame("stand", -100, (8, 7), lean=-1), frame("run3", 30, (12, 13), lean=2, glow=GL), frame("stand", 70, (10, 14))]),
-    ("atk_l4", [frame("stand", -150, (5, 9), lean=-1, glow=GL), frame("run3", 0, (13, 11), lean=2, glow=GL), frame("stand", 0, (12, 11))]),
-    ("charge", [frame("stand", -90, (10, 6), glow=PURP, arms_up=True), frame("stand", -90, (10, 5), bob=-1, glow=GL, arms_up=True), frame("run3", 0, (13, 11), lean=1, glow=GL)]),
-    ("cast_up", [frame("stand", -90, (10, 4), glow=GL, arms_up=True), frame("stand", -90, (10, 3), bob=-1, glow=PURP, arms_up=True), frame("stand", -60, (11, 7))]),
-    ("cast_wide", [frame("stand", -45, (12, 8), glow=GL, book=(-7, 3)), frame("air", -45, (12, 8), bob=-1, glow=PURP, book=(-7, 2)), frame("stand", -45, (11, 9))]),
-    ("hurt", [frame("stand", -120, (8, 12), bob=2, lean=-2), down_frame(), frame("stand", -80, (9, 12), bob=2)]),
-]
-cols = max(len(fr) for _, fr in ROWS)
-sheet = Image.new("RGBA", (48 * cols, 48 * len(ROWS)), (0, 0, 0, 0))
-rows = {}
-for r, (key, frames) in enumerate(ROWS):
-    for c, fr in enumerate(frames):
-        sheet.paste(fr, (c * 48, r * 48), fr)
-    rows[key] = r
-sheet.save(os.path.join(OUT, "hero_lumina.png"))
+def build_rows():
+    return [
+        ("idle", [frame(), frame(), frame(bob=1), frame(bob=1)]),
+        ("run", [frame("run1", -40, (10, 12)), frame("run2", -40, (10, 12), bob=-1), frame("run3", -40, (10, 12)),
+                 frame("run1", -40, (10, 12)), frame("run2", -40, (10, 12), bob=-1), frame("run3", -40, (10, 12))]),
+        ("air", [frame("air", -100, (9, 9), bob=-1), frame("air", -60, (10, 11))]),
+        ("dash", [frame("air", 0, (12, 11), glow=PURP, book=None)]),
+        ("atk_l1", [frame("stand", -130, (6, 8), lean=-1), frame("run3", 10, (12, 12), lean=1, glow=GL), frame("stand", 50, (10, 13))]),
+        ("atk_l2", [frame("stand", 60, (10, 14)), frame("run1", -30, (12, 10), lean=1, glow=GL), frame("stand", -80, (9, 9))]),
+        ("atk_l3", [frame("stand", -100, (8, 7), lean=-1), frame("run3", 30, (12, 13), lean=2, glow=GL), frame("stand", 70, (10, 14))]),
+        ("atk_l4", [frame("stand", -150, (5, 9), lean=-1, glow=GL), frame("run3", 0, (13, 11), lean=2, glow=GL), frame("stand", 0, (12, 11))]),
+        ("charge", [frame("stand", -90, (10, 6), glow=PURP, arms_up=True), frame("stand", -90, (10, 5), bob=-1, glow=GL, arms_up=True), frame("run3", 0, (13, 11), lean=1, glow=GL)]),
+        ("cast_up", [frame("stand", -90, (10, 4), glow=GL, arms_up=True), frame("stand", -90, (10, 3), bob=-1, glow=PURP, arms_up=True), frame("stand", -60, (11, 7))]),
+        ("cast_wide", [frame("stand", -45, (12, 8), glow=GL, book=(-7, 3)), frame("air", -45, (12, 8), bob=-1, glow=PURP, book=(-7, 2)), frame("stand", -45, (11, 9))]),
+        ("hurt", [frame("stand", -120, (8, 12), bob=2, lean=-2), down_frame(), frame("stand", -80, (9, 12), bob=2)]),
+    ]
+
+
+def _set_mode(layer, g):
+    global LAYER, GEAR
+    LAYER, GEAR = layer, g
+
+
+ROWS = build_rows()
+_info, GEAR_PATHS = gear.write_sheets(OUT, "lumina", build_rows, _set_mode, WEAPONS, "eq_staff_01")
+rows = {k: v["row"] for k, v in _info.items()}
+
 
 
 def ph(key):
@@ -164,6 +197,7 @@ def ph(key):
 link = {
     "sheet": "res://assets/sprites/hero_lumina.png", "frame": [48, 48], "origin": [24, 44],
     "portrait": "res://assets/sprites/portrait_lumina.png",
+    "gear": GEAR_PATHS, "default_weapon": "eq_staff_01",
     "anims": {
         "idle": {"row": rows["idle"], "frames": 4, "fps": 4},
         "run": {"row": rows["run"], "frames": 6, "fps": 11},
@@ -230,4 +264,4 @@ for (cx, cy) in list(cells):
 for p, c in cells.items():
     pp.putpixel(p, c)
 pp.save(os.path.join(OUT, "portrait_lumina.png"))
-print("lumina sheet", sheet.size, "rows", len(ROWS))
+print("lumina sheets: base + %d gear layers, rows %d" % (len(GEAR_PATHS), len(ROWS)))

@@ -384,6 +384,8 @@ func draw_sprite() -> bool:
 	if facing < 0:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 	draw_texture_rect_region(sprite["tex"], Rect2(-o, Vector2(fw, fh)), src, mod)
+	for lt in sprite.get("layers", []):
+		draw_texture_rect_region(lt, Rect2(-o, Vector2(fw, fh)), src, mod)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 

@@ -11,6 +11,13 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gear  # noqa: E402
+
+LAYER = "body"   # 그릴 레이어 (gear.compose 참고)
+GEAR = {}        # 이번에 그릴 장비 {부위: 아이템 id}
+WEAPONS = ["eq_wpn_01", "eq_wpn_02", "eq_wpn_03"]
+
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
 
@@ -68,31 +75,38 @@ def stamp(cells, grid, ox, oy):
                 cells[(ox + i, oy + j)] = P[ch]
 
 
-def sword(cells, hx, hy, ang_deg, length=15, glow=None):
-    """손 위치에서 각도 ang 으로 검을 그린다 (0=오른쪽, -90=위)."""
+def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
+    """손 위치에서 각도 ang 으로 검을 그린다 (0=오른쪽, -90=위). style 마다 모양이 다르다."""
     a = math.radians(ang_deg)
     dx, dy = math.cos(a), math.sin(a)
-    # 손잡이·폼멜 (손 뒤쪽)
+    nx, ny = -dy, dx
+    blade, side, guard, gw = P["B"], P["K"], P["g"], 2
+    if style == "eq_wpn_02":      # 푸른 리본 검: 하늘색 날 + 늘어진 리본
+        blade, side, length = C("cfe8ff"), C("6aa8e0"), length + 1
+    elif style == "eq_wpn_03":    # 잉크를 베는 서문검: 넓고 긴 먹빛 날 + 흰 날끝
+        blade, side, guard, gw, length = C("3a2a52"), C("e6ecf2"), C("b4842f"), 3, length + 3
     for k in range(1, 4):
-        cells[(round(hx - dx * k), round(hy - dy * k))] = P["l"] if k < 3 else P["g"]
-    # 날
+        cells[(round(hx - dx * k), round(hy - dy * k))] = P["l"] if k < 3 else guard
     for k in range(2, length + 2):
         x, y = hx + dx * k, hy + dy * k
-        cells[(round(x), round(y))] = P["B"]
-        # 두께: 날의 한쪽 면은 회색
-        nx, ny = -dy, dx
-        cells[(round(x + nx), round(y + ny))] = P["K"] if k < length + 1 else P["B"]
+        cells[(round(x), round(y))] = blade
+        cells[(round(x + nx), round(y + ny))] = side if k < length + 1 else blade
+        if style == "eq_wpn_03" and k < length:
+            cells[(round(x - nx), round(y - ny))] = side
         if glow:
-            cells.setdefault((round(x - nx), round(y - ny)), glow)
-    # 가드 (날에 수직)
-    nx, ny = -dy, dx
-    for k in (-2, -1, 0, 1, 2):
-        cells[(round(hx + dx * 1 + nx * k), round(hy + dy * 1 + ny * k))] = P["g"]
+            cells.setdefault((round(x - nx * (2 if style == "eq_wpn_03" else 1)), round(y - ny * (2 if style == "eq_wpn_03" else 1))), glow)
+    for k in range(-gw, gw + 1):
+        cells[(round(hx + dx * 1 + nx * k), round(hy + dy * 1 + ny * k))] = guard
+    if style == "eq_wpn_02":
+        for k, col in ((1, C("4fb3ff")), (2, C("c8524a")), (3, C("c8524a"))):
+            cells.setdefault((round(hx + nx * 2), round(hy + ny * 2) + k), col)
+    if style == "eq_wpn_03":
+        cells[(round(hx + dx * (length + 2)), round(hy + dy * (length + 2)))] = C("e6ecf2")
 
 
 def frame(legs="stand", ang=100, hand=(10, 12), bob=0, lean=0, glow=None, arm_back=False, trail=None, length=15):
-    im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
-    cells = {}
+    parts = gear.new_parts()
+    cells = parts["body"]
     by = 44 - 23 + bob
     x = 17 + lean
     stamp(cells, HEAD, x, by)
@@ -100,13 +114,19 @@ def frame(legs="stand", ang=100, hand=(10, 12), bob=0, lean=0, glow=None, arm_ba
     stamp(cells, LEGS[legs], x, by + 18)
     hx, hy = x + hand[0], by + hand[1]
     # 팔
+    arm = []
     if arm_back:
         cells[(x + 1, by + 11)] = P["A"]
         cells[(x, by + 12)] = P["s"]
+        arm = [(x + 1, by + 11)]
     else:
         for k in range(3):
-            cells[(round(x + 8 + (hand[0] - 8) * k / 2), round(by + 11 + (hand[1] - 11) * k / 2))] = P["A"]
+            p = (round(x + 8 + (hand[0] - 8) * k / 2), round(by + 11 + (hand[1] - 11) * k / 2))
+            cells[p] = P["A"]
+            arm.append(p)
     cells[(hx, hy)] = P["s"]
+    gear.draw_gear(parts, GEAR, {"x": x, "by": by, "legs": LEGS[legs], "arm": arm, "hand": (hx, hy)})
+    wcells = parts["weapon"]
     if trail:
         # 검 궤적 (반투명 흰색 호)
         a0, a1 = trail
@@ -115,24 +135,15 @@ def frame(legs="stand", ang=100, hand=(10, 12), bob=0, lean=0, glow=None, arm_ba
             for rr in range(8, 18):
                 p = (round(hx + math.cos(r) * rr), round(hy + math.sin(r) * rr))
                 if p not in cells:
-                    cells[p] = C("f6f9fc", 120 if rr > 13 else 70)
-    sword(cells, hx, hy, ang, length, glow)
-    # 외곽선
-    for (cx, cy), c in list(cells.items()):
-        if c[3] < 255:
-            continue
-        for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            n = (cx + ddx, cy + ddy)
-            if n not in cells and 0 <= n[0] < 48 and 0 <= n[1] < 48:
-                im.putpixel(n, OL)
-    for (cx, cy), c in cells.items():
-        if 0 <= cx < 48 and 0 <= cy < 48:
-            im.putpixel((cx, cy), c)
-    return im
+                    wcells[p] = C("f6f9fc", 120 if rr > 13 else 70)
+    sword(wcells, hx, hy, ang, length, glow, GEAR.get("weapon", "eq_wpn_01"))
+    return gear.compose(parts, LAYER)
 
 
 def down_frame():
     im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    if LAYER != "body" and LAYER != "full":
+        return im
     cells = {}
     body = [
         "......hhhh............",
@@ -156,36 +167,39 @@ def down_frame():
 
 GOLD = C("ffe680", 160)
 # 줄: (키, [프레임...])  — 공격 줄은 3프레임: 준비 / 판정 / 마무리
-ROWS = [
-    ("idle", [frame(bob=0), frame(bob=0), frame(bob=1), frame(bob=1)]),
-    ("run", [frame("run1", 150, (2, 13), arm_back=False), frame("run2", 150, (3, 13), bob=-1), frame("run3", 150, (3, 13), bob=-1),
-             frame("run4", 150, (2, 13)), frame("run2", 150, (3, 13), bob=-1), frame("run3", 150, (3, 13))]),
-    ("air", [frame("air", -60, (9, 10), bob=-1), frame("fall", 120, (10, 12))]),
-    ("dash", [frame("lunge", 165, (2, 14), bob=2, lean=2)]),
-    ("atk_g1", [frame("stand", -150, (4, 9), lean=-1), frame("lunge", 5, (11, 12), bob=1, lean=1, trail=(-140, 5)), frame("stand", 45, (10, 13))]),
-    ("atk_g2", [frame("stand", 70, (9, 14)), frame("lunge", -25, (11, 11), bob=1, lean=2, trail=(-25, 70)), frame("stand", -70, (9, 9))]),
-    ("atk_g3", [frame("stand", -100, (7, 7), lean=-1), frame("lunge", 30, (11, 12), bob=1, lean=2, trail=(-100, 30)), frame("crouch", 75, (10, 14), bob=2, lean=1)]),
-    ("atk_g4", [frame("crouch", -160, (3, 9), bob=2, lean=-2), frame("lunge", 0, (12, 11), bob=1, lean=3, trail=(-170, 10), length=17), frame("lunge", 55, (11, 14), bob=1, lean=2)]),
-    ("atk_g5", [frame("crouch", 180, (2, 12), bob=1), frame("lunge", -10, (12, 11), bob=1, lean=2, trail=(-180, 180)), frame("crouch", 60, (11, 14), bob=2, lean=1)]),
-    ("atk_up", [frame("crouch", 80, (9, 15), bob=2), frame("air", -80, (9, 6), bob=-2, trail=(-80, 80)), frame("air", -100, (8, 5), bob=-3)]),
-    ("atk_down", [frame("air", -120, (6, 8), bob=-1), frame("fall", 90, (8, 14)), frame("crouch", 90, (9, 16), bob=2)]),
-    ("atk_air", [frame("air", -130, (5, 8)), frame("air", 15, (11, 11), trail=(-120, 15)), frame("fall", 70, (10, 13))]),
-    ("atk_dash", [frame("lunge", 180, (2, 12), bob=2, lean=2), frame("lunge", 0, (13, 12), bob=1, lean=3, length=17), frame("lunge", 20, (12, 13), bob=1, lean=2)]),
-    ("atk_dash2", [frame("lunge", -140, (4, 8), bob=1, lean=1), frame("lunge", 40, (12, 13), bob=1, lean=3, trail=(-140, 40)), frame("crouch", 80, (10, 15), bob=2, lean=2)]),
-    ("thrust", [frame("lunge", 0, (8, 12), bob=1), frame("lunge", -5, (13, 12), bob=1, lean=2, length=17), frame("lunge", 5, (12, 11), bob=1, lean=1, length=17)]),
-    ("cast", [frame("stand", -90, (9, 5), glow=GOLD), frame("stand", -90, (9, 4), bob=-1, glow=GOLD), frame("stand", 20, (11, 12), glow=GOLD, trail=(-90, 20))]),
-    ("guard", [frame("crouch", -80, (11, 9), bob=2, glow=C("bfe3ff", 150))]),
-    ("hurt", [frame("crouch", 130, (8, 13), bob=2, lean=-2), down_frame(), frame("crouch", 100, (9, 14), bob=2)]),
-]
+def build_rows():
+    return [
+        ("idle", [frame(bob=0), frame(bob=0), frame(bob=1), frame(bob=1)]),
+        ("run", [frame("run1", 150, (2, 13), arm_back=False), frame("run2", 150, (3, 13), bob=-1), frame("run3", 150, (3, 13), bob=-1),
+                 frame("run4", 150, (2, 13)), frame("run2", 150, (3, 13), bob=-1), frame("run3", 150, (3, 13))]),
+        ("air", [frame("air", -60, (9, 10), bob=-1), frame("fall", 120, (10, 12))]),
+        ("dash", [frame("lunge", 165, (2, 14), bob=2, lean=2)]),
+        ("atk_g1", [frame("stand", -150, (4, 9), lean=-1), frame("lunge", 5, (11, 12), bob=1, lean=1, trail=(-140, 5)), frame("stand", 45, (10, 13))]),
+        ("atk_g2", [frame("stand", 70, (9, 14)), frame("lunge", -25, (11, 11), bob=1, lean=2, trail=(-25, 70)), frame("stand", -70, (9, 9))]),
+        ("atk_g3", [frame("stand", -100, (7, 7), lean=-1), frame("lunge", 30, (11, 12), bob=1, lean=2, trail=(-100, 30)), frame("crouch", 75, (10, 14), bob=2, lean=1)]),
+        ("atk_g4", [frame("crouch", -160, (3, 9), bob=2, lean=-2), frame("lunge", 0, (12, 11), bob=1, lean=3, trail=(-170, 10), length=17), frame("lunge", 55, (11, 14), bob=1, lean=2)]),
+        ("atk_g5", [frame("crouch", 180, (2, 12), bob=1), frame("lunge", -10, (12, 11), bob=1, lean=2, trail=(-180, 180)), frame("crouch", 60, (11, 14), bob=2, lean=1)]),
+        ("atk_up", [frame("crouch", 80, (9, 15), bob=2), frame("air", -80, (9, 6), bob=-2, trail=(-80, 80)), frame("air", -100, (8, 5), bob=-3)]),
+        ("atk_down", [frame("air", -120, (6, 8), bob=-1), frame("fall", 90, (8, 14)), frame("crouch", 90, (9, 16), bob=2)]),
+        ("atk_air", [frame("air", -130, (5, 8)), frame("air", 15, (11, 11), trail=(-120, 15)), frame("fall", 70, (10, 13))]),
+        ("atk_dash", [frame("lunge", 180, (2, 12), bob=2, lean=2), frame("lunge", 0, (13, 12), bob=1, lean=3, length=17), frame("lunge", 20, (12, 13), bob=1, lean=2)]),
+        ("atk_dash2", [frame("lunge", -140, (4, 8), bob=1, lean=1), frame("lunge", 40, (12, 13), bob=1, lean=3, trail=(-140, 40)), frame("crouch", 80, (10, 15), bob=2, lean=2)]),
+        ("thrust", [frame("lunge", 0, (8, 12), bob=1), frame("lunge", -5, (13, 12), bob=1, lean=2, length=17), frame("lunge", 5, (12, 11), bob=1, lean=1, length=17)]),
+        ("cast", [frame("stand", -90, (9, 5), glow=GOLD), frame("stand", -90, (9, 4), bob=-1, glow=GOLD), frame("stand", 20, (11, 12), glow=GOLD, trail=(-90, 20))]),
+        ("guard", [frame("crouch", -80, (11, 9), bob=2, glow=C("bfe3ff", 150))]),
+        ("hurt", [frame("crouch", 130, (8, 13), bob=2, lean=-2), down_frame(), frame("crouch", 100, (9, 14), bob=2)]),
+    ]
 
-cols = max(len(fr) for _, fr in ROWS)
-sheet = Image.new("RGBA", (48 * cols, 48 * len(ROWS)), (0, 0, 0, 0))
-anims = {}
-for r, (key, frames) in enumerate(ROWS):
-    for c, fr in enumerate(frames):
-        sheet.paste(fr, (c * 48, r * 48), fr)
-    anims[key] = {"row": r, "frames": len(frames)}
-sheet.save(os.path.join(OUT, "hero_silver.png"))
+
+
+def _set_mode(layer, g):
+    global LAYER, GEAR
+    LAYER, GEAR = layer, g
+
+
+ROWS = build_rows()
+anims, GEAR_PATHS = gear.write_sheets(OUT, "silver", build_rows, _set_mode, WEAPONS, "eq_wpn_01")
+
 
 # 게임 연결표 조각 (sprites.json 에 반영)
 def ph(key):
@@ -210,6 +224,7 @@ link = {
         "down": {"row": anims["hurt"]["row"], "frames": 1, "col": 1},
     },
     "portrait": "res://assets/sprites/portrait_silver.png",
+    "gear": GEAR_PATHS, "default_weapon": "eq_wpn_01",
 }
 with open(os.path.join(OUT, "_silver_link.json"), "w") as f:
     json.dump(link, f, ensure_ascii=False, indent=1)
@@ -263,4 +278,4 @@ for (cx, cy) in list(cells):
 for p, c in cells.items():
     pp.putpixel(p, c)
 pp.save(os.path.join(OUT, "portrait_silver.png"))
-print("silver sheet", sheet.size, "rows", len(ROWS))
+print("silver sheets: base + %d gear layers, rows %d" % (len(GEAR_PATHS), len(ROWS)))

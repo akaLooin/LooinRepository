@@ -10,6 +10,13 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gear  # noqa: E402
+
+LAYER = "body"
+GEAR = {}
+WEAPONS = ["eq_bow_01", "eq_bow_02", "eq_bow_03"]
+
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
 
@@ -69,20 +76,33 @@ def stamp(cells, grid, ox, oy, over=True):
 
 
 def bow(cells, cx, cy, aim_deg, pull=0.0, arrow=True):
+    cells = WCELLS if WCELLS is not None else cells
+    style = GEAR.get("weapon", "eq_bow_01")
     """활: 손(cx,cy)을 잡이로, 조준 방향 aim. 등(볼록)은 앞쪽, 시위는 뒤쪽으로 pull 만큼 당겨짐."""
     a = math.radians(aim_deg)
     fx, fy = math.cos(a), math.sin(a)          # 앞
     nx, ny = -fy, fx                           # 활 길이 방향
-    L = 9
+    L = {"eq_bow_02": 11, "eq_bow_03": 10}.get(style, 9)
+    wood, tipc = {"eq_bow_02": (C("6b7a3a"), C("3a5a2a")), "eq_bow_03": (C("e8b64c"), C("b4842f"))}.get(style, (P["b"], P["B"]))
     tips = []
     for k in range(-L, L + 1):
         t = k / L
         bulge = (1 - t * t) * 2.5               # 등이 앞으로 볼록
+        if style == "eq_bow_03" and abs(k) >= L - 2:
+            bulge -= (abs(k) - (L - 3)) * 1.2   # 끝이 뒤로 꺾인 리커브
         x = cx + nx * k + fx * bulge
         y = cy + ny * k + fy * bulge
-        cells[(round(x), round(y))] = P["b"] if abs(k) < L - 1 else P["B"]
+        cells[(round(x), round(y))] = wood if abs(k) < L - 1 else tipc
         if abs(k) == L:
             tips.append((x, y))
+    if style == "eq_bow_02":                    # 활 끝 녹색 깃
+        for tx, ty in tips:
+            cells.setdefault((round(tx + fx), round(ty + fy)), C("9bd36b"))
+            cells.setdefault((round(tx - fx), round(ty - fy)), C("5b9a5a"))
+    if style == "eq_bow_03":                    # 손잡이 붉은 깃 + 금빛 장식
+        cells[(round(cx + fx * 2.5), round(cy + fy * 2.5))] = C("fff1b8")
+        cells.setdefault((round(cx - nx * 2 - fx), round(cy - ny * 2 - fy)), C("e2574c"))
+        cells.setdefault((round(cx - nx * 3 - fx), round(cy - ny * 3 - fy)), C("c8524a"))
     # 시위: 두 끝 → 당긴 점
     px_, py_ = cx - fx * (1 + pull * 6), cy - fy * (1 + pull * 6)
     for tip in tips:
@@ -100,9 +120,16 @@ def bow(cells, cx, cy, aim_deg, pull=0.0, arrow=True):
     return px_, py_
 
 
+WCELLS = None
+
+
 def frame(legs="stand", aim=0, pull=0.0, bob=0, lean=0, arrow=True, hold="bow", glow=None):
-    im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
-    cells = {}
+    global WCELLS
+    parts = gear.new_parts()
+    cells = parts["body"]
+    WCELLS = parts["weapon"]
+    arm = []
+    hand = None
     by = 44 - 23 + bob
     x = 16 + lean
     stamp(cells, QUIVER, x - 1, by + 6)
@@ -116,12 +143,15 @@ def frame(legs="stand", aim=0, pull=0.0, bob=0, lean=0, arrow=True, hold="bow", 
         hy += round(math.sin(a) * 2)
         for k in range(3):
             cells[(x + 9 + k, by + 11 + round(math.sin(a) * k))] = P["w"]
+            arm.append((x + 9 + k, by + 11 + round(math.sin(a) * k)))
         cells[(hx, hy)] = P["s"]
+        hand = (hx, hy)
         sx, sy = bow(cells, hx, hy, aim, pull, arrow)
         cells[(round(sx), round(sy))] = P["s"]
     elif hold == "low":       # 활을 아래로 들고 있음 (이동)
         hx, hy = x + 10, by + 14
         cells[(hx, hy)] = P["s"]
+        hand = (hx, hy)
         bow(cells, hx, hy, 70, 0.0, False)
     elif hold == "throw":     # 수류탄 던지기
         cells[(x + 11, by + 5)] = P["s"]
@@ -136,26 +166,22 @@ def frame(legs="stand", aim=0, pull=0.0, bob=0, lean=0, arrow=True, hold="bow", 
     elif hold == "bash":      # 활로 후려치기
         hx, hy = x + 12, by + 10
         cells[(hx, hy)] = P["s"]
+        hand = (hx, hy)
         bow(cells, hx + 2, hy, -30, 0.0, False)
+    gear.draw_gear(parts, GEAR, {"x": x, "by": by, "legs": LEGS[legs], "arm": arm, "hand": hand})
     if glow:
-        for (cx, cy) in list(cells):
+        for (cx, cy) in list(cells) + list(WCELLS):
             for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-                cells.setdefault((cx + dx, cy + dy), glow)
-    for (cx, cy), c in list(cells.items()):
-        if c[3] < 255:
-            continue
-        for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            n = (cx + ddx, cy + ddy)
-            if n not in cells and 0 <= n[0] < 48 and 0 <= n[1] < 48:
-                im.putpixel(n, OL)
-    for (cx, cy), c in cells.items():
-        if 0 <= cx < 48 and 0 <= cy < 48:
-            im.putpixel((cx, cy), c)
-    return im
+                if (cx + dx, cy + dy) not in WCELLS:
+                    cells.setdefault((cx + dx, cy + dy), glow)
+    WCELLS = None
+    return gear.compose(parts, LAYER)
 
 
 def down_frame():
     im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    if LAYER != "body" and LAYER != "full":
+        return im
     cells = {}
     body = [
         ".....hhhhh............",
@@ -176,33 +202,37 @@ def down_frame():
 
 
 GOLD = C("ffe680", 140)
-ROWS = [
-    ("idle", [frame(hold="low"), frame(hold="low"), frame(hold="low", bob=1), frame(hold="low", bob=1)]),
-    ("run", [frame("run1", hold="low"), frame("run2", hold="low", bob=-1), frame("run3", hold="low", bob=-1),
-             frame("run4", hold="low"), frame("run2", hold="low", bob=-1), frame("run3", hold="low")]),
-    ("air", [frame("air", hold="low", bob=-1), frame("air", hold="low")]),
-    ("dash", [frame("back", 0, 0.3, bob=1, lean=-1)]),
-    ("shot", [frame("stand", 0, 0.8), frame("stand", 0, 0.0, arrow=False), frame("stand", 0, 0.1, arrow=False)]),
-    ("shot_up", [frame("stand", -45, 0.8), frame("stand", -45, 0.0, arrow=False), frame("stand", -45, 0.1, arrow=False)]),
-    ("shot_down", [frame("air", 45, 0.8, bob=-1), frame("air", 45, 0.0, arrow=False, bob=-1), frame("air", 45, 0.1, arrow=False)]),
-    ("charge", [frame("stand", 0, 1.0, lean=-1, glow=GOLD), frame("stand", 0, 1.0, lean=-1), frame("stand", 0, 0.0, arrow=False)]),
-    ("backstep", [frame("back", 0, 0.8, lean=-2), frame("back", 0, 0.0, arrow=False, lean=-2), frame("stand", 0, 0.1, arrow=False)]),
-    ("bash", [frame("stand", hold="low"), frame("stand", hold="bash", lean=1), frame("stand", hold="low")]),
-    ("throw", [frame("stand", hold="throw", lean=-1), frame("stand", hold="throw", bob=-1), frame("stand", hold="low")]),
-    ("plant", [frame("kneel", hold="plant", bob=3), frame("kneel", hold="plant", bob=3), frame("stand", hold="low")]),
-    ("snipe", [frame("kneel", 0, 1.0, bob=3, glow=GOLD), frame("kneel", 0, 1.0, bob=3), frame("kneel", 0, 0.0, arrow=False, bob=3)]),
-    ("volley", [frame("stand", -60, 0.9), frame("stand", -60, 0.0, arrow=False), frame("stand", -60, 0.1, arrow=False)]),
-    ("hurt", [frame("back", hold="low", bob=2, lean=-2), down_frame(), frame("kneel", hold="low", bob=3)]),
-]
+def build_rows():
+    return [
+        ("idle", [frame(hold="low"), frame(hold="low"), frame(hold="low", bob=1), frame(hold="low", bob=1)]),
+        ("run", [frame("run1", hold="low"), frame("run2", hold="low", bob=-1), frame("run3", hold="low", bob=-1),
+                 frame("run4", hold="low"), frame("run2", hold="low", bob=-1), frame("run3", hold="low")]),
+        ("air", [frame("air", hold="low", bob=-1), frame("air", hold="low")]),
+        ("dash", [frame("back", 0, 0.3, bob=1, lean=-1)]),
+        ("shot", [frame("stand", 0, 0.8), frame("stand", 0, 0.0, arrow=False), frame("stand", 0, 0.1, arrow=False)]),
+        ("shot_up", [frame("stand", -45, 0.8), frame("stand", -45, 0.0, arrow=False), frame("stand", -45, 0.1, arrow=False)]),
+        ("shot_down", [frame("air", 45, 0.8, bob=-1), frame("air", 45, 0.0, arrow=False, bob=-1), frame("air", 45, 0.1, arrow=False)]),
+        ("charge", [frame("stand", 0, 1.0, lean=-1, glow=GOLD), frame("stand", 0, 1.0, lean=-1), frame("stand", 0, 0.0, arrow=False)]),
+        ("backstep", [frame("back", 0, 0.8, lean=-2), frame("back", 0, 0.0, arrow=False, lean=-2), frame("stand", 0, 0.1, arrow=False)]),
+        ("bash", [frame("stand", hold="low"), frame("stand", hold="bash", lean=1), frame("stand", hold="low")]),
+        ("throw", [frame("stand", hold="throw", lean=-1), frame("stand", hold="throw", bob=-1), frame("stand", hold="low")]),
+        ("plant", [frame("kneel", hold="plant", bob=3), frame("kneel", hold="plant", bob=3), frame("stand", hold="low")]),
+        ("snipe", [frame("kneel", 0, 1.0, bob=3, glow=GOLD), frame("kneel", 0, 1.0, bob=3), frame("kneel", 0, 0.0, arrow=False, bob=3)]),
+        ("volley", [frame("stand", -60, 0.9), frame("stand", -60, 0.0, arrow=False), frame("stand", -60, 0.1, arrow=False)]),
+        ("hurt", [frame("back", hold="low", bob=2, lean=-2), down_frame(), frame("kneel", hold="low", bob=3)]),
+    ]
 
-cols = max(len(fr) for _, fr in ROWS)
-sheet = Image.new("RGBA", (48 * cols, 48 * len(ROWS)), (0, 0, 0, 0))
-rows = {}
-for r, (key, frames) in enumerate(ROWS):
-    for c, fr in enumerate(frames):
-        sheet.paste(fr, (c * 48, r * 48), fr)
-    rows[key] = r
-sheet.save(os.path.join(OUT, "hero_glenn.png"))
+
+
+def _set_mode(layer, g):
+    global LAYER, GEAR
+    LAYER, GEAR = layer, g
+
+
+ROWS = build_rows()
+_info, GEAR_PATHS = gear.write_sheets(OUT, "glenn", build_rows, _set_mode, WEAPONS, "eq_bow_01")
+rows = {k: v["row"] for k, v in _info.items()}
+
 
 
 def ph(key):
@@ -212,6 +242,7 @@ def ph(key):
 link = {
     "sheet": "res://assets/sprites/hero_glenn.png", "frame": [48, 48], "origin": [24, 44],
     "portrait": "res://assets/sprites/portrait_glenn.png",
+    "gear": GEAR_PATHS, "default_weapon": "eq_bow_01",
     "anims": {
         "idle": {"row": rows["idle"], "frames": 4, "fps": 4},
         "run": {"row": rows["run"], "frames": 6, "fps": 12},
@@ -279,4 +310,4 @@ for (cx, cy) in list(cells):
 for p, c in cells.items():
     pp.putpixel(p, c)
 pp.save(os.path.join(OUT, "portrait_glenn.png"))
-print("glenn sheet", sheet.size, "rows", len(ROWS))
+print("glenn sheets: base + %d gear layers, rows %d" % (len(GEAR_PATHS), len(ROWS)))

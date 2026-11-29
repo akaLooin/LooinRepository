@@ -171,24 +171,27 @@
       }
     },
     "portrait": "res://assets/sprites/portrait_silver.png",
-    "dye": {
-      "weapon": [
-        "f6f9fc",
-        "b4c0cf"
-      ],
-      "top": [
-        "3f6fc0",
-        "2a4a8a"
-      ],
-      "helm": [
-        "e8b64c",
-        "b4842f"
-      ],
-      "bottom": [
-        "737f92",
-        "4a5364"
-      ]
-    }
+    "gear": {
+      "eq_wpn_01": "res://assets/sprites/gear/silver_eq_wpn_01.png",
+      "eq_wpn_02": "res://assets/sprites/gear/silver_eq_wpn_02.png",
+      "eq_wpn_03": "res://assets/sprites/gear/silver_eq_wpn_03.png",
+      "eq_hel_01": "res://assets/sprites/gear/silver_eq_hel_01.png",
+      "eq_hel_02": "res://assets/sprites/gear/silver_eq_hel_02.png",
+      "eq_hel_03": "res://assets/sprites/gear/silver_eq_hel_03.png",
+      "eq_top_01": "res://assets/sprites/gear/silver_eq_top_01.png",
+      "eq_top_02": "res://assets/sprites/gear/silver_eq_top_02.png",
+      "eq_top_03": "res://assets/sprites/gear/silver_eq_top_03.png",
+      "eq_bot_01": "res://assets/sprites/gear/silver_eq_bot_01.png",
+      "eq_bot_02": "res://assets/sprites/gear/silver_eq_bot_02.png",
+      "eq_bot_03": "res://assets/sprites/gear/silver_eq_bot_03.png",
+      "eq_sho_01": "res://assets/sprites/gear/silver_eq_sho_01.png",
+      "eq_sho_02": "res://assets/sprites/gear/silver_eq_sho_02.png",
+      "eq_sho_03": "res://assets/sprites/gear/silver_eq_sho_03.png",
+      "eq_glv_01": "res://assets/sprites/gear/silver_eq_glv_01.png",
+      "eq_glv_02": "res://assets/sprites/gear/silver_eq_glv_02.png",
+      "eq_glv_03": "res://assets/sprites/gear/silver_eq_glv_03.png"
+    },
+    "default_weapon": "eq_wpn_01"
   },
   "mon_inkblob": {
     "sheet": "res://assets/sprites/mon_inkblob.png",
@@ -380,24 +383,27 @@
         "phased": true
       }
     },
-    "dye": {
-      "weapon": [
-        "a8743c"
-      ],
-      "top": [
-        "2f5a3a",
-        "1f3f2a"
-      ],
-      "bottom": [
-        "6b4a2e"
-      ],
-      "shoe": [
-        "4a3220"
-      ],
-      "glove": [
-        "b07a48"
-      ]
-    }
+    "gear": {
+      "eq_bow_01": "res://assets/sprites/gear/glenn_eq_bow_01.png",
+      "eq_bow_02": "res://assets/sprites/gear/glenn_eq_bow_02.png",
+      "eq_bow_03": "res://assets/sprites/gear/glenn_eq_bow_03.png",
+      "eq_hel_01": "res://assets/sprites/gear/glenn_eq_hel_01.png",
+      "eq_hel_02": "res://assets/sprites/gear/glenn_eq_hel_02.png",
+      "eq_hel_03": "res://assets/sprites/gear/glenn_eq_hel_03.png",
+      "eq_top_01": "res://assets/sprites/gear/glenn_eq_top_01.png",
+      "eq_top_02": "res://assets/sprites/gear/glenn_eq_top_02.png",
+      "eq_top_03": "res://assets/sprites/gear/glenn_eq_top_03.png",
+      "eq_bot_01": "res://assets/sprites/gear/glenn_eq_bot_01.png",
+      "eq_bot_02": "res://assets/sprites/gear/glenn_eq_bot_02.png",
+      "eq_bot_03": "res://assets/sprites/gear/glenn_eq_bot_03.png",
+      "eq_sho_01": "res://assets/sprites/gear/glenn_eq_sho_01.png",
+      "eq_sho_02": "res://assets/sprites/gear/glenn_eq_sho_02.png",
+      "eq_sho_03": "res://assets/sprites/gear/glenn_eq_sho_03.png",
+      "eq_glv_01": "res://assets/sprites/gear/glenn_eq_glv_01.png",
+      "eq_glv_02": "res://assets/sprites/gear/glenn_eq_glv_02.png",
+      "eq_glv_03": "res://assets/sprites/gear/glenn_eq_glv_03.png"
+    },
+    "default_weapon": "eq_bow_01"
   },
   "cls_lumina": {
     "sheet": "res://assets/sprites/hero_lumina.png",
@@ -561,23 +567,26 @@
         "phased": true
       }
     },
-    "dye": {
-      "weapon": [
-        "a8743c"
-      ],
-      "top": [
-        "6b3fa0",
-        "4a2a78"
-      ],
-      "shoe": [
-        "3a2a52"
-      ],
-      "helm": [
-        "e8b64c"
-      ],
-      "glove": [
-        "8a5a3c"
-      ]
-    }
+    "gear": {
+      "eq_staff_01": "res://assets/sprites/gear/lumina_eq_staff_01.png",
+      "eq_staff_02": "res://assets/sprites/gear/lumina_eq_staff_02.png",
+      "eq_staff_03": "res://assets/sprites/gear/lumina_eq_staff_03.png",
+      "eq_hel_01": "res://assets/sprites/gear/lumina_eq_hel_01.png",
+      "eq_hel_02": "res://assets/sprites/gear/lumina_eq_hel_02.png",
+      "eq_hel_03": "res://assets/sprites/gear/lumina_eq_hel_03.png",
+      "eq_top_01": "res://assets/sprites/gear/lumina_eq_top_01.png",
+      "eq_top_02": "res://assets/sprites/gear/lumina_eq_top_02.png",
+      "eq_top_03": "res://assets/sprites/gear/lumina_eq_top_03.png",
+      "eq_bot_01": "res://assets/sprites/gear/lumina_eq_bot_01.png",
+      "eq_bot_02": "res://assets/sprites/gear/lumina_eq_bot_02.png",
+      "eq_bot_03": "res://assets/sprites/gear/lumina_eq_bot_03.png",
+      "eq_sho_01": "res://assets/sprites/gear/lumina_eq_sho_01.png",
+      "eq_sho_02": "res://assets/sprites/gear/lumina_eq_sho_02.png",
+      "eq_sho_03": "res://assets/sprites/gear/lumina_eq_sho_03.png",
+      "eq_glv_01": "res://assets/sprites/gear/lumina_eq_glv_01.png",
+      "eq_glv_02": "res://assets/sprites/gear/lumina_eq_glv_02.png",
+      "eq_glv_03": "res://assets/sprites/gear/lumina_eq_glv_03.png"
+    },
+    "default_weapon": "eq_staff_01"
   }
 }

@@ -1,62 +1,41 @@
 class_name Look
 extends RefCounted
-## 장비에 따른 외형: 부위별 '물들일 색'(sprites.json 의 dye)을 장비의 look 색으로 바꾸는 셰이더 재질을 만든다.
-## 장비에 look 이 없으면(일반 등급 등) 원래 색 그대로.
+## 장비 외형: 인물 시트(맨몸) 위에 착용한 장비의 레이어 시트를 겹쳐 그린다.
+## 장비마다 모양이 다른 그림이라(투구·베레모·견갑·장궁·별 지팡이…) 바꿔 끼우면 실루엣이 바뀐다.
+## 레이어 시트는 tools/gen_<인물>.py 가 같은 칸 배치로 만들고, sprites.json 의 gear 에 경로가 있다.
 
-const SHADER := preload("res://assets/shaders/dye.gdshader")
-static var _cache := {}
+## 겹치는 순서 (아래 → 위)
+const ORDER := ["bottom", "shoe", "top", "weapon", "glove", "helm"]
+static var _tex := {}
 
 
-## 부위별 (원래 색 → 장비 색) 목록
-static func swaps(cls: String, equip: Dictionary) -> Array:
-	var dye: Dictionary = DataDB.tables.get("sprites", {}).get(cls, {}).get("dye", {})
+static func _load(path: String) -> Texture2D:
+	if not _tex.has(path):
+		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	return _tex[path]
+
+
+## equip: {부위: 아이템 사전} — 비우면 지금 장비 기준. 무기가 없으면 기본 무기를 든다.
+static func layers_for(cls: String, equip: Dictionary) -> Array:
+	var spd: Dictionary = DataDB.tables.get("sprites", {}).get(cls, {})
+	var paths: Dictionary = spd.get("gear", {})
 	var out: Array = []
-	for slot in dye:
+	for slot in ORDER:
 		var it: Dictionary = equip.get(slot, {})
-		if it.is_empty():
-			continue
-		var look: String = Meta.item_def(it["item"]).get("look", "")
-		if look == "":
-			continue
-		var tint := Color(look)
-		var cols: Array = dye[slot]
-		var ref_v := maxf(Color(cols[0]).v, 0.01)
-		for h in cols:
-			var sc := Color(h)
-			var v := clampf(sc.v * tint.v / ref_v, 0.0, 1.0)
-			out.append([sc, Color.from_hsv(tint.h, tint.s, v)])
+		var iid: String = it.get("item", "")
+		if iid == "" and slot == "weapon":
+			iid = spd.get("default_weapon", "")
+		if iid != "" and paths.has(iid):
+			var t := _load(paths[iid])
+			if t:
+				out.append(t)
 	return out
 
 
-## 지금 장비한 것 기준 재질 (바꿀 게 없으면 null)
-static func material(cls: String) -> ShaderMaterial:
+static func layers(cls: String) -> Array:
 	var eq := {}
-	for slot in ["weapon", "helm", "top", "bottom", "glove", "shoe"]:
+	for slot in ORDER:
 		var it := Meta.equipped(cls, slot)
 		if not it.is_empty():
 			eq[slot] = it
-	return material_for(cls, eq)
-
-
-static func material_for(cls: String, equip: Dictionary) -> ShaderMaterial:
-	var sw := swaps(cls, equip)
-	if sw.is_empty():
-		return null
-	var key := cls + str(sw)
-	if _cache.has(key):
-		return _cache[key]
-	var m := ShaderMaterial.new()
-	m.shader = SHADER
-	var src := PackedVector4Array()
-	var dst := PackedVector4Array()
-	for i in range(16):
-		var p: Array = sw[i] if i < sw.size() else [Color.BLACK, Color.BLACK]
-		var a: Color = p[0]
-		var b: Color = p[1]
-		src.append(Vector4(a.r, a.g, a.b, 1))
-		dst.append(Vector4(b.r, b.g, b.b, 1))
-	m.set_shader_parameter("n", mini(sw.size(), 16))
-	m.set_shader_parameter("src", src)
-	m.set_shader_parameter("dst", dst)
-	_cache[key] = m
-	return m
+	return layers_for(cls, eq)
