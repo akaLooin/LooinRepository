@@ -16,7 +16,7 @@ import gear  # noqa: E402
 
 LAYER = "body"   # 그릴 레이어 (gear.compose 참고)
 GEAR = {}        # 이번에 그릴 장비 {부위: 아이템 id}
-WEAPONS = ["eq_wpn_01", "eq_wpn_02", "eq_wpn_03", "eq_gsw_01", "eq_gsw_02", "eq_gsw_03"]
+WEAPONS = ["eq_wpn_01", "eq_wpn_02", "eq_wpn_03", "eq_wpn_04", "eq_wpn_05", "eq_gsw_01", "eq_gsw_02", "eq_gsw_03"]
 ANCHOR = (0, 0)  # 이번 프레임의 몸 기준점 (방패 위치)
 SHIELD = [
     "MmmmmmM",
@@ -107,6 +107,11 @@ def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
         blade, side, length = C("cfe8ff"), C("6aa8e0"), length + 1
     elif style == "eq_wpn_03":    # 잉크를 베는 서문검: 넓고 긴 먹빛 날 + 흰 날끝
         blade, side, guard, gw, length = C("3a2a52"), C("e6ecf2"), C("b4842f"), 3, length + 3
+    elif style == "eq_wpn_04":    # 은빛 기사단의 검: 은빛 날 + 넓은 금 가드 + 푸른 보석
+        blade, side, guard, gw, length = C("f6f9fc"), C("aab6c6"), C("e8b64c"), 3, length + 2
+    elif style == "eq_wpn_05":    # 새벽빛 장검: 옅은 금빛 날 + 빛 번짐
+        blade, side, guard, gw, length = C("fff6c8"), C("e8b64c"), C("ffe680"), 3, length + 4
+        glow = glow or C("ffe680", 110)
     for k in range(1, 4):
         cells[(round(hx - dx * k), round(hy - dy * k))] = P["l"] if k < 3 else guard
     for k in range(2, length + 2):
@@ -124,6 +129,9 @@ def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
             cells.setdefault((round(hx + nx * 2), round(hy + ny * 2) + k), col)
     if style == "eq_wpn_03":
         cells[(round(hx + dx * (length + 2)), round(hy + dy * (length + 2)))] = C("e6ecf2")
+    if style in ("eq_wpn_04", "eq_wpn_05"):
+        cells[(round(hx - dx * 3), round(hy - dy * 3))] = C("4fb3ff") if style == "eq_wpn_04" else C("ffffff")
+        cells[(round(hx + dx * (length + 2)), round(hy + dy * (length + 2)))] = C("ffffff")
     if style in SHIELD_COL:       # 방패는 몸 앞(뒷팔)에
         sx, sy = ANCHOR[0] + 2, ANCHOR[1] + 11
         for j, row in enumerate(SHIELD):

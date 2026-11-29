@@ -5,7 +5,9 @@ extends RefCounted
 
 const SLOTS := ["weapon", "helm", "top", "bottom", "glove", "shoe"]
 const SLOT_NAMES := { "weapon": "무기", "helm": "머리", "top": "상의", "bottom": "하의", "glove": "장갑", "shoe": "신발" }
-const GRADE_NAMES := { "common": "일반", "rare": "희귀", "epic": "영웅" }
+const GRADE_NAMES := { "common": "일반", "rare": "희귀", "epic": "영웅", "legend": "전설", "myth": "신화" }
+## 장비 단계: 5레벨마다 한 단계 위 장비 (Lv1 일반 → Lv5 희귀 → Lv10 영웅 → Lv15 전설 → Lv20 신화)
+const GRADE_ORDER := ["common", "rare", "epic", "legend", "myth"]
 const STAT_NAMES := { "atk": "공격", "def": "방어", "hp": "HP", "crit": "치명" }
 const ENH_MAX := 5
 const ENH_RATE := [1.0, 0.9, 0.75, 0.6, 0.45]
@@ -19,9 +21,12 @@ const SHOP := [
 	{ "kind": "item", "item": "eq_bot_01" },
 	{ "kind": "item", "item": "eq_glv_01" },
 	{ "kind": "item", "item": "eq_sho_01" },
-	{ "kind": "item", "item": "eq_gsw_02" },
-	{ "kind": "item", "item": "eq_lbow_02" },
-	{ "kind": "item", "item": "eq_book_02" },
+	{ "kind": "item", "item": "eq_hel_02" },
+	{ "kind": "item", "item": "eq_top_02" },
+	{ "kind": "item", "item": "eq_staff_01" },
+	{ "kind": "item", "item": "eq_gsw_01" },
+	{ "kind": "item", "item": "eq_lbow_01" },
+	{ "kind": "item", "item": "eq_book_01" },
 ]
 
 
@@ -132,6 +137,10 @@ static func grade_color(item_id: String) -> Color:
 			return Tk.MP
 		"epic":
 			return Tk.BACK_ATK
+		"legend":
+			return Color("ffb347")
+		"myth":
+			return Color("ff6a5a")
 	return Tk.TEXT
 
 
@@ -139,7 +148,7 @@ static func grade_color(item_id: String) -> Color:
 
 static func enhance_cost(it: Dictionary) -> Dictionary:
 	var enh := int(it["enh"])
-	var grade_mul := { "common": 1, "rare": 2, "epic": 3 }[item_def(it["item"])["grade"]] as int
+	var grade_mul := GRADE_ORDER.find(item_def(it["item"])["grade"]) + 1
 	return { "gold": 80 * (enh + 1) * grade_mul, "pages": enh + 1, "rate": ENH_RATE[mini(enh, ENH_RATE.size() - 1)] }
 
 
@@ -335,7 +344,7 @@ static func mission_done(mid: String) -> bool:
 					return true
 			return false
 		"equip_grade":
-			var order := ["common", "rare", "epic"]
+			var order := GRADE_ORDER
 			for slot in SLOTS:
 				var it := equipped(cls, slot)
 				if not it.is_empty() and order.find(item_def(it["item"])["grade"]) >= order.find(c["grade"]):

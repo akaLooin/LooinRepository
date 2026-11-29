@@ -14,7 +14,7 @@ import gear  # noqa: E402
 
 LAYER = "body"
 GEAR = {}
-WEAPONS = ["eq_staff_01", "eq_staff_02", "eq_staff_03", "eq_book_01", "eq_book_02", "eq_book_03"]
+WEAPONS = ["eq_staff_01", "eq_staff_02", "eq_staff_03", "eq_staff_04", "eq_staff_05", "eq_book_01", "eq_book_02", "eq_book_03"]
 GRIMOIRE = [".cc.cc.", "cppcppc", "cppcppc", "cpqcqpc", ".ccccc."]
 
 
@@ -101,6 +101,10 @@ def staff(cells, hx, hy, ang, glow=None, ln=16):
         shaft, shaft2 = C("6b4a3a"), C("4a3226")
     elif style == "eq_staff_03":
         shaft, shaft2, ln = C("33406e"), C("232c50"), ln + 2
+    elif style == "eq_staff_04":
+        shaft, shaft2, ln = C("4a3a5a"), C("2a2238"), ln + 2
+    elif style == "eq_staff_05":
+        shaft, shaft2, ln = C("f6f9fc"), C("e8b64c"), ln + 3
     for k in range(-4, ln):
         cells[(round(hx + dx * k), round(hy + dy * k))] = shaft if k < ln - 4 else shaft2
     tx, ty = hx + dx * ln, hy + dy * ln
@@ -122,6 +126,24 @@ def staff(cells, hx, hy, ang, glow=None, ln=16):
         cells[(round(cx), round(cy))] = C("ffffff")
         cells.setdefault((round(cx + 4), round(cy - 4)), C("bfe3ff", 200))
         cells.setdefault((round(cx - 4), round(cy + 3)), C("bfe3ff", 200))
+    elif style == "eq_staff_04":    # 수정 구슬: 발톱 위의 하늘색 구슬
+        cx, cy = tx + dx * 2, ty + dy * 2
+        for k in (-2, 2):
+            cells[(round(tx + nx * k), round(ty + ny * k))] = C("c9d2dc")
+        for ox in range(-2, 3):
+            for oy in range(-2, 3):
+                if ox * ox + oy * oy <= 4:
+                    cells[(round(cx + ox), round(cy + oy))] = C("bfe3ff")
+        cells[(round(cx - 1), round(cy - 1))] = C("ffffff")
+    elif style == "eq_staff_05":    # 초승달: 금빛 초승달 + 별
+        cx, cy = tx + dx * 3, ty + dy * 3
+        for d in range(0, 360, 20):
+            r = math.radians(d)
+            px, py = cx + math.cos(r) * 3, cy + math.sin(r) * 3
+            if (px - (cx + 1.5)) ** 2 + (py - (cy - 1)) ** 2 > 5:
+                cells[(round(px), round(py))] = C("ffd23f")
+        cells[(round(cx + 1), round(cy))] = C("ffffff")
+        cells.setdefault((round(cx + 4), round(cy - 4)), C("fff1b8", 200))
     else:
         for ox, oy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
             cells[(round(tx + ox), round(ty + oy))] = P["y"]

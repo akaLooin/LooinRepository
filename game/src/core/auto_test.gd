@@ -70,7 +70,7 @@ func begin(args: PackedStringArray) -> void:
 		# 외형 검증용: 지정 등급 장비를 모두 착용 (--gear epic / rare)
 		var g: String = args[gi + 1]
 		var cls1 := GameState.current_class
-		GameState.char_data(cls1)["lv"] = maxi(int(GameState.char_data(cls1)["lv"]), 5)
+		GameState.char_data(cls1)["lv"] = maxi(int(GameState.char_data(cls1)["lv"]), int({ "common": 1, "rare": 5, "epic": 10, "legend": 15, "myth": 20 }.get(g, 5)))
 		for iid in DataDB.tables["items"]:
 			var d: Dictionary = DataDB.tables["items"][iid]
 			if d["grade"] == g and String(d.get("class", cls1)) == cls1:
@@ -96,7 +96,9 @@ func _gear_up(lv: int) -> void:
 		var best_lv := -1
 		for item_id in DataDB.tables["items"]:
 			var d: Dictionary = DataDB.tables["items"][item_id]
-			if d["slot"] == slot and int(d["lv"]) <= lv and int(d["lv"]) > best_lv and d["grade"] != "epic":
+			if d.has("class") and (d["class"] != cls or int(d.get("job", 1)) != Meta.job(cls)):
+				continue
+			if d["slot"] == slot and int(d["lv"]) <= lv and int(d["lv"]) > best_lv:
 				best = item_id
 				best_lv = int(d["lv"])
 		if best != "":

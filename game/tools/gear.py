@@ -19,177 +19,150 @@ def C(h, a=255):
 
 OL = C("1b1530")
 
-# 장비 그림에 쓰는 글자 → 색
-GP = {
-    # 갈색 천/가죽
-    "c": C("8a6a48"), "C": C("634a30"), "l": C("4a3324"), "b": C("e8b64c"),
-    # 빨강(베레모·장정)
-    "r": C("c8524a"), "R": C("8a2a3a"), "e": C("a83a44"),
-    # 금
-    "g": C("e8b64c"), "G": C("b4842f"), "y": C("fff1b8"),
-    # 남색(금실 외투)
-    "n": C("33406e"), "N": C("232c50"),
-    # 강철
-    "m": C("c9d2dc"), "M": C("8a96a6"), "k": C("5a6474"),
-    # 깃털 장식
-    "p": C("c8524a"), "P": C("e2574c"),
+# ── 방어구: 모양은 모든 인물이 같고, 색만 인물마다 다르다 ──
+# 그림 글자(역할): a/A 인물 주색(밝음/어두움), s/S 인물 보조색, t/T 단계 금속(가죽→청동→강철→금→빛),
+#                  o 인물 빛깔(최상급 장식), h 하이라이트
+CLASS_PAL = {
+    "silver": {"a": "3f6fc0", "A": "2a4a8a", "s": "e6ecf2", "S": "aab6c6", "o": "9fd8ff"},
+    "glenn": {"a": "3f7a4a", "A": "24503a", "s": "a8743c", "S": "7a4f2a", "o": "b8f08a"},
+    "lumina": {"a": "7a48b8", "A": "4a2a78", "s": "efe3c2", "S": "c9b48a", "o": "e0c8ff"},
 }
+TIER_TRIM = [("6b4a2e", "4a3220"), ("c08a4a", "8a5a2a"), ("c9d2dc", "8a96a6"), ("e8b64c", "b4842f"), ("fff1b8", "e8b64c")]
+CUR = {"cls": "silver"}
 
-HELMS = {
-    # 낡은 독서모: 챙이 앞으로 나온 부드러운 천 모자
-    "eq_hel_01": (-1, [
-        "....ccccc.....",
-        "..ccccccccc...",
-        ".cCCCCCCCCcc..",
-        ".c........cccc",
-    ]),
-    # 사서의 베레모: 한쪽으로 기운 빨간 베레모 + 금 핀
-    "eq_hel_02": (-2, [
-        "....rrrr......",
-        "..rrrrrrrr....",
-        ".rrrrrrrgrrr..",
-        "rrrrrrrrrrrrR.",
-        ".RRRRRRRRRR...",
-    ]),
-    # 제본사의 투구: 깃털 장식 + 볼 가리개가 있는 강철 투구
-    "eq_hel_03": (-4, [
-        "...pP.........",
-        "....pP........",
-        "...mmmmmm.....",
-        "..mMMMMMmmm...",
-        ".mMmmmmmmmmm..",
-        ".mmmmmmmmmmmm.",
-        ".kmmkkkkkkmmk.",
-        ".mm.......km..",
-        ".mm...........",
-        ".kk...........",
-    ]),
-}
 
-TOPS = {
-    # 견습 외투: 갈색 코트 + 단추 + 가죽 허리띠
-    "eq_top_01": ([
-        "..ccccccc....",
-        ".cCccccccCc..",
-        ".cccccbccCc..",
-        ".cccccCcccc..",
-        ".cccccbccc...",
-        "..cccccccC...",
-        "..cccccccC...",
-        "..lllblll....",
-        "..ccc..ccc...",
-    ], "c"),
-    # 금실 외투: 남색 코트, 가장자리 금실
-    "eq_top_02": ([
-        "..gnnnnnng...",
-        ".gnNnnnnnNg..",
-        ".nnnnngnnNn..",
-        ".nnnnngnnnn..",
-        ".nnnnngnnn...",
-        "..nnnngnnN...",
-        "..nnnngnnN...",
-        "..ggggggg....",
-        "..nng..gnn...",
-    ], "n"),
-    # 장정 갑옷: 진홍 가죽 갑옷 + 큰 금 견갑 + 책 걸쇠
-    "eq_top_03": ([
-        "GGGG...GGGG..",
-        "GggGRRRGggG..",
-        "GGGRrrrrGGG..",
-        ".RRrrgrrrR...",
-        ".RRrgggrrR...",
-        "..RRrgrrR....",
-        "..RRrrrrR....",
-        "..GgggggG....",
-        "..RRr..rRR...",
-    ], "R"),
-}
+def pal(tier):
+    cp = CLASS_PAL[CUR["cls"]]
+    t, T = TIER_TRIM[tier]
+    d = {k: C(v) for k, v in cp.items()}
+    d.update({"t": C(t), "T": C(T), "h": C("ffffff")})
+    return d
 
-BOTTOMS = {
-    "eq_bot_01": (C("c9b48a"), C("9c8460"), None),           # 천 바지
-    "eq_bot_02": (C("8a5a3a"), C("5e3a24"), C("e8b64c")),    # 가죽 장정 바지 (금 무릎 징)
-    "eq_bot_03": (C("3f6a5a"), C("2a4a3e"), C("aab6c6")),    # 종탑지기 각반 (강철 무릎받이)
-}
 
-SHOES = {
-    "eq_sho_01": (C("5a3a28"), C("3e271c"), None),           # 서가 장화
-    "eq_sho_02": (C("8a2a3a"), C("5e1a26"), C("e8b64c")),    # 책등 부츠 (금 코)
-    "eq_sho_03": (C("3a7ab0"), C("24507a"), C("bfe3ff")),    # 물길 장화 (지느러미)
-}
+def tier_of(item_id):
+    return int(item_id[-2:]) - 1
 
-GLOVES = {
-    "eq_glv_01": (C("4a4a5a"), C("1b1530"), None),           # 잉크 묻은 장갑
-    "eq_glv_02": (C("5a8a4a"), C("3a5a30"), None),           # 필경사의 장갑
-    "eq_glv_03": (C("e8b64c"), C("b4842f"), C("ffe680", 150)),  # 등불 장갑 (빛)
-}
+
+# 머리 (단계 1~5): 천 모자 / 베레모 / 깃털 투구 / 날개 투구 / 관 투구
+HELMS = [
+    (-1, ["....aaaaa.....", "..aaaaaaaaa...", ".aTTTTTTTTaa..", ".a........aaaa"]),
+    (-2, ["....aaaa......", "..aaaaaaaa....", ".aaaaaaatAaa..", "aaaaaaaaaaaaA.", ".AAAAAAAAAA..."]),
+    (-4, ["...aA.........", "....aA........", "...tttttt.....", "..tTTTTTttt...", ".tTttttttttt..", ".tttttttttttt.",
+          ".TttTTTTTTttT.", ".tt.......Tt..", ".tt...........", ".TT..........."]),
+    (-4, ["......tt......", ".s...tttt...s.", "ss..tTTTTt..ss", "sss.tttttttsss", ".sstttttttttss", "..tttttttttt..",
+          "..TttaaaaaTt..", "..tt......Tt..", "..tt.........."]),
+    (-5, ["..t..t..t..t..", "..tt.tt.tt.tt.", "..tttttttttt..", "..thttotthtt..", ".tTTTTTTTTTTt.", ".tttttttttttt.",
+          ".tTTaaaaaaTTt.", ".tt.......Ttt.", ".tt........t..", ".TT..........."]),
+]
+# 상의 (단계 1~5): 코트 / 테두리 코트 / 견갑 갑옷 / 판금 + 망토 깃 / 빛나는 갑주  (+ 소매 역할)
+TOPS = [
+    (["..aaaaaaa....", ".aAaaaaaaAa..", ".aaaaataaAa..", ".aaaaaAaaaa..", ".aaaaataaa...", "..aaaaaaaA...",
+      "..aaaaaaaA...", "..TTTtTTT....", "..aaa..aaa..."], "a"),
+    (["..taaaaaat...", ".taAaaaaaAt..", ".aaaaataaAa..", ".aaaaataaaa..", ".aaaaataaa...", "..aaaataaA...",
+      "..aaaataaA...", "..ttttttt....", "..aat..taa..."], "a"),
+    (["tttt...tttt..", "tTTtaaatTTt..", "tttaaaaattt..", ".AAaasaaaA...", ".AAassSaaA...", "..AAasaaA....",
+      "..AAaaaaA....", "..tTTTTTt....", "..AAa..aAA..."], "A"),
+    (["sttts.sttts..", "tTTttatttTTt.", "ttttaaaatttt.", ".tTaataaaTt..", ".tTaatttaTt..", "..tTaataTt...",
+      "..tTaaaaTt...", "..ttttttt....", "..tTt..tTt..."], "t"),
+    (["httth.httth..", "tTTttoottTTt.", "ttthaaaahttt.", ".tTaaoaaaTt..", ".tTaooooaTt..", "..tTaoaaTt...",
+      "..tTaaaaTt...", "..thtttht....", "..tTt..tTt..."], "t"),
+]
+# 하의: (밝은 역할, 어두운 역할, 장식 역할, 장식 방식)
+BOTTOMS = [("s", "S", None, None), ("a", "A", "t", "knee"), ("a", "A", "t", "band"), ("t", "T", "a", "stripe"), ("t", "T", "o", "knee")]
+# 신발: (본색, 밑창, 장식 역할, 장식 방식)
+SHOES = [("S", "A", None, None), ("A", "A", "t", "toe"), ("t", "T", "a", "fin"), ("t", "T", "a", "cuff"), ("t", "T", "o", "wing")]
+# 장갑: (손, 손목, 빛)
+GLOVES = [("S", "S", False), ("a", "t", False), ("t", "A", False), ("t", "a", False), ("t", "o", True)]
 
 SLOT_OF = {}
-for _d, _s in ((HELMS, "helm"), (TOPS, "top"), (BOTTOMS, "bottom"), (SHOES, "shoe"), (GLOVES, "glove")):
-    for _k in _d:
-        SLOT_OF[_k] = _s
-SHARED_ITEMS = list(SLOT_OF)
+SHARED_ITEMS = []
+for _k, _s in (("hel", "helm"), ("top", "top"), ("bot", "bottom"), ("glv", "glove"), ("sho", "shoe")):
+    for _t in range(5):
+        _id = "eq_%s_%02d" % (_k, _t + 1)
+        SLOT_OF[_id] = _s
+        SHARED_ITEMS.append(_id)
 
 
-def _stamp(cells, grid, ox, oy):
+def _stamp(cells, grid, ox, oy, P):
     for j, row in enumerate(grid):
         for i, ch in enumerate(row):
-            if ch != "." and ch in GP:
-                cells[(ox + i, oy + j)] = GP[ch]
+            if ch != "." and ch in P:
+                cells[(ox + i, oy + j)] = P[ch]
 
 
 def draw_gear(parts, gear, a):
     """a: 프레임 기준점 {x, by, legs(다리 격자), arm(팔 칸 목록), hand(손 칸)}"""
     x, by = a["x"], a["by"]
-    if gear.get("helm") in HELMS:
-        dy, grid = HELMS[gear["helm"]]
-        _stamp(parts["helm"], grid, x - 1 + a.get("head_dx", 0), by + dy)
-    if gear.get("top") in TOPS:
-        grid, sleeve = TOPS[gear["top"]]
-        _stamp(parts["top"], grid, x, by + 9)
+    if gear.get("helm") in SLOT_OF:
+        t = tier_of(gear["helm"])
+        dy, grid = HELMS[t]
+        _stamp(parts["helm"], grid, x - 1 + a.get("head_dx", 0), by + dy, pal(t))
+    if gear.get("top") in SLOT_OF:
+        t = tier_of(gear["top"])
+        P = pal(t)
+        grid, sleeve = TOPS[t]
+        _stamp(parts["top"], grid, x, by + 9, P)
         for p in a.get("arm", []):
-            parts["top"][p] = GP[sleeve]
+            parts["top"][p] = P[sleeve]
     legs = a.get("legs")
     if legs:
-        if gear.get("bottom") in BOTTOMS:
-            main, dark, acc = BOTTOMS[gear["bottom"]]
+        if gear.get("bottom") in SLOT_OF:
+            t = tier_of(gear["bottom"])
+            P = pal(t)
+            lr, dr, acc, mode = BOTTOMS[t]
             for j in range(0, 3):
                 for i, ch in enumerate(legs[j]):
                     if ch != ".":
-                        parts["bottom"][(x + i, by + 18 + j)] = dark if ch.isupper() else main
+                        parts["bottom"][(x + i, by + 18 + j)] = P[dr] if ch.isupper() else P[lr]
             if acc:
-                for i, ch in enumerate(legs[2]):
-                    if ch != "." and (i == 0 or legs[2][i - 1] == "."):
-                        parts["bottom"][(x + i, by + 20)] = acc
-        if gear.get("shoe") in SHOES:
-            main, dark, acc = SHOES[gear["shoe"]]
+                row = 1 if mode == "stripe" else 2
+                for i, ch in enumerate(legs[row]):
+                    if ch == ".":
+                        continue
+                    first = i == 0 or legs[row][i - 1] == "."
+                    if mode == "band" or first:
+                        parts["bottom"][(x + i, by + 18 + row)] = P[acc]
+        if gear.get("shoe") in SLOT_OF:
+            t = tier_of(gear["shoe"])
+            P = pal(t)
+            main, sole, acc, mode = SHOES[t]
             for j in range(3, 5):
                 if j >= len(legs):
                     continue
                 for i, ch in enumerate(legs[j]):
                     if ch != ".":
-                        parts["shoe"][(x + i, by + 18 + j)] = dark if j == 4 else main
+                        parts["shoe"][(x + i, by + 18 + j)] = P[sole] if j == 4 else P[main]
             if acc:
-                row = legs[4] if len(legs) > 4 else ""
-                for i, ch in enumerate(row):
-                    if ch != "." and (i + 1 >= len(row) or row[i + 1] == "."):
-                        parts["shoe"][(x + i, by + 22)] = acc     # 발끝
-                if gear["shoe"] == "eq_sho_03":
-                    for i, ch in enumerate(legs[3]):
-                        if ch != "." and (i == 0 or legs[3][i - 1] == "."):
-                            parts["shoe"][(x + i - 1, by + 21)] = acc  # 지느러미
-    if gear.get("glove") in GLOVES and a.get("hand"):
-        main, dark, glow = GLOVES[gear["glove"]]
+                r3 = legs[3] if len(legs) > 3 else ""
+                r4 = legs[4] if len(legs) > 4 else ""
+                for i, ch in enumerate(r4):
+                    if ch != "." and mode == "toe" and (i + 1 >= len(r4) or r4[i + 1] == "."):
+                        parts["shoe"][(x + i, by + 22)] = P[acc]
+                for i, ch in enumerate(r3):
+                    if ch == ".":
+                        continue
+                    first = i == 0 or r3[i - 1] == "."
+                    if mode == "cuff":
+                        parts["shoe"][(x + i, by + 21)] = P[acc]
+                    elif mode in ("fin", "wing") and first:
+                        parts["shoe"][(x + i - 1, by + 21)] = P[acc]
+                        if mode == "wing":
+                            parts["shoe"][(x + i - 2, by + 20)] = P[acc]
+                            parts["shoe"][(x + i - 1, by + 20)] = P["h"]
+    if gear.get("glove") in SLOT_OF and a.get("hand"):
+        t = tier_of(gear["glove"])
+        P = pal(t)
+        hand_r, cuff_r, glow = GLOVES[t]
         hx, hy = a["hand"]
-        parts["glove"][(hx, hy)] = main
+        parts["glove"][(hx, hy)] = P[hand_r]
         arm = a.get("arm", [])
         if arm:
-            parts["glove"][arm[-1]] = dark if gear["glove"] != "eq_glv_01" else main
-        if gear["glove"] == "eq_glv_01":
-            parts["glove"][(hx, hy)] = C("2a2a3a")
+            parts["glove"][arm[-1]] = P[cuff_r]
         if glow:
+            gc = P["o"][:3] + (140,)
             for d in range(0, 360, 45):
                 p = (round(hx + math.cos(math.radians(d)) * 2), round(hy + math.sin(math.radians(d)) * 2))
-                parts["glove"].setdefault(p, glow)
+                parts["glove"].setdefault(p, gc)
 
 
 def new_parts():
@@ -225,6 +198,7 @@ def write_sheets(out_dir, cls_key, build_rows, set_mode, weapons, default_weapon
     반환: (anims 행 정보, gear 경로 표)"""
     import os
     os.makedirs(os.path.join(out_dir, "gear"), exist_ok=True)
+    CUR["cls"] = cls_key
 
     def sheet_for(layer, gear):
         set_mode(layer, gear)
@@ -247,10 +221,12 @@ def write_sheets(out_dir, cls_key, build_rows, set_mode, weapons, default_weapon
         fn = "gear/%s_%s.png" % (cls_key, item)
         sh.save(os.path.join(out_dir, fn))
         gear_paths[item] = "res://assets/sprites/" + fn
-    # 미리보기: 기본 무기 / 에픽 세트
-    for name, g in (("common", {"weapon": default_weapon}), ("job2", {"weapon": weapons[3] if len(weapons) > 3 else weapons[-1], "top": "eq_top_02"}), ("job2epic", {"weapon": weapons[-1], "helm": "eq_hel_03", "top": "eq_top_03", "bottom": "eq_bot_03", "shoe": "eq_sho_03", "glove": "eq_glv_03"}), ("epic", {"weapon": weapons[2], "helm": "eq_hel_03", "top": "eq_top_03", "bottom": "eq_bot_03", "shoe": "eq_sho_03", "glove": "eq_glv_03"}),
-                    ("rare", {"weapon": weapons[1], "helm": "eq_hel_02", "top": "eq_top_02", "bottom": "eq_bot_02", "shoe": "eq_sho_02", "glove": "eq_glv_02"})):
+    # 미리보기: 단계별 세트 (무기는 1차 무기 같은 단계)
+    for t in range(5):
+        g = {"weapon": weapons[t] if t < len(weapons) else weapons[-1]}
+        for k, sl in (("hel", "helm"), ("top", "top"), ("bot", "bottom"), ("glv", "glove"), ("sho", "shoe")):
+            g[sl] = "eq_%s_%02d" % (k, t + 1)
         sh, _ = sheet_for("full", g)
-        sh.save(os.path.join(out_dir, "gear", "_preview_%s_%s.png" % (cls_key, name)))
+        sh.save(os.path.join(out_dir, "gear", "_preview_%s_t%d.png" % (cls_key, t + 1)))
     set_mode("body", {})
     return info, gear_paths

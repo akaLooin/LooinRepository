@@ -16,8 +16,8 @@ static func run() -> int:
 	# 레벨 제한
 	var uid := Meta.add_item("eq_wpn_02")
 	ck.call(Meta.equip(cls, uid) != "", "level requirement blocks equip")
-	GameState.char_data(cls)["lv"] = 3
-	ck.call(Meta.equip(cls, uid) == "", "equip after level up")
+	GameState.char_data(cls)["lv"] = 5
+	ck.call(Meta.equip(cls, uid) == "", "equip after level up (tier 2 at Lv5)")
 	ck.call(GameState.stats()["atk"] > base_atk, "better weapon raises atk")
 	# 판매: 착용 중이면 불가, 아니면 골드 증가
 	ck.call(Meta.sell(uid) != "", "cannot sell equipped")
@@ -37,7 +37,7 @@ static func run() -> int:
 	ck.call(Meta.try_enhance(uid, rng) != "success", "no enhance past max")
 	# 스킬: 선행·레벨·SP 조건
 	ck.call(Meta.can_learn(cls, "sk_mp3") != "", "mp3 locked early")
-	ck.call(Meta.learn(cls, "sk_mp2") == "", "learn mp2 at lv3")
+	ck.call(Meta.learn(cls, "sk_mp2") == "", "learn mp2")
 	GameState.char_data(cls)["lv"] = 5
 	ck.call(Meta.learn(cls, "sk_mp3") == "", "learn mp3 at lv5")
 	ck.call(GameState.stats()["skills"].get("sk_mp3", 0) == 1, "stats exposes learned skills")
@@ -156,6 +156,15 @@ static func run() -> int:
 	e.free()
 	src.free()
 	fake_world.free()
+	# 장비 단계: 5레벨마다 한 단계 (Lv1·5·10·15·20), 방어구는 모든 인물 공용
+	var tiers := {}
+	for iid in DataDB.tables["items"]:
+		var dd: Dictionary = DataDB.tables["items"][iid]
+		if not dd.has("class"):
+			tiers[int(dd["lv"])] = int(tiers.get(int(dd["lv"]), 0)) + 1
+	ck.call(tiers.keys().size() == 5 and tiers.has(15) and tiers.has(20), "gear: armour tiers every 5 levels")
+	ck.call(tiers.values().all(func(n): return n == 5), "gear: 5 armour slots per tier")
+	ck.call(Meta.item_def("eq_wpn_05")["lv"] == 20 and Meta.item_def("eq_bow_05")["grade"] == "myth", "gear: top weapon tier at Lv20")
 	# 전직: 조건 → 전직 → 무기·필살기·이름 → 다시 1차로
 	GameState.data = GameState.new_save()
 	var jc := "cls_silver"

@@ -2,7 +2,7 @@ class_name UiParts
 extends RefCounted
 ## 화면 공통 부품: 아이템 칸, 아이콘 칸, 리본 제목, 진행 막대, 캐릭터 스프라이트, 비교 수치.
 
-const GRADE_COL := { "common": Color("9aa7b8"), "rare": Color("4fb3ff"), "epic": Color("c77dff") }
+const GRADE_COL := { "common": Color("9aa7b8"), "rare": Color("4fb3ff"), "epic": Color("c77dff"), "legend": Color("ffb347"), "myth": Color("ff6a5a") }
 
 
 static func item_icon(item_id: String) -> Texture2D:

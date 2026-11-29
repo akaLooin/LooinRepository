@@ -1,206 +1,4 @@
 {
-  "eq_wpn_01": {
-    "name": "견습생의 책갈피 검",
-    "slot": "weapon",
-    "grade": "common",
-    "lv": 1,
-    "stats": {
-      "atk": 20
-    },
-    "price": 200,
-    "class": "cls_silver"
-  },
-  "eq_wpn_02": {
-    "name": "푸른 리본 검",
-    "slot": "weapon",
-    "grade": "rare",
-    "lv": 3,
-    "stats": {
-      "atk": 45,
-      "crit": 0.03
-    },
-    "price": 900,
-    "class": "cls_silver"
-  },
-  "eq_wpn_03": {
-    "name": "잉크를 베는 서문검",
-    "slot": "weapon",
-    "grade": "epic",
-    "lv": 5,
-    "stats": {
-      "atk": 80,
-      "crit": 0.06
-    },
-    "price": 2400,
-    "class": "cls_silver"
-  },
-  "eq_hel_01": {
-    "name": "낡은 독서모",
-    "slot": "helm",
-    "grade": "common",
-    "lv": 1,
-    "stats": {
-      "def": 6,
-      "hp": 60
-    },
-    "price": 150
-  },
-  "eq_hel_02": {
-    "name": "사서의 베레모",
-    "slot": "helm",
-    "grade": "rare",
-    "lv": 3,
-    "stats": {
-      "def": 14,
-      "hp": 140
-    },
-    "price": 700
-  },
-  "eq_top_01": {
-    "name": "견습 외투",
-    "slot": "top",
-    "grade": "common",
-    "lv": 1,
-    "stats": {
-      "def": 12,
-      "hp": 100
-    },
-    "price": 220
-  },
-  "eq_top_02": {
-    "name": "금실 외투",
-    "slot": "top",
-    "grade": "rare",
-    "lv": 3,
-    "stats": {
-      "def": 26,
-      "hp": 220
-    },
-    "price": 950
-  },
-  "eq_top_03": {
-    "name": "장정(裝幀) 갑옷",
-    "slot": "top",
-    "grade": "epic",
-    "lv": 5,
-    "stats": {
-      "def": 46,
-      "hp": 400
-    },
-    "price": 2600
-  },
-  "eq_bot_01": {
-    "name": "천 바지",
-    "slot": "bottom",
-    "grade": "common",
-    "lv": 1,
-    "stats": {
-      "def": 8,
-      "hp": 80
-    },
-    "price": 180
-  },
-  "eq_bot_02": {
-    "name": "가죽 장정 바지",
-    "slot": "bottom",
-    "grade": "rare",
-    "lv": 3,
-    "stats": {
-      "def": 18,
-      "hp": 170
-    },
-    "price": 800
-  },
-  "eq_glv_01": {
-    "name": "잉크 묻은 장갑",
-    "slot": "glove",
-    "grade": "common",
-    "lv": 1,
-    "stats": {
-      "atk": 5,
-      "crit": 0.01
-    },
-    "price": 160
-  },
-  "eq_glv_02": {
-    "name": "필경사의 장갑",
-    "slot": "glove",
-    "grade": "rare",
-    "lv": 3,
-    "stats": {
-      "atk": 12,
-      "crit": 0.03
-    },
-    "price": 750
-  },
-  "eq_sho_01": {
-    "name": "서가 장화",
-    "slot": "shoe",
-    "grade": "common",
-    "lv": 1,
-    "stats": {
-      "def": 5,
-      "hp": 50
-    },
-    "price": 150
-  },
-  "eq_sho_02": {
-    "name": "책등 부츠",
-    "slot": "shoe",
-    "grade": "rare",
-    "lv": 3,
-    "stats": {
-      "def": 12,
-      "hp": 120,
-      "atk": 4
-    },
-    "price": 700
-  },
-  "eq_hel_03": {
-    "name": "제본사의 투구",
-    "slot": "helm",
-    "grade": "epic",
-    "lv": 6,
-    "stats": {
-      "def": 26,
-      "hp": 260
-    },
-    "price": 2200
-  },
-  "eq_bot_03": {
-    "name": "종탑지기 각반",
-    "slot": "bottom",
-    "grade": "epic",
-    "lv": 6,
-    "stats": {
-      "def": 32,
-      "hp": 300
-    },
-    "price": 2300
-  },
-  "eq_glv_03": {
-    "name": "등불 장갑",
-    "slot": "glove",
-    "grade": "epic",
-    "lv": 7,
-    "stats": {
-      "atk": 24,
-      "crit": 0.05
-    },
-    "price": 2400
-  },
-  "eq_sho_03": {
-    "name": "물길 장화",
-    "slot": "shoe",
-    "grade": "epic",
-    "lv": 7,
-    "stats": {
-      "def": 22,
-      "hp": 220,
-      "atk": 8
-    },
-    "price": 2300
-  },
   "eq_bow_01": {
     "name": "사냥꾼의 나무 활",
     "slot": "weapon",
@@ -214,15 +12,15 @@
     "icon": "bow"
   },
   "eq_bow_02": {
-    "name": "녹색 깃 장궁",
+    "name": "녹색 깃 활",
     "slot": "weapon",
     "grade": "rare",
-    "lv": 3,
+    "lv": 5,
     "stats": {
-      "atk": 47,
-      "crit": 0.04
+      "atk": 52,
+      "crit": 0.03
     },
-    "price": 900,
+    "price": 1000,
     "class": "cls_glenn",
     "icon": "bow"
   },
@@ -230,14 +28,82 @@
     "name": "황금 깃 사냥활",
     "slot": "weapon",
     "grade": "epic",
-    "lv": 5,
+    "lv": 10,
     "stats": {
-      "atk": 84,
-      "crit": 0.07
+      "atk": 98,
+      "crit": 0.05
     },
-    "price": 2400,
+    "price": 2600,
     "class": "cls_glenn",
     "icon": "bow"
+  },
+  "eq_bow_04": {
+    "name": "강철 촉 복합궁",
+    "slot": "weapon",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "atk": 158,
+      "crit": 0.07
+    },
+    "price": 5400,
+    "class": "cls_glenn",
+    "icon": "bow"
+  },
+  "eq_bow_05": {
+    "name": "숲 정령의 활",
+    "slot": "weapon",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "atk": 230,
+      "crit": 0.09
+    },
+    "price": 9500,
+    "class": "cls_glenn",
+    "icon": "bow"
+  },
+  "eq_lbow_01": {
+    "name": "대궁수의 장궁",
+    "slot": "weapon",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "atk": 100,
+      "crit": 0.04
+    },
+    "price": 3200,
+    "class": "cls_glenn",
+    "job": 2,
+    "icon": "longbow"
+  },
+  "eq_lbow_02": {
+    "name": "바람 가르는 장궁",
+    "slot": "weapon",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "atk": 164,
+      "crit": 0.06
+    },
+    "price": 6000,
+    "class": "cls_glenn",
+    "job": 2,
+    "icon": "longbow"
+  },
+  "eq_lbow_03": {
+    "name": "별을 쏘는 장궁",
+    "slot": "weapon",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "atk": 243,
+      "crit": 0.08
+    },
+    "price": 10100,
+    "class": "cls_glenn",
+    "job": 2,
+    "icon": "longbow"
   },
   "eq_staff_01": {
     "name": "견습 마법사의 나무 지팡이",
@@ -255,12 +121,12 @@
     "name": "자수정 지팡이",
     "slot": "weapon",
     "grade": "rare",
-    "lv": 3,
+    "lv": 5,
     "stats": {
-      "atk": 50,
+      "atk": 56,
       "crit": 0.03
     },
-    "price": 900,
+    "price": 1000,
     "class": "cls_lumina",
     "icon": "staff"
   },
@@ -268,109 +134,51 @@
     "name": "별빛 연구자의 지팡이",
     "slot": "weapon",
     "grade": "epic",
-    "lv": 5,
+    "lv": 10,
     "stats": {
-      "atk": 90,
-      "crit": 0.06
+      "atk": 104,
+      "crit": 0.05
     },
-    "price": 2400,
+    "price": 2600,
     "class": "cls_lumina",
     "icon": "staff"
   },
-  "eq_gsw_01": {
-    "name": "수호자의 검과 방패",
+  "eq_staff_04": {
+    "name": "수정 구슬 지팡이",
     "slot": "weapon",
-    "grade": "common",
-    "lv": 10,
+    "grade": "legend",
+    "lv": 15,
     "stats": {
-      "atk": 70,
-      "def": 20
-    },
-    "price": 3000,
-    "class": "cls_silver",
-    "job": 2,
-    "icon": "shield"
-  },
-  "eq_gsw_02": {
-    "name": "성벽 문장 방패검",
-    "slot": "weapon",
-    "grade": "rare",
-    "lv": 12,
-    "stats": {
-      "atk": 105,
-      "def": 35,
-      "crit": 0.03
-    },
-    "price": 5200,
-    "class": "cls_silver",
-    "job": 2,
-    "icon": "shield"
-  },
-  "eq_gsw_03": {
-    "name": "맹세의 수호검",
-    "slot": "weapon",
-    "grade": "epic",
-    "lv": 14,
-    "stats": {
-      "atk": 150,
-      "def": 50,
-      "crit": 0.05
-    },
-    "price": 8800,
-    "class": "cls_silver",
-    "job": 2,
-    "icon": "shield"
-  },
-  "eq_lbow_01": {
-    "name": "대궁수의 장궁",
-    "slot": "weapon",
-    "grade": "common",
-    "lv": 10,
-    "stats": {
-      "atk": 80
-    },
-    "price": 3000,
-    "class": "cls_glenn",
-    "job": 2,
-    "icon": "longbow"
-  },
-  "eq_lbow_02": {
-    "name": "바람 가르는 장궁",
-    "slot": "weapon",
-    "grade": "rare",
-    "lv": 12,
-    "stats": {
-      "atk": 118,
-      "crit": 0.04
-    },
-    "price": 5200,
-    "class": "cls_glenn",
-    "job": 2,
-    "icon": "longbow"
-  },
-  "eq_lbow_03": {
-    "name": "별을 쏘는 장궁",
-    "slot": "weapon",
-    "grade": "epic",
-    "lv": 14,
-    "stats": {
-      "atk": 165,
+      "atk": 166,
       "crit": 0.07
     },
-    "price": 8800,
-    "class": "cls_glenn",
-    "job": 2,
-    "icon": "longbow"
+    "price": 5400,
+    "class": "cls_lumina",
+    "icon": "staff"
+  },
+  "eq_staff_05": {
+    "name": "초승달 지팡이",
+    "slot": "weapon",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "atk": 240,
+      "crit": 0.09
+    },
+    "price": 9500,
+    "class": "cls_lumina",
+    "icon": "staff"
   },
   "eq_book_01": {
     "name": "초록 장정 마도서",
     "slot": "weapon",
-    "grade": "common",
+    "grade": "epic",
     "lv": 10,
     "stats": {
-      "atk": 82
+      "atk": 100,
+      "crit": 0.04
     },
-    "price": 3000,
+    "price": 3200,
     "class": "cls_lumina",
     "job": 2,
     "icon": "book"
@@ -378,13 +186,13 @@
   "eq_book_02": {
     "name": "은박 마도서",
     "slot": "weapon",
-    "grade": "rare",
-    "lv": 12,
+    "grade": "legend",
+    "lv": 15,
     "stats": {
-      "atk": 120,
-      "crit": 0.03
+      "atk": 164,
+      "crit": 0.06
     },
-    "price": 5200,
+    "price": 6000,
     "class": "cls_lumina",
     "job": 2,
     "icon": "book"
@@ -392,15 +200,398 @@
   "eq_book_03": {
     "name": "별자리 마도서",
     "slot": "weapon",
-    "grade": "epic",
-    "lv": 14,
+    "grade": "myth",
+    "lv": 20,
     "stats": {
-      "atk": 170,
-      "crit": 0.05
+      "atk": 243,
+      "crit": 0.08
     },
-    "price": 8800,
+    "price": 10100,
     "class": "cls_lumina",
     "job": 2,
     "icon": "book"
+  },
+  "eq_wpn_01": {
+    "name": "견습생의 책갈피 검",
+    "slot": "weapon",
+    "grade": "common",
+    "lv": 1,
+    "stats": {
+      "atk": 20
+    },
+    "price": 200,
+    "class": "cls_silver"
+  },
+  "eq_wpn_02": {
+    "name": "푸른 리본 검",
+    "slot": "weapon",
+    "grade": "rare",
+    "lv": 5,
+    "stats": {
+      "atk": 48,
+      "crit": 0.03
+    },
+    "price": 1000,
+    "class": "cls_silver"
+  },
+  "eq_wpn_03": {
+    "name": "잉크를 베는 서문검",
+    "slot": "weapon",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "atk": 92,
+      "crit": 0.05
+    },
+    "price": 2600,
+    "class": "cls_silver"
+  },
+  "eq_wpn_04": {
+    "name": "은빛 기사단의 검",
+    "slot": "weapon",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "atk": 150,
+      "crit": 0.07
+    },
+    "price": 5400,
+    "class": "cls_silver"
+  },
+  "eq_wpn_05": {
+    "name": "새벽빛 장검",
+    "slot": "weapon",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "atk": 220,
+      "crit": 0.09
+    },
+    "price": 9500,
+    "class": "cls_silver"
+  },
+  "eq_gsw_01": {
+    "name": "수호자의 검과 방패",
+    "slot": "weapon",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "atk": 100,
+      "crit": 0.04,
+      "def": 20
+    },
+    "price": 3200,
+    "class": "cls_silver",
+    "job": 2,
+    "icon": "shield"
+  },
+  "eq_gsw_02": {
+    "name": "성벽 문장 방패검",
+    "slot": "weapon",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "atk": 160,
+      "crit": 0.06,
+      "def": 34
+    },
+    "price": 6000,
+    "class": "cls_silver",
+    "job": 2,
+    "icon": "shield"
+  },
+  "eq_gsw_03": {
+    "name": "맹세의 수호검",
+    "slot": "weapon",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "atk": 235,
+      "crit": 0.08,
+      "def": 50
+    },
+    "price": 10100,
+    "class": "cls_silver",
+    "job": 2,
+    "icon": "shield"
+  },
+  "eq_hel_01": {
+    "name": "낡은 독서모",
+    "slot": "helm",
+    "grade": "common",
+    "lv": 1,
+    "stats": {
+      "def": 6,
+      "hp": 60
+    },
+    "price": 170
+  },
+  "eq_hel_02": {
+    "name": "사서의 베레모",
+    "slot": "helm",
+    "grade": "rare",
+    "lv": 5,
+    "stats": {
+      "def": 14,
+      "hp": 140
+    },
+    "price": 850
+  },
+  "eq_hel_03": {
+    "name": "제본사의 투구",
+    "slot": "helm",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "def": 26,
+      "hp": 260
+    },
+    "price": 2210
+  },
+  "eq_hel_04": {
+    "name": "서고 수호자의 날개 투구",
+    "slot": "helm",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "def": 40,
+      "hp": 400
+    },
+    "price": 4590
+  },
+  "eq_hel_05": {
+    "name": "왕립 도서관장의 관",
+    "slot": "helm",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "def": 56,
+      "hp": 560
+    },
+    "price": 8075
+  },
+  "eq_top_01": {
+    "name": "견습 외투",
+    "slot": "top",
+    "grade": "common",
+    "lv": 1,
+    "stats": {
+      "def": 12,
+      "hp": 100
+    },
+    "price": 170
+  },
+  "eq_top_02": {
+    "name": "금실 외투",
+    "slot": "top",
+    "grade": "rare",
+    "lv": 5,
+    "stats": {
+      "def": 26,
+      "hp": 220
+    },
+    "price": 850
+  },
+  "eq_top_03": {
+    "name": "장정(裝幀) 갑옷",
+    "slot": "top",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "def": 46,
+      "hp": 400
+    },
+    "price": 2210
+  },
+  "eq_top_04": {
+    "name": "서고 수호자의 판금 갑옷",
+    "slot": "top",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "def": 70,
+      "hp": 620
+    },
+    "price": 4590
+  },
+  "eq_top_05": {
+    "name": "원전(原典)의 갑주",
+    "slot": "top",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "def": 98,
+      "hp": 860
+    },
+    "price": 8075
+  },
+  "eq_bot_01": {
+    "name": "천 바지",
+    "slot": "bottom",
+    "grade": "common",
+    "lv": 1,
+    "stats": {
+      "def": 8,
+      "hp": 80
+    },
+    "price": 170
+  },
+  "eq_bot_02": {
+    "name": "가죽 장정 바지",
+    "slot": "bottom",
+    "grade": "rare",
+    "lv": 5,
+    "stats": {
+      "def": 18,
+      "hp": 170
+    },
+    "price": 850
+  },
+  "eq_bot_03": {
+    "name": "종탑지기 각반",
+    "slot": "bottom",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "def": 32,
+      "hp": 300
+    },
+    "price": 2210
+  },
+  "eq_bot_04": {
+    "name": "서고 수호자의 다리 갑옷",
+    "slot": "bottom",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "def": 50,
+      "hp": 470
+    },
+    "price": 4590
+  },
+  "eq_bot_05": {
+    "name": "원전의 각갑",
+    "slot": "bottom",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "def": 70,
+      "hp": 650
+    },
+    "price": 8075
+  },
+  "eq_glv_01": {
+    "name": "잉크 묻은 장갑",
+    "slot": "glove",
+    "grade": "common",
+    "lv": 1,
+    "stats": {
+      "atk": 5,
+      "crit": 0.01
+    },
+    "price": 170
+  },
+  "eq_glv_02": {
+    "name": "필경사의 장갑",
+    "slot": "glove",
+    "grade": "rare",
+    "lv": 5,
+    "stats": {
+      "atk": 12,
+      "crit": 0.03
+    },
+    "price": 850
+  },
+  "eq_glv_03": {
+    "name": "등불 장갑",
+    "slot": "glove",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "atk": 24,
+      "crit": 0.05
+    },
+    "price": 2210
+  },
+  "eq_glv_04": {
+    "name": "서고 수호자의 건틀릿",
+    "slot": "glove",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "atk": 38,
+      "crit": 0.07
+    },
+    "price": 4590
+  },
+  "eq_glv_05": {
+    "name": "원전의 손갑",
+    "slot": "glove",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "atk": 54,
+      "crit": 0.09
+    },
+    "price": 8075
+  },
+  "eq_sho_01": {
+    "name": "서가 장화",
+    "slot": "shoe",
+    "grade": "common",
+    "lv": 1,
+    "stats": {
+      "def": 5,
+      "hp": 50
+    },
+    "price": 170
+  },
+  "eq_sho_02": {
+    "name": "책등 부츠",
+    "slot": "shoe",
+    "grade": "rare",
+    "lv": 5,
+    "stats": {
+      "def": 12,
+      "hp": 120,
+      "atk": 4
+    },
+    "price": 850
+  },
+  "eq_sho_03": {
+    "name": "물길 장화",
+    "slot": "shoe",
+    "grade": "epic",
+    "lv": 10,
+    "stats": {
+      "def": 22,
+      "hp": 220,
+      "atk": 8
+    },
+    "price": 2210
+  },
+  "eq_sho_04": {
+    "name": "서고 수호자의 철화",
+    "slot": "shoe",
+    "grade": "legend",
+    "lv": 15,
+    "stats": {
+      "def": 34,
+      "hp": 340,
+      "atk": 12
+    },
+    "price": 4590
+  },
+  "eq_sho_05": {
+    "name": "원전의 날개 장화",
+    "slot": "shoe",
+    "grade": "myth",
+    "lv": 20,
+    "stats": {
+      "def": 48,
+      "hp": 480,
+      "atk": 16
+    },
+    "price": 8075
   }
 }

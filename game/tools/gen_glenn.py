@@ -15,7 +15,7 @@ import gear  # noqa: E402
 
 LAYER = "body"
 GEAR = {}
-WEAPONS = ["eq_bow_01", "eq_bow_02", "eq_bow_03", "eq_lbow_01", "eq_lbow_02", "eq_lbow_03"]
+WEAPONS = ["eq_bow_01", "eq_bow_02", "eq_bow_03", "eq_bow_04", "eq_bow_05", "eq_lbow_01", "eq_lbow_02", "eq_lbow_03"]
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
@@ -82,21 +82,33 @@ def bow(cells, cx, cy, aim_deg, pull=0.0, arrow=True):
     a = math.radians(aim_deg)
     fx, fy = math.cos(a), math.sin(a)          # 앞
     nx, ny = -fy, fx                           # 활 길이 방향
-    L = {"eq_bow_02": 11, "eq_bow_03": 10}.get(style, 13 if style.startswith("eq_lbow") else 9)
+    L = {"eq_bow_02": 11, "eq_bow_03": 10, "eq_bow_04": 10, "eq_bow_05": 11}.get(style, 13 if style.startswith("eq_lbow") else 9)
     wood, tipc = {"eq_bow_02": (C("6b7a3a"), C("3a5a2a")), "eq_bow_03": (C("e8b64c"), C("b4842f")),
+                  "eq_bow_04": (C("8a96a6"), C("c08a4a")), "eq_bow_05": (C("9bd36b"), C("e8b64c")),
                   "eq_lbow_01": (C("6b4a2e"), C("e8b64c")), "eq_lbow_02": (C("e6ecf2"), C("5b9a5a")),
                   "eq_lbow_03": (C("33406e"), C("ffd23f"))}.get(style, (P["b"], P["B"]))
     tips = []
     for k in range(-L, L + 1):
         t = k / L
         bulge = (1 - t * t) * 2.5               # 등이 앞으로 볼록
-        if style == "eq_bow_03" and abs(k) >= L - 2:
+        if style in ("eq_bow_03", "eq_bow_04") and abs(k) >= L - 2:
             bulge -= (abs(k) - (L - 3)) * 1.2   # 끝이 뒤로 꺾인 리커브
         x = cx + nx * k + fx * bulge
         y = cy + ny * k + fy * bulge
         cells[(round(x), round(y))] = wood if abs(k) < L - 1 else tipc
         if abs(k) == L:
             tips.append((x, y))
+    if style == "eq_bow_04":                    # 강철 촉 복합궁: 가운데 놋쇠 이음쇠 + 강철 끝
+        for k in (-1, 0, 1):
+            cells[(round(cx + nx * k + fx * 2.5), round(cy + ny * k + fy * 2.5))] = C("c08a4a")
+        for tx, ty in tips:
+            cells.setdefault((round(tx - fx), round(ty - fy)), C("c9d2dc"))
+    if style == "eq_bow_05":                    # 숲 정령의 활: 잎사귀 끝 + 연둣빛 번짐
+        for tx, ty in tips:
+            for ox, oy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                cells.setdefault((round(tx + ox), round(ty + oy)), C("5b9a5a"))
+        for k in range(-L + 2, L - 1, 3):
+            cells.setdefault((round(cx + nx * k + fx * 4), round(cy + ny * k + fy * 4)), C("b8f08a", 120))
     if style == "eq_bow_02":                    # 활 끝 녹색 깃
         for tx, ty in tips:
             cells.setdefault((round(tx + fx), round(ty + fy)), C("9bd36b"))
