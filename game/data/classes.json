@@ -53,7 +53,50 @@
       "eq_wpn_01",
       "eq_top_01"
     ],
-    "special": "atk_sp_silver"
+    "special": "atk_sp_silver",
+    "jobs": [
+      {
+        "name": "기사",
+        "weapon": "한손검",
+        "desc": "판타지아 은빛 기사단장. 방어 중점 밸런스형 근접 검사 (슬롯 1)."
+      },
+      {
+        "name": "수호자",
+        "weapon": "검 + 방패",
+        "req": [
+          {
+            "lv": 10
+          },
+          {
+            "clear": "dgn_02"
+          }
+        ],
+        "desc": "검과 방패를 든 수호자. 서 있거나 달릴 때 앞에서 오는 공격을 방패로 막아 피해를 크게 줄인다. 방패 강타로 시작하는 묵직한 콤보.",
+        "override": {
+          "combo": [
+            "atk_gd1",
+            "atk_gd2",
+            "atk_gd3",
+            "atk_gd4"
+          ],
+          "special": "atk_sp_guard",
+          "shield_block": 0.5
+        },
+        "bonus": {
+          "def_pct": 0.1,
+          "hp_pct": 0.05
+        },
+        "start_weapon": "eq_gsw_01"
+      },
+      {
+        "name": "성기사",
+        "soon": true
+      },
+      {
+        "name": "블링 나이츠",
+        "soon": true
+      }
+    ]
   },
   "cls_glenn": {
     "name": "글렌 · 사냥꾼",
@@ -109,7 +152,53 @@
       "eq_bow_01",
       "eq_top_01"
     ],
-    "special": "atk_sp_glenn"
+    "special": "atk_sp_glenn",
+    "jobs": [
+      {
+        "name": "사냥꾼",
+        "weapon": "활",
+        "desc": "판타지아 사냥꾼. 활 원거리 기동형 (슬롯 2)."
+      },
+      {
+        "name": "대궁수",
+        "weapon": "장궁",
+        "req": [
+          {
+            "lv": 10
+          },
+          {
+            "clear": "dgn_02"
+          }
+        ],
+        "desc": "긴 장궁을 쓰는 대궁수. 쏘는 속도는 느려졌지만 모든 화살이 적을 꿰뚫고, 차지 샷과 특수 공격 「관통 일섬」이 강력하다.",
+        "override": {
+          "combo": [
+            "atk_lb1",
+            "atk_lb2",
+            "atk_lb3"
+          ],
+          "special": "atk_sp_lb",
+          "moves": {
+            "aim_up": "atk_shot_up",
+            "aim_down": "atk_shot_down",
+            "charge": "atk_lb_charge",
+            "bash": "atk_bash"
+          }
+        },
+        "bonus": {
+          "atk_pct": 0.08
+        },
+        "start_weapon": "eq_lbow_01"
+      },
+      {
+        "name": "히트레인저",
+        "soon": true
+      },
+      {
+        "name": "엔지니어",
+        "soon": true
+      }
+    ]
   },
   "cls_lumina": {
     "name": "루미나 · 마법사",
@@ -177,6 +266,50 @@
       "eq_top_01"
     ],
     "shield_base": 0.1,
-    "special": "atk_sp_lumina"
+    "special": "atk_sp_lumina",
+    "jobs": [
+      {
+        "name": "마법사",
+        "weapon": "지팡이",
+        "desc": "판타지아 마법사. 불·얼음·번개 원소 근거리 마법형 (슬롯 3)."
+      },
+      {
+        "name": "마도사",
+        "weapon": "마도서",
+        "req": [
+          {
+            "lv": 10
+          },
+          {
+            "clear": "dgn_02"
+          }
+        ],
+        "desc": "마도서를 펼친 마도사. 불·얼음·번개에 빛(피해 증가)·어둠(방어 약화)·자연(속박)이 더해져 원소 6종을 바꿔 쓴다.",
+        "override": {
+          "elements": [
+            "fire",
+            "ice",
+            "bolt",
+            "light",
+            "dark",
+            "nature"
+          ],
+          "special": "atk_sp_mage"
+        },
+        "bonus": {
+          "atk_pct": 0.06,
+          "mp_gain_pct": 0.05
+        },
+        "start_weapon": "eq_book_01"
+      },
+      {
+        "name": "예언자",
+        "soon": true
+      },
+      {
+        "name": "코즈믹 메이지",
+        "soon": true
+      }
+    ]
   }
 }

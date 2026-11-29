@@ -13,6 +13,9 @@
   "eq_bow_01": "res://assets/sprites/gear/glenn_eq_bow_01.png",
   "eq_bow_02": "res://assets/sprites/gear/glenn_eq_bow_02.png",
   "eq_bow_03": "res://assets/sprites/gear/glenn_eq_bow_03.png",
+  "eq_lbow_01": "res://assets/sprites/gear/glenn_eq_lbow_01.png",
+  "eq_lbow_02": "res://assets/sprites/gear/glenn_eq_lbow_02.png",
+  "eq_lbow_03": "res://assets/sprites/gear/glenn_eq_lbow_03.png",
   "eq_hel_01": "res://assets/sprites/gear/glenn_eq_hel_01.png",
   "eq_hel_02": "res://assets/sprites/gear/glenn_eq_hel_02.png",
   "eq_hel_03": "res://assets/sprites/gear/glenn_eq_hel_03.png",
@@ -30,6 +33,10 @@
   "eq_glv_03": "res://assets/sprites/gear/glenn_eq_glv_03.png"
  },
  "default_weapon": "eq_bow_01",
+ "default_weapons": {
+  "1": "eq_bow_01",
+  "2": "eq_lbow_01"
+ },
  "anims": {
   "idle": {
    "row": 0,

@@ -248,7 +248,7 @@ def write_sheets(out_dir, cls_key, build_rows, set_mode, weapons, default_weapon
         sh.save(os.path.join(out_dir, fn))
         gear_paths[item] = "res://assets/sprites/" + fn
     # 미리보기: 기본 무기 / 에픽 세트
-    for name, g in (("common", {"weapon": default_weapon}), ("epic", {"weapon": weapons[-1], "helm": "eq_hel_03", "top": "eq_top_03", "bottom": "eq_bot_03", "shoe": "eq_sho_03", "glove": "eq_glv_03"}),
+    for name, g in (("common", {"weapon": default_weapon}), ("job2", {"weapon": weapons[3] if len(weapons) > 3 else weapons[-1], "top": "eq_top_02"}), ("job2epic", {"weapon": weapons[-1], "helm": "eq_hel_03", "top": "eq_top_03", "bottom": "eq_bot_03", "shoe": "eq_sho_03", "glove": "eq_glv_03"}), ("epic", {"weapon": weapons[2], "helm": "eq_hel_03", "top": "eq_top_03", "bottom": "eq_bot_03", "shoe": "eq_sho_03", "glove": "eq_glv_03"}),
                     ("rare", {"weapon": weapons[1], "helm": "eq_hel_02", "top": "eq_top_02", "bottom": "eq_bot_02", "shoe": "eq_sho_02", "glove": "eq_glv_02"})):
         sh, _ = sheet_for("full", g)
         sh.save(os.path.join(out_dir, "gear", "_preview_%s_%s.png" % (cls_key, name)))

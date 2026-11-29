@@ -55,6 +55,16 @@ func begin(args: PackedStringArray) -> void:
 		var cls0 := GameState.current_class
 		for sid in Meta.tree(cls0):
 			GameState.char_data(cls0)["skills"][sid] = int(Meta.tree(cls0)[sid]["max"])
+	var ji := args.find("--job")
+	if ji >= 0:
+		# 전직 검증용: 조건을 채우고 그 직업으로 바꾼다 (전직 전용 트리도 배움)
+		var jc := GameState.current_class
+		var jn := int(args[ji + 1])
+		GameState.char_data(jc)["lv"] = maxi(int(GameState.char_data(jc)["lv"]), 14)
+		GameState.data["progress"]["cleared"]["dgn_02:normal"] = { "best_rank": "B", "best_time": 100.0 }
+		var jerr := Meta.change_job(jc, jn)
+		if jerr != "":
+			push_error("job change failed: " + jerr)
 	var gi := args.find("--gear")
 	if gi >= 0:
 		# 외형 검증용: 지정 등급 장비를 모두 착용 (--gear epic / rare)
@@ -107,7 +117,7 @@ func _menu_tour() -> void:
 	Meta.add_item("eq_top_03")
 	Meta.learn("cls_silver", "sk_mp2")
 	Meta.learn("cls_silver", "sk_mp3")
-	var tour := ["title", "select", "town", "lounge", "equip", "skills", "enhance", "shop", "pets", "missions", "options", "layout", "map", "room", "loading"]
+	var tour := ["title", "select", "town", "lounge", "jobs", "equip", "skills", "enhance", "shop", "pets", "missions", "options", "layout", "map", "room", "loading"]
 	if shots_dir.contains("luminatabs"):
 		GameState.current_class = "cls_lumina"
 		GameState.char_data()["lv"] = 12
@@ -142,6 +152,29 @@ func _menu_tour() -> void:
 		await shot("town_glenn")
 		get_tree().quit(0)
 		return
+	if shots_dir.contains("jobtabs"):
+		var jc := GameState.current_class
+		GameState.char_data(jc)["lv"] = 12
+		GameState.data["progress"]["cleared"]["dgn_02:normal"] = { "best_rank": "A", "best_time": 90.0 }
+		main.go("town")
+		await _frames(20)
+		await shot("job_main_badge")
+		main.go("jobs")
+		await _frames(20)
+		await shot("job_ready")
+		Meta.change_job(jc, 2)
+		for sid in Meta.tree(jc):
+			if int(Meta.tree(jc)[sid].get("job", 1)) == 2 and Meta.tree(jc)[sid]["pos"][1] == 0:
+				GameState.char_data(jc)["skills"][sid] = 1
+		main.go("jobs", { "msg": "전직했어요!" })
+		await _frames(20)
+		await shot("job_done")
+		main.go("skills", { "tab": "job2" })
+		await _frames(20)
+		await shot("job_skills")
+		main.go("equip")
+		await _frames(20)
+		await shot("job_equip")
 	if shots_dir.contains("skilltabs"):
 		GameState.char_data()["lv"] = 12
 		for sid in ["sk_rush", "sk_mp2", "sk_thrust", "cb_up", "cb_down", "ps_atk", "ps_atk", "ps_crit", "ps_hp", "ps_def", "ps_gold", "ps_goldpow", "ps_cut", "ps_mpgain"]:
@@ -275,7 +308,7 @@ func _bot_input() -> Dictionary:
 	var dx: float = target.position.x - p.position.x
 	var dy: float = target.position.y - p.position.y
 	# 콤보 도중 가끔 대시 → 특수 공격
-	if p.state == "atk" and p.combo.has(p.cur_atk_id) and p.t >= int(p.cur_atk.get("cancel", 99)) and k % 7 == 0 and k % 140 < 30 and (not p.ranged or absf(dx) < 60.0):
+	if p.state == "atk" and p.combo.has(p.cur_atk_id) and p.t >= int(p.cur_atk.get("cancel", 99)) and k % 7 == 0 and k % 140 < 30 and (not p.ranged or absf(dx) < 60.0 or p.cls.get("special", "") == "atk_sp_lb"):
 		f["dash_p"] = true
 		return f
 	if p.ranged:
@@ -345,6 +378,10 @@ func _bot_input() -> Dictionary:
 func _bot_ranged(f: Dictionary, p: Player, target: Fighter, dx: float, dy: float) -> Dictionary:
 	var adx := absf(dx)
 	var want := int(signf(dx))
+	if not (target is Boss) and adx < 30.0 and p.on_ground and (p.position.x < 50.0 or p.position.x > float(run.width) - 50.0):
+		f["x"] = want      # 벽에 몰리면 적을 뛰어넘는다
+		f["jump_p"] = k % 10 == 0
+		return f
 	if target is Boss and adx < 80.0 and p.on_ground:
 		var cornered := p.position.x < 50.0 or p.position.x > float(run.width) - 50.0
 		if cornered:

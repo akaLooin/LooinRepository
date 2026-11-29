@@ -126,16 +126,16 @@ static func run() -> int:
 	var sword := Meta.add_item("eq_wpn_01")
 	ck.call(Meta.equip("cls_glenn", sword) != "", "Glenn cannot equip a sword")
 	ck.call(Meta.equip("cls_silver", Meta.add_item("eq_bow_01")) != "", "Silver cannot equip a bow")
-	ck.call(Meta.tree("cls_glenn").size() == 45, "Glenn tree has 45 nodes")
+	ck.call(Meta.tree("cls_glenn").size() == 53, "Glenn tree has 53 nodes")
 	GameState.char_data("cls_glenn")["lv"] = 4
 	ck.call(Meta.learn("cls_glenn", "ps_bash") == "" and GameState.stats("cls_glenn")["fx"].get("bash", 0.0) > 0.0, "bash passive reaches stats")
-	# 루미나: 지팡이 시작, 원소 3종, 트리 44
+	# 루미나: 지팡이 시작, 원소 3종, 트리 52
 	GameState.data = GameState.new_save()
 	var ld := GameState.char_data("cls_lumina")
 	ck.call(Meta.find(ld["equip"]["weapon"])["item"] == "eq_staff_01", "Lumina starts with a staff")
 	ck.call(Meta.equip("cls_lumina", Meta.add_item("eq_bow_01")) != "", "Lumina cannot equip a bow")
 	ck.call(DataDB.get_row("classes", "cls_lumina")["elements"].size() == 3, "Lumina has three elements")
-	ck.call(Meta.tree("cls_lumina").size() == 44, "Lumina tree has 44 nodes")
+	ck.call(Meta.tree("cls_lumina").size() == 52, "Lumina tree has 52 nodes")
 	# 다운 공격: 쓰러진 몬스터는 맞고, 쓰러진 플레이어는 무적
 	var fake_world := Node.new()
 	fake_world.set_script(null)
@@ -156,6 +156,29 @@ static func run() -> int:
 	e.free()
 	src.free()
 	fake_world.free()
+	# 전직: 조건 → 전직 → 무기·필살기·이름 → 다시 1차로
+	GameState.data = GameState.new_save()
+	var jc := "cls_silver"
+	GameState.current_class = jc
+	ck.call(Meta.job(jc) == 1 and not Meta.job_ready(jc, 2), "job: starts as 1st job, 2nd not ready")
+	ck.call(Meta.change_job(jc, 2) != "", "job: cannot change before conditions")
+	GameState.char_data(jc)["lv"] = 10
+	GameState.data["progress"]["cleared"]["dgn_02:normal"] = { "best_rank": "B", "best_time": 100.0 }
+	ck.call(Meta.job_ready(jc, 2), "job: ready at Lv10 + ch2 clear")
+	ck.call(Meta.change_job(jc, 2) == "" and Meta.job(jc) == 2, "job: changed to 2nd")
+	ck.call(Meta.equipped(jc, "weapon").get("item", "") == "eq_gsw_01", "job: got and equipped sword+shield")
+	ck.call(Meta.class_title(jc) == "실버 · 수호자", "job: title uses job name")
+	ck.call((Meta.class_row(jc)["combo"] as Array)[0] == "atk_gd1", "job: combo overridden")
+	GameState.char_data(jc)["skills"]["sk_gd_throw"] = 1
+	ck.call(Meta.equip_skill(jc, "sk_gd_throw") == "" and Meta.loadout(jc)[0] == "sk_gd_throw", "job: job skill equips in job")
+	var wpn1 := Meta.add_item("eq_wpn_02")
+	ck.call(Meta.equip(jc, wpn1) != "", "job: 1st-job sword refused in 2nd job")
+	ck.call(Meta.change_job(jc, 1) == "" and Meta.job(jc) == 1, "job: switch back to 1st")
+	ck.call(Meta.loadout(jc)[0] == "sk_mp1", "job: job skill dropped from loadout in 1st job")
+	ck.call(Meta.equipped(jc, "weapon").get("item", "") == "eq_wpn_01", "job: 1st-job weapon restored")
+	ck.call(Meta.change_job(jc, 2) == "" and Meta.equipped(jc, "weapon").get("item", "") == "eq_gsw_01", "job: 2nd-job weapon restored")
+	ck.call(Meta.change_job(jc, 3) != "", "job: 3rd job not available yet")
+	ck.call(GameState.stats(jc)["def"] > 0, "job: stats ok")
 	for c in checks:
 		print("  %s %s" % ["ok  " if c[0] else "FAIL", c[1]])
 		if not c[0]:

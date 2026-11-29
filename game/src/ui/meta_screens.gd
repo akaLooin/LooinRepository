@@ -93,7 +93,7 @@ static func select(router: Node, args: Dictionary = {}) -> MenuScreen:
 	head.add_child(info)
 	info.add_child(UiKit.label("No.%02d" % int(sel_row["no"]), Tk.LEATHER, 11))
 	if cls2 != "":
-		info.add_child(UiKit.label(String(DataDB.get_row("classes", cls2)["name"]), Tk.INK, 13, false, true))
+		info.add_child(UiKit.label(String(Meta.class_title(cls2)), Tk.INK, 13, false, true))
 		info.add_child(UiKit.label("「%s」 · Lv%d" % [sel_row.get("book", "?"), int(GameState.char_data(cls2)["lv"])], Tk.LEATHER, 11))
 		var rw := HBoxContainer.new()
 		rw.add_child(UiKit.label("난이도 ", Color("5a4a3a"), 11))
@@ -128,6 +128,151 @@ static func select(router: Node, args: Dictionary = {}) -> MenuScreen:
 	return s
 
 
+## 전직 — 1~4차 직업 카드 + 선택한 직업의 설명·조건·전직/교체 버튼
+static func jobs(router: Node, args: Dictionary = {}) -> MenuScreen:
+	var s := MenuScreen.new()
+	s.router = router
+	var cls := GameState.current_class
+	var js: Array = Meta.jobs(cls)
+	var cur := Meta.job(cls)
+	var sel: int = int(args.get("sel", 0))
+	if sel == 0:
+		sel = cur
+		for j in range(2, js.size() + 1):
+			if Meta.job_ready(cls, j):
+				sel = j
+	var sz: Vector2 = router.get_viewport().get_visible_rect().size
+	var bb := UiKit.button("", func(): router.go("town"), false, "back")
+	bb.position = Vector2(8, 6)
+	s.add_child(bb)
+	var t := UiParts.ribbon_title("전직 — %s" % String(DataDB.get_row("classes", cls)["name"]).split(" · ")[0])
+	t.position = Vector2(40, 6)
+	t.size = Vector2(170, 20)
+	s.add_child(t)
+	var msg: String = args.get("msg", "")
+	if msg != "":
+		var ml := UiKit.label(msg, Tk.GOLD, 12, true, true)
+		ml.position = Vector2(220, 8)
+		s.add_child(ml)
+	# 직업 카드 4장
+	var row := HBoxContainer.new()
+	row.position = Vector2(8, 30)
+	row.add_theme_constant_override("separation", 4)
+	s.add_child(row)
+	var cw := (sz.x - 16 - 12) / 4.0
+	var sheet_tex: Texture2D = null
+	var spd: Dictionary = DataDB.tables.get("sprites", {}).get(cls, {})
+	if ResourceLoader.exists(spd.get("sheet", "")):
+		sheet_tex = load(spd["sheet"])
+	for j in range(1, js.size() + 1):
+		var jd: Dictionary = js[j - 1]
+		var soon: bool = jd.get("soon", false)
+		var open := Meta.job_open(cls, j)
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(cw, 128)
+		card.focus_mode = Control.FOCUS_ALL
+		var bgc := "panel_paper" if j == sel else "panel_dark"
+		card.add_theme_stylebox_override("normal", UiKit.tbox(bgc, 6, 4))
+		card.add_theme_stylebox_override("hover", UiKit.tbox(bgc, 6, 4))
+		card.add_theme_stylebox_override("pressed", UiKit.tbox(bgc, 6, 4))
+		card.add_theme_stylebox_override("disabled", UiKit.tbox(bgc, 6, 4))
+		card.add_theme_stylebox_override("focus", UiKit.tbox("btn_focus", 4, 2, Color(0, 0, 0, 0), Tk.GOLD))
+		var jj := j
+		card.pressed.connect(func(): Sfx.play("click", 0.0))
+		card.pressed.connect(func(): router.go("jobs", {"sel": jj}))
+		row.add_child(card)
+		var v := VBoxContainer.new()
+		v.set_anchors_preset(Control.PRESET_FULL_RECT)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_theme_constant_override("separation", 0)
+		card.add_child(v)
+		var ink := Tk.INK if j == sel else Tk.PAPER
+		var tl := UiKit.label("%d차" % j, Tk.LEATHER if j == sel else Tk.GOLD, 11)
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(tl)
+		var doll := CharDoll.new()
+		doll.custom_minimum_size = Vector2(72, 72)
+		doll.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		doll.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		doll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		doll.sheet = sheet_tex
+		if not soon:
+			doll.layers = Look.layers_for(cls, {}, j)
+		if soon or not open:
+			doll.modulate = Color(0.05, 0.04, 0.09, 0.9) if soon else Color(0.55, 0.5, 0.6, 1)
+		v.add_child(doll)
+		var nl := UiKit.label("???" if soon else String(jd["name"]), ink, 13, false, true)
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(nl)
+		var state := "준비 중"
+		var scol := Tk.TEXT_DIM
+		if j == cur:
+			state = "현재 직업"
+			scol = Color("3f6a3a") if j == sel else Tk.EXP
+		elif open:
+			state = "바꿀 수 있음"
+			scol = Tk.MP
+		elif Meta.job_ready(cls, j):
+			state = "전직 가능!"
+			scol = Tk.DANGER
+		elif not soon:
+			state = "조건 미달"
+		var sl := UiKit.label(state, scol, 11)
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(sl)
+		if j == sel:
+			card.grab_focus.call_deferred()
+	# 선택한 직업 설명
+	var jd2: Dictionary = js[sel - 1]
+	var panel := UiKit.paper_panel()
+	panel.position = Vector2(8, 162)
+	panel.custom_minimum_size = Vector2(sz.x - 16, sz.y - 168)
+	s.add_child(panel)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	panel.add_child(h)
+	var lv := VBoxContainer.new()
+	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_theme_constant_override("separation", 1)
+	h.add_child(lv)
+	if jd2.get("soon", false):
+		lv.add_child(UiKit.label("%d차 「%s」" % [sel, jd2["name"]], Tk.INK, 13, false, true))
+		lv.add_child(UiKit.label("다음 전직은 준비 중이에요. 이야기와 함께 열릴 예정입니다.", Color("5a4a3a"), 11))
+		return s
+	lv.add_child(UiKit.label("%d차 「%s」 · 무기: %s" % [sel, jd2["name"], jd2.get("weapon", "")], Tk.INK, 13, false, true))
+	var dl := UiKit.label(String(jd2.get("desc", "")), Color("4a3a2a"), 11)
+	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dl.custom_minimum_size = Vector2(sz.x - 180, 0)
+	lv.add_child(dl)
+	var rv := VBoxContainer.new()
+	rv.custom_minimum_size = Vector2(130, 0)
+	rv.add_theme_constant_override("separation", 2)
+	h.add_child(rv)
+	if sel > 1 and not Meta.job_open(cls, sel):
+		rv.add_child(UiKit.label("전직 조건", Tk.LEATHER, 11))
+		for c in Meta.job_conditions(cls, sel):
+			rv.add_child(UiKit.label(("✓ " if c[1] else "· ") + String(c[0]), Color("3f6a3a") if c[1] else Tk.DANGER.darkened(0.2), 11))
+	var btn_text := "현재 직업"
+	if sel != cur:
+		btn_text = "이 직업으로 바꾸기" if Meta.job_open(cls, sel) else "전직하기"
+	var go := UiKit.button(btn_text, func():
+		var err := Meta.change_job(cls, sel)
+		if err == "":
+			Sfx.play("fanfare", 0.0)
+			GameState.save_game()
+			router.go("jobs", {"sel": sel, "msg": "「%s」(으)로 전직했어요!" % jd2["name"] if btn_text == "전직하기" else "「%s」(으)로 바꿨어요" % jd2["name"]})
+		else:
+			router.go("jobs", {"sel": sel, "msg": err}), true, "star")
+	go.disabled = sel == cur or not (Meta.job_open(cls, sel) or Meta.job_ready(cls, sel))
+	go.custom_minimum_size = Vector2(0, 22)
+	rv.add_child(go)
+	return s
+
+
 static func _portrait_tex(cls: String) -> Texture2D:
 	var spd: Dictionary = DataDB.tables.get("sprites", {}).get(cls, {})
 	if not spd.has("portrait") or not ResourceLoader.exists(spd["portrait"]):
@@ -154,7 +299,7 @@ static func equip(router: Node, args: Dictionary) -> MenuScreen:
 	var st := GameState.stats()
 
 	# 왼쪽: 장비 인형 (가운데 캐릭터, 양옆에 부위 칸)
-	var name_l := UiKit.label("%s  Lv%d" % [DataDB.get_row("classes", cls)["name"], cd["lv"]], Tk.GOLD, 13, true, true)
+	var name_l := UiKit.label("%s  Lv%d" % [Meta.class_title(cls), cd["lv"]], Tk.GOLD, 13, true, true)
 	left.add_child(name_l)
 	var doll := HBoxContainer.new()
 	doll.add_theme_constant_override("separation", 4)

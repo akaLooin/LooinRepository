@@ -20,6 +20,10 @@
       [
         "special",
         "특수"
+      ],
+      [
+        "job2",
+        "수호자"
       ]
     ],
     "tab_cols": {
@@ -47,6 +51,11 @@
         "위력",
         "범위",
         "보조"
+      ],
+      "job2": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
       ]
     },
     "nodes": {
@@ -840,6 +849,155 @@
           "special_pct": 0.2,
           "special_invuln": 10
         }
+      },
+      "sk_gd_throw": {
+        "name": "방패 던지기",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 2,
+        "desc": "방패를 던져 앞의 적을 꿰뚫고 띄운다.",
+        "job": 2
+      },
+      "sk_gd_wall": {
+        "name": "수호의 성벽",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_gd_throw"
+        ],
+        "cost": 2,
+        "desc": "충격파로 주위를 밀어내고 10초간 받는 피해 -40%, 경직 없음.",
+        "job": 2
+      },
+      "sk_gd_judge": {
+        "name": "심판의 방패",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "sk_gd_wall"
+        ],
+        "cost": 3,
+        "desc": "높이 뛰어 방패로 내리찍고 양옆으로 큰 충격파.",
+        "job": 2
+      },
+      "ps_gd_block": {
+        "name": "단단한 방패",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [
+          "sk_gd_throw"
+        ],
+        "cost": 1,
+        "desc": "방패 막기 피해 감소 +8%/레벨",
+        "effect": {
+          "block_add": 0.08
+        },
+        "job": 2
+      },
+      "ps_gd_bash": {
+        "name": "방패 강타",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_gd_wall"
+        ],
+        "cost": 1,
+        "desc": "공격력 +3%/레벨",
+        "effect": {
+          "atk_pct": 0.03
+        },
+        "job": 2
+      },
+      "ps_gd_hp": {
+        "name": "수호자의 체력",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_gd_judge"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +5%/레벨",
+        "effect": {
+          "hp_pct": 0.05
+        },
+        "job": 2
+      },
+      "ps_gd_rush": {
+        "name": "방패 돌진 강화",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps_gd_block"
+        ],
+        "cost": 1,
+        "desc": "특수 공격(방패 돌진) 피해 +12%/레벨",
+        "effect": {
+          "special_pct": 0.12
+        },
+        "job": 2
+      },
+      "ps_gd_vow": {
+        "name": "수호의 맹세",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "ps_gd_bash"
+        ],
+        "cost": 1,
+        "desc": "방어력 +6%/레벨",
+        "effect": {
+          "def_pct": 0.06
+        },
+        "job": 2
       }
     }
   },
@@ -864,6 +1022,10 @@
       [
         "special",
         "특수"
+      ],
+      [
+        "job2",
+        "대궁수"
       ]
     ],
     "tab_cols": {
@@ -891,6 +1053,11 @@
         "위력",
         "범위",
         "보조"
+      ],
+      "job2": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
       ]
     },
     "nodes": {
@@ -1684,6 +1851,155 @@
           "special_pct": 0.2,
           "special_invuln": 10
         }
+      },
+      "sk_lb_pierce": {
+        "name": "꿰뚫는 화살",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 2,
+        "desc": "빠르게 당겨 일직선을 꿰뚫는 큰 화살.",
+        "job": 2
+      },
+      "sk_lb_triple": {
+        "name": "장궁 삼연사",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_lb_pierce"
+        ],
+        "cost": 2,
+        "desc": "장궁으로 무거운 화살 3발을 부채꼴로.",
+        "job": 2
+      },
+      "sk_lb_sky": {
+        "name": "천공의 화살",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "sk_lb_triple"
+        ],
+        "cost": 3,
+        "desc": "하늘 높이 쏘아 올린 화살이 비처럼 쏟아진다.",
+        "job": 2
+      },
+      "ps_lb_draw": {
+        "name": "깊은 당김",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [
+          "sk_lb_pierce"
+        ],
+        "cost": 1,
+        "desc": "차지 샷 피해 +20%/레벨",
+        "effect": {
+          "charge_pct": 0.2
+        },
+        "job": 2
+      },
+      "ps_lb_atk": {
+        "name": "장궁 숙련",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_lb_triple"
+        ],
+        "cost": 1,
+        "desc": "공격력 +3%/레벨",
+        "effect": {
+          "atk_pct": 0.03
+        },
+        "job": 2
+      },
+      "ps_lb_crit": {
+        "name": "바람 읽기",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_lb_sky"
+        ],
+        "cost": 1,
+        "desc": "치명타 확률 +2%/레벨",
+        "effect": {
+          "crit_add": 0.02
+        },
+        "job": 2
+      },
+      "ps_lb_sp": {
+        "name": "관통 일섬 강화",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps_lb_draw"
+        ],
+        "cost": 1,
+        "desc": "특수 공격(관통 일섬) 피해 +12%/레벨",
+        "effect": {
+          "special_pct": 0.12
+        },
+        "job": 2
+      },
+      "ps_lb_far": {
+        "name": "먼 과녁",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "ps_lb_atk"
+        ],
+        "cost": 1,
+        "desc": "멀리 있는 적에게 피해 +10%/레벨",
+        "effect": {
+          "far": 0.1
+        },
+        "job": 2
       }
     }
   },
@@ -1708,6 +2024,10 @@
       [
         "special",
         "특수"
+      ],
+      [
+        "job2",
+        "마도사"
       ]
     ],
     "tab_cols": {
@@ -1735,6 +2055,11 @@
         "위력",
         "범위",
         "보조"
+      ],
+      "job2": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
       ]
     },
     "nodes": {
@@ -2509,6 +2834,155 @@
           "special_pct": 0.2,
           "special_invuln": 10
         }
+      },
+      "sk_m_ray": {
+        "name": "빛의 창",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 2,
+        "desc": "빛의 창 4개를 연달아 쏜다. (빛: 피해 증가)",
+        "job": 2
+      },
+      "sk_m_vine": {
+        "name": "덩굴 감옥",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_m_ray"
+        ],
+        "cost": 2,
+        "desc": "주위에 덩굴을 터뜨려 적을 묶는다. (자연: 속박)",
+        "job": 2
+      },
+      "sk_m_abyss": {
+        "name": "심연의 문",
+        "kind": "active",
+        "tab": "job2",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "sk_m_vine"
+        ],
+        "cost": 3,
+        "desc": "하늘에 심연의 문을 열어 어둠 덩어리를 떨어뜨린다. (어둠: 방어 약화)",
+        "job": 2
+      },
+      "ps_m_light": {
+        "name": "빛의 축복",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [
+          "sk_m_ray"
+        ],
+        "cost": 1,
+        "desc": "공격력 +3%/레벨",
+        "effect": {
+          "atk_pct": 0.03
+        },
+        "job": 2
+      },
+      "ps_m_nature": {
+        "name": "자연의 숨결",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_m_vine"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +5%/레벨",
+        "effect": {
+          "hp_pct": 0.05
+        },
+        "job": 2
+      },
+      "ps_m_dark": {
+        "name": "어둠의 지식",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_m_abyss"
+        ],
+        "cost": 1,
+        "desc": "치명타 확률 +2%/레벨",
+        "effect": {
+          "crit_add": 0.02
+        },
+        "job": 2
+      },
+      "ps_m_sp": {
+        "name": "원소 대폭발 강화",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps_m_light"
+        ],
+        "cost": 1,
+        "desc": "특수 공격(원소 대폭발) 피해 +12%/레벨",
+        "effect": {
+          "special_pct": 0.12
+        },
+        "job": 2
+      },
+      "ps_m_flow": {
+        "name": "마도서의 흐름",
+        "kind": "passive",
+        "tab": "job2",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "ps_m_nature"
+        ],
+        "cost": 1,
+        "desc": "MP 획득량 +6%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.06
+        },
+        "job": 2
       }
     }
   }

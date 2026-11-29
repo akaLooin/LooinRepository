@@ -170,9 +170,17 @@ func stats(cls: String = "") -> Dictionary:
 	var pct := { "atk_pct": 0.0, "hp_pct": 0.0, "def_pct": 0.0, "crit_add": 0.0, "mp_gain_pct": 0.0, "back_pct": 0.0 }
 	var nodes := Meta.tree(cls)
 	for sid in cd["skills"]:
+		if not Meta.skill_usable(cls, sid):
+			continue
 		var eff: Dictionary = nodes.get(sid, {}).get("effect", {})
 		for k in eff:
 			pct[k] = float(pct.get(k, 0.0)) + float(eff[k]) * int(cd["skills"][sid])
+	var jn := Meta.job(cls)
+	var jl: Array = c.get("jobs", [])
+	if jn > 1 and jn <= jl.size():
+		var jb: Dictionary = jl[jn - 1].get("bonus", {})
+		for k in jb:
+			pct[k] = float(pct.get(k, 0.0)) + float(jb[k])
 	var pet_id: String = cd.get("pet", "")
 	if pet_id != "":
 		var bonus: Dictionary = DataDB.get_row("pets", pet_id).get("bonus", {})

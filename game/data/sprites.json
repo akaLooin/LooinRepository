@@ -168,6 +168,46 @@
         "row": 15,
         "frames": 3,
         "phased": true
+      },
+      "atk_gd1": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd2": {
+        "row": 5,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd3": {
+        "row": 6,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd4": {
+        "row": 12,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_sp_guard": {
+        "row": 12,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_throw": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_wall": {
+        "row": 15,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_judge": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
       }
     },
     "portrait": "res://assets/sprites/portrait_silver.png",
@@ -175,6 +215,9 @@
       "eq_wpn_01": "res://assets/sprites/gear/silver_eq_wpn_01.png",
       "eq_wpn_02": "res://assets/sprites/gear/silver_eq_wpn_02.png",
       "eq_wpn_03": "res://assets/sprites/gear/silver_eq_wpn_03.png",
+      "eq_gsw_01": "res://assets/sprites/gear/silver_eq_gsw_01.png",
+      "eq_gsw_02": "res://assets/sprites/gear/silver_eq_gsw_02.png",
+      "eq_gsw_03": "res://assets/sprites/gear/silver_eq_gsw_03.png",
       "eq_hel_01": "res://assets/sprites/gear/silver_eq_hel_01.png",
       "eq_hel_02": "res://assets/sprites/gear/silver_eq_hel_02.png",
       "eq_hel_03": "res://assets/sprites/gear/silver_eq_hel_03.png",
@@ -191,7 +234,11 @@
       "eq_glv_02": "res://assets/sprites/gear/silver_eq_glv_02.png",
       "eq_glv_03": "res://assets/sprites/gear/silver_eq_glv_03.png"
     },
-    "default_weapon": "eq_wpn_01"
+    "default_weapon": "eq_wpn_01",
+    "default_weapons": {
+      "1": "eq_wpn_01",
+      "2": "eq_gsw_01"
+    }
   },
   "mon_inkblob": {
     "sheet": "res://assets/sprites/mon_inkblob.png",
@@ -381,12 +428,55 @@
         "row": 13,
         "frames": 3,
         "phased": true
+      },
+      "atk_lb1": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb2": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb3": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_charge": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_sp_lb": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_pierce": {
+        "row": 12,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_triple": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_sky": {
+        "row": 13,
+        "frames": 3,
+        "phased": true
       }
     },
     "gear": {
       "eq_bow_01": "res://assets/sprites/gear/glenn_eq_bow_01.png",
       "eq_bow_02": "res://assets/sprites/gear/glenn_eq_bow_02.png",
       "eq_bow_03": "res://assets/sprites/gear/glenn_eq_bow_03.png",
+      "eq_lbow_01": "res://assets/sprites/gear/glenn_eq_lbow_01.png",
+      "eq_lbow_02": "res://assets/sprites/gear/glenn_eq_lbow_02.png",
+      "eq_lbow_03": "res://assets/sprites/gear/glenn_eq_lbow_03.png",
       "eq_hel_01": "res://assets/sprites/gear/glenn_eq_hel_01.png",
       "eq_hel_02": "res://assets/sprites/gear/glenn_eq_hel_02.png",
       "eq_hel_03": "res://assets/sprites/gear/glenn_eq_hel_03.png",
@@ -403,7 +493,11 @@
       "eq_glv_02": "res://assets/sprites/gear/glenn_eq_glv_02.png",
       "eq_glv_03": "res://assets/sprites/gear/glenn_eq_glv_03.png"
     },
-    "default_weapon": "eq_bow_01"
+    "default_weapon": "eq_bow_01",
+    "default_weapons": {
+      "1": "eq_bow_01",
+      "2": "eq_lbow_01"
+    }
   },
   "cls_lumina": {
     "sheet": "res://assets/sprites/hero_lumina.png",
@@ -565,12 +659,35 @@
         "row": 9,
         "frames": 3,
         "phased": true
+      },
+      "atk_sp_mage": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_ray": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_vine": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_abyss": {
+        "row": 9,
+        "frames": 3,
+        "phased": true
       }
     },
     "gear": {
       "eq_staff_01": "res://assets/sprites/gear/lumina_eq_staff_01.png",
       "eq_staff_02": "res://assets/sprites/gear/lumina_eq_staff_02.png",
       "eq_staff_03": "res://assets/sprites/gear/lumina_eq_staff_03.png",
+      "eq_book_01": "res://assets/sprites/gear/lumina_eq_book_01.png",
+      "eq_book_02": "res://assets/sprites/gear/lumina_eq_book_02.png",
+      "eq_book_03": "res://assets/sprites/gear/lumina_eq_book_03.png",
       "eq_hel_01": "res://assets/sprites/gear/lumina_eq_hel_01.png",
       "eq_hel_02": "res://assets/sprites/gear/lumina_eq_hel_02.png",
       "eq_hel_03": "res://assets/sprites/gear/lumina_eq_hel_03.png",
@@ -587,6 +704,10 @@
       "eq_glv_02": "res://assets/sprites/gear/lumina_eq_glv_02.png",
       "eq_glv_03": "res://assets/sprites/gear/lumina_eq_glv_03.png"
     },
-    "default_weapon": "eq_staff_01"
+    "default_weapon": "eq_staff_01",
+    "default_weapons": {
+      "1": "eq_staff_01",
+      "2": "eq_book_01"
+    }
   }
 }

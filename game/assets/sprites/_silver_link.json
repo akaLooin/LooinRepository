@@ -153,6 +153,9 @@
   "eq_wpn_01": "res://assets/sprites/gear/silver_eq_wpn_01.png",
   "eq_wpn_02": "res://assets/sprites/gear/silver_eq_wpn_02.png",
   "eq_wpn_03": "res://assets/sprites/gear/silver_eq_wpn_03.png",
+  "eq_gsw_01": "res://assets/sprites/gear/silver_eq_gsw_01.png",
+  "eq_gsw_02": "res://assets/sprites/gear/silver_eq_gsw_02.png",
+  "eq_gsw_03": "res://assets/sprites/gear/silver_eq_gsw_03.png",
   "eq_hel_01": "res://assets/sprites/gear/silver_eq_hel_01.png",
   "eq_hel_02": "res://assets/sprites/gear/silver_eq_hel_02.png",
   "eq_hel_03": "res://assets/sprites/gear/silver_eq_hel_03.png",
@@ -169,5 +172,9 @@
   "eq_glv_02": "res://assets/sprites/gear/silver_eq_glv_02.png",
   "eq_glv_03": "res://assets/sprites/gear/silver_eq_glv_03.png"
  },
- "default_weapon": "eq_wpn_01"
+ "default_weapon": "eq_wpn_01",
+ "default_weapons": {
+  "1": "eq_wpn_01",
+  "2": "eq_gsw_01"
+ }
 }

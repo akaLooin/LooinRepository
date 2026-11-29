@@ -15,7 +15,7 @@ import gear  # noqa: E402
 
 LAYER = "body"
 GEAR = {}
-WEAPONS = ["eq_bow_01", "eq_bow_02", "eq_bow_03"]
+WEAPONS = ["eq_bow_01", "eq_bow_02", "eq_bow_03", "eq_lbow_01", "eq_lbow_02", "eq_lbow_03"]
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
@@ -82,8 +82,10 @@ def bow(cells, cx, cy, aim_deg, pull=0.0, arrow=True):
     a = math.radians(aim_deg)
     fx, fy = math.cos(a), math.sin(a)          # 앞
     nx, ny = -fy, fx                           # 활 길이 방향
-    L = {"eq_bow_02": 11, "eq_bow_03": 10}.get(style, 9)
-    wood, tipc = {"eq_bow_02": (C("6b7a3a"), C("3a5a2a")), "eq_bow_03": (C("e8b64c"), C("b4842f"))}.get(style, (P["b"], P["B"]))
+    L = {"eq_bow_02": 11, "eq_bow_03": 10}.get(style, 13 if style.startswith("eq_lbow") else 9)
+    wood, tipc = {"eq_bow_02": (C("6b7a3a"), C("3a5a2a")), "eq_bow_03": (C("e8b64c"), C("b4842f")),
+                  "eq_lbow_01": (C("6b4a2e"), C("e8b64c")), "eq_lbow_02": (C("e6ecf2"), C("5b9a5a")),
+                  "eq_lbow_03": (C("33406e"), C("ffd23f"))}.get(style, (P["b"], P["B"]))
     tips = []
     for k in range(-L, L + 1):
         t = k / L
@@ -99,6 +101,12 @@ def bow(cells, cx, cy, aim_deg, pull=0.0, arrow=True):
         for tx, ty in tips:
             cells.setdefault((round(tx + fx), round(ty + fy)), C("9bd36b"))
             cells.setdefault((round(tx - fx), round(ty - fy)), C("5b9a5a"))
+    if style.startswith("eq_lbow"):             # 장궁: 손잡이 가죽 감기 + 가운데 장식
+        for k in (-1, 0, 1):
+            cells[(round(cx + nx * k + fx * 2.5), round(cy + ny * k + fy * 2.5))] = C("4a3220") if style != "eq_lbow_03" else C("e8b64c")
+        if style == "eq_lbow_03":
+            for tx, ty in tips:
+                cells.setdefault((round(tx + fx), round(ty + fy)), C("fff1b8"))
     if style == "eq_bow_03":                    # 손잡이 붉은 깃 + 금빛 장식
         cells[(round(cx + fx * 2.5), round(cy + fy * 2.5))] = C("fff1b8")
         cells.setdefault((round(cx - nx * 2 - fx), round(cy - ny * 2 - fy)), C("e2574c"))
@@ -242,7 +250,7 @@ def ph(key):
 link = {
     "sheet": "res://assets/sprites/hero_glenn.png", "frame": [48, 48], "origin": [24, 44],
     "portrait": "res://assets/sprites/portrait_glenn.png",
-    "gear": GEAR_PATHS, "default_weapon": "eq_bow_01",
+    "gear": GEAR_PATHS, "default_weapon": "eq_bow_01", "default_weapons": {"1": "eq_bow_01", "2": "eq_lbow_01"},
     "anims": {
         "idle": {"row": rows["idle"], "frames": 4, "fps": 4},
         "run": {"row": rows["run"], "frames": 6, "fps": 12},

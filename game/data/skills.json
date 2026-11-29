@@ -540,5 +540,153 @@
       "mul": 1.15,
       "elem": "bolt"
     }
+  },
+  "sk_gd_throw": {
+    "name": "방패 던지기",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_gd_throw",
+    "invuln": 30,
+    "cutin": false,
+    "projectile": {
+      "kind": "slash",
+      "speed": 6.0,
+      "mul": 2.6,
+      "hitstop": 7,
+      "hitstun": 34,
+      "kb": [
+        2.6,
+        0.0
+      ],
+      "launch": 2.6
+    }
+  },
+  "sk_gd_wall": {
+    "name": "수호의 성벽",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_gd_wall",
+    "invuln": 30,
+    "cutin": false,
+    "buff": {
+      "frames": 600,
+      "armor": true,
+      "dmg_cut": 0.4
+    },
+    "waves": {
+      "mul": 1.0,
+      "speed": 3.5,
+      "hitstop": 6,
+      "hitstun": 30,
+      "kb": [
+        2.4,
+        0.0
+      ],
+      "launch": 2.0
+    }
+  },
+  "sk_gd_judge": {
+    "name": "심판의 방패",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_gd_judge",
+    "invuln": 30,
+    "cutin": true,
+    "leap": 5.0,
+    "waves": {
+      "mul": 2.2,
+      "speed": 4.5,
+      "hitstop": 8,
+      "hitstun": 36,
+      "kb": [
+        3.0,
+        0.0
+      ],
+      "launch": 4.2
+    }
+  },
+  "sk_lb_pierce": {
+    "name": "꿰뚫는 화살",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_lb_pierce",
+    "invuln": 30,
+    "cutin": false,
+    "snipe": {
+      "mul": 4.2,
+      "speed": 13.0
+    }
+  },
+  "sk_lb_triple": {
+    "name": "장궁 삼연사",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_lb_triple",
+    "invuln": 30,
+    "cutin": false,
+    "fan": {
+      "count": 3,
+      "spread": 10,
+      "mul": 2.1,
+      "speed": 10.0
+    }
+  },
+  "sk_lb_sky": {
+    "name": "천공의 화살",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_lb_sky",
+    "invuln": 30,
+    "cutin": true,
+    "arrowrain": {
+      "count": 32,
+      "width": 210,
+      "offset": 70,
+      "mul": 1.45
+    }
+  },
+  "sk_m_ray": {
+    "name": "빛의 창",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_m_ray",
+    "invuln": 30,
+    "cutin": false,
+    "split": {
+      "count": 4,
+      "gap": 5,
+      "mul": 1.3,
+      "speed": 7.0,
+      "elem": "light"
+    }
+  },
+  "sk_m_vine": {
+    "name": "덩굴 감옥",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_m_vine",
+    "invuln": 30,
+    "cutin": false,
+    "ring": {
+      "radius": 80,
+      "mul": 2.6,
+      "freeze": 0,
+      "elem": "nature"
+    }
+  },
+  "sk_m_abyss": {
+    "name": "심연의 문",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_m_abyss",
+    "invuln": 30,
+    "cutin": true,
+    "meteor": {
+      "offset": 100,
+      "radius": 100,
+      "mul": 8.0,
+      "elem": "dark",
+      "launch": 5.0
+    }
   }
 }

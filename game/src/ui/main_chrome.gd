@@ -3,7 +3,7 @@ extends RefCounted
 ## 메인 화면 공통 틀: 위쪽 인물 정보·재화, 아래쪽 메뉴 바. 메인(책 지도)과 열람실이 함께 쓴다.
 
 const MENU := [
-	["char", "캐릭터", "equip"], ["skill", "스킬", "skills"], ["enhance", "강화", "enhance"], ["shop", "상점", "shop"],
+	["char", "캐릭터", "equip"], ["skill", "스킬", "skills"], ["job", "전직", "jobs"], ["enhance", "강화", "enhance"], ["shop", "상점", "shop"],
 	["pet", "펫", "pets"], ["mission", "미션", "missions"], ["star", "인물", "select"], ["page", "열람실", "lounge"], ["options", "옵션", "options"],
 ]
 
@@ -39,12 +39,11 @@ static func topbar(host: Control, router: Node) -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		host.add_child(tr)
 	var cd := GameState.char_data()
-	var cls: Dictionary = DataDB.get_row("classes", GameState.current_class)
 	var col := VBoxContainer.new()
 	col.position = Vector2(34, 1)
 	col.add_theme_constant_override("separation", -2)
 	host.add_child(col)
-	col.add_child(UiKit.label("%s  Lv%d" % [cls["name"], cd["lv"]], Tk.PAPER, 12, true, true))
+	col.add_child(UiKit.label("%s  Lv%d" % [Meta.class_title(GameState.current_class), cd["lv"]], Tk.PAPER, 12, true, true))
 	var exp_row := HBoxContainer.new()
 	exp_row.add_theme_constant_override("separation", 4)
 	col.add_child(exp_row)
@@ -84,6 +83,8 @@ static func bottombar(host: Control, router: Node, here: String, action: Button 
 		if target == here:
 			continue
 		var badge := mcount if target == "missions" else (Meta.sp_left(GameState.current_class) if target == "skills" else 0)
+		if target == "jobs" and Meta.any_job_ready(GameState.current_class):
+			badge = 1
 		bar.add_child(UiKit.icon_button(e[0], e[1], func(): router.go(target), badge))
 	if action:
 		action.custom_minimum_size = Vector2(84, 28)

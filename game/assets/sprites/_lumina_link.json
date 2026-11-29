@@ -13,6 +13,9 @@
   "eq_staff_01": "res://assets/sprites/gear/lumina_eq_staff_01.png",
   "eq_staff_02": "res://assets/sprites/gear/lumina_eq_staff_02.png",
   "eq_staff_03": "res://assets/sprites/gear/lumina_eq_staff_03.png",
+  "eq_book_01": "res://assets/sprites/gear/lumina_eq_book_01.png",
+  "eq_book_02": "res://assets/sprites/gear/lumina_eq_book_02.png",
+  "eq_book_03": "res://assets/sprites/gear/lumina_eq_book_03.png",
   "eq_hel_01": "res://assets/sprites/gear/lumina_eq_hel_01.png",
   "eq_hel_02": "res://assets/sprites/gear/lumina_eq_hel_02.png",
   "eq_hel_03": "res://assets/sprites/gear/lumina_eq_hel_03.png",
@@ -30,6 +33,10 @@
   "eq_glv_03": "res://assets/sprites/gear/lumina_eq_glv_03.png"
  },
  "default_weapon": "eq_staff_01",
+ "default_weapons": {
+  "1": "eq_staff_01",
+  "2": "eq_book_01"
+ },
  "anims": {
   "idle": {
    "row": 0,

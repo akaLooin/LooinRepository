@@ -736,10 +736,11 @@ func explode(owner_f: Fighter, at: Vector2, data: Dictionary) -> void:
 
 # ───────── 원소 마법 (루미나) ─────────
 
-const ELEM_FX := { "fire": Color("ff7a3c"), "ice": Color("9fd8ff"), "bolt": Color("ffe76a") }
+const ELEM_FX := { "fire": Color("ff7a3c"), "ice": Color("9fd8ff"), "bolt": Color("ffe76a"), "light": Color("fff6c8"), "dark": Color("a070e0"), "nature": Color("7ad36b") }
 
 
-## 원소 효과: 불 = 화상, 얼음 = 둔화(+확률 빙결), 번개 = 옆 적에게 연쇄
+## 원소 효과: 불 = 화상, 얼음 = 둔화(+확률 빙결), 번개 = 옆 적에게 연쇄,
+## 빛 = 피해 +15%(시전 쪽), 어둠 = 방어 -25%, 자연 = 속박(보스는 둔화)
 func apply_element(o: Fighter, e: String, dmg: int, a: Dictionary) -> void:
 	var dur := 1.0 + player._fx("elem_dur")
 	var staff := 1.0 + (player._fx("staff_elem") if a.get("element", false) else 0.0)
@@ -761,6 +762,16 @@ func apply_element(o: Fighter, e: String, dmg: int, a: Dictionary) -> void:
 				d["chained"] = true
 				d["mul"] = float(a.get("mul", 1.0)) * 0.5 * staff
 				chain_bolt(player, o.position + Vector2(0, -o.h / 2.0), 90.0, 1 + int(player._fx("chain_add")), d, o)
+		"light":
+			spawn_spark(o.position + Vector2(0, -o.h / 2.0), ELEM_FX["light"], 2.0)
+		"dark":
+			o.def_down = maxf(o.def_down, 0.25)
+			o.def_down_t = maxi(o.def_down_t, int(240 * dur))
+		"nature":
+			if o is Boss:
+				o.slow_t = int(120 * dur)
+			else:
+				o.root_t = maxi(o.root_t, int(50 * dur * staff))
 
 
 ## 화상 같은 지속 피해

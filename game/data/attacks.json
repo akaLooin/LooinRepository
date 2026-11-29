@@ -1655,5 +1655,535 @@
     "launch": 0.0,
     "lunge": 0.0,
     "mp": 0.0
+  },
+  "atk_gd1": {
+    "startup": 5,
+    "active": 3,
+    "recovery": 12,
+    "cancel": 9,
+    "hitbox": [
+      2,
+      -22,
+      30,
+      16
+    ],
+    "mul": 0.95,
+    "hitstop": 3,
+    "hitstun": 26,
+    "kb": [
+      1.8,
+      0.0
+    ],
+    "launch": 0.0,
+    "lunge": 1.4,
+    "mp": 0.05
+  },
+  "atk_gd2": {
+    "startup": 5,
+    "active": 3,
+    "recovery": 12,
+    "cancel": 9,
+    "hitbox": [
+      2,
+      -22,
+      32,
+      16
+    ],
+    "mul": 0.85,
+    "hitstop": 3,
+    "hitstun": 20,
+    "kb": [
+      1.2,
+      0.0
+    ],
+    "launch": 0.0,
+    "lunge": 1.0,
+    "mp": 0.05
+  },
+  "atk_gd3": {
+    "startup": 6,
+    "active": 4,
+    "recovery": 14,
+    "cancel": 11,
+    "hitbox": [
+      0,
+      -26,
+      34,
+      22
+    ],
+    "mul": 0.95,
+    "hitstop": 5,
+    "hitstun": 22,
+    "kb": [
+      1.0,
+      0.0
+    ],
+    "launch": 0.0,
+    "lunge": 1.4,
+    "mp": 0.05
+  },
+  "atk_gd4": {
+    "startup": 9,
+    "active": 4,
+    "recovery": 22,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      -32,
+      44,
+      32
+    ],
+    "mul": 1.6,
+    "hitstop": 9,
+    "hitstun": 30,
+    "kb": [
+      2.6,
+      0.0
+    ],
+    "launch": 4.0,
+    "lunge": 3.0,
+    "mp": 0.07
+  },
+  "atk_sp_guard": {
+    "startup": 4,
+    "active": 12,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      -4,
+      -28,
+      36,
+      28
+    ],
+    "mul": 1.9,
+    "hits": 1,
+    "hitstop": 6,
+    "hitstun": 36,
+    "kb": [
+      2.6,
+      0.0
+    ],
+    "launch": 3.4,
+    "lunge": 0.0,
+    "mp": 0.08,
+    "dashlunge": 4.2,
+    "special": true
+  },
+  "atk_gd_throw": {
+    "startup": 10,
+    "active": 2,
+    "recovery": 20,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_gd_wall": {
+    "startup": 30,
+    "active": 1,
+    "recovery": 12,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_gd_judge": {
+    "startup": 28,
+    "active": 8,
+    "recovery": 20,
+    "cancel": 99,
+    "hitbox": [
+      -52,
+      -34,
+      104,
+      36
+    ],
+    "mul": 3.0,
+    "hitstop": 9,
+    "hitstun": 34,
+    "kb": [
+      2.6,
+      0.0
+    ],
+    "launch": 4.8,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_lb1": {
+    "startup": 8,
+    "active": 1,
+    "recovery": 12,
+    "cancel": 12,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0,
+    "arrow": {
+      "angle": 0,
+      "speed": 9.0,
+      "mul": 1.9,
+      "hitstop": 4,
+      "hitstun": 24,
+      "kb": [
+        2.0,
+        0.0
+      ],
+      "launch": 0.0,
+      "mp": 0.07,
+      "pierce": true
+    }
+  },
+  "atk_lb2": {
+    "startup": 8,
+    "active": 1,
+    "recovery": 12,
+    "cancel": 12,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0,
+    "arrow": {
+      "angle": 0,
+      "speed": 9.0,
+      "mul": 2.0,
+      "hitstop": 4,
+      "hitstun": 24,
+      "kb": [
+        2.0,
+        0.0
+      ],
+      "launch": 0.0,
+      "mp": 0.07,
+      "pierce": true
+    }
+  },
+  "atk_lb3": {
+    "startup": 10,
+    "active": 1,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0,
+    "arrow": {
+      "angle": 0,
+      "speed": 9.0,
+      "mul": 2.8,
+      "hitstop": 4,
+      "hitstun": 30,
+      "kb": [
+        2.6,
+        0.0
+      ],
+      "launch": 2.4,
+      "mp": 0.07,
+      "pierce": true
+    }
+  },
+  "atk_lb_charge": {
+    "startup": 4,
+    "active": 1,
+    "recovery": 18,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0,
+    "arrow": {
+      "angle": 0,
+      "speed": 11.0,
+      "mul": 3.4,
+      "hitstop": 7,
+      "hitstun": 30,
+      "kb": [
+        3.0,
+        0.0
+      ],
+      "launch": 2.6,
+      "mp": 0.08,
+      "pierce": true
+    }
+  },
+  "atk_sp_lb": {
+    "startup": 8,
+    "active": 1,
+    "recovery": 14,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": -1.5,
+    "mp": 0.0,
+    "special": true,
+    "arrow": {
+      "angle": 0,
+      "speed": 12.0,
+      "mul": 3.0,
+      "hitstop": 8,
+      "hitstun": 34,
+      "kb": [
+        3.2,
+        0.0
+      ],
+      "launch": 3.0,
+      "mp": 0.08,
+      "pierce": true
+    },
+    "arrows": [
+      0
+    ]
+  },
+  "atk_lb_pierce": {
+    "startup": 14,
+    "active": 1,
+    "recovery": 24,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_lb_triple": {
+    "startup": 8,
+    "active": 1,
+    "recovery": 18,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_lb_sky": {
+    "startup": 12,
+    "active": 40,
+    "recovery": 14,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_sp_mage": {
+    "startup": 6,
+    "active": 1,
+    "recovery": 18,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0,
+    "special": true,
+    "burst": {
+      "radius": 56,
+      "mul": 2.0,
+      "hitstop": 6,
+      "hitstun": 28,
+      "kb": [
+        3.0,
+        0.0
+      ],
+      "launch": 2.4,
+      "mp": 0.07
+    }
+  },
+  "atk_m_ray": {
+    "startup": 10,
+    "active": 30,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_m_vine": {
+    "startup": 10,
+    "active": 1,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_m_abyss": {
+    "startup": 40,
+    "active": 1,
+    "recovery": 16,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
   }
 }

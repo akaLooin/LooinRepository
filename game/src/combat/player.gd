@@ -51,8 +51,8 @@ var stack_pct := 0.0
 var base_crit := 0.0
 var shot_hold := 0
 ## 원소 마법사
-const ELEM_COL := { "fire": Color("ff7a3c"), "ice": Color("9fd8ff"), "bolt": Color("ffe76a") }
-const ELEM_NAME := { "fire": "불", "ice": "얼음", "bolt": "번개" }
+const ELEM_COL := { "fire": Color("ff7a3c"), "ice": Color("9fd8ff"), "bolt": Color("ffe76a"), "light": Color("fff6c8"), "dark": Color("a070e0"), "nature": Color("7ad36b") }
+const ELEM_NAME := { "fire": "불", "ice": "얼음", "bolt": "번개", "light": "빛", "dark": "어둠", "nature": "자연" }
 var elements: Array = []
 var elem_i := 0
 var swap_t := 0
@@ -67,7 +67,7 @@ var used: Dictionary = {}
 
 func setup(class_id: String, st: Dictionary) -> void:
 	team = 0
-	cls = DataDB.get_row("classes", class_id)
+	cls = Meta.class_row(class_id)
 	move = cls["move"]
 	w = float(cls["size"][0])
 	h = float(cls["size"][1])
@@ -124,6 +124,8 @@ func elem_mul() -> float:
 		m += _fx("swap_buff")
 	if _fx("elem_buff") > 0.0 and elem() == "fire":
 		m += 0.08
+	if elem() == "light":
+		m += 0.15
 	return m
 
 
@@ -685,7 +687,7 @@ func _caster_skill_effects(a: Dictionary, startup: int) -> void:
 			world.detonate_marks(self, { "mul": float(bd["mul"]) * sm, "radius": float(bd["radius"]), "hitstop": 6, "hitstun": 30, "kb": [2.4, 0.0], "launch": float(bd["launch"]), "mp": 0.0, "elem": "fire" })
 	if cur_skill.has("ring") and k == 0:
 		var rd: Dictionary = cur_skill["ring"]
-		world.explode(self, position + Vector2(0, -4), { "mul": float(rd["mul"]) * sm, "radius": float(rd["radius"]), "hitstop": 6, "hitstun": 28, "kb": [2.0, 0.0], "launch": 0.0, "mp": 0.0, "elem": "ice", "freeze": rd["freeze"], "fx": "ice" })
+		world.explode(self, position + Vector2(0, -4), { "mul": float(rd["mul"]) * sm, "radius": float(rd["radius"]), "hitstop": 6, "hitstun": 28, "kb": [2.0, 0.0], "launch": 0.0, "mp": 0.0, "elem": rd.get("elem", "ice"), "freeze": rd["freeze"], "fx": "ice" if rd.get("elem", "ice") == "ice" else "" })
 	if cur_skill.has("storm"):
 		var sd2: Dictionary = cur_skill["storm"]
 		if k >= 0 and k < act and k % int(sd2["interval"]) == 0:
@@ -695,7 +697,7 @@ func _caster_skill_effects(a: Dictionary, startup: int) -> void:
 		var md: Dictionary = cur_skill["meteor"]
 		var target := Vector2(position.x + facing * float(md["offset"]), world.ground_below(position))
 		var pr: Projectile = world.spawn_projectile(self, target + Vector2(-facing * 120.0, -230.0), Vector2(facing * 4.0, 7.6),
-			{ "mul": float(md["mul"]) * sm, "radius": md["radius"], "hitstop": 12, "hitstun": 40, "kb": [3.0, 0.0], "launch": float(md["launch"]), "mp": 0.0, "elem": "fire", "fx": "fire" }, "meteor")
+			{ "mul": float(md["mul"]) * sm, "radius": md["radius"], "hitstop": 12, "hitstun": 40, "kb": [3.0, 0.0], "launch": float(md["launch"]), "mp": 0.0, "elem": md.get("elem", "fire"), "fx": "fire" if md.get("elem", "fire") == "fire" else "" }, "meteor")
 		pr.life = 200
 	if cur_skill.has("glacier"):
 		if k == 0:
@@ -844,6 +846,16 @@ func take_hit(attacker: Fighter, a: Dictionary, res: Dictionary) -> void:
 	res = res.duplicate()
 	if god:
 		res["dmg"] = 0
+	# 수호자: 서 있거나 달릴 때 앞에서 온 공격을 방패로 막는다
+	var block := float(cls.get("shield_block", 0.0))
+	if block > 0.0 and int(res["dmg"]) > 0 and state in ["idle", "run"] and attacker != null:
+		if signf(attacker.position.x - position.x) == float(facing):
+			res["dmg"] = int(res["dmg"] * (1.0 - minf(0.8, block + _fx("block_add"))))
+			world.spawn_number(position + Vector2(facing * 6, -h - 4), "막기", Tk.MP)
+			world.spawn_spark(position + Vector2(facing * 8, -h * 0.6), Tk.PAPER, 2.0)
+			_count("block")
+	if buff_t > 0 and buff.has("dmg_cut") and int(res["dmg"]) > 0:
+		res["dmg"] = int(res["dmg"] * (1.0 - float(buff["dmg_cut"])))
 	if afterglow_t > 0 and _fx("afterglow") > 0.0:
 		res["dmg"] = int(res["dmg"] * (1.0 - minf(0.5, _fx("afterglow"))))
 	if not elements.is_empty() and int(res["dmg"]) > 0:

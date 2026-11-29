@@ -16,7 +16,7 @@ static func _load(path: String) -> Texture2D:
 
 
 ## equip: {부위: 아이템 사전} — 비우면 지금 장비 기준. 무기가 없으면 기본 무기를 든다.
-static func layers_for(cls: String, equip: Dictionary) -> Array:
+static func layers_for(cls: String, equip: Dictionary, job: int = -1) -> Array:
 	var spd: Dictionary = DataDB.tables.get("sprites", {}).get(cls, {})
 	var paths: Dictionary = spd.get("gear", {})
 	var out: Array = []
@@ -24,7 +24,7 @@ static func layers_for(cls: String, equip: Dictionary) -> Array:
 		var it: Dictionary = equip.get(slot, {})
 		var iid: String = it.get("item", "")
 		if iid == "" and slot == "weapon":
-			iid = spd.get("default_weapon", "")
+			iid = spd.get("default_weapons", {}).get(str(Meta.job(cls) if job < 0 else job), spd.get("default_weapon", ""))
 		if iid != "" and paths.has(iid):
 			var t := _load(paths[iid])
 			if t:

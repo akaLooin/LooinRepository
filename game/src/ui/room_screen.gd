@@ -20,7 +20,7 @@ static func build(router: Node, args: Dictionary) -> MenuScreen:
 	var cls := GameState.current_class
 	var cd := GameState.char_data(cls)
 	var st := GameState.stats(cls)
-	left.add_child(UiKit.label("1. %s  Lv%d  ★방장" % [DataDB.get_row("classes", cls)["name"], cd["lv"]]))
+	left.add_child(UiKit.label("1. %s  Lv%d  ★방장" % [Meta.class_title(cls), cd["lv"]]))
 	left.add_child(UiKit.label("   HP %d · 공격 %d · 방어 %d" % [st["hp"], st["atk"], st["def"]], Tk.TEXT_DIM))
 	var pet: String = cd.get("pet", "")
 	left.add_child(UiKit.label("   펫: %s" % (DataDB.get_row("pets", pet)["name"] if pet != "" else "없음"), Tk.TEXT_DIM))

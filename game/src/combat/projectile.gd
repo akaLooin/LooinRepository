@@ -87,7 +87,7 @@ func _draw() -> void:
 		draw_line(-d * ln, -d * (ln - 3.0) - Vector2(-d.y, d.x) * 2.0, Tk.GOLD, 1.0)
 		return
 	if kind in ["orb", "lance", "meteor"]:
-		var col: Color = { "fire": Color("ff7a3c"), "ice": Color("9fd8ff"), "bolt": Color("ffe76a") }.get(data.get("elem", "fire"), Color("c77dff"))
+		var col: Color = DungeonRun.ELEM_FX.get(data.get("elem", "fire"), Color("c77dff"))
 		if kind == "meteor":
 			draw_circle(Vector2(0, -12), 13, Color(col, 0.35))
 			draw_circle(Vector2(0, -12), 10, Color("6b3a24"))

@@ -16,7 +16,19 @@ import gear  # noqa: E402
 
 LAYER = "body"   # 그릴 레이어 (gear.compose 참고)
 GEAR = {}        # 이번에 그릴 장비 {부위: 아이템 id}
-WEAPONS = ["eq_wpn_01", "eq_wpn_02", "eq_wpn_03"]
+WEAPONS = ["eq_wpn_01", "eq_wpn_02", "eq_wpn_03", "eq_gsw_01", "eq_gsw_02", "eq_gsw_03"]
+ANCHOR = (0, 0)  # 이번 프레임의 몸 기준점 (방패 위치)
+SHIELD = [
+    "MmmmmmM",
+    "mffxffm",
+    "mfxxxfm",
+    "mffxffm",
+    "mffxffm",
+    ".mffxm.",
+    "..mfm..",
+    "...m...",
+]
+
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
@@ -68,6 +80,12 @@ LEGS = {
 }
 
 
+SHIELD_COL = {
+    "eq_gsw_01": {"M": C("5a6474"), "m": C("aab6c6"), "f": C("3f6fc0"), "x": C("f6f9fc")},
+    "eq_gsw_02": {"M": C("b4842f"), "m": C("e8b64c"), "f": C("c9d2dc"), "x": C("3f6fc0")},
+    "eq_gsw_03": {"M": C("b4842f"), "m": C("ffe680"), "f": C("f6f9fc"), "x": C("e8b64c")},
+}
+
 def stamp(cells, grid, ox, oy):
     for j, row in enumerate(grid):
         for i, ch in enumerate(row):
@@ -81,6 +99,10 @@ def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
     dx, dy = math.cos(a), math.sin(a)
     nx, ny = -dy, dx
     blade, side, guard, gw = P["B"], P["K"], P["g"], 2
+    if style.startswith("eq_gsw"):   # 수호자: 짧은 장검 + 방패
+        length = length - 2
+        if style == "eq_gsw_03":
+            blade, side = C("fff6c8"), C("e8b64c")
     if style == "eq_wpn_02":      # 푸른 리본 검: 하늘색 날 + 늘어진 리본
         blade, side, length = C("cfe8ff"), C("6aa8e0"), length + 1
     elif style == "eq_wpn_03":    # 잉크를 베는 서문검: 넓고 긴 먹빛 날 + 흰 날끝
@@ -102,6 +124,12 @@ def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
             cells.setdefault((round(hx + nx * 2), round(hy + ny * 2) + k), col)
     if style == "eq_wpn_03":
         cells[(round(hx + dx * (length + 2)), round(hy + dy * (length + 2)))] = C("e6ecf2")
+    if style in SHIELD_COL:       # 방패는 몸 앞(뒷팔)에
+        sx, sy = ANCHOR[0] + 2, ANCHOR[1] + 11
+        for j, row in enumerate(SHIELD):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    cells[(sx + i, sy + j)] = SHIELD_COL[style][ch]
 
 
 def frame(legs="stand", ang=100, hand=(10, 12), bob=0, lean=0, glow=None, arm_back=False, trail=None, length=15):
@@ -126,6 +154,8 @@ def frame(legs="stand", ang=100, hand=(10, 12), bob=0, lean=0, glow=None, arm_ba
             arm.append(p)
     cells[(hx, hy)] = P["s"]
     gear.draw_gear(parts, GEAR, {"x": x, "by": by, "legs": LEGS[legs], "arm": arm, "hand": (hx, hy)})
+    global ANCHOR
+    ANCHOR = (x, by)
     wcells = parts["weapon"]
     if trail:
         # 검 궤적 (반투명 흰색 호)
@@ -224,7 +254,7 @@ link = {
         "down": {"row": anims["hurt"]["row"], "frames": 1, "col": 1},
     },
     "portrait": "res://assets/sprites/portrait_silver.png",
-    "gear": GEAR_PATHS, "default_weapon": "eq_wpn_01",
+    "gear": GEAR_PATHS, "default_weapon": "eq_wpn_01", "default_weapons": {"1": "eq_wpn_01", "2": "eq_gsw_01"},
 }
 with open(os.path.join(OUT, "_silver_link.json"), "w") as f:
     json.dump(link, f, ensure_ascii=False, indent=1)

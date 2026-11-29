@@ -14,7 +14,9 @@ import gear  # noqa: E402
 
 LAYER = "body"
 GEAR = {}
-WEAPONS = ["eq_staff_01", "eq_staff_02", "eq_staff_03"]
+WEAPONS = ["eq_staff_01", "eq_staff_02", "eq_staff_03", "eq_book_01", "eq_book_02", "eq_book_03"]
+GRIMOIRE = [".cc.cc.", "cppcppc", "cppcppc", "cpqcqpc", ".ccccc."]
+
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
@@ -61,6 +63,12 @@ LEGS = {
 BOOK = ["cccc", "cqqc", "cqqc", "cccc"]
 
 
+BOOK_COL = {
+    "eq_book_01": (C("3f7a4a"), C("efe3c2"), C("9bd36b")),
+    "eq_book_02": (C("aab6c6"), C("f6f9fc"), C("bfe3ff")),
+    "eq_book_03": (C("33406e"), C("efe3c2"), C("ffd23f")),
+}
+
 def stamp(cells, grid, ox, oy):
     for j, row in enumerate(grid):
         for i, ch in enumerate(row):
@@ -70,6 +78,21 @@ def stamp(cells, grid, ox, oy):
 
 def staff(cells, hx, hy, ang, glow=None, ln=16):
     style = GEAR.get("weapon", "eq_staff_01")
+    if style in BOOK_COL:           # 마도사: 손 앞에 펼쳐 띄운 마도서 + 룬 빛
+        cover, page, rune = BOOK_COL[style]
+        a = math.radians(ang)
+        bx, by_ = round(hx + math.cos(a) * 3) - 3, round(hy + math.sin(a) * 3) - 4
+        for j, row in enumerate(GRIMOIRE):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    cells[(bx + i, by_ + j)] = {"c": cover, "p": page, "q": rune}[ch]
+        for k, (ox, oy) in enumerate(((1, -2), (3, -4), (5, -2))):
+            cells.setdefault((bx + ox, by_ + oy), rune if k != 1 else C("ffffff"))
+        if glow:
+            for r in range(4, 7):
+                for d in range(0, 360, 30):
+                    cells.setdefault((round(bx + 3 + math.cos(math.radians(d)) * r), round(by_ + 2 + math.sin(math.radians(d)) * r)), glow)
+        return
     a = math.radians(ang)
     dx, dy = math.cos(a), math.sin(a)
     nx, ny = -dy, dx
@@ -197,7 +220,7 @@ def ph(key):
 link = {
     "sheet": "res://assets/sprites/hero_lumina.png", "frame": [48, 48], "origin": [24, 44],
     "portrait": "res://assets/sprites/portrait_lumina.png",
-    "gear": GEAR_PATHS, "default_weapon": "eq_staff_01",
+    "gear": GEAR_PATHS, "default_weapon": "eq_staff_01", "default_weapons": {"1": "eq_staff_01", "2": "eq_book_01"},
     "anims": {
         "idle": {"row": rows["idle"], "frames": 4, "fps": 4},
         "run": {"row": rows["run"], "frames": 6, "fps": 11},

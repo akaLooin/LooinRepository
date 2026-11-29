@@ -276,5 +276,131 @@
     "price": 2400,
     "class": "cls_lumina",
     "icon": "staff"
+  },
+  "eq_gsw_01": {
+    "name": "수호자의 검과 방패",
+    "slot": "weapon",
+    "grade": "common",
+    "lv": 10,
+    "stats": {
+      "atk": 70,
+      "def": 20
+    },
+    "price": 3000,
+    "class": "cls_silver",
+    "job": 2,
+    "icon": "shield"
+  },
+  "eq_gsw_02": {
+    "name": "성벽 문장 방패검",
+    "slot": "weapon",
+    "grade": "rare",
+    "lv": 12,
+    "stats": {
+      "atk": 105,
+      "def": 35,
+      "crit": 0.03
+    },
+    "price": 5200,
+    "class": "cls_silver",
+    "job": 2,
+    "icon": "shield"
+  },
+  "eq_gsw_03": {
+    "name": "맹세의 수호검",
+    "slot": "weapon",
+    "grade": "epic",
+    "lv": 14,
+    "stats": {
+      "atk": 150,
+      "def": 50,
+      "crit": 0.05
+    },
+    "price": 8800,
+    "class": "cls_silver",
+    "job": 2,
+    "icon": "shield"
+  },
+  "eq_lbow_01": {
+    "name": "대궁수의 장궁",
+    "slot": "weapon",
+    "grade": "common",
+    "lv": 10,
+    "stats": {
+      "atk": 80
+    },
+    "price": 3000,
+    "class": "cls_glenn",
+    "job": 2,
+    "icon": "longbow"
+  },
+  "eq_lbow_02": {
+    "name": "바람 가르는 장궁",
+    "slot": "weapon",
+    "grade": "rare",
+    "lv": 12,
+    "stats": {
+      "atk": 118,
+      "crit": 0.04
+    },
+    "price": 5200,
+    "class": "cls_glenn",
+    "job": 2,
+    "icon": "longbow"
+  },
+  "eq_lbow_03": {
+    "name": "별을 쏘는 장궁",
+    "slot": "weapon",
+    "grade": "epic",
+    "lv": 14,
+    "stats": {
+      "atk": 165,
+      "crit": 0.07
+    },
+    "price": 8800,
+    "class": "cls_glenn",
+    "job": 2,
+    "icon": "longbow"
+  },
+  "eq_book_01": {
+    "name": "초록 장정 마도서",
+    "slot": "weapon",
+    "grade": "common",
+    "lv": 10,
+    "stats": {
+      "atk": 82
+    },
+    "price": 3000,
+    "class": "cls_lumina",
+    "job": 2,
+    "icon": "book"
+  },
+  "eq_book_02": {
+    "name": "은박 마도서",
+    "slot": "weapon",
+    "grade": "rare",
+    "lv": 12,
+    "stats": {
+      "atk": 120,
+      "crit": 0.03
+    },
+    "price": 5200,
+    "class": "cls_lumina",
+    "job": 2,
+    "icon": "book"
+  },
+  "eq_book_03": {
+    "name": "별자리 마도서",
+    "slot": "weapon",
+    "grade": "epic",
+    "lv": 14,
+    "stats": {
+      "atk": 170,
+      "crit": 0.05
+    },
+    "price": 8800,
+    "class": "cls_lumina",
+    "job": 2,
+    "icon": "book"
   }
 }
