@@ -136,7 +136,7 @@ static func run() -> int:
 	var sword := Meta.add_item("eq_wpn_01")
 	ck.call(Meta.equip("cls_glenn", sword) != "", "Glenn cannot equip a sword")
 	ck.call(Meta.equip("cls_silver", Meta.add_item("eq_bow_01")) != "", "Silver cannot equip a bow")
-	ck.call(Meta.tree("cls_glenn").size() == 53, "Glenn tree has 53 nodes")
+	ck.call(Meta.tree("cls_glenn").size() >= 90 and Meta.tree("cls_glenn", 2).size() >= 75, "Glenn trees doubled (1st 90+, 2nd 75+)")
 	GameState.char_data("cls_glenn")["lv"] = 4
 	ck.call(Meta.learn("cls_glenn", "ps_bash") == "" and GameState.stats("cls_glenn")["fx"].get("bash", 0.0) > 0.0, "bash passive reaches stats")
 	# 루미나: 지팡이 시작, 원소 3종, 트리 52
@@ -145,7 +145,7 @@ static func run() -> int:
 	ck.call(Meta.find(ld["equip"]["weapon"])["item"] == "eq_staff_01", "Lumina starts with a staff")
 	ck.call(Meta.equip("cls_lumina", Meta.add_item("eq_bow_01")) != "", "Lumina cannot equip a bow")
 	ck.call(DataDB.get_row("classes", "cls_lumina")["elements"].size() == 3, "Lumina has three elements")
-	ck.call(Meta.tree("cls_lumina").size() == 52, "Lumina tree has 52 nodes")
+	ck.call(Meta.tree("cls_lumina").size() >= 90 and Meta.tree("cls_lumina", 2).size() >= 75, "Lumina trees doubled (1st 90+, 2nd 75+)")
 	# 다운 공격: 쓰러진 몬스터는 맞고, 쓰러진 플레이어는 무적
 	var fake_world := Node.new()
 	fake_world.set_script(null)
@@ -219,12 +219,26 @@ static func run() -> int:
 	ck.call((Meta.class_row(jc)["combo"] as Array)[0] == "atk_gd1", "job: combo overridden")
 	GameState.char_data(jc)["skills"]["sk_gd_throw"] = 1
 	ck.call(Meta.equip_skill(jc, "sk_gd_throw") == "" and Meta.loadout(jc)[0] == "sk_gd_throw", "job: job skill equips in job")
+	# 직업마다 트리·장착·SP 가 따로
+	ck.call(Meta.tree_id(jc) == "tree_silver_j2" and not Meta.tree(jc).has("sk_mp1") and Meta.tree(jc, 1).has("sk_mp1"), "job: 2nd job has its own tree")
+	ck.call(Meta.sp_spent(jc, 2) != Meta.sp_spent(jc, 1) or Meta.sp_left(jc, 2) <= Meta.sp_total(jc), "job: SP counted per job tree")
+	# 무기가 곧 직업: 1차 무기를 들면 1차로 싸운다
 	var wpn1 := Meta.add_item("eq_wpn_02")
-	ck.call(Meta.equip(jc, wpn1) != "", "job: 1st-job sword refused in 2nd job")
-	ck.call(Meta.change_job(jc, 1) == "" and Meta.job(jc) == 1, "job: switch back to 1st")
-	ck.call(Meta.loadout(jc)[0] == "sk_mp1", "job: job skill dropped from loadout in 1st job")
-	ck.call(Meta.equipped(jc, "weapon").get("item", "") == "eq_wpn_01", "job: 1st-job weapon restored")
-	ck.call(Meta.change_job(jc, 2) == "" and Meta.equipped(jc, "weapon").get("item", "") == "eq_gsw_01", "job: 2nd-job weapon restored")
+	ck.call(Meta.equip(jc, wpn1) == "" and Meta.job(jc) == 1, "job: equipping 1st-job sword switches to 1st job")
+	ck.call(Meta.loadout(jc)[0] == "sk_mp1", "job: 1st job uses its own loadout")
+	ck.call(Meta.class_row(jc)["tech"]["kind"] == "parry" and Meta.class_row(jc)["hold"]["kind"] == "instant", "job: 1st job tech = parry, hold = instant slash")
+	ck.call(Meta.change_job(jc, 2) == "" and Meta.job(jc) == 2 and Meta.equipped(jc, "weapon").get("item", "") == "eq_gsw_01", "job: change back picks the 2nd-job weapon")
+	ck.call(Meta.loadout(jc)[0] == "sk_gd_throw", "job: 2nd-job loadout remembered")
+	ck.call(Meta.class_row(jc)["tech"]["kind"] == "shield", "job: 2nd job tech = shield")
+	ck.call(Meta.change_job(jc, 1) == "" and Meta.equipped(jc, "weapon").get("item", "") == "eq_wpn_02", "job: last 1st-job weapon restored")
+	# 연습실: 세이브를 바꿔도 나가면 그대로
+	var lv_before := int(GameState.char_data(jc)["lv"])
+	GameState.begin_sandbox()
+	ck.call(Meta.sp_left(jc) > 500, "sandbox: unlimited SP")
+	GameState.char_data(jc)["lv"] = 75
+	ck.call(Meta.change_job(jc, 2) == "", "sandbox: any open job")
+	GameState.end_sandbox()
+	ck.call(int(GameState.char_data(jc)["lv"]) == lv_before and not GameState.sandbox, "sandbox: restored on exit")
 	ck.call(Meta.change_job(jc, 3) != "", "job: 3rd job not available yet")
 	ck.call(GameState.stats(jc)["def"] > 0, "job: stats ok")
 	for c in checks:

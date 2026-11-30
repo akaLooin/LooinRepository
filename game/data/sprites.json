@@ -208,6 +208,71 @@
         "row": 10,
         "frames": 3,
         "phased": true
+      },
+      "atk_gd_bash": {
+        "row": 14,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_ring": {
+        "row": 8,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_spear": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_quake": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_rampart": {
+        "row": 14,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_ward": {
+        "row": 15,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_bastion": {
+        "row": 15,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_rain": {
+        "row": 15,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_gd_dawn": {
+        "row": 15,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_parry": {
+        "row": 8,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_hold_silver": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_shield_bash": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_hold_guard": {
+        "row": 12,
+        "frames": 3,
+        "phased": true
       }
     },
     "portrait": "res://assets/sprites/portrait_silver.png",
@@ -557,6 +622,56 @@
         "row": 13,
         "frames": 3,
         "phased": true
+      },
+      "atk_lb_twin": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_net": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_bomb": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_spread": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_rain2": {
+        "row": 13,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_trap": {
+        "row": 11,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_star": {
+        "row": 12,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_wind": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_hunt": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_lb_rapid": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
       }
     },
     "gear": {
@@ -855,6 +970,61 @@
       },
       "atk_m_abyss": {
         "row": 9,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_dark": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_thorn": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_lchain": {
+        "row": 7,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_nova": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_curse": {
+        "row": 10,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_gale": {
+        "row": 9,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_judge": {
+        "row": 9,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_star": {
+        "row": 9,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_eclipse": {
+        "row": 9,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_m_stream": {
+        "row": 4,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_tech_cast": {
+        "row": 7,
         "frames": 3,
         "phased": true
       }

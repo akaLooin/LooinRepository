@@ -148,5 +148,53 @@
     "reach": 60,
     "boss": true,
     "stagger": 2400
+  },
+  "mon_dummy": {
+    "name": "허수아비",
+    "ai": "dummy",
+    "hp": 1000000,
+    "atk": 1,
+    "def": 0,
+    "size": [
+      14,
+      26
+    ],
+    "speed": 0.0,
+    "exp": 0,
+    "gold": 0,
+    "fly": false,
+    "reach": 20
+  },
+  "mon_dummy_atk": {
+    "name": "때리는 허수아비",
+    "ai": "melee",
+    "hp": 1000000,
+    "atk": 60,
+    "def": 0,
+    "size": [
+      14,
+      26
+    ],
+    "speed": 0.0,
+    "exp": 0,
+    "gold": 0,
+    "fly": false,
+    "reach": 26
+  },
+  "mon_dummy_fly": {
+    "name": "떠 있는 허수아비",
+    "ai": "dummy",
+    "hp": 1000000,
+    "atk": 1,
+    "def": 0,
+    "size": [
+      14,
+      20
+    ],
+    "speed": 0.0,
+    "exp": 0,
+    "gold": 0,
+    "fly": true,
+    "reach": 20
   }
 }

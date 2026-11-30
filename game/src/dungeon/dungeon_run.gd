@@ -35,6 +35,9 @@ var total_pages := 1
 var last_input: Dictionary = InputRouter.empty_frame()
 var show_hitboxes := false
 var paused := false
+## 연습실: 허수아비는 죽지 않고, 설정에 따라 무적·MP 무한, 왼쪽에 기술 명령표
+var practice := false
+var _cmd_panel: Control = null
 var ended := false
 var _end_timer := -1
 var _transition := 0
@@ -91,6 +94,7 @@ func start(dgn_id: String, seed_v: int = -1, diff_id: String = "normal") -> void
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(overlay)
 
+	practice = dungeon.get("mode", "") == "practice"
 	player = Player.new()
 	player.world = self
 	var st := GameState.stats()
@@ -237,10 +241,19 @@ func tick_once(input: Dictionary) -> void:
 	_resolve_hits()
 	_cleanup()
 	_tick_fx()
+	if practice:
+		_tick_practice()
 	_check_progress()
 	_update_camera()
 	touch.set_state(player.mp, int(GameState.data["account"]["potions"]), [player.skill_learned(0), player.skill_learned(1), player.skill_learned(2)])
 	touch.show_element = not player.elements.is_empty()
+	var td: Dictionary = player.tech()
+	var tl := String(td.get("short", String(td.get("name", "기술")).substr(0, 2)))
+	var tr := float(player.tech_cd) / maxf(1.0, float(td.get("cd", 60)))
+	if tl != touch.tech_label or absf(tr - touch.tech_cd_ratio) > 0.02:
+		touch.tech_label = tl
+		touch.tech_cd_ratio = tr
+		touch.queue_redraw()
 	if touch.show_element and touch.element_col != player.ELEM_COL[player.elem()]:
 		touch.element_col = player.ELEM_COL[player.elem()]
 		touch.queue_redraw()
@@ -303,6 +316,12 @@ func _resolve_hits() -> void:
 					_apply_hit(pr.owner_f, o, pr.data, pr.position)
 					continue
 				_apply_hit(pr.owner_f, o, pr.data, pr.position)
+				if float(pr.data.get("blast", 0.0)) > 0.0:
+					var bd: Dictionary = pr.data.duplicate()
+					bd["radius"] = pr.data["blast"]
+					bd["mul"] = float(pr.data["mul"]) * 0.6
+					bd.erase("blast")
+					explode(pr.owner_f, pr.position, bd)
 				pr.remove_me = pr.kind != "wave"
 				if pr.kind == "wave":
 					o.invuln = maxi(o.invuln, 20)
@@ -314,8 +333,14 @@ func _apply_hit(att: Fighter, o: Fighter, a: Dictionary, from_pos = null) -> voi
 	var is_back := (o.facing > 0 and src.x < o.position.x - 1.0) or (o.facing < 0 and src.x > o.position.x + 1.0)
 	if o is Boss:
 		is_back = is_back and not o.is_attacking()
-	if o == player and player.state == "guard":
+	if o == player and player.parry_t > 0:
+		player.parry_trigger(att)
+		return
+	if o == player and player.state == "guard" and not player.guard_is_parry:
 		player.guard_trigger()
+		return
+	if o == player and player.shield_blocks(src):
+		player.shield_block()
 		return
 	var mul := float(a["mul"])
 	var gold := false
@@ -341,7 +366,12 @@ func _apply_hit(att: Fighter, o: Fighter, a: Dictionary, from_pos = null) -> voi
 		if att == player:
 			player._count("down_hit")
 	var eff_def := o.def * (1.0 - o.def_down) if o.def_down_t > 0 else o.def
-	var res := DamageCalc.resolve(att.atk, eff_def, mul, att.crit, is_back, rng)
+	var crit_now := att.crit
+	if att == player:
+		crit_now += float(player.skill_crit.get(player.cur_atk_id, 0.0))
+		if player.aim_t > 0 and from_pos != null:
+			crit_now += 0.2 + player._fx("aim_crit")
+	var res := DamageCalc.resolve(att.atk, eff_def, mul, att.crit if crit_now == att.crit else crit_now, is_back, rng)
 	if o == player and from_pos != null and player.ranged_cut > 0.0:
 		res["dmg"] = maxi(1, int(res["dmg"] * (1.0 - player.ranged_cut)))
 	if a.has("def_down") and o.team == 1:
@@ -589,6 +619,12 @@ func set_paused(v: bool) -> void:
 		show_hitboxes = not show_hitboxes
 		GameState.data["settings"]["show_hitboxes"] = show_hitboxes
 		set_paused(true)))
+	if practice:
+		box.add_child(UiKit.button("연습실로 돌아가기", func():
+			paused = false
+			Engine.time_scale = 1.0
+			get_parent().go("practice")))
+		return
 	box.add_child(UiKit.button("던전 포기", func():
 		paused = false
 		_finish(false)))
@@ -863,3 +899,51 @@ func shatter_all(owner_f: Fighter, data: Dictionary) -> void:
 				spawn_spark(e.position + Vector2(0, -e.h / 2.0), ELEM_FX["ice"], 3.0)
 	shake(6.0)
 	Sfx.play("crit", 0.0)
+
+
+
+# ---------- 연습실 ----------
+
+func _tick_practice() -> void:
+	var po: Dictionary = GameState.practice_opts
+	if po.get("inf_mp", true):
+		player.mp = player.MP_MAX
+	player.god = po.get("god", true)
+	for e in enemies:
+		if e.hp < e.max_hp / 4:
+			e.hp = e.max_hp
+	if _cmd_panel == null:
+		_build_cmd_panel()
+
+
+func _build_cmd_panel() -> void:
+	var cls := GameState.current_class
+	var j := Meta.job(cls)
+	var cmds: Array = Meta.jobs(cls)[j - 1].get("commands", [])
+	var wrap := VBoxContainer.new()
+	wrap.position = Vector2(4, 44)
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.get_parent().add_child(wrap)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiKit.box(Color(Tk.INK, 0.72), Color(Tk.GOLD, 0.5), 3))
+	var toggle := UiKit.button("명령표 숨기기", func(): pass)
+	toggle.custom_minimum_size = Vector2(70, 14)
+	toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	toggle.pressed.connect(func():
+		panel.visible = not panel.visible
+		toggle.text = "명령표 숨기기" if panel.visible else "명령표 보기")
+	wrap.add_child(toggle)
+	wrap.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -1)
+	panel.add_child(v)
+	v.add_child(UiKit.label("%s 기술" % Meta.class_title(cls), Tk.GOLD, 10, false, true))
+	for c in cmds:
+		var row := HBoxContainer.new()
+		var k := UiKit.label(String(c[0]), Tk.GOLD.lightened(0.3), 8)
+		k.custom_minimum_size = Vector2(56, 0)
+		row.add_child(k)
+		var dsc := String(c[1]).split(" — ")[0]
+		row.add_child(UiKit.label(dsc, Tk.PAPER, 8))
+		v.add_child(row)
+	_cmd_panel = wrap

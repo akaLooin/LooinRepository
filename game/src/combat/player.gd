@@ -54,6 +54,17 @@ var shot_hold := 0
 const ELEM_COL := { "fire": Color("ff7a3c"), "ice": Color("9fd8ff"), "bolt": Color("ffe76a"), "light": Color("fff6c8"), "dark": Color("a070e0"), "nature": Color("7ad36b") }
 const ELEM_NAME := { "fire": "불", "ice": "얼음", "bolt": "번개", "light": "빛", "dark": "어둠", "nature": "자연" }
 var elements: Array = []
+var skill_crit: Dictionary = {}
+## 기술 키(V)·꾹 누르기 (직업마다 다름: cls["tech"], cls["hold"])
+var tech_cd := 0
+var tech_hold := 0
+var parry_t := 0
+var guard_is_parry := false
+var shield_up := false
+var aim_t := 0
+var arrow_i := 0
+var hold_t := 0
+var hold_fired := false
 var elem_i := 0
 var swap_t := 0
 var shield := 0.0
@@ -82,6 +93,7 @@ func setup(class_id: String, st: Dictionary) -> void:
 		sprite["layers"] = Look.layers(class_id)
 	skill_lv = st.get("skills", {})
 	skill_mul = st.get("skill_mul", {})
+	skill_crit = st.get("skill_crit", {})
 	loadout = st.get("loadout", cls["skills"])
 	fx = st.get("fx", {})
 	mp_gain_mul = float(st.get("mp_gain_mul", 1.0))
@@ -173,6 +185,11 @@ func skill_learned(i: int) -> bool:
 
 func attack_mul(atk_id: String) -> float:
 	var m := float(skill_mul.get(atk_id, 1.0))
+	var td := tech()
+	if atk_id == String(cls.get("hold", {}).get("attack", "")):
+		m *= 1.0 + _fx("hold_pow")
+	if atk_id != "" and atk_id in [String(td.get("counter", "")), String(td.get("bash", "")), String(td.get("cast", ""))]:
+		m *= 1.0 + _fx("tech_pow") + (_fx("bash_pow") if atk_id == String(td.get("bash", "")) else 0.0)
 	if buff_t > 0:
 		m *= 1.0 + float(buff.get("atk_pct", 0.0))
 	return m
@@ -265,7 +282,7 @@ func think(f: Dictionary) -> void:
 		no_hit_t += 1
 		if shield_max > 0.0 and no_hit_t > 300 and shield < shield_max:
 			shield = minf(shield_max, shield + shield_max / 120.0)
-		if cls.has("charge") and not charge_mode:
+		if cls.has("charge") and not charge_mode and hold_kind() == "release":
 			# 인내한 만큼 강한 마법: 누르고 있으면 마법진이 커지고, 떼면 그 단계의 원소 마법
 			if f["attack_h"]:
 				cast_hold += 1
@@ -276,7 +293,7 @@ func think(f: Dictionary) -> void:
 					_count("cast%d" % lv)
 					start_attack(cid, _atk(cid))
 				cast_hold = 0
-	if ranged and not charge_mode:
+	if ranged and not charge_mode and hold_kind() == "release":
 		# 차지 샷: 공격을 누르고 있다가 떼면 관통 화살
 		if f["attack_h"]:
 			shot_hold += 1
@@ -286,6 +303,8 @@ func think(f: Dictionary) -> void:
 				var cid: String = cls["moves"]["charge"]
 				start_attack(cid, _atk(cid))
 			shot_hold = 0
+	_think_tech(f)
+	_think_hold(f)
 	if f["attack_p"]:
 		atk_buffer = BUFFER
 	elif atk_buffer > 0:
@@ -303,13 +322,190 @@ func think(f: Dictionary) -> void:
 			_dash(f)
 		"atk":
 			_attacking(f)
+	if shield_up:
+		vel.x *= minf(0.9, 0.35 + _fx("shield_move"))
+	if aim_t > 0:
+		vel.x = 0.0
+	match state:
 		"guard":
 			vel.x = 0.0
-			if t >= guard_frames:
+			if guard_is_parry and t >= guard_frames:
+				guard_is_parry = false
+				set_state("idle" if on_ground else "air")
+			elif t >= guard_frames:
 				gain_mp(guard_refund)
 				_count("guard_cancel")
 				world.banner("수호 취소 — MP 일부 회수", Tk.TEXT_DIM)
 				set_state("idle" if on_ground else "air")
+
+
+func tech() -> Dictionary:
+	return cls.get("tech", {})
+
+
+func hold_kind() -> String:
+	return String(cls.get("hold", {}).get("kind", "release"))
+
+
+func arrow_mode() -> String:
+	var m: Array = tech().get("modes", [])
+	if m.is_empty() or tech().get("kind", "") != "arrow_swap":
+		return "normal"
+	return m[arrow_i % m.size()]
+
+
+func _can_act() -> bool:
+	if dead:
+		return false
+	if state in ["idle", "run", "air"]:
+		return true
+	return state == "atk" and t >= int(cur_atk.get("cancel", 99))
+
+
+func _tech_set_cd() -> void:
+	tech_cd = int(float(tech().get("cd", 60)) * maxf(0.3, 1.0 - _fx("tech_cd")))
+	invuln = maxi(invuln, int(_fx("tech_invuln")))
+
+
+## 기술 키 (V): 패리 / 방패 들기 / 화살 교체 / 정밀 조준 / 삼원소 시전 / 원소 융합
+func _think_tech(f: Dictionary) -> void:
+	if tech_cd > 0:
+		tech_cd -= 1
+	if parry_t > 0:
+		parry_t -= 1
+	var td := tech()
+	if td.is_empty():
+		return
+	var tp: bool = f.get("tech_p", false)
+	var th: bool = f.get("tech_h", false)
+	match String(td["kind"]):
+		"parry":
+			if tp and tech_cd <= 0 and _can_act():
+				parry_t = int(td["window"]) + int(_fx("parry_win"))
+				_tech_set_cd()
+				guard_is_parry = true
+				guard_frames = parry_t
+				guard_refund = 0.0
+				vel.x = 0.0
+				set_state("guard")
+				_count("parry_try")
+		"shield", "aim":
+			if th:
+				tech_hold += 1
+				var on := tech_hold >= 8 and on_ground and state in ["idle", "run"]
+				if String(td["kind"]) == "shield":
+					shield_up = on
+				elif on:
+					aim_t += 1
+					if aim_t == 1:
+						_count("aim")
+				else:
+					aim_t = 0
+			else:
+				if tech_hold > 0 and tech_hold < 8 and tech_cd <= 0 and _can_act():
+					var tap_id: String = td.get("bash", td.get("tap", ""))
+					if tap_id != "":
+						_tech_set_cd()
+						start_attack(tap_id, _atk(tap_id))
+						_count("tech_tap")
+				tech_hold = 0
+				shield_up = false
+				aim_t = 0
+		"arrow_swap":
+			if tp and tech_cd <= 0:
+				arrow_i += 1
+				_tech_set_cd()
+				world.banner("화살: %s" % { "normal": "일반", "pierce": "관통", "blast": "폭발" }[arrow_mode()], Tk.GOLD)
+				Sfx.play("click", 0.0)
+				_count("arrow_" + arrow_mode())
+		"triple", "fusion":
+			if tp and tech_cd <= 0 and _can_act() and not elements.is_empty():
+				_tech_set_cd()
+				var cid: String = td.get("cast", "atk_tech_cast")
+				start_attack(cid, _atk(cid))
+				var od := { "speed": 5.0, "mul": 1.2, "size": 2, "hitstop": 5, "hitstun": 26, "kb": [2.0, 0.0], "launch": 1.6, "mp": 0.0 }
+				if String(td["kind"]) == "triple":
+					var els: Array = ["fire", "ice", "bolt"]
+					for k in range(int(_fx("burst_count"))):
+						els.append(["fire", "ice", "bolt"][k % 3])
+					for k in range(els.size()):
+						fire_orb(od, -12.0 + 24.0 * k / maxf(1.0, els.size() - 1.0), els[k])
+					gain_mp(_fx("burst_mp"))
+					world.banner("삼원소 시전!", Tk.MP)
+				else:
+					var e1 := elem()
+					elem_i = (elem_i + 1) % elements.size()
+					var e2 := elem()
+					var big := od.duplicate()
+					big["size"] = mini(3, 2 + int(_fx("fusion_size")) + 1)
+					big["mul"] = 1.5
+					big["pierce"] = true
+					big["speed"] = 4.0
+					fire_orb(big, 0.0, e1)
+					fire_orb(big, 0.0, e2)
+					world.banner("원소 융합: %s + %s" % [ELEM_NAME[e1], ELEM_NAME[e2]], ELEM_COL[e1])
+				Sfx.play("skill", 0.0)
+				_count("tech_" + String(td["kind"]))
+
+
+## 공격 꾹 누르기: instant = 정해진 시간이 되면 곧바로 발동, stream = 누르는 동안 연속, release = 떼면 발동(기존 차지)
+func _think_hold(f: Dictionary) -> void:
+	var hd: Dictionary = cls.get("hold", {})
+	var kind := hold_kind()
+	if charge_mode or kind == "release" or hd.is_empty():
+		return
+	if not f["attack_h"]:
+		hold_t = 0
+		hold_fired = false
+		return
+	hold_t += 1
+	var need := int(float(hd["frames"]) * maxf(0.4, 1.0 - _fx("hold_fast")))
+	if dead or not (state in ["idle", "run", "atk", "air"]):
+		return
+	if kind == "instant":
+		if hold_t >= need and not hold_fired:
+			hold_fired = true
+			_start_hold(hd["attack"])
+	elif kind == "stream":
+		var iv := maxi(3, int(float(hd["interval"]) * maxf(0.4, 1.0 - _fx("stream_fast"))))
+		if hold_t >= need and (hold_t - need) % iv == 0:
+			_start_hold(hd["attack"])
+
+
+func _start_hold(id: String) -> void:
+	start_attack(id, _atk(id))
+	invuln = maxi(invuln, int(_fx("tech_invuln")))
+	gain_mp(_fx("hold_mp"))
+	_count("hold")
+
+
+## 패리 성공: 피해 없이 반격 베기 + MP
+func parry_trigger(att: Fighter) -> void:
+	parry_t = 0
+	guard_is_parry = false
+	invuln = 24 + int(_fx("tech_invuln"))
+	if att != null:
+		facing = 1 if att.position.x > position.x else -1
+	gain_mp(0.25 + _fx("parry_mp"))
+	world.banner("패리!", Tk.GOLD)
+	world.shake(3.0)
+	Sfx.play("counter", 0.0)
+	var cid: String = tech().get("counter", "atk_parry")
+	start_attack(cid, _atk(cid))
+	_count("parry")
+
+
+## 방패 들기: 앞에서 온 공격은 완전히 막는다
+func shield_blocks(att_pos: Vector2) -> bool:
+	return shield_up and signf(att_pos.x - position.x) == float(facing)
+
+
+func shield_block() -> void:
+	world.spawn_number(position + Vector2(facing * 6, -h - 4), "막기", Tk.MP)
+	world.spawn_spark(position + Vector2(facing * 9, -h * 0.6), Tk.PAPER, 2.0)
+	vel.x = -facing * 1.2
+	Sfx.play("counter", 0.0)
+	_count("shield_block")
 
 
 func _tick_common_states() -> bool:
@@ -526,9 +722,17 @@ func fire_arrow(ang: float, ad: Dictionary, kind: String = "arrow", from: Vector
 		d["mul"] = float(d["mul"]) * (1.0 + _fx("charge_pct"))
 	d["stick"] = kind == "arrow"
 	var spd := float(ad.get("speed", 6.5)) * (1.0 + _fx("arrow_spd"))
+	var am := arrow_mode() if kind == "arrow" else "normal"
+	if am == "pierce":
+		d["mul"] = float(d["mul"]) * (0.9 + _fx("pierce_pow"))
+	elif am == "blast":
+		d["mul"] = float(d["mul"]) * 0.8
+		d["blast"] = 26.0 * (1.0 + _fx("blast_radius"))
+	if aim_t > 0:
+		d["mul"] = float(d["mul"]) * (1.5 + _fx("aim_pow"))
 	var at := from if from != Vector2.INF else position + Vector2(facing * 10, -9)
 	var pr: Projectile = world.spawn_projectile(self, at, dir * spd, d, kind)
-	pr.pierce = bool(ad.get("pierce", false)) or _fx("pierce") > 0.0 or (buff_t > 0 and bool(buff.get("pierce", false))) or kind == "snipe"
+	pr.pierce = bool(ad.get("pierce", false)) or _fx("pierce") > 0.0 or (buff_t > 0 and bool(buff.get("pierce", false))) or kind == "snipe" or am == "pierce" or aim_t > 0
 	return pr
 
 
@@ -673,18 +877,18 @@ func _caster_skill_effects(a: Dictionary, startup: int) -> void:
 			fire_orb({ "speed": sd["speed"], "mul": sd["mul"], "size": 1, "hitstop": 3, "hitstun": 22, "kb": [1.6, 0.0], "launch": 0.0, "mp": 0.0 }, 0.0, sd["elem"])
 	if cur_skill.has("lance") and k == 0:
 		var ld: Dictionary = cur_skill["lance"]
-		var pr := fire_orb({ "speed": ld["speed"], "mul": ld["mul"], "size": 2, "pierce": true, "hitstop": 6, "hitstun": 30, "kb": [1.0, 0.0], "launch": 0.0, "mp": 0.0, "freeze": ld["freeze"] }, 0.0, "ice")
+		var pr := fire_orb({ "speed": ld["speed"], "mul": ld["mul"], "size": 2, "pierce": true, "hitstop": 6, "hitstun": 30, "kb": [1.0, 0.0], "launch": 0.0, "mp": 0.0, "freeze": ld["freeze"] }, 0.0, ld.get("elem", "ice"))
 		pr.kind = "lance"
 	if cur_skill.has("chain") and k == 0:
 		var cd: Dictionary = cur_skill["chain"]
 		world.chain_bolt(self, position + Vector2(0, -14), float(cd["range"]), int(cd["jumps"]) + int(_fx("chain_add")),
-			{ "mul": float(cd["mul"]) * sm * elem_mul(), "hitstop": 5, "hitstun": 28, "kb": [1.2, 0.0], "launch": 0.0, "mp": 0.0, "elem": "bolt" })
+			{ "mul": float(cd["mul"]) * sm * elem_mul(), "hitstop": 5, "hitstun": 28, "kb": [1.2, 0.0], "launch": 0.0, "mp": 0.0, "elem": cd.get("elem", "bolt") })
 	if cur_skill.has("bang"):
 		var bd: Dictionary = cur_skill["bang"]
 		if k == 0:
 			world.mark_enemies(self, int(bd["targets"]), float(bd["range"]))
 		if k == int(bd["delay"]):
-			world.detonate_marks(self, { "mul": float(bd["mul"]) * sm, "radius": float(bd["radius"]), "hitstop": 6, "hitstun": 30, "kb": [2.4, 0.0], "launch": float(bd["launch"]), "mp": 0.0, "elem": "fire" })
+			world.detonate_marks(self, { "mul": float(bd["mul"]) * sm, "radius": float(bd["radius"]), "hitstop": 6, "hitstun": 30, "kb": [2.4, 0.0], "launch": float(bd["launch"]), "mp": 0.0, "elem": bd.get("elem", "fire") })
 	if cur_skill.has("ring") and k == 0:
 		var rd: Dictionary = cur_skill["ring"]
 		world.explode(self, position + Vector2(0, -4), { "mul": float(rd["mul"]) * sm, "radius": float(rd["radius"]), "hitstop": 6, "hitstun": 28, "kb": [2.0, 0.0], "launch": 0.0, "mp": 0.0, "elem": rd.get("elem", "ice"), "freeze": rd["freeze"], "fx": "ice" if rd.get("elem", "ice") == "ice" else "" })
@@ -692,7 +896,7 @@ func _caster_skill_effects(a: Dictionary, startup: int) -> void:
 		var sd2: Dictionary = cur_skill["storm"]
 		if k >= 0 and k < act and k % int(sd2["interval"]) == 0:
 			var x := position.x + facing * float(sd2["offset"]) + randf_range(-float(sd2["width"]) / 2.0, float(sd2["width"]) / 2.0)
-			world.lightning_column(self, x, { "mul": float(sd2["mul"]) * sm, "hitstop": 3, "hitstun": 22, "kb": [0.6, 0.0], "launch": 0.0, "mp": 0.0, "elem": "bolt" })
+			world.lightning_column(self, x, { "mul": float(sd2["mul"]) * sm, "hitstop": 3, "hitstun": 22, "kb": [0.6, 0.0], "launch": 0.0, "mp": 0.0, "elem": sd2.get("elem", "bolt") })
 	if cur_skill.has("meteor") and k == 0:
 		var md: Dictionary = cur_skill["meteor"]
 		var target := Vector2(position.x + facing * float(md["offset"]), world.ground_below(position))
@@ -707,7 +911,7 @@ func _caster_skill_effects(a: Dictionary, startup: int) -> void:
 	if cur_skill.has("judgment") and k == 0:
 		for e in world.enemies.duplicate():
 			if not e.dead:
-				world.lightning_column(self, e.position.x, { "mul": float(cur_skill["judgment"]["mul"]) * sm, "hitstop": 10, "hitstun": 36, "kb": [2.0, 0.0], "launch": 3.6, "mp": 0.0, "elem": "bolt" }, true)
+				world.lightning_column(self, e.position.x, { "mul": float(cur_skill["judgment"]["mul"]) * sm, "hitstop": 10, "hitstun": 36, "kb": [2.0, 0.0], "launch": 3.6, "mp": 0.0, "elem": cur_skill["judgment"].get("elem", "bolt") }, true)
 		world.shake(7.0)
 
 

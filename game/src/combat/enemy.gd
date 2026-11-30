@@ -53,6 +53,12 @@ func think(_f: Dictionary) -> void:
 	var p: Fighter = world.player
 	if cooldown > 0:
 		cooldown -= 1
+	if ai == "dummy":
+		# 연습용 허수아비: 움직이지도 공격하지도 않고 플레이어 쪽만 본다
+		vel.x = 0.0
+		if state in ["idle", "run"]:
+			facing = 1 if p.position.x > position.x else -1
+		return
 	if ai == "ranged":
 		_think_ranged(p)
 	elif ai == "charger":
@@ -153,6 +159,10 @@ func _draw() -> void:
 	if draw_sprite():
 		draw_debug_boxes()
 		return
+	if mon_id.begins_with("mon_dummy"):
+		_draw_dummy(tele)
+		draw_debug_boxes()
+		return
 	match mon_id:
 		"mon_inkblob":
 			_draw_inkblob(tele)
@@ -247,3 +257,20 @@ func _draw_quill(tele: bool) -> void:
 	else:
 		px(5, -32, 2, 24, Tk.M_PAPER)
 		px(4, -34, 4, 4, Tk.M_PAPER_SH)
+
+
+## 허수아비: 나무 기둥 + 짚 몸통 + 자루 머리 (때리는 허수아비는 빨간 띠)
+func _draw_dummy(tele: bool) -> void:
+	if state in ["down", "dead"]:
+		px(-12, -5, 24, 5, Color("c9a86a"))
+		return
+	var hy := -h
+	px(-1, hy + 6, 3, h - 6, Color("6b4a2e"))
+	px(-6, hy + 9, 13, 10, Color("d9b86a"))
+	px(-6, hy + 9, 13, 2, Color("b8964a"))
+	px(-9, hy + 11, 19, 2, Color("6b4a2e"))
+	px(-4, hy, 9, 8, Color("efe3c2"))
+	px(-2, hy + 3, 2, 2, Tk.INK)
+	px(2, hy + 3, 2, 2, Tk.INK)
+	if mon_id == "mon_dummy_atk":
+		px(-6, hy + 15, 13, 2, Tk.DANGER if not tele else Tk.GOLD)

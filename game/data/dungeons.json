@@ -1444,5 +1444,89 @@
         "next": []
       }
     }
+  },
+  "dgn_practice": {
+    "book": "연습실",
+    "name": "연습실 — 허수아비 마당",
+    "mode": "practice",
+    "rec_lv": 1,
+    "first_stage": "stg_pr_1",
+    "time_par": 9999,
+    "difficulties": {
+      "normal": {
+        "name": "연습",
+        "hp": 1.0,
+        "atk": 1.0,
+        "reward": 0.0
+      }
+    },
+    "drops": {
+      "rolls": 0,
+      "chance": 0.0
+    },
+    "stages": {
+      "stg_pr_1": {
+        "title": "연습실 · 허수아비 마당",
+        "width": 820,
+        "palette": "parchment",
+        "platforms": [
+          [
+            0,
+            238,
+            820,
+            40,
+            "solid"
+          ],
+          [
+            300,
+            180,
+            120,
+            6,
+            "oneway"
+          ],
+          [
+            560,
+            160,
+            120,
+            6,
+            "oneway"
+          ]
+        ],
+        "spawn": [
+          80,
+          238
+        ],
+        "waves": [
+          [
+            [
+              "mon_dummy",
+              250,
+              238
+            ],
+            [
+              "mon_dummy",
+              330,
+              238
+            ],
+            [
+              "mon_dummy_fly",
+              360,
+              150
+            ],
+            [
+              "mon_dummy_atk",
+              600,
+              238
+            ],
+            [
+              "mon_dummy",
+              720,
+              238
+            ]
+          ]
+        ],
+        "next": []
+      }
+    }
   }
 }

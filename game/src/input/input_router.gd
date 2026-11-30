@@ -15,6 +15,7 @@ const KEYS := {
 	"skill3": [KEY_D, KEY_3],
 	"potion": [KEY_Q],
 	"element": [KEY_E],
+	"tech": [KEY_V, KEY_F],
 	"pause": [KEY_ESCAPE, KEY_P],
 }
 const PAD := {
@@ -26,9 +27,10 @@ const PAD := {
 	"skill3": [JOY_BUTTON_RIGHT_SHOULDER],
 	"potion": [JOY_BUTTON_BACK],
 	"element": [JOY_BUTTON_LEFT_STICK],
+	"tech": [JOY_BUTTON_RIGHT_STICK],
 	"pause": [JOY_BUTTON_START],
 }
-const EDGE_ACTIONS := ["attack", "jump", "dash", "skill1", "skill2", "skill3", "potion", "pause", "element"]
+const EDGE_ACTIONS := ["attack", "jump", "dash", "skill1", "skill2", "skill3", "potion", "pause", "element", "tech"]
 
 var touch_axis := Vector2.ZERO
 var touch_held: Dictionary = {}

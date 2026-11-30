@@ -6,6 +6,10 @@
         "필살기"
       ],
       [
+        "mod",
+        "강화"
+      ],
+      [
         "sword",
         "검술"
       ],
@@ -22,8 +26,8 @@
         "특수"
       ],
       [
-        "job2",
-        "수호자"
+        "tech",
+        "기술"
       ]
     ],
     "tab_cols": {
@@ -52,10 +56,15 @@
         "범위",
         "보조"
       ],
-      "job2": [
+      "mod": [
         "MP 1칸",
         "MP 2칸",
         "MP 3칸"
+      ],
+      "tech": [
+        "기술 키",
+        "꾹 누르기",
+        "공통"
       ]
     },
     "nodes": {
@@ -850,154 +859,892 @@
           "special_invuln": 10
         }
       },
-      "sk_gd_throw": {
-        "name": "방패 던지기",
-        "kind": "active",
-        "tab": "job2",
+      "ps_s_combo": {
+        "name": "연속 베기",
+        "kind": "passive",
+        "tab": "sword",
         "pos": [
           0,
-          0
-        ],
-        "max": 5,
-        "req_lv": 10,
-        "pre": [],
-        "cost": 2,
-        "desc": "방패를 던져 앞의 적을 꿰뚫고 띄운다.",
-        "job": 2
-      },
-      "sk_gd_wall": {
-        "name": "수호의 성벽",
-        "kind": "active",
-        "tab": "job2",
-        "pos": [
-          1,
-          0
-        ],
-        "max": 5,
-        "req_lv": 12,
-        "pre": [
-          "sk_gd_throw"
-        ],
-        "cost": 2,
-        "desc": "충격파로 주위를 밀어내고 10초간 받는 피해 -40%, 경직 없음.",
-        "job": 2
-      },
-      "sk_gd_judge": {
-        "name": "심판의 방패",
-        "kind": "active",
-        "tab": "job2",
-        "pos": [
-          2,
-          0
+          4
         ],
         "max": 5,
         "req_lv": 14,
         "pre": [
-          "sk_gd_wall"
+          "ps_s_master"
         ],
-        "cost": 3,
-        "desc": "높이 뛰어 방패로 내리찍고 양옆으로 큰 충격파.",
-        "job": 2
+        "cost": 1,
+        "desc": "공격력 +1.5%/레벨",
+        "effect": {
+          "atk_pct": 0.015
+        }
       },
-      "ps_gd_block": {
-        "name": "단단한 방패",
+      "ps_s_back2": {
+        "name": "기습 베기",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "sword",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "cb_combo5"
+        ],
+        "cost": 1,
+        "desc": "백어택 피해 +8%/레벨",
+        "effect": {
+          "back_pct": 0.08
+        }
+      },
+      "ps_s_crit2": {
+        "name": "검끝 집중",
+        "kind": "passive",
+        "tab": "sword",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "cb_dash2"
+        ],
+        "cost": 1,
+        "desc": "치명타 +1%/레벨",
+        "effect": {
+          "crit_add": 0.01
+        }
+      },
+      "ps_s_hp2": {
+        "name": "기사의 체력",
+        "kind": "passive",
+        "tab": "guard",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "ps_s_wall"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +3%/레벨",
+        "effect": {
+          "hp_pct": 0.03
+        }
+      },
+      "ps_s_potion2": {
+        "name": "야전 붕대",
+        "kind": "passive",
+        "tab": "guard",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 2,
+        "req_lv": 15,
+        "pre": [
+          "ps_counter"
+        ],
+        "cost": 1,
+        "desc": "포션 회복 +10%/레벨",
+        "effect": {
+          "potion_pct": 0.1
+        }
+      },
+      "ps_s_after": {
+        "name": "잔광 수호",
+        "kind": "passive",
+        "tab": "guard",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "ps_last"
+        ],
+        "cost": 1,
+        "desc": "필살기 뒤 받는 피해 -8%/레벨",
+        "effect": {
+          "afterglow": 0.08
+        }
+      },
+      "ps_s_mp2": {
+        "name": "은빛 호흡",
+        "kind": "passive",
+        "tab": "silver",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "ps_s_edge"
+        ],
+        "cost": 1,
+        "desc": "MP 획득 +5%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.05
+        }
+      },
+      "ps_s_gold2": {
+        "name": "금빛 예감",
+        "kind": "passive",
+        "tab": "silver",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 2,
+        "req_lv": 16,
+        "pre": [
+          "ps_s_shine"
+        ],
+        "cost": 1,
+        "desc": "금빛 일격 필요 타수 -1/레벨",
+        "effect": {
+          "gold_hits": -1
+        }
+      },
+      "ps_s_goldpow2": {
+        "name": "금빛 광휘",
+        "kind": "passive",
+        "tab": "silver",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 19,
+        "pre": [
+          "ps_goldwave"
+        ],
+        "cost": 1,
+        "desc": "금빛 일격 피해 +10%/레벨",
+        "effect": {
+          "gold_mul_add": 0.1
+        }
+      },
+      "md_sk_mp1_p": {
+        "name": "은빛 검기 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 2,
+        "pre": [
+          "sk_mp1"
+        ],
+        "cost": 1,
+        "desc": "「은빛 검기」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_mp1": 0.08
+        }
+      },
+      "md_sk_mp1_c": {
+        "name": "은빛 검기 · 급소",
+        "kind": "passive",
+        "tab": "mod",
         "pos": [
           0,
           1
         ],
         "max": 3,
-        "req_lv": 10,
+        "req_lv": 3,
         "pre": [
-          "sk_gd_throw"
+          "md_sk_mp1_p"
         ],
         "cost": 1,
-        "desc": "방패 막기 피해 감소 +8%/레벨",
+        "desc": "「은빛 검기」 치명타 +6%/레벨",
         "effect": {
-          "block_add": 0.08
-        },
-        "job": 2
+          "sk_crit__sk_mp1": 0.06
+        }
       },
-      "ps_gd_bash": {
-        "name": "방패 강타",
+      "md_sk_rush_p": {
+        "name": "기사의 돌격 · 위력",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "mod",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 3,
+        "pre": [
+          "sk_rush"
+        ],
+        "cost": 1,
+        "desc": "「기사의 돌격」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_rush": 0.08
+        }
+      },
+      "md_sk_rush_c": {
+        "name": "기사의 돌격 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 4,
+        "pre": [
+          "md_sk_rush_p"
+        ],
+        "cost": 1,
+        "desc": "「기사의 돌격」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_rush": 0.06
+        }
+      },
+      "md_sk_crescent_p": {
+        "name": "은빛 반월 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          4
+        ],
+        "max": 5,
+        "req_lv": 5,
+        "pre": [
+          "sk_crescent"
+        ],
+        "cost": 1,
+        "desc": "「은빛 반월」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_crescent": 0.08
+        }
+      },
+      "md_sk_crescent_c": {
+        "name": "은빛 반월 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          5
+        ],
+        "max": 3,
+        "req_lv": 6,
+        "pre": [
+          "md_sk_crescent_p"
+        ],
+        "cost": 1,
+        "desc": "「은빛 반월」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_crescent": 0.06
+        }
+      },
+      "md_sk_s_lance_p": {
+        "name": "은빛 투창 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          6
+        ],
+        "max": 5,
+        "req_lv": 8,
+        "pre": [
+          "sk_s_lance"
+        ],
+        "cost": 1,
+        "desc": "「은빛 투창」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_s_lance": 0.08
+        }
+      },
+      "md_sk_s_lance_c": {
+        "name": "은빛 투창 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          7
+        ],
+        "max": 3,
+        "req_lv": 9,
+        "pre": [
+          "md_sk_s_lance_p"
+        ],
+        "cost": 1,
+        "desc": "「은빛 투창」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_s_lance": 0.06
+        }
+      },
+      "md_sk_mp2_p": {
+        "name": "은빛 수호 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 4,
+        "pre": [
+          "sk_mp2"
+        ],
+        "cost": 1,
+        "desc": "「은빛 수호」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_mp2": 0.08
+        }
+      },
+      "md_sk_mp2_c": {
+        "name": "은빛 수호 · 급소",
+        "kind": "passive",
+        "tab": "mod",
         "pos": [
           1,
           1
         ],
-        "max": 5,
-        "req_lv": 11,
+        "max": 3,
+        "req_lv": 5,
         "pre": [
-          "sk_gd_wall"
+          "md_sk_mp2_p"
         ],
         "cost": 1,
-        "desc": "공격력 +3%/레벨",
+        "desc": "「은빛 수호」 치명타 +6%/레벨",
         "effect": {
-          "atk_pct": 0.03
-        },
-        "job": 2
+          "sk_crit__sk_mp2": 0.06
+        }
       },
-      "ps_gd_hp": {
-        "name": "수호자의 체력",
+      "md_sk_thrust_p": {
+        "name": "천 번의 찌르기 · 위력",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "mod",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 7,
+        "pre": [
+          "sk_thrust"
+        ],
+        "cost": 1,
+        "desc": "「천 번의 찌르기」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_thrust": 0.08
+        }
+      },
+      "md_sk_thrust_c": {
+        "name": "천 번의 찌르기 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [
+          "md_sk_thrust_p"
+        ],
+        "cost": 1,
+        "desc": "「천 번의 찌르기」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_thrust": 0.06
+        }
+      },
+      "md_sk_cross_p": {
+        "name": "십자 단죄 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          4
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [
+          "sk_cross"
+        ],
+        "cost": 1,
+        "desc": "「십자 단죄」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_cross": 0.08
+        }
+      },
+      "md_sk_cross_c": {
+        "name": "십자 단죄 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          5
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [
+          "md_sk_cross_p"
+        ],
+        "cost": 1,
+        "desc": "「십자 단죄」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_cross": 0.06
+        }
+      },
+      "md_sk_s_charge_p": {
+        "name": "기사단 연환 돌격 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          6
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_s_charge"
+        ],
+        "cost": 1,
+        "desc": "「기사단 연환 돌격」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_s_charge": 0.08
+        }
+      },
+      "md_sk_s_charge_c": {
+        "name": "기사단 연환 돌격 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          7
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_s_charge_p"
+        ],
+        "cost": 1,
+        "desc": "「기사단 연환 돌격」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_s_charge": 0.06
+        }
+      },
+      "md_sk_mp3_p": {
+        "name": "은빛 깃털비 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 6,
+        "pre": [
+          "sk_mp3"
+        ],
+        "cost": 1,
+        "desc": "「은빛 깃털비」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_mp3": 0.08
+        }
+      },
+      "md_sk_mp3_c": {
+        "name": "은빛 깃털비 · 급소",
+        "kind": "passive",
+        "tab": "mod",
         "pos": [
           2,
           1
         ],
-        "max": 5,
-        "req_lv": 11,
+        "max": 3,
+        "req_lv": 7,
         "pre": [
-          "sk_gd_judge"
+          "md_sk_mp3_p"
         ],
         "cost": 1,
-        "desc": "최대 HP +5%/레벨",
+        "desc": "「은빛 깃털비」 치명타 +6%/레벨",
         "effect": {
-          "hp_pct": 0.05
-        },
-        "job": 2
+          "sk_crit__sk_mp3": 0.06
+        }
       },
-      "ps_gd_rush": {
-        "name": "방패 돌진 강화",
+      "md_sk_oath_p": {
+        "name": "기사단의 맹세 · 위력",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "mod",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_oath"
+        ],
+        "cost": 1,
+        "desc": "「기사단의 맹세」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_oath": 0.08
+        }
+      },
+      "md_sk_oath_c": {
+        "name": "기사단의 맹세 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "md_sk_oath_p"
+        ],
+        "cost": 1,
+        "desc": "「기사단의 맹세」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_oath": 0.06
+        }
+      },
+      "md_sk_dawn_p": {
+        "name": "새벽 가르기 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_dawn"
+        ],
+        "cost": 1,
+        "desc": "「새벽 가르기」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_dawn": 0.08
+        }
+      },
+      "md_sk_dawn_c": {
+        "name": "새벽 가르기 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          5
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_dawn_p"
+        ],
+        "cost": 1,
+        "desc": "「새벽 가르기」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_dawn": 0.06
+        }
+      },
+      "md_sk_s_bulwark_p": {
+        "name": "은빛 성채 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          6
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "sk_s_bulwark"
+        ],
+        "cost": 1,
+        "desc": "「은빛 성채」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_s_bulwark": 0.08
+        }
+      },
+      "md_sk_s_bulwark_c": {
+        "name": "은빛 성채 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          7
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "md_sk_s_bulwark_p"
+        ],
+        "cost": 1,
+        "desc": "「은빛 성채」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_s_bulwark": 0.06
+        }
+      },
+      "tk1_cd": {
+        "name": "은빛 패리 · 재사용",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 2,
+        "pre": [],
+        "cost": 1,
+        "desc": "「은빛 패리」 재사용 대기 -12%/레벨",
+        "effect": {
+          "tech_cd": 0.12
+        }
+      },
+      "tk1_pow": {
+        "name": "은빛 패리 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 4,
+        "pre": [
+          "tk1_cd"
+        ],
+        "cost": 1,
+        "desc": "「은빛 패리」 피해 +12%/레벨",
+        "effect": {
+          "tech_pow": 0.12
+        }
+      },
+      "tk1_win": {
+        "name": "패리 시간",
+        "kind": "passive",
+        "tab": "tech",
         "pos": [
           0,
           2
         ],
         "max": 3,
-        "req_lv": 13,
+        "req_lv": 6,
         "pre": [
-          "ps_gd_block"
+          "tk1_pow"
         ],
         "cost": 1,
-        "desc": "특수 공격(방패 돌진) 피해 +12%/레벨",
+        "desc": "패리 판정 +4프레임/레벨",
         "effect": {
-          "special_pct": 0.12
-        },
-        "job": 2
+          "parry_win": 4
+        }
       },
-      "ps_gd_vow": {
-        "name": "수호의 맹세",
+      "tk1_hfast": {
+        "name": "은빛 차지 베기 · 빠른 손",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "tech",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [],
+        "cost": 1,
+        "desc": "「은빛 차지 베기」 필요 시간 -12%/레벨",
+        "effect": {
+          "hold_fast": 0.12
+        }
+      },
+      "tk1_hpow": {
+        "name": "은빛 차지 베기 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [
+          "tk1_hfast"
+        ],
+        "cost": 1,
+        "desc": "「은빛 차지 베기」 피해 +12%/레벨",
+        "effect": {
+          "hold_pow": 0.12
+        }
+      },
+      "tk1_mp": {
+        "name": "패리의 보답",
+        "kind": "passive",
+        "tab": "tech",
         "pos": [
           1,
           2
         ],
         "max": 3,
-        "req_lv": 15,
+        "req_lv": 12,
         "pre": [
-          "ps_gd_bash"
+          "tk1_hpow"
         ],
         "cost": 1,
-        "desc": "방어력 +6%/레벨",
+        "desc": "패리 성공 때 MP +0.15칸/레벨",
         "effect": {
-          "def_pct": 0.06
-        },
-        "job": 2
+          "parry_mp": 0.15
+        }
+      },
+      "tk1_inv": {
+        "name": "기술 무적",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 1,
+        "desc": "기술 키·꾹 누르기 기술 무적 +6프레임/레벨",
+        "effect": {
+          "tech_invuln": 6
+        }
+      },
+      "tk1_hmp": {
+        "name": "기술의 흐름",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "tk1_inv"
+        ],
+        "cost": 1,
+        "desc": "꾹 누르기 기술 적중 때 MP +5%/레벨",
+        "effect": {
+          "hold_mp": 0.05
+        }
+      },
+      "sp_power2": {
+        "name": "특수 공격 연마",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "sp_finish"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +6%/레벨",
+        "effect": {
+          "special_pct": 0.06
+        }
+      },
+      "sp_reach2": {
+        "name": "특수 공격 연장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 2,
+        "req_lv": 16,
+        "pre": [
+          "sp_master"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 범위 +8%/레벨",
+        "effect": {
+          "special_range": 0.08
+        }
+      },
+      "sp_mana2": {
+        "name": "특수 공격 호흡",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 2,
+        "req_lv": 18,
+        "pre": [
+          "sp_mana"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 때 MP +0.08칸/레벨",
+        "effect": {
+          "special_mp": 0.08
+        }
+      },
+      "ps_x_atk": {
+        "name": "숙련의 끝",
+        "kind": "passive",
+        "tab": "sword",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_s_crit2"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2%/레벨",
+        "effect": {
+          "atk_pct": 0.02
+        }
+      },
+      "ps_x_hp": {
+        "name": "단련의 끝",
+        "kind": "passive",
+        "tab": "guard",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_s_after"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +3%/레벨",
+        "effect": {
+          "hp_pct": 0.03
+        }
+      },
+      "ps_x_def": {
+        "name": "인내의 끝",
+        "kind": "passive",
+        "tab": "silver",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_s_goldpow2"
+        ],
+        "cost": 1,
+        "desc": "방어력 +3%/레벨",
+        "effect": {
+          "def_pct": 0.03
+        }
       }
     }
   },
@@ -1006,6 +1753,10 @@
       [
         "mp",
         "필살기"
+      ],
+      [
+        "mod",
+        "강화"
       ],
       [
         "shoot",
@@ -1024,8 +1775,8 @@
         "특수"
       ],
       [
-        "job2",
-        "대궁수"
+        "tech",
+        "기술"
       ]
     ],
     "tab_cols": {
@@ -1054,10 +1805,15 @@
         "범위",
         "보조"
       ],
-      "job2": [
+      "mod": [
         "MP 1칸",
         "MP 2칸",
         "MP 3칸"
+      ],
+      "tech": [
+        "기술 키",
+        "꾹 누르기",
+        "공통"
       ]
     },
     "nodes": {
@@ -1852,154 +2608,892 @@
           "special_invuln": 10
         }
       },
-      "sk_lb_pierce": {
-        "name": "꿰뚫는 화살",
-        "kind": "active",
-        "tab": "job2",
+      "ps_g_atk2": {
+        "name": "사냥 감각",
+        "kind": "passive",
+        "tab": "shoot",
         "pos": [
           0,
-          0
-        ],
-        "max": 5,
-        "req_lv": 10,
-        "pre": [],
-        "cost": 2,
-        "desc": "빠르게 당겨 일직선을 꿰뚫는 큰 화살.",
-        "job": 2
-      },
-      "sk_lb_triple": {
-        "name": "장궁 삼연사",
-        "kind": "active",
-        "tab": "job2",
-        "pos": [
-          1,
-          0
-        ],
-        "max": 5,
-        "req_lv": 12,
-        "pre": [
-          "sk_lb_pierce"
-        ],
-        "cost": 2,
-        "desc": "장궁으로 무거운 화살 3발을 부채꼴로.",
-        "job": 2
-      },
-      "sk_lb_sky": {
-        "name": "천공의 화살",
-        "kind": "active",
-        "tab": "job2",
-        "pos": [
-          2,
-          0
+          3
         ],
         "max": 5,
         "req_lv": 14,
         "pre": [
-          "sk_lb_triple"
-        ],
-        "cost": 3,
-        "desc": "하늘 높이 쏘아 올린 화살이 비처럼 쏟아진다.",
-        "job": 2
-      },
-      "ps_lb_draw": {
-        "name": "깊은 당김",
-        "kind": "passive",
-        "tab": "job2",
-        "pos": [
-          0,
-          1
-        ],
-        "max": 3,
-        "req_lv": 10,
-        "pre": [
-          "sk_lb_pierce"
+          "cb_airshot"
         ],
         "cost": 1,
-        "desc": "차지 샷 피해 +20%/레벨",
+        "desc": "공격력 +1.5%/레벨",
         "effect": {
-          "charge_pct": 0.2
-        },
-        "job": 2
+          "atk_pct": 0.015
+        }
       },
-      "ps_lb_atk": {
-        "name": "장궁 숙련",
+      "ps_g_spd2": {
+        "name": "빠른 시위",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "shoot",
         "pos": [
           1,
-          1
+          3
         ],
-        "max": 5,
-        "req_lv": 11,
+        "max": 2,
+        "req_lv": 16,
         "pre": [
-          "sk_lb_triple"
+          "ps_pierce"
         ],
         "cost": 1,
-        "desc": "공격력 +3%/레벨",
+        "desc": "화살 속도 +10%/레벨",
         "effect": {
-          "atk_pct": 0.03
-        },
-        "job": 2
+          "arrow_spd": 0.1
+        }
       },
-      "ps_lb_crit": {
-        "name": "바람 읽기",
+      "ps_g_chg2": {
+        "name": "묵직한 차지",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "shoot",
         "pos": [
           2,
-          1
-        ],
-        "max": 5,
-        "req_lv": 11,
-        "pre": [
-          "sk_lb_sky"
-        ],
-        "cost": 1,
-        "desc": "치명타 확률 +2%/레벨",
-        "effect": {
-          "crit_add": 0.02
-        },
-        "job": 2
-      },
-      "ps_lb_sp": {
-        "name": "관통 일섬 강화",
-        "kind": "passive",
-        "tab": "job2",
-        "pos": [
-          0,
-          2
+          3
         ],
         "max": 3,
-        "req_lv": 13,
+        "req_lv": 18,
         "pre": [
-          "ps_lb_draw"
+          "ps_g_eye"
         ],
         "cost": 1,
-        "desc": "특수 공격(관통 일섬) 피해 +12%/레벨",
+        "desc": "차지 샷 피해 +12%/레벨",
         "effect": {
-          "special_pct": 0.12
-        },
-        "job": 2
+          "charge_pct": 0.12
+        }
       },
-      "ps_lb_far": {
-        "name": "먼 과녁",
+      "ps_g_hp2": {
+        "name": "사냥꾼의 체력",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "hunt",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "ps_g_tough"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +3%/레벨",
+        "effect": {
+          "hp_pct": 0.03
+        }
+      },
+      "ps_g_far2": {
+        "name": "원거리 사냥",
+        "kind": "passive",
+        "tab": "hunt",
         "pos": [
           1,
-          2
+          3
         ],
         "max": 3,
         "req_lv": 15,
         "pre": [
-          "ps_lb_atk"
+          "ps_g_last"
         ],
         "cost": 1,
-        "desc": "멀리 있는 적에게 피해 +10%/레벨",
+        "desc": "먼 적에게 피해 +6%/레벨",
         "effect": {
-          "far": 0.1
-        },
-        "job": 2
+          "far": 0.06
+        }
+      },
+      "ps_g_mp2": {
+        "name": "사냥꾼의 호흡",
+        "kind": "passive",
+        "tab": "hunt",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "ps_stick"
+        ],
+        "cost": 1,
+        "desc": "MP 획득 +5%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.05
+        }
+      },
+      "ps_g_boom2": {
+        "name": "강한 화약",
+        "kind": "passive",
+        "tab": "trap",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "ps_shrapnel"
+        ],
+        "cost": 1,
+        "desc": "폭발 피해 +8%/레벨",
+        "effect": {
+          "boom_pct": 0.08
+        }
+      },
+      "ps_g_rad2": {
+        "name": "넓은 폭발",
+        "kind": "passive",
+        "tab": "trap",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 2,
+        "req_lv": 16,
+        "pre": [
+          "ps_g_blast"
+        ],
+        "cost": 1,
+        "desc": "폭발 범위 +10%/레벨",
+        "effect": {
+          "boom_radius": 0.1
+        }
+      },
+      "ps_g_snare2": {
+        "name": "덫 숙련",
+        "kind": "passive",
+        "tab": "trap",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "ps_g_cord"
+        ],
+        "cost": 1,
+        "desc": "묶인 적에게 피해 +8%/레벨",
+        "effect": {
+          "snare": 0.08
+        }
+      },
+      "md_sk_g_grenade_p": {
+        "name": "수류탄 투척 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 2,
+        "pre": [
+          "sk_g_grenade"
+        ],
+        "cost": 1,
+        "desc": "「수류탄 투척」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_grenade": 0.08
+        }
+      },
+      "md_sk_g_grenade_c": {
+        "name": "수류탄 투척 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 3,
+        "pre": [
+          "md_sk_g_grenade_p"
+        ],
+        "cost": 1,
+        "desc": "「수류탄 투척」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_grenade": 0.06
+        }
+      },
+      "md_sk_g_fan_p": {
+        "name": "부채꼴 5연발 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 3,
+        "pre": [
+          "sk_g_fan"
+        ],
+        "cost": 1,
+        "desc": "「부채꼴 5연발」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_fan": 0.08
+        }
+      },
+      "md_sk_g_fan_c": {
+        "name": "부채꼴 5연발 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 4,
+        "pre": [
+          "md_sk_g_fan_p"
+        ],
+        "cost": 1,
+        "desc": "「부채꼴 5연발」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_fan": 0.06
+        }
+      },
+      "md_sk_g_net_p": {
+        "name": "그물 덫 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          4
+        ],
+        "max": 5,
+        "req_lv": 5,
+        "pre": [
+          "sk_g_net"
+        ],
+        "cost": 1,
+        "desc": "「그물 덫」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_net": 0.08
+        }
+      },
+      "md_sk_g_net_c": {
+        "name": "그물 덫 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          5
+        ],
+        "max": 3,
+        "req_lv": 6,
+        "pre": [
+          "md_sk_g_net_p"
+        ],
+        "cost": 1,
+        "desc": "「그물 덫」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_net": 0.06
+        }
+      },
+      "md_sk_g_volley_p": {
+        "name": "삼단 연사 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          6
+        ],
+        "max": 5,
+        "req_lv": 8,
+        "pre": [
+          "sk_g_volley"
+        ],
+        "cost": 1,
+        "desc": "「삼단 연사」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_volley": 0.08
+        }
+      },
+      "md_sk_g_volley_c": {
+        "name": "삼단 연사 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          7
+        ],
+        "max": 3,
+        "req_lv": 9,
+        "pre": [
+          "md_sk_g_volley_p"
+        ],
+        "cost": 1,
+        "desc": "「삼단 연사」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_volley": 0.06
+        }
+      },
+      "md_sk_g_trap_p": {
+        "name": "폭발 트랩 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 4,
+        "pre": [
+          "sk_g_trap"
+        ],
+        "cost": 1,
+        "desc": "「폭발 트랩」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_trap": 0.08
+        }
+      },
+      "md_sk_g_trap_c": {
+        "name": "폭발 트랩 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 5,
+        "pre": [
+          "md_sk_g_trap_p"
+        ],
+        "cost": 1,
+        "desc": "「폭발 트랩」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_trap": 0.06
+        }
+      },
+      "md_sk_g_rain_p": {
+        "name": "화살비 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 7,
+        "pre": [
+          "sk_g_rain"
+        ],
+        "cost": 1,
+        "desc": "「화살비」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_rain": 0.08
+        }
+      },
+      "md_sk_g_rain_c": {
+        "name": "화살비 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [
+          "md_sk_g_rain_p"
+        ],
+        "cost": 1,
+        "desc": "「화살비」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_rain": 0.06
+        }
+      },
+      "md_sk_g_spikes_p": {
+        "name": "덫 지대 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          4
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [
+          "sk_g_spikes"
+        ],
+        "cost": 1,
+        "desc": "「덫 지대」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_spikes": 0.08
+        }
+      },
+      "md_sk_g_spikes_c": {
+        "name": "덫 지대 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          5
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [
+          "md_sk_g_spikes_p"
+        ],
+        "cost": 1,
+        "desc": "「덫 지대」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_spikes": 0.06
+        }
+      },
+      "md_sk_g_cluster_p": {
+        "name": "산탄 수류탄 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          6
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_g_cluster"
+        ],
+        "cost": 1,
+        "desc": "「산탄 수류탄」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_cluster": 0.08
+        }
+      },
+      "md_sk_g_cluster_c": {
+        "name": "산탄 수류탄 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          7
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_g_cluster_p"
+        ],
+        "cost": 1,
+        "desc": "「산탄 수류탄」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_cluster": 0.06
+        }
+      },
+      "md_sk_g_snipe_p": {
+        "name": "스나이핑 샷 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 6,
+        "pre": [
+          "sk_g_snipe"
+        ],
+        "cost": 1,
+        "desc": "「스나이핑 샷」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_snipe": 0.08
+        }
+      },
+      "md_sk_g_snipe_c": {
+        "name": "스나이핑 샷 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 7,
+        "pre": [
+          "md_sk_g_snipe_p"
+        ],
+        "cost": 1,
+        "desc": "「스나이핑 샷」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_snipe": 0.06
+        }
+      },
+      "md_sk_g_hawk_p": {
+        "name": "매의 눈 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_g_hawk"
+        ],
+        "cost": 1,
+        "desc": "「매의 눈」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_hawk": 0.08
+        }
+      },
+      "md_sk_g_hawk_c": {
+        "name": "매의 눈 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "md_sk_g_hawk_p"
+        ],
+        "cost": 1,
+        "desc": "「매의 눈」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_hawk": 0.06
+        }
+      },
+      "md_sk_g_hunt_p": {
+        "name": "사냥 시작 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_g_hunt"
+        ],
+        "cost": 1,
+        "desc": "「사냥 시작」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_hunt": 0.08
+        }
+      },
+      "md_sk_g_hunt_c": {
+        "name": "사냥 시작 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          5
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_g_hunt_p"
+        ],
+        "cost": 1,
+        "desc": "「사냥 시작」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_hunt": 0.06
+        }
+      },
+      "md_sk_g_storm_p": {
+        "name": "폭풍 화살비 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          6
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "sk_g_storm"
+        ],
+        "cost": 1,
+        "desc": "「폭풍 화살비」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_g_storm": 0.08
+        }
+      },
+      "md_sk_g_storm_c": {
+        "name": "폭풍 화살비 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          7
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "md_sk_g_storm_p"
+        ],
+        "cost": 1,
+        "desc": "「폭풍 화살비」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_g_storm": 0.06
+        }
+      },
+      "tk1_cd": {
+        "name": "화살 교체 · 재사용",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 2,
+        "pre": [],
+        "cost": 1,
+        "desc": "「화살 교체」 재사용 대기 -12%/레벨",
+        "effect": {
+          "tech_cd": 0.12
+        }
+      },
+      "tk1_pow": {
+        "name": "화살 교체 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 4,
+        "pre": [
+          "tk1_cd"
+        ],
+        "cost": 1,
+        "desc": "「화살 교체」 피해 +12%/레벨",
+        "effect": {
+          "tech_pow": 0.12
+        }
+      },
+      "tk1_blast": {
+        "name": "큰 폭발 화살",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 6,
+        "pre": [
+          "tk1_pow"
+        ],
+        "cost": 1,
+        "desc": "폭발 화살 범위 +20%/레벨",
+        "effect": {
+          "blast_radius": 0.2
+        }
+      },
+      "tk1_hfast": {
+        "name": "차지 샷 · 빠른 손",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [],
+        "cost": 1,
+        "desc": "「차지 샷」 필요 시간 -12%/레벨",
+        "effect": {
+          "hold_fast": 0.12
+        }
+      },
+      "tk1_hpow": {
+        "name": "차지 샷 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [
+          "tk1_hfast"
+        ],
+        "cost": 1,
+        "desc": "「차지 샷」 피해 +12%/레벨",
+        "effect": {
+          "hold_pow": 0.12
+        }
+      },
+      "tk1_pierce": {
+        "name": "관통 화살 숙련",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "tk1_hpow"
+        ],
+        "cost": 1,
+        "desc": "관통 화살 피해 +10%/레벨",
+        "effect": {
+          "pierce_pow": 0.1
+        }
+      },
+      "tk1_inv": {
+        "name": "기술 무적",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 1,
+        "desc": "기술 키·꾹 누르기 기술 무적 +6프레임/레벨",
+        "effect": {
+          "tech_invuln": 6
+        }
+      },
+      "tk1_hmp": {
+        "name": "기술의 흐름",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "tk1_inv"
+        ],
+        "cost": 1,
+        "desc": "꾹 누르기 기술 적중 때 MP +5%/레벨",
+        "effect": {
+          "hold_mp": 0.05
+        }
+      },
+      "sp_power2": {
+        "name": "특수 공격 연마",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "sp_finish"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +6%/레벨",
+        "effect": {
+          "special_pct": 0.06
+        }
+      },
+      "sp_reach2": {
+        "name": "특수 공격 연장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 2,
+        "req_lv": 16,
+        "pre": [
+          "sp_master"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 범위 +8%/레벨",
+        "effect": {
+          "special_range": 0.08
+        }
+      },
+      "sp_mana2": {
+        "name": "특수 공격 호흡",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 2,
+        "req_lv": 18,
+        "pre": [
+          "sp_mana"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 때 MP +0.08칸/레벨",
+        "effect": {
+          "special_mp": 0.08
+        }
+      },
+      "ps_x_atk": {
+        "name": "숙련의 끝",
+        "kind": "passive",
+        "tab": "shoot",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_g_chg2"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2%/레벨",
+        "effect": {
+          "atk_pct": 0.02
+        }
+      },
+      "ps_x_hp": {
+        "name": "단련의 끝",
+        "kind": "passive",
+        "tab": "hunt",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_g_mp2"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +3%/레벨",
+        "effect": {
+          "hp_pct": 0.03
+        }
+      },
+      "ps_x_def": {
+        "name": "인내의 끝",
+        "kind": "passive",
+        "tab": "trap",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_g_snare2"
+        ],
+        "cost": 1,
+        "desc": "방어력 +3%/레벨",
+        "effect": {
+          "def_pct": 0.03
+        }
       }
     }
   },
@@ -2008,6 +3502,10 @@
       [
         "mp",
         "필살기"
+      ],
+      [
+        "mod",
+        "강화"
       ],
       [
         "elem",
@@ -2026,8 +3524,8 @@
         "특수"
       ],
       [
-        "job2",
-        "마도사"
+        "tech",
+        "기술"
       ]
     ],
     "tab_cols": {
@@ -2056,10 +3554,15 @@
         "범위",
         "보조"
       ],
-      "job2": [
+      "mod": [
         "MP 1칸",
         "MP 2칸",
         "MP 3칸"
+      ],
+      "tech": [
+        "기술 키",
+        "꾹 누르기",
+        "공통"
       ]
     },
     "nodes": {
@@ -2835,10 +4338,968 @@
           "special_invuln": 10
         }
       },
-      "sk_m_ray": {
-        "name": "빛의 창",
+      "ps_l_atk2": {
+        "name": "원소 숙련",
+        "kind": "passive",
+        "tab": "elem",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "ps_l_crit"
+        ],
+        "cost": 1,
+        "desc": "공격력 +1.5%/레벨",
+        "effect": {
+          "atk_pct": 0.015
+        }
+      },
+      "ps_l_burn2": {
+        "name": "타오르는 불",
+        "kind": "passive",
+        "tab": "elem",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "ps_elem_buff"
+        ],
+        "cost": 1,
+        "desc": "화상 피해 +20%/레벨",
+        "effect": {
+          "burn_pct": 0.2
+        }
+      },
+      "ps_l_dur2": {
+        "name": "긴 원소",
+        "kind": "passive",
+        "tab": "elem",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 2,
+        "req_lv": 18,
+        "pre": [
+          "ps_l_reso"
+        ],
+        "cost": 1,
+        "desc": "원소 효과 지속 +15%/레벨",
+        "effect": {
+          "elem_dur": 0.15
+        }
+      },
+      "ps_l_regen2": {
+        "name": "마나 샘",
+        "kind": "passive",
+        "tab": "mana",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 2,
+        "req_lv": 13,
+        "pre": [
+          "ps_l_flow"
+        ],
+        "cost": 1,
+        "desc": "MP가 조금씩 찬다",
+        "effect": {
+          "mp_regen": 0.008
+        }
+      },
+      "ps_l_chg2": {
+        "name": "깊은 영창",
+        "kind": "passive",
+        "tab": "mana",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "cb_charge_multi"
+        ],
+        "cost": 1,
+        "desc": "영창 마법 피해 +12%/레벨",
+        "effect": {
+          "charge_pct": 0.12
+        }
+      },
+      "ps_l_mp2": {
+        "name": "마나 순환",
+        "kind": "passive",
+        "tab": "mana",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "ps_l_focus"
+        ],
+        "cost": 1,
+        "desc": "MP 획득 +5%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.05
+        }
+      },
+      "ps_l_hp2": {
+        "name": "마법사의 체력",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "ps_l_veil"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +3%/레벨",
+        "effect": {
+          "hp_pct": 0.03
+        }
+      },
+      "ps_l_sh2": {
+        "name": "두꺼운 방패",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "ps_l_last"
+        ],
+        "cost": 1,
+        "desc": "마법 방패 +4%/레벨",
+        "effect": {
+          "shield_pct": 0.04
+        }
+      },
+      "ps_l_def2": {
+        "name": "결계 숙련",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "ps_l_counter"
+        ],
+        "cost": 1,
+        "desc": "방어력 +4%/레벨",
+        "effect": {
+          "def_pct": 0.04
+        }
+      },
+      "md_sk_l_split_p": {
+        "name": "파이어 스플릿 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 2,
+        "pre": [
+          "sk_l_split"
+        ],
+        "cost": 1,
+        "desc": "「파이어 스플릿」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_split": 0.08
+        }
+      },
+      "md_sk_l_split_c": {
+        "name": "파이어 스플릿 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 3,
+        "pre": [
+          "md_sk_l_split_p"
+        ],
+        "cost": 1,
+        "desc": "「파이어 스플릿」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_split": 0.06
+        }
+      },
+      "md_sk_l_frost_p": {
+        "name": "서리 창 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 3,
+        "pre": [
+          "sk_l_frost"
+        ],
+        "cost": 1,
+        "desc": "「서리 창」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_frost": 0.08
+        }
+      },
+      "md_sk_l_frost_c": {
+        "name": "서리 창 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 4,
+        "pre": [
+          "md_sk_l_frost_p"
+        ],
+        "cost": 1,
+        "desc": "「서리 창」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_frost": 0.06
+        }
+      },
+      "md_sk_l_chain_p": {
+        "name": "연쇄 번개 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          4
+        ],
+        "max": 5,
+        "req_lv": 5,
+        "pre": [
+          "sk_l_chain"
+        ],
+        "cost": 1,
+        "desc": "「연쇄 번개」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_chain": 0.08
+        }
+      },
+      "md_sk_l_chain_c": {
+        "name": "연쇄 번개 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          5
+        ],
+        "max": 3,
+        "req_lv": 6,
+        "pre": [
+          "md_sk_l_chain_p"
+        ],
+        "cost": 1,
+        "desc": "「연쇄 번개」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_chain": 0.06
+        }
+      },
+      "md_sk_l_spark_p": {
+        "name": "번개 구슬 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          6
+        ],
+        "max": 5,
+        "req_lv": 8,
+        "pre": [
+          "sk_l_spark"
+        ],
+        "cost": 1,
+        "desc": "「번개 구슬」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_spark": 0.08
+        }
+      },
+      "md_sk_l_spark_c": {
+        "name": "번개 구슬 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          7
+        ],
+        "max": 3,
+        "req_lv": 9,
+        "pre": [
+          "md_sk_l_spark_p"
+        ],
+        "cost": 1,
+        "desc": "「번개 구슬」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_spark": 0.06
+        }
+      },
+      "md_sk_l_bang_p": {
+        "name": "파이어 뱅 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 4,
+        "pre": [
+          "sk_l_bang"
+        ],
+        "cost": 1,
+        "desc": "「파이어 뱅」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_bang": 0.08
+        }
+      },
+      "md_sk_l_bang_c": {
+        "name": "파이어 뱅 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 5,
+        "pre": [
+          "md_sk_l_bang_p"
+        ],
+        "cost": 1,
+        "desc": "「파이어 뱅」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_bang": 0.06
+        }
+      },
+      "md_sk_l_ring_p": {
+        "name": "눈보라 고리 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 7,
+        "pre": [
+          "sk_l_ring"
+        ],
+        "cost": 1,
+        "desc": "「눈보라 고리」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_ring": 0.08
+        }
+      },
+      "md_sk_l_ring_c": {
+        "name": "눈보라 고리 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [
+          "md_sk_l_ring_p"
+        ],
+        "cost": 1,
+        "desc": "「눈보라 고리」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_ring": 0.06
+        }
+      },
+      "md_sk_l_storm_p": {
+        "name": "뇌운 지대 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          4
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [
+          "sk_l_storm"
+        ],
+        "cost": 1,
+        "desc": "「뇌운 지대」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_storm": 0.08
+        }
+      },
+      "md_sk_l_storm_c": {
+        "name": "뇌운 지대 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          5
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [
+          "md_sk_l_storm_p"
+        ],
+        "cost": 1,
+        "desc": "「뇌운 지대」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_storm": 0.06
+        }
+      },
+      "md_sk_l_thunder_p": {
+        "name": "천둥 사슬 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          6
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_l_thunder"
+        ],
+        "cost": 1,
+        "desc": "「천둥 사슬」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_thunder": 0.08
+        }
+      },
+      "md_sk_l_thunder_c": {
+        "name": "천둥 사슬 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          7
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_l_thunder_p"
+        ],
+        "cost": 1,
+        "desc": "「천둥 사슬」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_thunder": 0.06
+        }
+      },
+      "md_sk_l_meteor_p": {
+        "name": "메테오 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 6,
+        "pre": [
+          "sk_l_meteor"
+        ],
+        "cost": 1,
+        "desc": "「메테오」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_meteor": 0.08
+        }
+      },
+      "md_sk_l_meteor_c": {
+        "name": "메테오 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 7,
+        "pre": [
+          "md_sk_l_meteor_p"
+        ],
+        "cost": 1,
+        "desc": "「메테오」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_meteor": 0.06
+        }
+      },
+      "md_sk_l_glacier_p": {
+        "name": "영겁의 빙하 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_l_glacier"
+        ],
+        "cost": 1,
+        "desc": "「영겁의 빙하」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_glacier": 0.08
+        }
+      },
+      "md_sk_l_glacier_c": {
+        "name": "영겁의 빙하 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "md_sk_l_glacier_p"
+        ],
+        "cost": 1,
+        "desc": "「영겁의 빙하」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_glacier": 0.06
+        }
+      },
+      "md_sk_l_judgment_p": {
+        "name": "천둥 심판 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_l_judgment"
+        ],
+        "cost": 1,
+        "desc": "「천둥 심판」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_judgment": 0.08
+        }
+      },
+      "md_sk_l_judgment_c": {
+        "name": "천둥 심판 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          5
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_l_judgment_p"
+        ],
+        "cost": 1,
+        "desc": "「천둥 심판」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_judgment": 0.06
+        }
+      },
+      "md_sk_l_tempest_p": {
+        "name": "뇌우 폭풍 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          6
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "sk_l_tempest"
+        ],
+        "cost": 1,
+        "desc": "「뇌우 폭풍」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_l_tempest": 0.08
+        }
+      },
+      "md_sk_l_tempest_c": {
+        "name": "뇌우 폭풍 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          7
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "md_sk_l_tempest_p"
+        ],
+        "cost": 1,
+        "desc": "「뇌우 폭풍」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_l_tempest": 0.06
+        }
+      },
+      "tk1_cd": {
+        "name": "삼원소 시전 · 재사용",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 2,
+        "pre": [],
+        "cost": 1,
+        "desc": "「삼원소 시전」 재사용 대기 -12%/레벨",
+        "effect": {
+          "tech_cd": 0.12
+        }
+      },
+      "tk1_pow": {
+        "name": "삼원소 시전 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 4,
+        "pre": [
+          "tk1_cd"
+        ],
+        "cost": 1,
+        "desc": "「삼원소 시전」 피해 +12%/레벨",
+        "effect": {
+          "tech_pow": 0.12
+        }
+      },
+      "tk1_count": {
+        "name": "원소 더하기",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 2,
+        "req_lv": 6,
+        "pre": [
+          "tk1_pow"
+        ],
+        "cost": 1,
+        "desc": "삼원소 시전 구체 +1개/레벨",
+        "effect": {
+          "burst_count": 1
+        }
+      },
+      "tk1_hfast": {
+        "name": "영창 · 빠른 손",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 8,
+        "pre": [],
+        "cost": 1,
+        "desc": "「영창」 필요 시간 -12%/레벨",
+        "effect": {
+          "hold_fast": 0.12
+        }
+      },
+      "tk1_hpow": {
+        "name": "영창 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [
+          "tk1_hfast"
+        ],
+        "cost": 1,
+        "desc": "「영창」 피해 +12%/레벨",
+        "effect": {
+          "hold_pow": 0.12
+        }
+      },
+      "tk1_mp": {
+        "name": "마나 반향",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "tk1_hpow"
+        ],
+        "cost": 1,
+        "desc": "삼원소 시전 때 MP +0.1칸/레벨",
+        "effect": {
+          "burst_mp": 0.1
+        }
+      },
+      "tk1_inv": {
+        "name": "기술 무적",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 1,
+        "desc": "기술 키·꾹 누르기 기술 무적 +6프레임/레벨",
+        "effect": {
+          "tech_invuln": 6
+        }
+      },
+      "tk1_hmp": {
+        "name": "기술의 흐름",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "tk1_inv"
+        ],
+        "cost": 1,
+        "desc": "꾹 누르기 기술 적중 때 MP +5%/레벨",
+        "effect": {
+          "hold_mp": 0.05
+        }
+      },
+      "sp_power2": {
+        "name": "특수 공격 연마",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "sp_finish"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +6%/레벨",
+        "effect": {
+          "special_pct": 0.06
+        }
+      },
+      "sp_reach2": {
+        "name": "특수 공격 연장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 2,
+        "req_lv": 16,
+        "pre": [
+          "sp_master"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 범위 +8%/레벨",
+        "effect": {
+          "special_range": 0.08
+        }
+      },
+      "sp_mana2": {
+        "name": "특수 공격 호흡",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 2,
+        "req_lv": 18,
+        "pre": [
+          "sp_mana"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 때 MP +0.08칸/레벨",
+        "effect": {
+          "special_mp": 0.08
+        }
+      },
+      "ps_x_atk": {
+        "name": "숙련의 끝",
+        "kind": "passive",
+        "tab": "elem",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_l_dur2"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2%/레벨",
+        "effect": {
+          "atk_pct": 0.02
+        }
+      },
+      "ps_x_hp": {
+        "name": "단련의 끝",
+        "kind": "passive",
+        "tab": "mana",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_l_mp2"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +3%/레벨",
+        "effect": {
+          "hp_pct": 0.03
+        }
+      },
+      "ps_x_def": {
+        "name": "인내의 끝",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps_l_def2"
+        ],
+        "cost": 1,
+        "desc": "방어력 +3%/레벨",
+        "effect": {
+          "def_pct": 0.03
+        }
+      }
+    }
+  },
+  "tree_silver_j2": {
+    "tabs": [
+      [
+        "mp",
+        "필살기"
+      ],
+      [
+        "mod",
+        "강화"
+      ],
+      [
+        "shield",
+        "방패술"
+      ],
+      [
+        "ward",
+        "수호"
+      ],
+      [
+        "holy",
+        "성기사의 길"
+      ],
+      [
+        "special",
+        "특수"
+      ],
+      [
+        "tech",
+        "기술"
+      ]
+    ],
+    "tab_cols": {
+      "mp": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
+      ],
+      "shield": [
+        "",
+        "",
+        ""
+      ],
+      "ward": [
+        "",
+        "",
+        ""
+      ],
+      "holy": [
+        "",
+        "",
+        ""
+      ],
+      "special": [
+        "위력",
+        "범위",
+        "보조"
+      ],
+      "mod": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
+      ],
+      "tech": [
+        "기술 키",
+        "꾹 누르기",
+        "공통"
+      ]
+    },
+    "nodes": {
+      "sk_gd_throw": {
+        "name": "방패 던지기",
         "kind": "active",
-        "tab": "job2",
+        "tab": "mp",
         "pos": [
           0,
           0
@@ -2847,110 +5308,3034 @@
         "req_lv": 10,
         "pre": [],
         "cost": 2,
-        "desc": "빛의 창 4개를 연달아 쏜다. (빛: 피해 증가)",
-        "job": 2
+        "desc": "방패를 던져 앞의 적을 꿰뚫고 띄운다."
       },
-      "sk_m_vine": {
-        "name": "덩굴 감옥",
+      "sk_gd_wall": {
+        "name": "수호의 성벽",
         "kind": "active",
-        "tab": "job2",
+        "tab": "mp",
         "pos": [
           1,
           0
         ],
         "max": 5,
         "req_lv": 12,
-        "pre": [
-          "sk_m_ray"
-        ],
+        "pre": [],
         "cost": 2,
-        "desc": "주위에 덩굴을 터뜨려 적을 묶는다. (자연: 속박)",
-        "job": 2
+        "desc": "충격파로 주위를 밀어내고 10초간 받는 피해 -40%, 경직 없음."
       },
-      "sk_m_abyss": {
-        "name": "심연의 문",
+      "sk_gd_judge": {
+        "name": "심판의 방패",
         "kind": "active",
-        "tab": "job2",
+        "tab": "mp",
         "pos": [
           2,
           0
         ],
         "max": 5,
         "req_lv": 14,
-        "pre": [
-          "sk_m_vine"
-        ],
+        "pre": [],
         "cost": 3,
-        "desc": "하늘에 심연의 문을 열어 어둠 덩어리를 떨어뜨린다. (어둠: 방어 약화)",
-        "job": 2
+        "desc": "높이 뛰어 방패로 내리찍고 양옆으로 큰 충격파."
       },
-      "ps_m_light": {
-        "name": "빛의 축복",
-        "kind": "passive",
-        "tab": "job2",
+      "sk_gd_bash": {
+        "name": "방패 강타",
+        "kind": "active",
+        "tab": "mp",
         "pos": [
           0,
           1
         ],
         "max": 5,
-        "req_lv": 10,
-        "pre": [
-          "sk_m_ray"
-        ],
-        "cost": 1,
-        "desc": "공격력 +3%/레벨",
-        "effect": {
-          "atk_pct": 0.03
-        },
-        "job": 2
+        "req_lv": 11,
+        "pre": [],
+        "cost": 2,
+        "desc": "방패로 짧게 돌진하며 2번 강타하고 띄운다."
       },
-      "ps_m_nature": {
-        "name": "자연의 숨결",
-        "kind": "passive",
-        "tab": "job2",
+      "sk_gd_ring": {
+        "name": "수호 고리",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 2,
+        "desc": "몸을 돌려 주위를 베고 양옆으로 작은 충격파."
+      },
+      "sk_gd_spear": {
+        "name": "빛의 창",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 2,
+        "desc": "빠른 빛의 창. 맞은 적 방어 -25%."
+      },
+      "sk_gd_quake": {
+        "name": "대지 울림",
+        "kind": "active",
+        "tab": "mp",
         "pos": [
           1,
           1
         ],
         "max": 5,
-        "req_lv": 11,
-        "pre": [
-          "sk_m_vine"
-        ],
-        "cost": 1,
-        "desc": "최대 HP +5%/레벨",
-        "effect": {
-          "hp_pct": 0.05
-        },
-        "job": 2
+        "req_lv": 13,
+        "pre": [],
+        "cost": 2,
+        "desc": "짧게 뛰어 방패로 땅을 울린다."
       },
-      "ps_m_dark": {
-        "name": "어둠의 지식",
-        "kind": "passive",
-        "tab": "job2",
+      "sk_gd_rampart": {
+        "name": "성벽 전진",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [],
+        "cost": 2,
+        "desc": "방패를 앞세워 길게 전진하며 6연타."
+      },
+      "sk_gd_ward": {
+        "name": "수호 결계",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [],
+        "cost": 2,
+        "desc": "8초간 받는 피해 -25%, 공격 +10%, 경직 없음."
+      },
+      "sk_gd_bastion": {
+        "name": "불굴의 요새",
+        "kind": "active",
+        "tab": "mp",
         "pos": [
           2,
           1
         ],
         "max": 5,
-        "req_lv": 11,
+        "req_lv": 17,
+        "pre": [],
+        "cost": 3,
+        "desc": "12초간 받는 피해 -50%, 공격 +25%. 시작할 때 충격파."
+      },
+      "sk_gd_rain": {
+        "name": "방패비",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [],
+        "cost": 3,
+        "desc": "하늘에서 빛의 방패가 쏟아지고 마지막에 큰 방패가 꽂힌다."
+      },
+      "sk_gd_dawn": {
+        "name": "수호의 새벽",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 5,
+        "req_lv": 20,
+        "pre": [],
+        "cost": 3,
+        "desc": "방패를 들어 올려 화면을 가르는 빛."
+      },
+      "ps_gd_block": {
+        "name": "단단한 방패",
+        "kind": "passive",
+        "tab": "shield",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "방패 막기 피해 감소 +8%/레벨",
+        "effect": {
+          "block_add": 0.08
+        }
+      },
+      "ps2_def": {
+        "name": "방패 숙련",
+        "kind": "passive",
+        "tab": "shield",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "방어력 +5%/레벨",
+        "effect": {
+          "def_pct": 0.05
+        }
+      },
+      "ps2_cut": {
+        "name": "화살 튕기기",
+        "kind": "passive",
+        "tab": "shield",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "원거리 피해 -12%/레벨",
+        "effect": {
+          "ranged_cut": 0.12
+        }
+      },
+      "ps2_firm": {
+        "name": "버티기",
+        "kind": "passive",
+        "tab": "shield",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 1,
+        "req_lv": 13,
         "pre": [
-          "sk_m_abyss"
+          "ps_gd_block"
         ],
         "cost": 1,
-        "desc": "치명타 확률 +2%/레벨",
+        "desc": "콤보 마지막 타·필살기 중 밀려나지 않는다",
         "effect": {
-          "crit_add": 0.02
-        },
-        "job": 2
+          "firm": 1
+        }
       },
-      "ps_m_sp": {
-        "name": "원소 대폭발 강화",
+      "ps_gd_rush": {
+        "name": "방패 돌진 강화",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "shield",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "ps2_def"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +12%/레벨",
+        "effect": {
+          "special_pct": 0.12
+        }
+      },
+      "ps2_counter": {
+        "name": "되받아치기",
+        "kind": "passive",
+        "tab": "shield",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 1,
+        "req_lv": 15,
+        "pre": [
+          "ps2_cut"
+        ],
+        "cost": 1,
+        "desc": "반격 MP 절반",
+        "effect": {
+          "counter_cost": 1
+        }
+      },
+      "ps2_block2": {
+        "name": "철벽 방패",
+        "kind": "passive",
+        "tab": "shield",
         "pos": [
           0,
           2
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "ps2_firm"
+        ],
+        "cost": 1,
+        "desc": "방패 막기 피해 감소 +6%/레벨",
+        "effect": {
+          "block_add": 0.06
+        }
+      },
+      "ps2_cut2": {
+        "name": "성벽",
+        "kind": "passive",
+        "tab": "shield",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 19,
+        "pre": [
+          "ps_gd_rush"
+        ],
+        "cost": 1,
+        "desc": "원거리 피해 -8%/레벨",
+        "effect": {
+          "ranged_cut": 0.08
+        }
+      },
+      "ps_gd_hp": {
+        "name": "수호자의 체력",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "최대 HP +5%/레벨",
+        "effect": {
+          "hp_pct": 0.05
+        }
+      },
+      "ps2_potion": {
+        "name": "야전 치료",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "포션 회복 +12%/레벨",
+        "effect": {
+          "potion_pct": 0.12
+        }
+      },
+      "ps2_getup": {
+        "name": "재빠른 기상",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 1,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "쓰러져도 빨리 일어난다",
+        "effect": {
+          "getup_fast": 1
+        }
+      },
+      "ps_gd_vow": {
+        "name": "수호의 맹세",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps_gd_hp"
+        ],
+        "cost": 1,
+        "desc": "방어력 +6%/레벨",
+        "effect": {
+          "def_pct": 0.06
+        }
+      },
+      "ps2_last": {
+        "name": "불굴",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 1,
+        "req_lv": 15,
+        "pre": [
+          "ps2_potion"
+        ],
+        "cost": 1,
+        "desc": "던전마다 한 번 HP 1로 버틴다",
+        "effect": {
+          "last_stand": 1
+        }
+      },
+      "ps2_after": {
+        "name": "잔광",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "ps2_getup"
+        ],
+        "cost": 1,
+        "desc": "필살기 뒤 2초간 받는 피해 -10%/레벨",
+        "effect": {
+          "afterglow": 0.1
+        }
+      },
+      "ps2_hp2": {
+        "name": "강철 체력",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "ps_gd_vow"
+        ],
+        "cost": 1,
+        "desc": "최대 HP +4%/레벨",
+        "effect": {
+          "hp_pct": 0.04
+        }
+      },
+      "ps2_def2": {
+        "name": "수호의 극의",
+        "kind": "passive",
+        "tab": "ward",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps2_last"
+        ],
+        "cost": 1,
+        "desc": "방어력 +5%/레벨",
+        "effect": {
+          "def_pct": 0.05
+        }
+      },
+      "ps_gd_bash": {
+        "name": "방패 강타 숙련",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "공격력 +3%/레벨",
+        "effect": {
+          "atk_pct": 0.03
+        }
+      },
+      "ps2_crit": {
+        "name": "심판의 눈",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "치명타 +1.5%/레벨",
+        "effect": {
+          "crit_add": 0.015
+        }
+      },
+      "ps2_mp": {
+        "name": "신념",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "MP 획득 +6%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.06
+        }
+      },
+      "ps2_back": {
+        "name": "배후 강타",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps_gd_bash"
+        ],
+        "cost": 1,
+        "desc": "백어택 피해 +10%/레벨",
+        "effect": {
+          "back_pct": 0.1
+        }
+      },
+      "ps2_gold": {
+        "name": "금빛 수호",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "ps2_crit"
+        ],
+        "cost": 1,
+        "desc": "금빛 일격 필요 타수 -1/레벨",
+        "effect": {
+          "gold_hits": -1
+        }
+      },
+      "ps2_goldpow": {
+        "name": "금빛 방패",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "ps2_mp"
+        ],
+        "cost": 1,
+        "desc": "금빛 일격 피해 +15%/레벨",
+        "effect": {
+          "gold_mul_add": 0.15
+        }
+      },
+      "ps2_atk2": {
+        "name": "성기사의 길",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "ps2_back"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2%/레벨",
+        "effect": {
+          "atk_pct": 0.02
+        }
+      },
+      "ps2_goldwave": {
+        "name": "금빛 파동",
+        "kind": "passive",
+        "tab": "holy",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 20,
+        "pre": [
+          "ps2_gold"
+        ],
+        "cost": 1,
+        "desc": "금빛 일격이 검기를 날린다",
+        "effect": {
+          "gold_wave": 1
+        }
+      },
+      "sp2_power": {
+        "name": "방패 돌진 강화",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 피해 +10%/레벨",
+        "effect": {
+          "special_pct": 0.1
+        }
+      },
+      "sp2_reach": {
+        "name": "방패 돌진 확장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 범위 +12%/레벨",
+        "effect": {
+          "special_range": 0.12
+        }
+      },
+      "sp2_guard": {
+        "name": "몸놀림",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 무적 +8프레임/레벨",
+        "effect": {
+          "special_invuln": 8
+        }
+      },
+      "sp2_finish": {
+        "name": "마무리 일격",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "sp2_power"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +8%/레벨",
+        "effect": {
+          "special_pct": 0.08
+        }
+      },
+      "sp2_wide": {
+        "name": "넓은 여파",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 2,
+        "req_lv": 15,
+        "pre": [
+          "sp2_reach"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 범위 +10%/레벨",
+        "effect": {
+          "special_range": 0.1
+        }
+      },
+      "sp2_mana": {
+        "name": "흐름 읽기",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "sp2_guard"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 때 MP 0.12칸/레벨 회복",
+        "effect": {
+          "special_mp": 0.12
+        }
+      },
+      "sp2_master": {
+        "name": "특수 공격 달인",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 20,
+        "pre": [
+          "sp2_wide"
+        ],
+        "cost": 2,
+        "desc": "특수 공격 피해 +20%, 무적 +10프레임",
+        "effect": {
+          "special_pct": 0.2,
+          "special_invuln": 10
+        }
+      },
+      "md_sk_gd_throw_p": {
+        "name": "방패 던지기 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_gd_throw"
+        ],
+        "cost": 1,
+        "desc": "「방패 던지기」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_throw": 0.08
+        }
+      },
+      "md_sk_gd_throw_c": {
+        "name": "방패 던지기 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "md_sk_gd_throw_p"
+        ],
+        "cost": 1,
+        "desc": "「방패 던지기」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_throw": 0.06
+        }
+      },
+      "md_sk_gd_bash_p": {
+        "name": "방패 강타 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_gd_bash"
+        ],
+        "cost": 1,
+        "desc": "「방패 강타」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_bash": 0.08
+        }
+      },
+      "md_sk_gd_bash_c": {
+        "name": "방패 강타 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "md_sk_gd_bash_p"
+        ],
+        "cost": 1,
+        "desc": "「방패 강타」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_bash": 0.06
+        }
+      },
+      "md_sk_gd_ring_p": {
+        "name": "수호 고리 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          4
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_gd_ring"
+        ],
+        "cost": 1,
+        "desc": "「수호 고리」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_ring": 0.08
+        }
+      },
+      "md_sk_gd_ring_c": {
+        "name": "수호 고리 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          5
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_gd_ring_p"
+        ],
+        "cost": 1,
+        "desc": "「수호 고리」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_ring": 0.06
+        }
+      },
+      "md_sk_gd_spear_p": {
+        "name": "빛의 창 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          6
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_gd_spear"
+        ],
+        "cost": 1,
+        "desc": "「빛의 창」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_spear": 0.08
+        }
+      },
+      "md_sk_gd_spear_c": {
+        "name": "빛의 창 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          7
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_gd_spear_p"
+        ],
+        "cost": 1,
+        "desc": "「빛의 창」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_spear": 0.06
+        }
+      },
+      "md_sk_gd_wall_p": {
+        "name": "수호의 성벽 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_gd_wall"
+        ],
+        "cost": 1,
+        "desc": "「수호의 성벽」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_wall": 0.08
+        }
+      },
+      "md_sk_gd_wall_c": {
+        "name": "수호의 성벽 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_gd_wall_p"
+        ],
+        "cost": 1,
+        "desc": "「수호의 성벽」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_wall": 0.06
+        }
+      },
+      "md_sk_gd_quake_p": {
+        "name": "대지 울림 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "sk_gd_quake"
+        ],
+        "cost": 1,
+        "desc": "「대지 울림」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_quake": 0.08
+        }
+      },
+      "md_sk_gd_quake_c": {
+        "name": "대지 울림 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "md_sk_gd_quake_p"
+        ],
+        "cost": 1,
+        "desc": "「대지 울림」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_quake": 0.06
+        }
+      },
+      "md_sk_gd_rampart_p": {
+        "name": "성벽 전진 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          4
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [
+          "sk_gd_rampart"
+        ],
+        "cost": 1,
+        "desc": "「성벽 전진」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_rampart": 0.08
+        }
+      },
+      "md_sk_gd_rampart_c": {
+        "name": "성벽 전진 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          5
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "md_sk_gd_rampart_p"
+        ],
+        "cost": 1,
+        "desc": "「성벽 전진」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_rampart": 0.06
+        }
+      },
+      "md_sk_gd_ward_p": {
+        "name": "수호 결계 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          6
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "sk_gd_ward"
+        ],
+        "cost": 1,
+        "desc": "「수호 결계」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_ward": 0.08
+        }
+      },
+      "md_sk_gd_ward_c": {
+        "name": "수호 결계 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          7
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "md_sk_gd_ward_p"
+        ],
+        "cost": 1,
+        "desc": "「수호 결계」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_ward": 0.06
+        }
+      },
+      "md_sk_gd_judge_p": {
+        "name": "심판의 방패 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_gd_judge"
+        ],
+        "cost": 1,
+        "desc": "「심판의 방패」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_judge": 0.08
+        }
+      },
+      "md_sk_gd_judge_c": {
+        "name": "심판의 방패 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_gd_judge_p"
+        ],
+        "cost": 1,
+        "desc": "「심판의 방패」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_judge": 0.06
+        }
+      },
+      "md_sk_gd_bastion_p": {
+        "name": "불굴의 요새 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "sk_gd_bastion"
+        ],
+        "cost": 1,
+        "desc": "「불굴의 요새」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_bastion": 0.08
+        }
+      },
+      "md_sk_gd_bastion_c": {
+        "name": "불굴의 요새 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 19,
+        "pre": [
+          "md_sk_gd_bastion_p"
+        ],
+        "cost": 1,
+        "desc": "「불굴의 요새」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_bastion": 0.06
+        }
+      },
+      "md_sk_gd_rain_p": {
+        "name": "방패비 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 5,
+        "req_lv": 19,
+        "pre": [
+          "sk_gd_rain"
+        ],
+        "cost": 1,
+        "desc": "「방패비」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_rain": 0.08
+        }
+      },
+      "md_sk_gd_rain_c": {
+        "name": "방패비 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          5
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "md_sk_gd_rain_p"
+        ],
+        "cost": 1,
+        "desc": "「방패비」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_rain": 0.06
+        }
+      },
+      "md_sk_gd_dawn_p": {
+        "name": "수호의 새벽 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          6
+        ],
+        "max": 5,
+        "req_lv": 21,
+        "pre": [
+          "sk_gd_dawn"
+        ],
+        "cost": 1,
+        "desc": "「수호의 새벽」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_gd_dawn": 0.08
+        }
+      },
+      "md_sk_gd_dawn_c": {
+        "name": "수호의 새벽 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          7
+        ],
+        "max": 3,
+        "req_lv": 22,
+        "pre": [
+          "md_sk_gd_dawn_p"
+        ],
+        "cost": 1,
+        "desc": "「수호의 새벽」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_gd_dawn": 0.06
+        }
+      },
+      "tk2_cd": {
+        "name": "방패 들기 · 재사용",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "「방패 들기」 재사용 대기 -12%/레벨",
+        "effect": {
+          "tech_cd": 0.12
+        }
+      },
+      "tk2_pow": {
+        "name": "방패 들기 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "tk2_cd"
+        ],
+        "cost": 1,
+        "desc": "「방패 들기」 피해 +12%/레벨",
+        "effect": {
+          "tech_pow": 0.12
+        }
+      },
+      "tk2_move": {
+        "name": "방패 걸음",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 2,
+        "req_lv": 14,
+        "pre": [
+          "tk2_pow"
+        ],
+        "cost": 1,
+        "desc": "방패를 든 채 이동 속도 +20%/레벨",
+        "effect": {
+          "shield_move": 0.2
+        }
+      },
+      "tk2_hfast": {
+        "name": "성벽 돌진 · 빠른 손",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [],
+        "cost": 1,
+        "desc": "「성벽 돌진」 필요 시간 -12%/레벨",
+        "effect": {
+          "hold_fast": 0.12
+        }
+      },
+      "tk2_hpow": {
+        "name": "성벽 돌진 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "tk2_hfast"
+        ],
+        "cost": 1,
+        "desc": "「성벽 돌진」 피해 +12%/레벨",
+        "effect": {
+          "hold_pow": 0.12
+        }
+      },
+      "tk2_bash": {
+        "name": "방패 밀치기",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "tk2_hpow"
+        ],
+        "cost": 1,
+        "desc": "방패 밀치기 피해 +15%/레벨",
+        "effect": {
+          "bash_pow": 0.15
+        }
+      },
+      "tk2_inv": {
+        "name": "기술 무적",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 22,
+        "pre": [],
+        "cost": 1,
+        "desc": "기술 키·꾹 누르기 기술 무적 +6프레임/레벨",
+        "effect": {
+          "tech_invuln": 6
+        }
+      },
+      "tk2_hmp": {
+        "name": "기술의 흐름",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 24,
+        "pre": [
+          "tk2_inv"
+        ],
+        "cost": 1,
+        "desc": "꾹 누르기 기술 적중 때 MP +5%/레벨",
+        "effect": {
+          "hold_mp": 0.05
+        }
+      }
+    }
+  },
+  "tree_glenn_j2": {
+    "tabs": [
+      [
+        "mp",
+        "필살기"
+      ],
+      [
+        "mod",
+        "강화"
+      ],
+      [
+        "longbow",
+        "장궁술"
+      ],
+      [
+        "wind",
+        "바람"
+      ],
+      [
+        "marks",
+        "명사수"
+      ],
+      [
+        "special",
+        "특수"
+      ],
+      [
+        "tech",
+        "기술"
+      ]
+    ],
+    "tab_cols": {
+      "mp": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
+      ],
+      "longbow": [
+        "",
+        "",
+        ""
+      ],
+      "wind": [
+        "",
+        "",
+        ""
+      ],
+      "marks": [
+        "",
+        "",
+        ""
+      ],
+      "special": [
+        "위력",
+        "범위",
+        "보조"
+      ],
+      "mod": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
+      ],
+      "tech": [
+        "기술 키",
+        "꾹 누르기",
+        "공통"
+      ]
+    },
+    "nodes": {
+      "sk_lb_pierce": {
+        "name": "꿰뚫는 화살",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 2,
+        "desc": "빠르게 당겨 일직선을 꿰뚫는 큰 화살."
+      },
+      "sk_lb_triple": {
+        "name": "장궁 삼연사",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 2,
+        "desc": "장궁으로 무거운 화살 3발을 부채꼴로."
+      },
+      "sk_lb_sky": {
+        "name": "천공의 화살",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 3,
+        "desc": "하늘 높이 쏘아 올린 화살이 비처럼 쏟아진다."
+      },
+      "sk_lb_twin": {
+        "name": "쌍발",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 2,
+        "desc": "무거운 화살 2발을 거의 한 줄로."
+      },
+      "sk_lb_net": {
+        "name": "속박 화살",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 2,
+        "desc": "맞은 곳 주변의 적을 묶는다."
+      },
+      "sk_lb_bomb": {
+        "name": "폭발 화살",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 2,
+        "desc": "낮게 날아가 터지는 화살."
+      },
+      "sk_lb_spread": {
+        "name": "장궁 산개",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [],
+        "cost": 2,
+        "desc": "넓게 퍼지는 7발."
+      },
+      "sk_lb_rain2": {
+        "name": "화살 장막",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [],
+        "cost": 2,
+        "desc": "앞쪽에 화살 장막을 내린다."
+      },
+      "sk_lb_trap": {
+        "name": "가시 매복",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [],
+        "cost": 2,
+        "desc": "가시 덫 4개를 깔아 둔다."
+      },
+      "sk_lb_star": {
+        "name": "별을 쏘는 화살",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [],
+        "cost": 3,
+        "desc": "모든 것을 꿰뚫는 한 발."
+      },
+      "sk_lb_wind": {
+        "name": "바람의 눈",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [],
+        "cost": 3,
+        "desc": "15초간 관통·치명 +35%·공격 +20%."
+      },
+      "sk_lb_hunt": {
+        "name": "대궁수의 사냥",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 5,
+        "req_lv": 20,
+        "pre": [],
+        "cost": 3,
+        "desc": "수류탄·덫·산개·저격을 몰아치는 연계."
+      },
+      "ps_lb_draw": {
+        "name": "깊은 당김",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "차지·조준 사격 피해 +20%/레벨",
+        "effect": {
+          "charge_pct": 0.2
+        }
+      },
+      "ps_lb_atk": {
+        "name": "장궁 숙련",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "공격력 +3%/레벨",
+        "effect": {
+          "atk_pct": 0.03
+        }
+      },
+      "ps2_spd": {
+        "name": "팽팽한 시위",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "화살 속도 +15%/레벨",
+        "effect": {
+          "arrow_spd": 0.15
+        }
+      },
+      "ps2_stick": {
+        "name": "깊이 박힌 화살",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps_lb_draw"
+        ],
+        "cost": 1,
+        "desc": "꽂힌 화살 최대치·효과 증가",
+        "effect": {
+          "stick": 1
+        }
+      },
+      "ps2_multi": {
+        "name": "장궁 연사",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 1,
+        "req_lv": 14,
+        "pre": [
+          "ps_lb_atk"
+        ],
+        "cost": 1,
+        "desc": "차지 사격이 3갈래",
+        "effect": {
+          "multi": 1
+        }
+      },
+      "ps_lb_sp": {
+        "name": "관통 일섬 강화",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "ps2_spd"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +12%/레벨",
+        "effect": {
+          "special_pct": 0.12
+        }
+      },
+      "ps2_atk2": {
+        "name": "장궁의 극의",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "ps2_stick"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2%/레벨",
+        "effect": {
+          "atk_pct": 0.02
+        }
+      },
+      "ps2_spd2": {
+        "name": "바람 가르기",
+        "kind": "passive",
+        "tab": "longbow",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 19,
+        "pre": [
+          "ps2_multi"
+        ],
+        "cost": 1,
+        "desc": "화살 속도 +10%/레벨",
+        "effect": {
+          "arrow_spd": 0.1
+        }
+      },
+      "ps2_hp": {
+        "name": "바람의 체력",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "최대 HP +5%/레벨",
+        "effect": {
+          "hp_pct": 0.05
+        }
+      },
+      "ps2_dodge": {
+        "name": "바람 걸음",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 1,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "대시 중 무적이 길어진다",
+        "effect": {
+          "dodge": 1
+        }
+      },
+      "ps2_mp": {
+        "name": "바람 읽기",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "MP 획득 +6%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.06
+        }
+      },
+      "ps2_stealth": {
+        "name": "숲의 은신",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps2_hp"
+        ],
+        "cost": 1,
+        "desc": "적이 늦게 알아챈다",
+        "effect": {
+          "stealth": 0.1
+        }
+      },
+      "ps2_def": {
+        "name": "가죽 갑주",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "ps2_dodge"
+        ],
+        "cost": 1,
+        "desc": "방어력 +4%/레벨",
+        "effect": {
+          "def_pct": 0.04
+        }
+      },
+      "ps2_last": {
+        "name": "버티는 사냥꾼",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 1,
+        "req_lv": 16,
+        "pre": [
+          "ps2_mp"
+        ],
+        "cost": 1,
+        "desc": "던전마다 한 번 HP 1로 버틴다",
+        "effect": {
+          "last_stand": 1
+        }
+      },
+      "ps2_potion": {
+        "name": "약초",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "ps2_stealth"
+        ],
+        "cost": 1,
+        "desc": "포션 회복 +12%/레벨",
+        "effect": {
+          "potion_pct": 0.12
+        }
+      },
+      "ps2_getup": {
+        "name": "재빠른 기상",
+        "kind": "passive",
+        "tab": "wind",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 19,
+        "pre": [
+          "ps2_def"
+        ],
+        "cost": 1,
+        "desc": "쓰러져도 빨리 일어난다",
+        "effect": {
+          "getup_fast": 1
+        }
+      },
+      "ps_lb_crit": {
+        "name": "명사수의 눈",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "치명타 +2%/레벨",
+        "effect": {
+          "crit_add": 0.02
+        }
+      },
+      "ps_lb_far": {
+        "name": "먼 과녁",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "먼 적에게 피해 +10%/레벨",
+        "effect": {
+          "far": 0.1
+        }
+      },
+      "ps2_back": {
+        "name": "등 뒤의 화살",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "백어택 피해 +10%/레벨",
+        "effect": {
+          "back_pct": 0.1
+        }
+      },
+      "ps2_pierce": {
+        "name": "관통 숙련",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 1,
+        "req_lv": 13,
+        "pre": [
+          "ps_lb_crit"
+        ],
+        "cost": 1,
+        "desc": "모든 화살이 관통",
+        "effect": {
+          "pierce": 1
+        }
+      },
+      "ps2_crit2": {
+        "name": "급소 사격",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "ps_lb_far"
+        ],
+        "cost": 1,
+        "desc": "치명타 +1.5%/레벨",
+        "effect": {
+          "crit_add": 0.015
+        }
+      },
+      "ps2_far2": {
+        "name": "저격수",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "ps2_back"
+        ],
+        "cost": 1,
+        "desc": "먼 적에게 피해 +8%/레벨",
+        "effect": {
+          "far": 0.08
+        }
+      },
+      "ps2_boom": {
+        "name": "화약 화살",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "ps2_pierce"
+        ],
+        "cost": 1,
+        "desc": "폭발 피해 +12%/레벨",
+        "effect": {
+          "boom_pct": 0.12
+        }
+      },
+      "ps2_snare": {
+        "name": "속박 숙련",
+        "kind": "passive",
+        "tab": "marks",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps2_crit2"
+        ],
+        "cost": 1,
+        "desc": "묶인 적에게 피해 +10%/레벨",
+        "effect": {
+          "snare": 0.1
+        }
+      },
+      "sp2_power": {
+        "name": "관통 일섬 강화",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 피해 +10%/레벨",
+        "effect": {
+          "special_pct": 0.1
+        }
+      },
+      "sp2_reach": {
+        "name": "관통 일섬 확장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 범위 +12%/레벨",
+        "effect": {
+          "special_range": 0.12
+        }
+      },
+      "sp2_guard": {
+        "name": "몸놀림",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 무적 +8프레임/레벨",
+        "effect": {
+          "special_invuln": 8
+        }
+      },
+      "sp2_finish": {
+        "name": "마무리 일격",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "sp2_power"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +8%/레벨",
+        "effect": {
+          "special_pct": 0.08
+        }
+      },
+      "sp2_wide": {
+        "name": "넓은 여파",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 2,
+        "req_lv": 15,
+        "pre": [
+          "sp2_reach"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 범위 +10%/레벨",
+        "effect": {
+          "special_range": 0.1
+        }
+      },
+      "sp2_mana": {
+        "name": "흐름 읽기",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "sp2_guard"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 때 MP 0.12칸/레벨 회복",
+        "effect": {
+          "special_mp": 0.12
+        }
+      },
+      "sp2_master": {
+        "name": "특수 공격 달인",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 20,
+        "pre": [
+          "sp2_wide"
+        ],
+        "cost": 2,
+        "desc": "특수 공격 피해 +20%, 무적 +10프레임",
+        "effect": {
+          "special_pct": 0.2,
+          "special_invuln": 10
+        }
+      },
+      "md_sk_lb_pierce_p": {
+        "name": "꿰뚫는 화살 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_lb_pierce"
+        ],
+        "cost": 1,
+        "desc": "「꿰뚫는 화살」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_pierce": 0.08
+        }
+      },
+      "md_sk_lb_pierce_c": {
+        "name": "꿰뚫는 화살 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "md_sk_lb_pierce_p"
+        ],
+        "cost": 1,
+        "desc": "「꿰뚫는 화살」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_pierce": 0.06
+        }
+      },
+      "md_sk_lb_twin_p": {
+        "name": "쌍발 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_lb_twin"
+        ],
+        "cost": 1,
+        "desc": "「쌍발」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_twin": 0.08
+        }
+      },
+      "md_sk_lb_twin_c": {
+        "name": "쌍발 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "md_sk_lb_twin_p"
+        ],
+        "cost": 1,
+        "desc": "「쌍발」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_twin": 0.06
+        }
+      },
+      "md_sk_lb_net_p": {
+        "name": "속박 화살 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          4
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_lb_net"
+        ],
+        "cost": 1,
+        "desc": "「속박 화살」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_net": 0.08
+        }
+      },
+      "md_sk_lb_net_c": {
+        "name": "속박 화살 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          5
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_lb_net_p"
+        ],
+        "cost": 1,
+        "desc": "「속박 화살」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_net": 0.06
+        }
+      },
+      "md_sk_lb_bomb_p": {
+        "name": "폭발 화살 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          6
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_lb_bomb"
+        ],
+        "cost": 1,
+        "desc": "「폭발 화살」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_bomb": 0.08
+        }
+      },
+      "md_sk_lb_bomb_c": {
+        "name": "폭발 화살 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          7
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_lb_bomb_p"
+        ],
+        "cost": 1,
+        "desc": "「폭발 화살」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_bomb": 0.06
+        }
+      },
+      "md_sk_lb_triple_p": {
+        "name": "장궁 삼연사 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_lb_triple"
+        ],
+        "cost": 1,
+        "desc": "「장궁 삼연사」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_triple": 0.08
+        }
+      },
+      "md_sk_lb_triple_c": {
+        "name": "장궁 삼연사 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_lb_triple_p"
+        ],
+        "cost": 1,
+        "desc": "「장궁 삼연사」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_triple": 0.06
+        }
+      },
+      "md_sk_lb_spread_p": {
+        "name": "장궁 산개 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "sk_lb_spread"
+        ],
+        "cost": 1,
+        "desc": "「장궁 산개」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_spread": 0.08
+        }
+      },
+      "md_sk_lb_spread_c": {
+        "name": "장궁 산개 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "md_sk_lb_spread_p"
+        ],
+        "cost": 1,
+        "desc": "「장궁 산개」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_spread": 0.06
+        }
+      },
+      "md_sk_lb_rain2_p": {
+        "name": "화살 장막 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          4
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [
+          "sk_lb_rain2"
+        ],
+        "cost": 1,
+        "desc": "「화살 장막」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_rain2": 0.08
+        }
+      },
+      "md_sk_lb_rain2_c": {
+        "name": "화살 장막 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          5
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "md_sk_lb_rain2_p"
+        ],
+        "cost": 1,
+        "desc": "「화살 장막」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_rain2": 0.06
+        }
+      },
+      "md_sk_lb_trap_p": {
+        "name": "가시 매복 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          6
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "sk_lb_trap"
+        ],
+        "cost": 1,
+        "desc": "「가시 매복」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_trap": 0.08
+        }
+      },
+      "md_sk_lb_trap_c": {
+        "name": "가시 매복 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          7
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "md_sk_lb_trap_p"
+        ],
+        "cost": 1,
+        "desc": "「가시 매복」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_trap": 0.06
+        }
+      },
+      "md_sk_lb_sky_p": {
+        "name": "천공의 화살 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_lb_sky"
+        ],
+        "cost": 1,
+        "desc": "「천공의 화살」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_sky": 0.08
+        }
+      },
+      "md_sk_lb_sky_c": {
+        "name": "천공의 화살 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_lb_sky_p"
+        ],
+        "cost": 1,
+        "desc": "「천공의 화살」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_sky": 0.06
+        }
+      },
+      "md_sk_lb_star_p": {
+        "name": "별을 쏘는 화살 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "sk_lb_star"
+        ],
+        "cost": 1,
+        "desc": "「별을 쏘는 화살」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_star": 0.08
+        }
+      },
+      "md_sk_lb_star_c": {
+        "name": "별을 쏘는 화살 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 19,
+        "pre": [
+          "md_sk_lb_star_p"
+        ],
+        "cost": 1,
+        "desc": "「별을 쏘는 화살」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_star": 0.06
+        }
+      },
+      "md_sk_lb_wind_p": {
+        "name": "바람의 눈 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 5,
+        "req_lv": 19,
+        "pre": [
+          "sk_lb_wind"
+        ],
+        "cost": 1,
+        "desc": "「바람의 눈」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_wind": 0.08
+        }
+      },
+      "md_sk_lb_wind_c": {
+        "name": "바람의 눈 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          5
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "md_sk_lb_wind_p"
+        ],
+        "cost": 1,
+        "desc": "「바람의 눈」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_wind": 0.06
+        }
+      },
+      "md_sk_lb_hunt_p": {
+        "name": "대궁수의 사냥 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          6
+        ],
+        "max": 5,
+        "req_lv": 21,
+        "pre": [
+          "sk_lb_hunt"
+        ],
+        "cost": 1,
+        "desc": "「대궁수의 사냥」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_lb_hunt": 0.08
+        }
+      },
+      "md_sk_lb_hunt_c": {
+        "name": "대궁수의 사냥 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          7
+        ],
+        "max": 3,
+        "req_lv": 22,
+        "pre": [
+          "md_sk_lb_hunt_p"
+        ],
+        "cost": 1,
+        "desc": "「대궁수의 사냥」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_lb_hunt": 0.06
+        }
+      },
+      "tk2_cd": {
+        "name": "정밀 조준 · 재사용",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "「정밀 조준」 재사용 대기 -12%/레벨",
+        "effect": {
+          "tech_cd": 0.12
+        }
+      },
+      "tk2_pow": {
+        "name": "정밀 조준 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "tk2_cd"
+        ],
+        "cost": 1,
+        "desc": "「정밀 조준」 피해 +12%/레벨",
+        "effect": {
+          "tech_pow": 0.12
+        }
+      },
+      "tk2_aim": {
+        "name": "정밀함",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "tk2_pow"
+        ],
+        "cost": 1,
+        "desc": "조준 사격 피해 +10%/레벨",
+        "effect": {
+          "aim_pow": 0.1
+        }
+      },
+      "tk2_hfast": {
+        "name": "속사 · 빠른 손",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [],
+        "cost": 1,
+        "desc": "「속사」 필요 시간 -12%/레벨",
+        "effect": {
+          "hold_fast": 0.12
+        }
+      },
+      "tk2_hpow": {
+        "name": "속사 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "tk2_hfast"
+        ],
+        "cost": 1,
+        "desc": "「속사」 피해 +12%/레벨",
+        "effect": {
+          "hold_pow": 0.12
+        }
+      },
+      "tk2_aimc": {
+        "name": "급소 조준",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "tk2_hpow"
+        ],
+        "cost": 1,
+        "desc": "조준 사격 치명 +5%/레벨",
+        "effect": {
+          "aim_crit": 0.05
+        }
+      },
+      "tk2_inv": {
+        "name": "기술 무적",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 22,
+        "pre": [],
+        "cost": 1,
+        "desc": "기술 키·꾹 누르기 기술 무적 +6프레임/레벨",
+        "effect": {
+          "tech_invuln": 6
+        }
+      },
+      "tk2_hmp": {
+        "name": "기술의 흐름",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 24,
+        "pre": [
+          "tk2_inv"
+        ],
+        "cost": 1,
+        "desc": "꾹 누르기 기술 적중 때 MP +5%/레벨",
+        "effect": {
+          "hold_mp": 0.05
+        }
+      }
+    }
+  },
+  "tree_lumina_j2": {
+    "tabs": [
+      [
+        "mp",
+        "필살기"
+      ],
+      [
+        "mod",
+        "강화"
+      ],
+      [
+        "light",
+        "빛"
+      ],
+      [
+        "dark",
+        "어둠"
+      ],
+      [
+        "nature",
+        "자연"
+      ],
+      [
+        "special",
+        "특수"
+      ],
+      [
+        "tech",
+        "기술"
+      ]
+    ],
+    "tab_cols": {
+      "mp": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
+      ],
+      "light": [
+        "",
+        "",
+        ""
+      ],
+      "dark": [
+        "",
+        "",
+        ""
+      ],
+      "nature": [
+        "",
+        "",
+        ""
+      ],
+      "special": [
+        "위력",
+        "범위",
+        "보조"
+      ],
+      "mod": [
+        "MP 1칸",
+        "MP 2칸",
+        "MP 3칸"
+      ],
+      "tech": [
+        "기술 키",
+        "꾹 누르기",
+        "공통"
+      ]
+    },
+    "nodes": {
+      "sk_m_ray": {
+        "name": "빛의 창",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 2,
+        "desc": "빛의 창 4개를 연달아 쏜다. (빛: 피해 증가)"
+      },
+      "sk_m_vine": {
+        "name": "덩굴 감옥",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 2,
+        "desc": "주위에 덩굴을 터뜨려 적을 묶는다. (자연: 속박)"
+      },
+      "sk_m_abyss": {
+        "name": "심연의 문",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 3,
+        "desc": "하늘에 심연의 문을 열어 어둠 덩어리를 떨어뜨린다. (어둠: 방어 약화)"
+      },
+      "sk_m_dark": {
+        "name": "어둠 구체",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 2,
+        "desc": "어둠 구체 3개. (어둠: 방어 약화)"
+      },
+      "sk_m_thorn": {
+        "name": "가시 덩굴",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 2,
+        "desc": "꿰뚫는 덩굴 창. (자연: 속박)"
+      },
+      "sk_m_lchain": {
+        "name": "빛 사슬",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [],
+        "cost": 2,
+        "desc": "적 사이를 튀는 빛의 사슬."
+      },
+      "sk_m_nova": {
+        "name": "빛의 폭발",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [],
+        "cost": 2,
+        "desc": "주위로 퍼지는 빛."
+      },
+      "sk_m_curse": {
+        "name": "저주의 낙인",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [],
+        "cost": 2,
+        "desc": "적들에게 낙인을 찍고 잠시 뒤 터뜨린다."
+      },
+      "sk_m_gale": {
+        "name": "자연의 폭풍",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [],
+        "cost": 2,
+        "desc": "덩굴과 바람이 앞쪽을 휩쓴다."
+      },
+      "sk_m_judge": {
+        "name": "빛의 심판",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [],
+        "cost": 3,
+        "desc": "화면의 모든 적에게 빛기둥."
+      },
+      "sk_m_star": {
+        "name": "빛의 유성",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [],
+        "cost": 3,
+        "desc": "빛의 유성이 떨어진다."
+      },
+      "sk_m_eclipse": {
+        "name": "일식",
+        "kind": "active",
+        "tab": "mp",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 5,
+        "req_lv": 20,
+        "pre": [],
+        "cost": 3,
+        "desc": "넓은 범위에 어둠의 비."
+      },
+      "ps_m_light": {
+        "name": "빛의 축복",
+        "kind": "passive",
+        "tab": "light",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "공격력 +3%/레벨",
+        "effect": {
+          "atk_pct": 0.03
+        }
+      },
+      "ps2_crit": {
+        "name": "눈부신 빛",
+        "kind": "passive",
+        "tab": "light",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "치명타 +1.5%/레벨",
+        "effect": {
+          "crit_add": 0.015
+        }
+      },
+      "ps2_swap": {
+        "name": "원소 전환 숙련",
+        "kind": "passive",
+        "tab": "light",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "원소를 바꾼 뒤 3초간 피해 +15%/레벨",
+        "effect": {
+          "swap_buff": 0.15
+        }
+      },
+      "ps2_charge": {
+        "name": "빠른 영창",
+        "kind": "passive",
+        "tab": "light",
+        "pos": [
+          0,
+          1
         ],
         "max": 3,
         "req_lv": 13,
@@ -2958,31 +8343,1108 @@
           "ps_m_light"
         ],
         "cost": 1,
-        "desc": "특수 공격(원소 대폭발) 피해 +12%/레벨",
+        "desc": "영창 속도 +15%/레벨",
+        "effect": {
+          "charge_spd": 0.15
+        }
+      },
+      "ps_m_sp": {
+        "name": "원소 대폭발 강화",
+        "kind": "passive",
+        "tab": "light",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "ps2_crit"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +12%/레벨",
         "effect": {
           "special_pct": 0.12
-        },
-        "job": 2
+        }
       },
-      "ps_m_flow": {
-        "name": "마도서의 흐름",
+      "ps2_multi": {
+        "name": "삼중 시전",
         "kind": "passive",
-        "tab": "job2",
+        "tab": "light",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 1,
+        "req_lv": 15,
+        "pre": [
+          "ps2_swap"
+        ],
+        "cost": 1,
+        "desc": "큰 영창이 3갈래",
+        "effect": {
+          "multi": 1
+        }
+      },
+      "ps2_atk2": {
+        "name": "빛의 극의",
+        "kind": "passive",
+        "tab": "light",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "ps2_charge"
+        ],
+        "cost": 1,
+        "desc": "공격력 +2%/레벨",
+        "effect": {
+          "atk_pct": 0.02
+        }
+      },
+      "ps2_chg": {
+        "name": "강한 영창",
+        "kind": "passive",
+        "tab": "light",
         "pos": [
           1,
           2
         ],
         "max": 3,
-        "req_lv": 15,
+        "req_lv": 19,
+        "pre": [
+          "ps_m_sp"
+        ],
+        "cost": 1,
+        "desc": "영창 마법 피해 +15%/레벨",
+        "effect": {
+          "charge_pct": 0.15
+        }
+      },
+      "ps_m_dark": {
+        "name": "어둠의 지식",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "치명타 +2%/레벨",
+        "effect": {
+          "crit_add": 0.02
+        }
+      },
+      "ps2_dur": {
+        "name": "긴 저주",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "원소 효과 지속 +20%/레벨",
+        "effect": {
+          "elem_dur": 0.2
+        }
+      },
+      "ps2_burn": {
+        "name": "검은 불꽃",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "화상 피해 +30%/레벨",
+        "effect": {
+          "burn_pct": 0.3
+        }
+      },
+      "ps2_back": {
+        "name": "그림자 일격",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "ps_m_dark"
+        ],
+        "cost": 1,
+        "desc": "백어택 피해 +10%/레벨",
+        "effect": {
+          "back_pct": 0.1
+        }
+      },
+      "ps2_chain": {
+        "name": "연쇄 저주",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 1,
+        "req_lv": 14,
+        "pre": [
+          "ps2_dur"
+        ],
+        "cost": 1,
+        "desc": "번개 연쇄 +1",
+        "effect": {
+          "chain_add": 1
+        }
+      },
+      "ps2_freeze": {
+        "name": "얼어붙은 어둠",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "ps2_burn"
+        ],
+        "cost": 1,
+        "desc": "빙결 확률 +6%/레벨",
+        "effect": {
+          "freeze_add": 0.06
+        }
+      },
+      "ps2_staff": {
+        "name": "마도서 공명",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "ps2_back"
+        ],
+        "cost": 1,
+        "desc": "기본 공격의 원소 효과 +15%/레벨",
+        "effect": {
+          "staff_elem": 0.15
+        }
+      },
+      "ps2_buff": {
+        "name": "원소 축복",
+        "kind": "passive",
+        "tab": "dark",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 19,
+        "pre": [
+          "ps2_chain"
+        ],
+        "cost": 1,
+        "desc": "원소마다 작은 보너스",
+        "effect": {
+          "elem_buff": 1
+        }
+      },
+      "ps_m_nature": {
+        "name": "자연의 숨결",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "최대 HP +5%/레벨",
+        "effect": {
+          "hp_pct": 0.05
+        }
+      },
+      "ps_m_flow": {
+        "name": "마도서의 흐름",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "MP 획득 +6%/레벨",
+        "effect": {
+          "mp_gain_pct": 0.06
+        }
+      },
+      "ps2_regen": {
+        "name": "숲의 마나",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [],
+        "cost": 1,
+        "desc": "MP가 조금씩 찬다",
+        "effect": {
+          "mp_regen": 0.01
+        }
+      },
+      "ps2_shield": {
+        "name": "나무껍질 방패",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
         "pre": [
           "ps_m_nature"
         ],
         "cost": 1,
-        "desc": "MP 획득량 +6%/레벨",
+        "desc": "마법 방패 +5%/레벨",
         "effect": {
-          "mp_gain_pct": 0.06
-        },
-        "job": 2
+          "shield_pct": 0.05
+        }
+      },
+      "ps2_auto": {
+        "name": "위기의 결계",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 1,
+        "req_lv": 14,
+        "pre": [
+          "ps_m_flow"
+        ],
+        "cost": 1,
+        "desc": "HP가 낮아지면 방패가 한 번 가득 찬다",
+        "effect": {
+          "auto_shield": 1
+        }
+      },
+      "ps2_def": {
+        "name": "뿌리 내리기",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [
+          "ps2_regen"
+        ],
+        "cost": 1,
+        "desc": "방어력 +4%/레벨",
+        "effect": {
+          "def_pct": 0.04
+        }
+      },
+      "ps2_last": {
+        "name": "생명의 씨앗",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 1,
+        "req_lv": 18,
+        "pre": [
+          "ps2_shield"
+        ],
+        "cost": 1,
+        "desc": "던전마다 한 번 HP 1로 버틴다",
+        "effect": {
+          "last_stand": 1
+        }
+      },
+      "ps2_potion": {
+        "name": "약초술",
+        "kind": "passive",
+        "tab": "nature",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "ps2_auto"
+        ],
+        "cost": 1,
+        "desc": "포션 회복 +12%/레벨",
+        "effect": {
+          "potion_pct": 0.12
+        }
+      },
+      "sp2_power": {
+        "name": "원소 대폭발 강화",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 피해 +10%/레벨",
+        "effect": {
+          "special_pct": 0.1
+        }
+      },
+      "sp2_reach": {
+        "name": "원소 대폭발 확장",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 11,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 범위 +12%/레벨",
+        "effect": {
+          "special_range": 0.12
+        }
+      },
+      "sp2_guard": {
+        "name": "몸놀림",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "특수 공격 무적 +8프레임/레벨",
+        "effect": {
+          "special_invuln": 8
+        }
+      },
+      "sp2_finish": {
+        "name": "마무리 일격",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "sp2_power"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 피해 +8%/레벨",
+        "effect": {
+          "special_pct": 0.08
+        }
+      },
+      "sp2_wide": {
+        "name": "넓은 여파",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 2,
+        "req_lv": 15,
+        "pre": [
+          "sp2_reach"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 범위 +10%/레벨",
+        "effect": {
+          "special_range": 0.1
+        }
+      },
+      "sp2_mana": {
+        "name": "흐름 읽기",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "sp2_guard"
+        ],
+        "cost": 1,
+        "desc": "특수 공격 때 MP 0.12칸/레벨 회복",
+        "effect": {
+          "special_mp": 0.12
+        }
+      },
+      "sp2_master": {
+        "name": "특수 공격 달인",
+        "kind": "passive",
+        "tab": "special",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 1,
+        "req_lv": 20,
+        "pre": [
+          "sp2_wide"
+        ],
+        "cost": 2,
+        "desc": "특수 공격 피해 +20%, 무적 +10프레임",
+        "effect": {
+          "special_pct": 0.2,
+          "special_invuln": 10
+        }
+      },
+      "md_sk_m_ray_p": {
+        "name": "빛의 창 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 5,
+        "req_lv": 11,
+        "pre": [
+          "sk_m_ray"
+        ],
+        "cost": 1,
+        "desc": "「빛의 창」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_ray": 0.08
+        }
+      },
+      "md_sk_m_ray_c": {
+        "name": "빛의 창 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 3,
+        "req_lv": 12,
+        "pre": [
+          "md_sk_m_ray_p"
+        ],
+        "cost": 1,
+        "desc": "「빛의 창」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_ray": 0.06
+        }
+      },
+      "md_sk_m_dark_p": {
+        "name": "어둠 구체 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "sk_m_dark"
+        ],
+        "cost": 1,
+        "desc": "「어둠 구체」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_dark": 0.08
+        }
+      },
+      "md_sk_m_dark_c": {
+        "name": "어둠 구체 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          3
+        ],
+        "max": 3,
+        "req_lv": 13,
+        "pre": [
+          "md_sk_m_dark_p"
+        ],
+        "cost": 1,
+        "desc": "「어둠 구체」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_dark": 0.06
+        }
+      },
+      "md_sk_m_thorn_p": {
+        "name": "가시 덩굴 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          4
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_m_thorn"
+        ],
+        "cost": 1,
+        "desc": "「가시 덩굴」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_thorn": 0.08
+        }
+      },
+      "md_sk_m_thorn_c": {
+        "name": "가시 덩굴 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          5
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_m_thorn_p"
+        ],
+        "cost": 1,
+        "desc": "「가시 덩굴」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_thorn": 0.06
+        }
+      },
+      "md_sk_m_lchain_p": {
+        "name": "빛 사슬 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          6
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_m_lchain"
+        ],
+        "cost": 1,
+        "desc": "「빛 사슬」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_lchain": 0.08
+        }
+      },
+      "md_sk_m_lchain_c": {
+        "name": "빛 사슬 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          0,
+          7
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_m_lchain_p"
+        ],
+        "cost": 1,
+        "desc": "「빛 사슬」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_lchain": 0.06
+        }
+      },
+      "md_sk_m_vine_p": {
+        "name": "덩굴 감옥 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 5,
+        "req_lv": 13,
+        "pre": [
+          "sk_m_vine"
+        ],
+        "cost": 1,
+        "desc": "「덩굴 감옥」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_vine": 0.08
+        }
+      },
+      "md_sk_m_vine_c": {
+        "name": "덩굴 감옥 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 3,
+        "req_lv": 14,
+        "pre": [
+          "md_sk_m_vine_p"
+        ],
+        "cost": 1,
+        "desc": "「덩굴 감옥」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_vine": 0.06
+        }
+      },
+      "md_sk_m_nova_p": {
+        "name": "빛의 폭발 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 5,
+        "req_lv": 14,
+        "pre": [
+          "sk_m_nova"
+        ],
+        "cost": 1,
+        "desc": "「빛의 폭발」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_nova": 0.08
+        }
+      },
+      "md_sk_m_nova_c": {
+        "name": "빛의 폭발 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          3
+        ],
+        "max": 3,
+        "req_lv": 15,
+        "pre": [
+          "md_sk_m_nova_p"
+        ],
+        "cost": 1,
+        "desc": "「빛의 폭발」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_nova": 0.06
+        }
+      },
+      "md_sk_m_curse_p": {
+        "name": "저주의 낙인 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          4
+        ],
+        "max": 5,
+        "req_lv": 16,
+        "pre": [
+          "sk_m_curse"
+        ],
+        "cost": 1,
+        "desc": "「저주의 낙인」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_curse": 0.08
+        }
+      },
+      "md_sk_m_curse_c": {
+        "name": "저주의 낙인 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          5
+        ],
+        "max": 3,
+        "req_lv": 17,
+        "pre": [
+          "md_sk_m_curse_p"
+        ],
+        "cost": 1,
+        "desc": "「저주의 낙인」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_curse": 0.06
+        }
+      },
+      "md_sk_m_gale_p": {
+        "name": "자연의 폭풍 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          6
+        ],
+        "max": 5,
+        "req_lv": 17,
+        "pre": [
+          "sk_m_gale"
+        ],
+        "cost": 1,
+        "desc": "「자연의 폭풍」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_gale": 0.08
+        }
+      },
+      "md_sk_m_gale_c": {
+        "name": "자연의 폭풍 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          1,
+          7
+        ],
+        "max": 3,
+        "req_lv": 18,
+        "pre": [
+          "md_sk_m_gale_p"
+        ],
+        "cost": 1,
+        "desc": "「자연의 폭풍」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_gale": 0.06
+        }
+      },
+      "md_sk_m_abyss_p": {
+        "name": "심연의 문 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 5,
+        "req_lv": 15,
+        "pre": [
+          "sk_m_abyss"
+        ],
+        "cost": 1,
+        "desc": "「심연의 문」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_abyss": 0.08
+        }
+      },
+      "md_sk_m_abyss_c": {
+        "name": "심연의 문 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [
+          "md_sk_m_abyss_p"
+        ],
+        "cost": 1,
+        "desc": "「심연의 문」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_abyss": 0.06
+        }
+      },
+      "md_sk_m_judge_p": {
+        "name": "빛의 심판 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          2
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "sk_m_judge"
+        ],
+        "cost": 1,
+        "desc": "「빛의 심판」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_judge": 0.08
+        }
+      },
+      "md_sk_m_judge_c": {
+        "name": "빛의 심판 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          3
+        ],
+        "max": 3,
+        "req_lv": 19,
+        "pre": [
+          "md_sk_m_judge_p"
+        ],
+        "cost": 1,
+        "desc": "「빛의 심판」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_judge": 0.06
+        }
+      },
+      "md_sk_m_star_p": {
+        "name": "빛의 유성 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          4
+        ],
+        "max": 5,
+        "req_lv": 19,
+        "pre": [
+          "sk_m_star"
+        ],
+        "cost": 1,
+        "desc": "「빛의 유성」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_star": 0.08
+        }
+      },
+      "md_sk_m_star_c": {
+        "name": "빛의 유성 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          5
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "md_sk_m_star_p"
+        ],
+        "cost": 1,
+        "desc": "「빛의 유성」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_star": 0.06
+        }
+      },
+      "md_sk_m_eclipse_p": {
+        "name": "일식 · 위력",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          6
+        ],
+        "max": 5,
+        "req_lv": 21,
+        "pre": [
+          "sk_m_eclipse"
+        ],
+        "cost": 1,
+        "desc": "「일식」 피해 +8%/레벨",
+        "effect": {
+          "sk_pct__sk_m_eclipse": 0.08
+        }
+      },
+      "md_sk_m_eclipse_c": {
+        "name": "일식 · 급소",
+        "kind": "passive",
+        "tab": "mod",
+        "pos": [
+          2,
+          7
+        ],
+        "max": 3,
+        "req_lv": 22,
+        "pre": [
+          "md_sk_m_eclipse_p"
+        ],
+        "cost": 1,
+        "desc": "「일식」 치명타 +6%/레벨",
+        "effect": {
+          "sk_crit__sk_m_eclipse": 0.06
+        }
+      },
+      "tk2_cd": {
+        "name": "원소 융합 · 재사용",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          0
+        ],
+        "max": 3,
+        "req_lv": 10,
+        "pre": [],
+        "cost": 1,
+        "desc": "「원소 융합」 재사용 대기 -12%/레벨",
+        "effect": {
+          "tech_cd": 0.12
+        }
+      },
+      "tk2_pow": {
+        "name": "원소 융합 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          1
+        ],
+        "max": 5,
+        "req_lv": 12,
+        "pre": [
+          "tk2_cd"
+        ],
+        "cost": 1,
+        "desc": "「원소 융합」 피해 +12%/레벨",
+        "effect": {
+          "tech_pow": 0.12
+        }
+      },
+      "tk2_size": {
+        "name": "큰 융합",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          0,
+          2
+        ],
+        "max": 2,
+        "req_lv": 14,
+        "pre": [
+          "tk2_pow"
+        ],
+        "cost": 1,
+        "desc": "융합 구체가 커진다",
+        "effect": {
+          "fusion_size": 1
+        }
+      },
+      "tk2_hfast": {
+        "name": "원소 흐름 · 빠른 손",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          0
+        ],
+        "max": 3,
+        "req_lv": 16,
+        "pre": [],
+        "cost": 1,
+        "desc": "「원소 흐름」 필요 시간 -12%/레벨",
+        "effect": {
+          "hold_fast": 0.12
+        }
+      },
+      "tk2_hpow": {
+        "name": "원소 흐름 · 위력",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          1
+        ],
+        "max": 5,
+        "req_lv": 18,
+        "pre": [
+          "tk2_hfast"
+        ],
+        "cost": 1,
+        "desc": "「원소 흐름」 피해 +12%/레벨",
+        "effect": {
+          "hold_pow": 0.12
+        }
+      },
+      "tk2_flow": {
+        "name": "빠른 흐름",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          1,
+          2
+        ],
+        "max": 3,
+        "req_lv": 20,
+        "pre": [
+          "tk2_hpow"
+        ],
+        "cost": 1,
+        "desc": "원소 흐름 간격 -15%/레벨",
+        "effect": {
+          "stream_fast": 0.15
+        }
+      },
+      "tk2_inv": {
+        "name": "기술 무적",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          0
+        ],
+        "max": 3,
+        "req_lv": 22,
+        "pre": [],
+        "cost": 1,
+        "desc": "기술 키·꾹 누르기 기술 무적 +6프레임/레벨",
+        "effect": {
+          "tech_invuln": 6
+        }
+      },
+      "tk2_hmp": {
+        "name": "기술의 흐름",
+        "kind": "passive",
+        "tab": "tech",
+        "pos": [
+          2,
+          1
+        ],
+        "max": 3,
+        "req_lv": 24,
+        "pre": [
+          "tk2_inv"
+        ],
+        "cost": 1,
+        "desc": "꾹 누르기 기술 적중 때 MP +5%/레벨",
+        "effect": {
+          "hold_mp": 0.05
+        }
       }
     }
   }

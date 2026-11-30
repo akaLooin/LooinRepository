@@ -13,6 +13,7 @@ const BUTTONS := [
 	["skill3", "3", 78, 106, 11],
 	["potion", "약", 128, 22, 11],
 	["element", "원소", 120, 58, 11],
+	["tech", "기술", 150, 40, 12],
 ]
 
 var mp := 0.0
@@ -21,6 +22,9 @@ var learned: Array = [true, true, true]
 ## 원소 버튼은 원소를 쓰는 인물일 때만. 현재 원소 색
 var show_element := false
 var element_col := Color("ff7a3c")
+## 기술 키: 이름(두 글자)과 재사용 대기 비율(0 = 준비됨)
+var tech_label := "기술"
+var tech_cd_ratio := 0.0
 var _pad_touch := -1
 var _pad_origin := Vector2.ZERO
 var _pad_pos := Vector2.ZERO
@@ -72,6 +76,15 @@ func _btn_radius(b: Array) -> float:
 func _btn_center(b: Array) -> Vector2:
 	var sz := get_viewport_rect().size
 	return Vector2(sz.x - float(b[2]), sz.y - float(b[3])) + _off(b[0])
+
+
+func _pie(c: Vector2, r: float, ratio: float) -> PackedVector2Array:
+	var pts := PackedVector2Array([c])
+	var steps := 16
+	for i in range(steps + 1):
+		var a := -PI / 2.0 + TAU * ratio * float(i) / float(steps)
+		pts.append(c + Vector2(cos(a), sin(a)) * r)
+	return pts
 
 
 func _hit_button(p: Vector2) -> String:
@@ -173,6 +186,14 @@ func _draw() -> void:
 			draw_circle(c, r, Color(element_col, 0.75))
 			draw_arc(c, r, 0, TAU, 24, Color("fff1b8", 0.8), 1.0)
 			UiKit.text(self, c + Vector2(0, 4), "원소", Tk.TEXT, 10, true)
+			continue
+		if id == "tech":
+			var pressed_t := _btn_touch.values().has(id)
+			draw_circle(c, r, Color(Tk.MP, 0.55 if not pressed_t else 0.85))
+			if tech_cd_ratio > 0.0:
+				draw_colored_polygon(_pie(c, r, tech_cd_ratio), Color(Tk.INK, 0.6))
+			draw_arc(c, r, 0, TAU, 24, Color("fff1b8", 0.8), 1.0)
+			UiKit.text(self, c + Vector2(0, 4), tech_label, Tk.TEXT, 9, true)
 			continue
 		var pressed := _btn_touch.values().has(id)
 		if id.begins_with("skill"):

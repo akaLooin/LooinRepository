@@ -17,10 +17,14 @@ var _shot_marks: Dictionary = {}
 var _first_warn := ""
 var _deadline := 60 * 60 * 8
 var _wall := 0
+var techtest := false   # --techtest: 연습실에서 때리는 허수아비에게 패리·방패·조준을 정확한 때에 써 본다
 
 
 func begin(args: PackedStringArray) -> void:
 	god = args.has("--god")
+	techtest = args.has("--techtest")
+	if techtest:
+		dungeon_id = "dgn_practice"
 	var si := args.find("--skill")
 	if si >= 0:
 		only_skill = int(args[si + 1])
@@ -155,6 +159,26 @@ func _menu_tour() -> void:
 		await shot("town_glenn")
 		get_tree().quit(0)
 		return
+	if shots_dir.contains("practicetabs"):
+		GameState.data["settings"]["show_touch"] = "on"
+		main.go("practice")
+		await _frames(20)
+		await shot("pr_main")
+		main.go("skills", { "tab": "mod" })
+		await _frames(20)
+		await shot("pr_skills_mod")
+		Meta.change_job(GameState.current_class, 2)
+		main.go("practice")
+		await _frames(20)
+		await shot("pr_main_j2")
+		main.go("skills", { "tab": "tech", "job": 2 })
+		await _frames(20)
+		await shot("pr_skills_tech_j2")
+		main.go("dungeon", { "dungeon": "dgn_practice" })
+		await _frames(240)
+		await shot("pr_stage")
+		get_tree().quit()
+		return
 	if shots_dir.contains("challengetabs"):
 		var cc := GameState.current_class
 		GameState.char_data(cc)["lv"] = 70
@@ -273,6 +297,9 @@ func _physics_process(_d: float) -> void:
 		var al := run.enemies.filter(func(e): return not e.dead)
 		print("[trace] t=%d p=%s st=%s mp=%.1f el=%s alive=%d %s" % [run.ticks, run.player.position, run.player.state, run.player.mp, run.player.elem(), al.size(),
 			str(al.map(func(e): return "%s hp%d @%d,%d st=%s" % [e.mon_id, e.hp, e.position.x, e.position.y, e.state]))])
+	if techtest and run.ticks > 1500:
+		print("[autotest] used ", JSON.stringify(run.player.used))
+		get_tree().quit(0)
 	if run.ticks > _deadline or _wall > _deadline * 2:
 		print("[autotest] TIMEOUT stage=", run.stage_id)
 		get_tree().quit(1)
@@ -327,8 +354,26 @@ func _bot_input() -> Dictionary:
 		else:
 			f["x"] = 1
 		return f
+	if techtest:
+		return _bot_techtest(f, p)
 	var dx: float = target.position.x - p.position.x
 	var dy: float = target.position.y - p.position.y
+	# 기술 키(V)와 꾹 누르기도 가끔 쓴다
+	var td: Dictionary = p.tech()
+	if not td.is_empty():
+		if String(td["kind"]) in ["shield", "aim"]:
+			if k % 240 < 50 and absf(dx) < 160.0:
+				f["tech_h"] = true
+				f["tech_p"] = k % 240 == 0
+			elif k % 240 == 120:
+				f["tech_p"] = true
+				f["tech_h"] = true
+		elif k % 150 == 75 and absf(dx) < 140.0:
+			f["tech_p"] = true
+	if p.hold_kind() != "release" and k % 300 < 45 and absf(dx) < 120.0:
+		f["attack_h"] = true
+		f["attack_p"] = k % 300 == 0
+		return f
 	# 콤보 도중 가끔 대시 → 특수 공격
 	if p.state == "atk" and p.combo.has(p.cur_atk_id) and p.t >= int(p.cur_atk.get("cancel", 99)) and k % 7 == 0 and k % 140 < 30 and (not p.ranged or absf(dx) < 60.0 or p.cls.get("special", "") == "atk_sp_lb"):
 		f["dash_p"] = true
@@ -445,4 +490,40 @@ func _bot_ranged(f: Dictionary, p: Player, target: Fighter, dx: float, dy: float
 		f["potion_p"] = true
 	if p.is_hurt_state() and p.mp >= 1.5 and k % 25 == 0:
 		f["dash_p"] = true
+	return f
+
+
+
+## --techtest: 때리는 허수아비 옆에 서서, 공격 예고 중에 패리 / 방패를 계속 들기 / 조준 사격
+func _bot_techtest(f: Dictionary, p: Player) -> Dictionary:
+	var dummy: Fighter = null
+	for e in run.enemies:
+		if e.mon_id == "mon_dummy_atk":
+			dummy = e
+	if dummy == null:
+		return f
+	var dx: float = dummy.position.x - p.position.x
+	var kind := String(p.tech().get("kind", ""))
+	var near := 16.0 if not p.ranged else 70.0
+	if absf(dx) > near + 6.0:
+		f["x"] = int(signf(dx))
+		return f
+	if p.facing != int(signf(dx)) and p.state in ["idle", "run"]:
+		f["x"] = int(signf(dx))
+		return f
+	match kind:
+		"parry":
+			var s := int(dummy.cur_atk.get("startup", 0))
+			if dummy.state == "atk" and dummy.t == s - 6:
+				f["tech_p"] = true
+				f["tech_h"] = true
+		"shield":
+			f["tech_h"] = true
+		"aim":
+			f["tech_h"] = true
+			if k % 20 == 0 and k > 30:
+				f["attack_p"] = true
+		_:
+			if k % 30 == 0:
+				f["tech_p"] = true
 	return f

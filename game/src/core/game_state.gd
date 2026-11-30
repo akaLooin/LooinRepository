@@ -11,6 +11,28 @@ var current_class := "cls_silver"
 var last_result: Dictionary = {}
 ## 자동 테스트 중이면 true (대화 자동 넘김)
 var autoplay := false
+## 연습실: 진짜 세이브를 복사해 두고 마음대로 바꿔 본 뒤, 나갈 때 되돌린다 (저장하지 않음)
+var sandbox := false
+var practice_opts := { "god": true, "inf_mp": true }
+var _sandbox_backup: Dictionary = {}
+var _sandbox_class := ""
+
+
+func begin_sandbox() -> void:
+	if sandbox:
+		return
+	_sandbox_backup = data.duplicate(true)
+	_sandbox_class = current_class
+	sandbox = true
+
+
+func end_sandbox() -> void:
+	if not sandbox:
+		return
+	data = _sandbox_backup
+	current_class = _sandbox_class
+	_sandbox_backup = {}
+	sandbox = false
 
 
 func _ready() -> void:
@@ -23,7 +45,7 @@ func _notification(what: int) -> void:
 
 
 static func new_char() -> Dictionary:
-	return { "lv": 1, "exp": 0, "equip": {}, "skills": { "sk_mp1": 1 }, "pet": "", "loadout": ["sk_mp1", "sk_mp2", "sk_mp3"] }
+	return { "lv": 1, "exp": 0, "equip": {}, "skills": { "sk_mp1": 1 }, "pet": "", "loadout": ["sk_mp1", "sk_mp2", "sk_mp3"], "loadouts": {} }
 
 
 static func new_save() -> Dictionary:
@@ -102,6 +124,8 @@ func _migrate(d: Dictionary) -> Dictionary:
 
 
 func save_game() -> bool:
+	if sandbox:
+		return true
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	data["saved_at"] = Time.get_datetime_string_from_system(true)
 	var tmp := SAVE_PATH + ".tmp"
@@ -197,10 +221,12 @@ func stats(cls: String = "") -> Dictionary:
 		for k in bonus:
 			pct[k] = float(pct.get(k, 0.0)) + float(bonus[k])
 	var skill_mul := {}
+	var skill_crit := {}
 	for sid in cd["skills"]:
 		if nodes.get(sid, {}).get("kind", "") == "active":
 			var atk_id: String = DataDB.get_row("skills", sid)["attack"]
-			skill_mul[atk_id] = 1.0 + 0.12 * (int(cd["skills"][sid]) - 1)
+			skill_mul[atk_id] = 1.0 + 0.12 * (int(cd["skills"][sid]) - 1) + float(pct.get("sk_pct__" + sid, 0.0))
+			skill_crit[atk_id] = float(pct.get("sk_crit__" + sid, 0.0))
 	return {
 		"hp": int(st["hp"] * (1.0 + pct["hp_pct"])),
 		"atk": int(st["atk"] * (1.0 + pct["atk_pct"])),
@@ -211,6 +237,7 @@ func stats(cls: String = "") -> Dictionary:
 		"fx": pct,
 		"loadout": Meta.loadout(cls).duplicate(),
 		"skill_mul": skill_mul,
+		"skill_crit": skill_crit,
 		"skills": (cd["skills"] as Dictionary).duplicate(),
 		"pet": pet_id,
 	}

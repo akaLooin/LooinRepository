@@ -688,5 +688,406 @@
       "elem": "dark",
       "launch": 5.0
     }
+  },
+  "sk_gd_bash": {
+    "name": "방패 강타",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_gd_bash",
+    "invuln": 30,
+    "cutin": false,
+    "rush": 4.0
+  },
+  "sk_gd_ring": {
+    "name": "수호 고리",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_gd_ring",
+    "invuln": 30,
+    "cutin": false,
+    "waves": {
+      "mul": 0.9,
+      "speed": 3.0,
+      "hitstop": 5,
+      "hitstun": 26,
+      "kb": [
+        2.0,
+        0.0
+      ],
+      "launch": 1.6
+    }
+  },
+  "sk_gd_spear": {
+    "name": "빛의 창",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_gd_spear",
+    "invuln": 30,
+    "cutin": false,
+    "projectile": {
+      "kind": "slash",
+      "speed": 9.0,
+      "mul": 1.9,
+      "hitstop": 5,
+      "hitstun": 28,
+      "kb": [
+        1.8,
+        0.0
+      ],
+      "launch": 0.0,
+      "def_down": [
+        0.25,
+        300
+      ]
+    }
+  },
+  "sk_gd_quake": {
+    "name": "대지 울림",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_gd_quake",
+    "invuln": 30,
+    "cutin": false,
+    "leap": 3.5,
+    "waves": {
+      "mul": 1.6,
+      "speed": 4.0,
+      "hitstop": 6,
+      "hitstun": 32,
+      "kb": [
+        2.6,
+        0.0
+      ],
+      "launch": 3.4
+    }
+  },
+  "sk_gd_rampart": {
+    "name": "성벽 전진",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_gd_rampart",
+    "invuln": 30,
+    "cutin": false,
+    "rush": 6.0
+  },
+  "sk_gd_ward": {
+    "name": "수호 결계",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_gd_ward",
+    "invuln": 30,
+    "cutin": false,
+    "buff": {
+      "frames": 480,
+      "armor": true,
+      "dmg_cut": 0.25,
+      "atk_pct": 0.1
+    }
+  },
+  "sk_gd_bastion": {
+    "name": "불굴의 요새",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_gd_bastion",
+    "invuln": 30,
+    "cutin": true,
+    "buff": {
+      "frames": 720,
+      "armor": true,
+      "dmg_cut": 0.5,
+      "atk_pct": 0.25
+    },
+    "waves": {
+      "mul": 2.0,
+      "speed": 3.5,
+      "hitstop": 8,
+      "hitstun": 36,
+      "kb": [
+        3.0,
+        0.0
+      ],
+      "launch": 3.6
+    }
+  },
+  "sk_gd_rain": {
+    "name": "방패비",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_gd_rain",
+    "invuln": 30,
+    "cutin": true,
+    "rain": {
+      "sword_mul": 3.8
+    }
+  },
+  "sk_gd_dawn": {
+    "name": "수호의 새벽",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_gd_dawn",
+    "invuln": 30,
+    "cutin": true
+  },
+  "sk_lb_twin": {
+    "name": "쌍발",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_lb_twin",
+    "invuln": 30,
+    "cutin": false,
+    "fan": {
+      "count": 2,
+      "spread": 4,
+      "mul": 1.9,
+      "speed": 11.0
+    }
+  },
+  "sk_lb_net": {
+    "name": "속박 화살",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_lb_net",
+    "invuln": 30,
+    "cutin": false,
+    "net": {
+      "speed": 7.0,
+      "mul": 1.0,
+      "root": 150,
+      "radius": 30
+    }
+  },
+  "sk_lb_bomb": {
+    "name": "폭발 화살",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_lb_bomb",
+    "invuln": 30,
+    "cutin": false,
+    "throw": {
+      "vel": [
+        5.0,
+        -2.2
+      ],
+      "gravity": 0.12,
+      "radius": 44,
+      "mul": 3.0,
+      "hitstop": 8,
+      "hitstun": 34,
+      "kb": [
+        3.0,
+        0.0
+      ],
+      "launch": 4.0,
+      "mp": 0.0
+    }
+  },
+  "sk_lb_spread": {
+    "name": "장궁 산개",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_lb_spread",
+    "invuln": 30,
+    "cutin": false,
+    "fan": {
+      "count": 7,
+      "spread": 50,
+      "mul": 1.1,
+      "speed": 9.0
+    }
+  },
+  "sk_lb_rain2": {
+    "name": "화살 장막",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_lb_rain2",
+    "invuln": 30,
+    "cutin": false,
+    "arrowrain": {
+      "count": 26,
+      "width": 180,
+      "offset": 80,
+      "mul": 1.0
+    }
+  },
+  "sk_lb_trap": {
+    "name": "가시 매복",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_lb_trap",
+    "invuln": 30,
+    "cutin": false,
+    "spikes": {
+      "count": 4,
+      "gap": 30,
+      "mul": 0.7,
+      "life": 480,
+      "interval": 22
+    }
+  },
+  "sk_lb_star": {
+    "name": "별을 쏘는 화살",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_lb_star",
+    "invuln": 30,
+    "cutin": true,
+    "snipe": {
+      "mul": 10.0,
+      "speed": 18.0
+    }
+  },
+  "sk_lb_wind": {
+    "name": "바람의 눈",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_lb_wind",
+    "invuln": 30,
+    "cutin": true,
+    "buff": {
+      "frames": 900,
+      "pierce": true,
+      "crit_add": 0.35,
+      "atk_pct": 0.2
+    }
+  },
+  "sk_lb_hunt": {
+    "name": "대궁수의 사냥",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_lb_hunt",
+    "invuln": 30,
+    "cutin": true,
+    "hunt": true
+  },
+  "sk_m_dark": {
+    "name": "어둠 구체",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_m_dark",
+    "invuln": 30,
+    "cutin": false,
+    "split": {
+      "count": 3,
+      "gap": 7,
+      "mul": 1.5,
+      "speed": 5.0,
+      "elem": "dark"
+    }
+  },
+  "sk_m_thorn": {
+    "name": "가시 덩굴",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_m_thorn",
+    "invuln": 30,
+    "cutin": false,
+    "lance": {
+      "mul": 2.4,
+      "speed": 7.0,
+      "elem": "nature",
+      "freeze": 0
+    }
+  },
+  "sk_m_lchain": {
+    "name": "빛 사슬",
+    "tier": 1,
+    "mp_cost": 1,
+    "attack": "atk_m_lchain",
+    "invuln": 30,
+    "cutin": false,
+    "chain": {
+      "mul": 1.9,
+      "jumps": 5,
+      "range": 190,
+      "elem": "light"
+    }
+  },
+  "sk_m_nova": {
+    "name": "빛의 폭발",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_m_nova",
+    "invuln": 30,
+    "cutin": false,
+    "ring": {
+      "radius": 90,
+      "mul": 2.4,
+      "freeze": 0,
+      "elem": "light"
+    }
+  },
+  "sk_m_curse": {
+    "name": "저주의 낙인",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_m_curse",
+    "invuln": 30,
+    "cutin": false,
+    "bang": {
+      "targets": 6,
+      "range": 170,
+      "radius": 36,
+      "mul": 2.2,
+      "delay": 40,
+      "elem": "dark",
+      "launch": 3.4
+    }
+  },
+  "sk_m_gale": {
+    "name": "자연의 폭풍",
+    "tier": 2,
+    "mp_cost": 2,
+    "attack": "atk_m_gale",
+    "invuln": 30,
+    "cutin": false,
+    "storm": {
+      "offset": 80,
+      "width": 160,
+      "interval": 7,
+      "mul": 0.95,
+      "elem": "nature"
+    }
+  },
+  "sk_m_judge": {
+    "name": "빛의 심판",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_m_judge",
+    "invuln": 30,
+    "cutin": true,
+    "judgment": {
+      "mul": 6.0,
+      "elem": "light"
+    }
+  },
+  "sk_m_star": {
+    "name": "빛의 유성",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_m_star",
+    "invuln": 30,
+    "cutin": true,
+    "meteor": {
+      "offset": 100,
+      "radius": 90,
+      "mul": 7.6,
+      "elem": "light",
+      "launch": 5.0
+    }
+  },
+  "sk_m_eclipse": {
+    "name": "일식",
+    "tier": 3,
+    "mp_cost": 3,
+    "attack": "atk_m_eclipse",
+    "invuln": 30,
+    "cutin": true,
+    "storm": {
+      "offset": 60,
+      "width": 240,
+      "interval": 4,
+      "mul": 1.0,
+      "elem": "dark"
+    }
   }
 }

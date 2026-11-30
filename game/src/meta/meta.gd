@@ -133,14 +133,23 @@ static func equip(cls: String, uid: String) -> String:
 	var cd := GameState.char_data(cls)
 	if d.has("class") and d["class"] != cls:
 		return "%s 전용 장비입니다" % DataDB.get_row("classes", d["class"])["name"].split(" · ")[0]
-	if int(d["lv"]) > int(cd["lv"]):
+	if int(d["lv"]) > int(cd["lv"]) and not GameState.sandbox:
 		return "레벨 %d 이상 필요합니다" % int(d["lv"])
-	if d["slot"] == "weapon" and d.has("class") and int(d.get("job", 1)) != job(cls):
-		return "「%s」 전용 무기입니다" % String(jobs(cls)[int(d.get("job", 1)) - 1]["name"])
+	var wj := int(d.get("job", 1))
+	if d["slot"] == "weapon" and d.has("class") and wj != job(cls) and not job_open(cls, wj) and not GameState.sandbox:
+		return "「%s」 전직 후 쓸 수 있는 무기입니다" % String(jobs(cls)[wj - 1]["name"])
 	var owner := equipped_by(uid)
 	if owner != "" and owner != cls:
 		return "다른 캐릭터가 착용 중입니다"
 	cd["equip"][d["slot"]] = uid
+	# 무기가 곧 직업: 다른 직업의 무기를 들면 그 직업으로 싸운다
+	if d["slot"] == "weapon" and d.has("class"):
+		var jw: Dictionary = cd.get("job_weapons", {})
+		jw[str(wj)] = uid
+		cd["job_weapons"] = jw
+		if wj != job(cls):
+			cd["job"] = wj
+			loadout(cls)
 	return ""
 
 
@@ -261,101 +270,145 @@ static func buy(entry: Dictionary) -> String:
 
 # ---------- 스킬 트리 ----------
 
-static func tree(cls: String) -> Dictionary:
-	return DataDB.get_row("skill_tree", DataDB.get_row("classes", cls)["skill_tree"])["nodes"]
+## 스킬 트리는 직업마다 따로 (j = 0 이면 지금 직업). SP 도 직업마다 따로 쓴다.
+static func tree_id(cls: String, j: int = 0) -> String:
+	if j <= 0:
+		j = job(cls)
+	var js: Array = jobs(cls)
+	if j > 1 and j <= js.size() and js[j - 1].has("skill_tree"):
+		return js[j - 1]["skill_tree"]
+	return DataDB.get_row("classes", cls)["skill_tree"]
+
+
+static func tree(cls: String, j: int = 0) -> Dictionary:
+	return DataDB.get_row("skill_tree", tree_id(cls, j))["nodes"]
+
+
+static func job_default_skills(cls: String, j: int = 0) -> Array:
+	if j <= 0:
+		j = job(cls)
+	var js: Array = jobs(cls)
+	if j > 1 and j <= js.size() and js[j - 1].has("skills"):
+		return js[j - 1]["skills"]
+	return DataDB.get_row("classes", cls)["skills"]
 
 
 static func skill_lv(cls: String, sid: String) -> int:
 	return int(GameState.char_data(cls)["skills"].get(sid, 0))
 
 
-## 레벨마다 SP 2, 시작할 때 1
+## 레벨마다 SP 2, 시작할 때 1 (직업마다 같은 양을 따로 받는다). 연습실에서는 무제한.
 static func sp_total(cls: String) -> int:
+	if GameState.sandbox:
+		return 999
 	return int(GameState.char_data(cls)["lv"]) * 2 + 1
 
 
-static func node_cost(cls: String, sid: String) -> int:
-	return int(tree(cls).get(sid, {}).get("cost", 1))
+static func node_cost(cls: String, sid: String, j: int = 0) -> int:
+	return int(tree(cls, j).get(sid, {}).get("cost", 1))
 
 
-static func sp_spent(cls: String) -> int:
+static func sp_spent(cls: String, j: int = 0) -> int:
 	var n := 0
 	var sk: Dictionary = GameState.char_data(cls)["skills"]
+	var tr := tree(cls, j)
 	for sid in sk:
-		n += int(sk[sid]) * node_cost(cls, sid)
+		if tr.has(sid):
+			n += int(sk[sid]) * int(tr[sid].get("cost", 1))
 	return n
 
 
-static func sp_left(cls: String) -> int:
-	return sp_total(cls) - sp_spent(cls)
+static func sp_left(cls: String, j: int = 0) -> int:
+	return sp_total(cls) - sp_spent(cls, j)
 
 
-static func can_learn(cls: String, sid: String) -> String:
-	var node: Dictionary = tree(cls).get(sid, {})
+static func can_learn(cls: String, sid: String, j: int = 0) -> String:
+	var tr := tree(cls, j)
+	var node: Dictionary = tr.get(sid, {})
 	if node.is_empty():
 		return "없는 스킬입니다"
 	if skill_lv(cls, sid) >= int(node["max"]):
 		return "최대 레벨"
-	if int(node.get("job", 1)) > 1 and not job_open(cls, int(node["job"])):
-		return "「%s」 전직 필요" % String(jobs(cls)[int(node["job"]) - 1]["name"])
-	if int(GameState.char_data(cls)["lv"]) < int(node["req_lv"]):
+	var jj := job(cls) if j <= 0 else j
+	if not job_open(cls, jj) and not GameState.sandbox:
+		return "「%s」 전직 필요" % String(jobs(cls)[jj - 1]["name"])
+	if int(GameState.char_data(cls)["lv"]) < int(node["req_lv"]) and not GameState.sandbox:
 		return "Lv%d 필요" % int(node["req_lv"])
 	for p in node["pre"]:
 		if skill_lv(cls, p) < 1:
-			return "%s 먼저" % tree(cls)[p]["name"]
-	if sp_left(cls) < int(node.get("cost", 1)):
+			return "%s 먼저" % tr[p]["name"]
+	if sp_left(cls, j) < int(node.get("cost", 1)):
 		return "SP %d 필요" % int(node.get("cost", 1))
 	return ""
 
 
-static func learn(cls: String, sid: String) -> String:
-	var why := can_learn(cls, sid)
+static func learn(cls: String, sid: String, j: int = 0) -> String:
+	var why := can_learn(cls, sid, j)
 	if why == "":
 		GameState.char_data(cls)["skills"][sid] = skill_lv(cls, sid) + 1
 		# 그 칸에 장착된 필살기가 아직 안 배운 것이면 새로 배운 것을 자동 장착
-		var node: Dictionary = tree(cls)[sid]
+		var node: Dictionary = tree(cls, j)[sid]
 		if node["kind"] == "active":
 			var tier := int(DataDB.get_row("skills", sid)["tier"])
-			var lo: Array = loadout(cls)
+			var lo: Array = loadout(cls, j)
 			if skill_lv(cls, lo[tier - 1]) <= 0:
 				lo[tier - 1] = sid
 	return why
 
 
-static func reset_skills(cls: String) -> void:
-	var c: Dictionary = DataDB.get_row("classes", cls)
-	GameState.char_data(cls)["skills"] = { c["skills"][0]: 1 }
-	GameState.char_data(cls)["loadout"] = (c["skills"] as Array).duplicate()
+## 그 직업 트리만 초기화 (첫 필살기 1레벨은 남긴다)
+static func reset_skills(cls: String, j: int = 0) -> void:
+	var sk: Dictionary = GameState.char_data(cls)["skills"]
+	var tr := tree(cls, j)
+	for sid in sk.keys():
+		if tr.has(sid):
+			sk.erase(sid)
+	var defs := job_default_skills(cls, j)
+	sk[defs[0]] = 1
+	_loadouts(cls)[str(job(cls) if j <= 0 else j)] = defs.duplicate()
 
 
-## 필살기 장착: MP 칸(1~3)마다 배운 필살기 하나
-static func loadout(cls: String) -> Array:
+static func _loadouts(cls: String) -> Dictionary:
 	var cd := GameState.char_data(cls)
-	var defaults: Array = DataDB.get_row("classes", cls)["skills"]
-	if not cd.has("loadout") or (cd["loadout"] as Array).size() != 3:
-		cd["loadout"] = defaults.duplicate()
-	# 다른 직업 전용 필살기는 지금 직업에서 못 쓴다 → 기본 필살기로
-	var lo: Array = cd["loadout"]
+	if not cd.has("loadouts"):
+		cd["loadouts"] = {}
+		if cd.has("loadout"):
+			cd["loadouts"]["1"] = cd["loadout"]
+	return cd["loadouts"]
+
+
+## 필살기 장착: 직업마다 따로, MP 칸(1~3)마다 그 직업 트리에서 배운 필살기 하나
+static func loadout(cls: String, j: int = 0) -> Array:
+	var jj := job(cls) if j <= 0 else j
+	var los := _loadouts(cls)
+	var defaults := job_default_skills(cls, jj)
+	var key := str(jj)
+	if not los.has(key) or (los[key] as Array).size() != 3:
+		los[key] = defaults.duplicate()
+	var lo: Array = los[key]
+	var tr := tree(cls, jj)
 	for i in range(3):
-		if not skill_usable(cls, String(lo[i])):
+		if not tr.has(String(lo[i])):
 			lo[i] = defaults[i]
+	if jj == 1:
+		GameState.char_data(cls)["loadout"] = lo
 	return lo
 
 
-## 지금 직업에서 쓸 수 있는 노드인가 (전직 전용 노드는 그 직업일 때만)
+## 지금 직업 트리에 있는 노드인가
 static func skill_usable(cls: String, sid: String) -> bool:
-	var j := int(tree(cls).get(sid, {}).get("job", 1))
-	return j <= 1 or j == job(cls)
+	return tree(cls).has(sid)
 
 
 static func equip_skill(cls: String, sid: String) -> String:
 	if skill_lv(cls, sid) <= 0:
 		return "먼저 배워야 해요"
-	if not skill_usable(cls, sid):
-		return "「%s」 직업일 때만 쓸 수 있어요" % String(jobs(cls)[int(tree(cls)[sid].get("job", 1)) - 1]["name"])
 	var tier := int(DataDB.get_row("skills", sid)["tier"])
-	loadout(cls)[tier - 1] = sid
-	return ""
+	for j in range(1, jobs(cls).size() + 1):
+		if tree(cls, j).has(sid):
+			loadout(cls, j)[tier - 1] = sid
+			return ""
+	return "없는 필살기예요"
 
 
 # ---------- 펫 ----------
@@ -588,33 +641,44 @@ static func any_job_ready(cls: String) -> bool:
 	return false
 
 
-## 전직하거나(처음) 이미 연 직업으로 바꾼다. 무기는 직업마다 따로 기억한다.
+## 전직(처음) 또는 이미 연 직업으로 바꾼다 = 그 직업의 무기를 든다.
+## 마지막으로 들었던 그 직업 무기 → 없으면 가진 것 중 가장 높은 레벨 → 없으면 맨손(기본 무기 모양).
 static func change_job(cls: String, j: int) -> String:
 	var js: Array = jobs(cls)
 	if j < 1 or j > js.size() or js[j - 1].get("soon", false):
 		return "아직 준비 중인 직업이에요"
 	var cd := GameState.char_data(cls)
-	var first := false
 	if not job_open(cls, j):
-		if not job_ready(cls, j):
+		if not job_ready(cls, j) and not GameState.sandbox:
 			return "전직 조건을 먼저 채워 주세요"
 		var opened: Array = cd.get("jobs_open", [])
 		opened.append(j)
 		cd["jobs_open"] = opened
-		first = true
-	var cur := job(cls)
-	if cur == j:
+		var defs := job_default_skills(cls, j)
+		if skill_lv(cls, defs[0]) <= 0:
+			cd["skills"][defs[0]] = 1
+		if js[j - 1].has("start_weapon"):
+			var jw0: Dictionary = cd.get("job_weapons", {})
+			jw0[str(j)] = add_item(js[j - 1]["start_weapon"])
+			cd["job_weapons"] = jw0
+	if job(cls) == j and not cd["equip"].get("weapon", "").is_empty():
 		return ""
+	var pick := ""
 	var jw: Dictionary = cd.get("job_weapons", {})
-	jw[str(cur)] = cd["equip"].get("weapon", "")
+	var last: String = jw.get(str(j), "")
+	if last != "" and not find(last).is_empty() and equipped_by(last) in ["", cls]:
+		pick = last
+	else:
+		var best_lv := -1
+		for it in inv():
+			var d := item_def(it["item"])
+			if d["slot"] == "weapon" and d.get("class", "") == cls and int(d.get("job", 1)) == j and (int(d["lv"]) <= int(cd["lv"]) or GameState.sandbox) and int(d["lv"]) > best_lv and equipped_by(it["uid"]) in ["", cls]:
+				pick = it["uid"]
+				best_lv = int(d["lv"])
+	if pick != "" and equip(cls, pick) == "":
+		return ""
 	cd["equip"].erase("weapon")
 	cd["job"] = j
-	if first and js[j - 1].has("start_weapon"):
-		jw[str(j)] = add_item(js[j - 1]["start_weapon"])
-	cd["job_weapons"] = jw
-	var back: String = jw.get(str(j), "")
-	if back != "" and not find(back).is_empty() and equipped_by(back) == "":
-		equip(cls, back)
 	loadout(cls)
 	return ""
 

@@ -57,6 +57,8 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			current = MetaScreens.jobs(self, args)
 		"challenge":
 			current = MetaScreens.challenge(self, args)
+		"practice":
+			current = MetaScreens.practice(self, args)
 		"equip":
 			current = MetaScreens.equip(self, args)
 		"skills":

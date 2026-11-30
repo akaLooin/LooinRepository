@@ -3,7 +3,7 @@ extends RefCounted
 ## 메인 화면 공통 틀: 위쪽 인물 정보·재화, 아래쪽 메뉴 바. 메인(책 지도)과 열람실이 함께 쓴다.
 
 const MENU := [
-	["char", "캐릭터", "equip"], ["skill", "스킬", "skills"], ["job", "전직", "jobs"], ["challenge", "챌린지", "challenge"], ["enhance", "강화", "enhance"], ["shop", "상점", "shop"],
+	["char", "캐릭터", "equip"], ["skill", "스킬", "skills"], ["job", "전직", "jobs"], ["challenge", "챌린지", "challenge"], ["practice", "연습실", "practice"], ["enhance", "강화", "enhance"], ["shop", "상점", "shop"],
 	["pet", "펫", "pets"], ["mission", "미션", "missions"], ["star", "인물", "select"], ["page", "열람실", "lounge"], ["options", "옵션", "options"],
 ]
 

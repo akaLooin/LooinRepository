@@ -248,6 +248,7 @@ static func jobs(router: Node, args: Dictionary = {}) -> MenuScreen:
 	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dl.custom_minimum_size = Vector2(sz.x - 180, 0)
 	lv.add_child(dl)
+	lv.add_child(UiKit.label("연 직업은 가방에서 그 직업의 무기를 들면 바로 그 직업으로 싸워요. 스킬 트리·SP 는 직업마다 따로.", Color("5a4a3a"), 11))
 	var rv := VBoxContainer.new()
 	rv.custom_minimum_size = Vector2(130, 0)
 	rv.add_theme_constant_override("separation", 2)
@@ -362,6 +363,126 @@ static func challenge(router: Node, args: Dictionary = {}) -> MenuScreen:
 	ob.disabled = boxes <= 0
 	ob.custom_minimum_size = Vector2(0, 22)
 	rv.add_child(ob)
+	return s
+
+
+## 연습실 — 인물·직업을 마음대로 골라 보고, 스킬 트리를 SP 무제한으로 찍어 보고, 허수아비에게 기술을 써 본다.
+## 들어오면 세이브를 복사해 두고(GameState.begin_sandbox), 나가면 되돌린다. 여기서 바꾼 건 저장되지 않는다.
+static func practice(router: Node, args: Dictionary = {}) -> MenuScreen:
+	GameState.begin_sandbox()
+	var s := MenuScreen.new()
+	s.router = router
+	var cls := GameState.current_class
+	var sz: Vector2 = router.get_viewport().get_visible_rect().size
+	var bb := UiKit.button("", func():
+		GameState.end_sandbox()
+		router.go("town"), false, "back")
+	bb.position = Vector2(8, 6)
+	s.add_child(bb)
+	var t := UiParts.ribbon_title("연습실")
+	t.position = Vector2(40, 6)
+	t.size = Vector2(120, 20)
+	s.add_child(t)
+	var note := UiKit.label("여기서 바꾼 것은 저장되지 않아요", Tk.TEXT_DIM, 11)
+	note.position = Vector2(168, 9)
+	s.add_child(note)
+	var msg: String = args.get("msg", "")
+	if msg != "":
+		var ml := UiKit.label(msg, Tk.GOLD, 11, true, true)
+		ml.position = Vector2(sz.x - 200, 9)
+		s.add_child(ml)
+	# 왼쪽: 인물 · 직업 · 설정
+	var lp := UiKit.panel()
+	lp.position = Vector2(8, 30)
+	lp.custom_minimum_size = Vector2(176, sz.y - 38)
+	s.add_child(lp)
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 3)
+	lp.add_child(lv)
+	lv.add_child(UiKit.label("인물", Tk.GOLD, 11))
+	var crow := HBoxContainer.new()
+	crow.add_theme_constant_override("separation", 2)
+	lv.add_child(crow)
+	for r in DataDB.tables.get("roster", {}).get("slots", []):
+		var c2: String = r.get("cls", "")
+		if c2 == "":
+			continue
+		var cb := UiKit.button(String(DataDB.get_row("classes", c2)["name"]).split(" · ")[0], func():
+			GameState.current_class = c2
+			GameState.char_data(c2)
+			router.go("practice"), c2 == cls)
+		cb.custom_minimum_size = Vector2(0, 18)
+		crow.add_child(cb)
+	lv.add_child(UiKit.label("직업 (조건 없이 골라 보기)", Tk.GOLD, 11))
+	var jrow := HBoxContainer.new()
+	jrow.add_theme_constant_override("separation", 2)
+	lv.add_child(jrow)
+	var js: Array = Meta.jobs(cls)
+	for j in range(1, js.size() + 1):
+		var jj := j
+		var soon: bool = js[j - 1].get("soon", false)
+		var jb := UiKit.button("%d차" % j if soon else String(js[j - 1]["name"]), func():
+			var w := Meta.change_job(cls, jj)
+			router.go("practice", { "msg": w if w != "" else "「%s」(으)로 바꿨어요" % js[jj - 1]["name"] }), j == Meta.job(cls))
+		jb.disabled = soon
+		jb.custom_minimum_size = Vector2(0, 18)
+		jrow.add_child(jb)
+	lv.add_child(UiKit.button("스킬 트리 자유 편집", func(): router.go("skills", { "job": Meta.job(GameState.current_class) }), false, "skill"))
+	var po: Dictionary = GameState.practice_opts
+	lv.add_child(UiKit.button("무적: %s" % ("켬" if po["god"] else "끔"), func():
+		po["god"] = not po["god"]
+		router.go("practice")))
+	lv.add_child(UiKit.button("MP 무한: %s" % ("켬" if po["inf_mp"] else "끔"), func():
+		po["inf_mp"] = not po["inf_mp"]
+		router.go("practice")))
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lv.add_child(sp)
+	var go := UiKit.button("허수아비 마당에서 연습", func(): router.go("dungeon", { "dungeon": "dgn_practice" }), true, "star")
+	go.custom_minimum_size = Vector2(0, 22)
+	lv.add_child(go)
+	go.grab_focus.call_deferred()
+	# 오른쪽: 지금 직업의 기본 기술 커맨드 전부
+	var rp := UiKit.paper_panel()
+	rp.position = Vector2(sz.x - 8 - (sz.x - 200), 30)
+	rp.custom_minimum_size = Vector2(sz.x - 200, sz.y - 38)
+	s.add_child(rp)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(sz.x - 216, sz.y - 54)
+	rp.add_child(scroll)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 1)
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rv)
+	var j0 := Meta.job(cls)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	rv.add_child(head)
+	head.add_child(UiParts.char_sprite(cls, 1.0))
+	var hv := VBoxContainer.new()
+	head.add_child(hv)
+	hv.add_child(UiKit.label("%s — 기술 커맨드" % Meta.class_title(cls), Tk.INK, 13, false, true))
+	var sub := UiKit.label("무기: %s · V 「%s」 · 꾹 「%s」" % [js[j0 - 1].get("weapon", ""), Meta.class_row(cls).get("tech", {}).get("name", "-"), Meta.class_row(cls).get("hold", {}).get("name", "-")], Tk.LEATHER, 11)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.custom_minimum_size = Vector2(sz.x - 290, 0)
+	hv.add_child(sub)
+	for c in js[j0 - 1].get("commands", []):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var k := UiKit.label(String(c[0]), Tk.RIBBON.darkened(0.2), 11, false, true)
+		k.custom_minimum_size = Vector2(86, 0)
+		row.add_child(k)
+		var d := UiKit.label(String(c[1]), Tk.INK, 11)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.custom_minimum_size = Vector2(sz.x - 320, 0)
+		row.add_child(d)
+		rv.add_child(row)
+	var lo := Meta.loadout(cls)
+	var names: PackedStringArray = []
+	for sid in lo:
+		names.append(String(DataDB.get_row("skills", sid)["name"]))
+	rv.add_child(UiKit.label("장착 필살기: " + " / ".join(names), Color("5a4a3a"), 11))
 	return s
 
 
@@ -515,7 +636,9 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 	var s := MenuScreen.new()
 	s.router = router
 	var cls := GameState.current_class
-	var tree_id: String = DataDB.get_row("classes", cls)["skill_tree"]
+	# 직업마다 트리가 따로: 보고 있는 직업(vj)의 트리를 편집한다
+	var vj: int = int(args.get("job", Meta.job(cls)))
+	var tree_id: String = Meta.tree_id(cls, vj)
 	var tree: Dictionary = DataDB.get_row("skill_tree", tree_id)
 	var nodes: Dictionary = tree["nodes"]
 	var tab: String = args.get("tab", "mp")
@@ -526,15 +649,32 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 				sel = sid
 				break
 	var go := func(extra: Dictionary):
-		var a2 := { "tab": tab, "sel": sel }
+		var a2 := { "tab": tab, "sel": sel, "job": vj }
 		a2.merge(extra, true)
 		router.go("skills", a2)
-	var cols := s.make_split("스킬 트리", "", func(): router.go("town"), 236)
+	var title := "스킬 트리 — 연습 (SP 무제한)" if GameState.sandbox else "스킬 트리"
+	var cols := s.make_split(title, "", func(): router.go("practice" if GameState.sandbox else "town"), 236)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
-	# 탭
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 2)
+	# 직업 트리 고르기 (연 직업만, 연습실에서는 전부)
+	var jrow := HBoxContainer.new()
+	jrow.add_theme_constant_override("separation", 2)
+	var js: Array = Meta.jobs(cls)
+	var shown := 0
+	for j in range(1, js.size() + 1):
+		if js[j - 1].get("soon", false) or not (Meta.job_open(cls, j) or GameState.sandbox):
+			continue
+		var jj := j
+		var jb := UiKit.button("%d차 %s%s" % [j, js[j - 1]["name"], " ★" if j == Meta.job(cls) else ""], func(): router.go("skills", { "job": jj }), j == vj)
+		jb.custom_minimum_size = Vector2(0, 16)
+		jrow.add_child(jb)
+		shown += 1
+	if shown > 1:
+		left.add_child(jrow)
+	# 탭 (많으면 두 줄)
+	var tabs := HFlowContainer.new()
+	tabs.add_theme_constant_override("h_separation", 2)
+	tabs.add_theme_constant_override("v_separation", 2)
 	left.add_child(tabs)
 	for tb in tree["tabs"]:
 		var key: String = tb[0]
@@ -542,9 +682,8 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 		for sid in nodes:
 			if nodes[sid]["tab"] == key and Meta.skill_lv(cls, sid) > 0:
 				learned += 1
-		var b := UiKit.button("%s %d" % [tb[1], learned], func(): router.go("skills", { "tab": key }), key == tab)
-		b.custom_minimum_size = Vector2(0, 18)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var b := UiKit.button("%s %d" % [tb[1], learned], func(): router.go("skills", { "tab": key, "job": vj }), key == tab)
+		b.custom_minimum_size = Vector2(0, 16)
 		tabs.add_child(b)
 	# 트리 그림
 	var canvas := SkillTreeCanvas.new()
@@ -559,11 +698,11 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 	canvas.custom_minimum_size = Vector2(220, maxf(196.0, canvas.node_pos([0, max_row]).y + 26.0))
 	# 줄이 많으면 위아래로 밀어서 본다
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(228, 196)
+	scroll.custom_minimum_size = Vector2(228, 158 if shown > 1 else 176)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left.add_child(scroll)
 	scroll.add_child(canvas)
-	var lo := Meta.loadout(cls)
+	var lo := Meta.loadout(cls, vj)
 	for sid in nodes:
 		var n: Dictionary = nodes[sid]
 		if n["tab"] != tab:
@@ -571,7 +710,7 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 		var lv := Meta.skill_lv(cls, sid)
 		var frame: Color = Tk.MP if n["kind"] == "active" else (Tk.RIBBON if n["kind"] == "combo" else Tk.GOLD)
 		var tile := UiParts.icon_tile(UiKit.tex("skill_" + sid), func(): go.call({ "sel": sid }), sid == sel, 36.0,
-			frame, lv == 0 and Meta.can_learn(cls, sid) != "")
+			frame, lv == 0 and Meta.can_learn(cls, sid, vj) != "")
 		tile.pips = lv
 		tile.pips_max = int(n["max"])
 		if n["kind"] == "active" and lo.has(sid):
@@ -586,7 +725,7 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 	top.add_theme_constant_override("separation", 4)
 	right.add_child(top)
 	top.add_child(UiKit.label("남은 SP", Tk.TEXT_DIM))
-	top.add_child(UiKit.label("%d" % Meta.sp_left(cls), Tk.GOLD, 16, true, true))
+	top.add_child(UiKit.label("%d" % Meta.sp_left(cls, vj), Tk.GOLD, 16, true, true))
 	top.add_child(UiKit.label("/ %d" % Meta.sp_total(cls), Tk.TEXT_DIM))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -594,7 +733,7 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 	top.add_child(UiKit.label("장착", Tk.TEXT_DIM, 11))
 	for i in range(3):
 		var sid: String = lo[i]
-		var t := UiParts.icon_tile(UiKit.tex("skill_" + sid), func(): router.go("skills", { "tab": "mp", "sel": sid }), false, 26.0,
+		var t := UiParts.icon_tile(UiKit.tex("skill_" + sid), func(): router.go("skills", { "tab": "mp", "sel": sid, "job": vj }), false, 26.0,
 			Color("b8323f"), Meta.skill_lv(cls, sid) == 0)
 		t.corner = str(i + 1)
 		top.add_child(t)
@@ -628,7 +767,7 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 		cv.add_child(_wrap(UiKit.label(n["desc"], Tk.INK, 12), 210))
 		if n["kind"] == "active" and int(n["max"]) > 1:
 			cv.add_child(UiKit.label("레벨당 피해 +12%%  (지금 +%d%%)" % (12 * maxi(0, lv - 1)), Color("5a4a3a"), 11))
-		var why := Meta.can_learn(cls, sel)
+		var why := Meta.can_learn(cls, sel, vj)
 		var pre_names: PackedStringArray = []
 		for x in n["pre"]:
 			pre_names.append(nodes[x]["name"])
@@ -640,7 +779,7 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 		row.add_theme_constant_override("separation", 4)
 		cv.add_child(row)
 		var b := UiKit.button("배우기" if lv == 0 else "레벨 올리기", func():
-			var w := Meta.learn(cls, sel)
+			var w := Meta.learn(cls, sel, vj)
 			GameState.save_game()
 			Sfx.play("skill" if w == "" else "hurt", 0.0)
 			go.call({ "msg": w if w != "" else "%s Lv%d" % [n["name"], Meta.skill_lv(cls, sel)], "ok": w == "" }), true)
@@ -660,11 +799,20 @@ static func skills(router: Node, args: Dictionary) -> MenuScreen:
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 4)
 	right.add_child(bottom)
-	bottom.add_child(UiKit.button("스킬 초기화 (무료)", func():
-		Meta.reset_skills(cls)
+	bottom.add_child(UiKit.button("이 트리 초기화", func():
+		Meta.reset_skills(cls, vj)
 		GameState.save_game()
-		router.go("skills", { "tab": tab, "msg": "SP를 모두 돌려받았어요" })))
-	bottom.add_child(UiKit.label("배운 노드 %d / %d" % [(GameState.char_data(cls)["skills"] as Dictionary).size(), nodes.size()], Tk.TEXT_DIM, 11))
+		router.go("skills", { "tab": tab, "job": vj, "msg": "SP를 모두 돌려받았어요" })))
+	if GameState.sandbox:
+		bottom.add_child(UiKit.button("전부 최대로", func():
+			for sid2 in nodes:
+				GameState.char_data(cls)["skills"][sid2] = int(nodes[sid2]["max"])
+			router.go("skills", { "tab": tab, "job": vj, "msg": "연습: 모든 노드를 최대로 배웠어요" })))
+	var learned_n := 0
+	for sid3 in nodes:
+		if Meta.skill_lv(cls, sid3) > 0:
+			learned_n += 1
+	bottom.add_child(UiKit.label("배운 노드 %d / %d" % [learned_n, nodes.size()], Tk.TEXT_DIM, 11))
 	return s
 
 
