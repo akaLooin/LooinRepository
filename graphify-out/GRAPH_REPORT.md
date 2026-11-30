@@ -1,18 +1,18 @@
-# Graph Report - LooinRepository  (2026-11-29)
+# Graph Report - LooinRepository  (2026-11-30)
 
 ## Corpus Check
-- 69 files · ~67,141 words
+- 70 files · ~71,987 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 483 file(s) not represented in the graph (top: .import 373, .gd 49, .uid 49)
-- WARNING: 483 of 929 files seen (52%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 640 file(s) not represented in the graph (top: .import 530, .gd 49, .uid 49)
+- WARNING: 640 of 1244 files seen (51%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 495 nodes · 701 edges · 40 communities (34 shown, 6 thin omitted)
+- 508 nodes · 716 edges · 41 communities (35 shown, 6 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a720c3f1`
+- Built from commit: `6b780622`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,6 +56,7 @@
 - Icon
 - 캐릭터 시트 — 글렌 (슬롯 2 · 원거리 기동형)
 - gen_glenn.py
+- gen_silver.py
 
 ## God Nodes (most connected - your core abstractions)
 1. `데모 기획안 v0.2 — 가제 「테일즈토피아 RPG」` - 13 edges
@@ -79,12 +80,12 @@
 - `장비 레이어 (v0.13)` --references--> `write_sheets()`  [INFERRED]
   replica/art-spec.md → game/tools/gear.py
 - `frame()` --calls--> `draw_gear()`  [EXTRACTED]
-  game/tools/gen_glenn.py → game/tools/gear.py
+  game/tools/gen_silver.py → game/tools/gear.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 6 thin omitted)
+## Communities (41 total, 6 thin omitted)
 
 ### Community 0 - "캐릭터 시트 — 루미나 (슬롯 3 · 마법사)"
 Cohesion: 0.13
@@ -103,7 +104,7 @@ Cohesion: 0.26
 Nodes (9): check(), colours(), default_pairs(), flatten(), luminance(), main(), parse_hex(), ratio() (+1 more)
 
 ### Community 4 - "json"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (31): build_patterns(), is_binary(), main(), norm_hex(), render(), sweep(), combine(), load() (+23 more)
 
 ### Community 5 - "replica-recon"
@@ -220,7 +221,11 @@ Nodes (14): 2차 전직 「대궁수」 (v0.14, 2026-11-29), v0.12 확장 (2026-
 
 ### Community 39 - "gen_glenn.py"
 Cohesion: 0.08
-Nodes (27): C(), compose(), draw_gear(), new_parts(), pal(), _stamp(), tier_of(), write_sheets() (+19 more)
+Nodes (24): armour_look(), C(), compose(), draw_gear(), _look(), new_parts(), pal(), _stamp() (+16 more)
+
+### Community 40 - "gen_silver.py"
+Cohesion: 0.26
+Nodes (7): build_rows(), C(), down_frame(), frame(), stamp(), sword(), weapon_look()
 
 ## Knowledge Gaps
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -236,9 +241,9 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `imgdiff.py` be split into smaller, more focused modules?**
   _Cohesion score 0.1206896551724138 - nodes in this community are weakly interconnected._
-- **Why does `draw_gear()` connect `gen_glenn.py` to `concept_field_battle.py`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Why does `draw_gear()` connect `gen_glenn.py` to `gen_silver.py`, `concept_field_battle.py`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Should `데모 기획안 v0.2 — 가제 「테일즈토피아 RPG」` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `json` be split into smaller, more focused modules?**
-  _Cohesion score 0.08055152394775036 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07078039927404718 - nodes in this community are weakly interconnected._

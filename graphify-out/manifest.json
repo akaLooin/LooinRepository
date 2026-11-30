@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "game/data/dungeons.json": {
-    "mtime": 1795956650.5125504,
-    "seen": 1795957327.2196414,
-    "ast_hash": "d821e8f58d99013649b693cd1590c502",
+    "mtime": 1796025979.8608184,
+    "seen": 1796026393.0266953,
+    "ast_hash": "f13935f8267383c999280fb76fa37a25",
     "semantic_hash": ""
   },
   "game/data/monsters.json": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "replica/build-log.md": {
-    "mtime": 1795957306.852946,
-    "seen": 1795957327.2197578,
-    "ast_hash": "e66e7d322209c7214255c4720f1cf655",
+    "mtime": 1796026299.5144465,
+    "seen": 1796026393.026794,
+    "ast_hash": "d9450e4e8e80506f112e461921008a1a",
     "semantic_hash": ""
   },
   "replica/demo-plan.md": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "game/data/items.json": {
-    "mtime": 1795956173.0659018,
-    "seen": 1795957327.2196436,
-    "ast_hash": "4a7cc5839be78cf76c500899a527c022",
+    "mtime": 1796024658.286658,
+    "seen": 1796026393.0266972,
+    "ast_hash": "fa485da487be87a71ca07d0f7b270fc1",
     "semantic_hash": ""
   },
   "game/data/pets.json": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "game/data/sprites.json": {
-    "mtime": 1795956251.2154179,
-    "seen": 1795957327.2196634,
-    "ast_hash": "9041aab96c94f2d84284170ff36b6f47",
+    "mtime": 1796024859.3355172,
+    "seen": 1796026393.0267134,
+    "ast_hash": "cf3f83fb09278f48b28d4d87ce9d1465",
     "semantic_hash": ""
   },
   "game/tools/gen_sprites.py": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "replica/art-spec.md": {
-    "mtime": 1795957306.852389,
-    "seen": 1795957327.2197561,
-    "ast_hash": "817a6d07bd61a5ce4d9636c662bec3f6",
+    "mtime": 1796026299.5140772,
+    "seen": 1796026393.0267913,
+    "ast_hash": "ba7dfe4c2692ccb59cd9860ffa734e1f",
     "semantic_hash": ""
   },
   "game/assets/sprites/mon_inkblob.png": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "replica/flow.md": {
-    "mtime": 1795955948.8468144,
-    "seen": 1795956011.1642995,
-    "ast_hash": "c124c8e4bc814e8d832fa088dcfcef8b",
+    "mtime": 1796026299.80228,
+    "seen": 1796026393.0268097,
+    "ast_hash": "22ce7990108263f8d8f7ad90f29cd389",
     "semantic_hash": ""
   },
   "replica/concept/silver_options.py": {
@@ -660,8 +660,8 @@
     "semantic_hash": ""
   },
   "game/assets/sprites/hero_silver.png": {
-    "mtime": 1795956249.0219061,
-    "seen": 1795957327.2201524,
+    "mtime": 1796024856.0821733,
+    "seen": 1796026393.0273135,
     "ast_hash": "b09d4be05e0a2bbf8bbed2441f443834",
     "semantic_hash": ""
   },
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "game/tools/gen_silver.py": {
-    "mtime": 1795956241.7962532,
-    "seen": 1795957327.2196789,
-    "ast_hash": "e1d259c07dd6fb56e5c227606cbdd40b",
+    "mtime": 1796024855.9705005,
+    "seen": 1796026393.0267282,
+    "ast_hash": "312e125c6584cdd02ffcb7f2951e1868",
     "semantic_hash": ""
   },
   "game/tools/gen_skill_icons.py": {
@@ -846,8 +846,8 @@
     "semantic_hash": ""
   },
   "game/assets/sprites/portrait_silver.png": {
-    "mtime": 1795956249.831915,
-    "seen": 1795957327.2201655,
+    "mtime": 1796024857.3646207,
+    "seen": 1796026393.0273225,
     "ast_hash": "fa20f417e3f5347543d07e1b5a30f6e3",
     "semantic_hash": ""
   },
@@ -1002,20 +1002,20 @@
     "semantic_hash": ""
   },
   "game/tools/gen_glenn.py": {
-    "mtime": 1795956241.7966752,
-    "seen": 1795957327.2196732,
-    "ast_hash": "e28b6c7fc0dc7c9fce3b28cc143be5dc",
+    "mtime": 1796024855.970905,
+    "seen": 1796026393.0267205,
+    "ast_hash": "1ff6461978256ee6828b538bdab1ef95",
     "semantic_hash": ""
   },
   "game/assets/sprites/hero_glenn.png": {
-    "mtime": 1795956249.9379063,
-    "seen": 1795957327.2200673,
+    "mtime": 1796024857.4421735,
+    "seen": 1796026393.0273077,
     "ast_hash": "d998e86a5b9e3e0a435b7eaf95253e97",
     "semantic_hash": ""
   },
   "game/assets/sprites/portrait_glenn.png": {
-    "mtime": 1795956250.571262,
-    "seen": 1795957327.2201605,
+    "mtime": 1796024858.423857,
+    "seen": 1796026393.0273185,
     "ast_hash": "3fd2ab2adf9de1e37d99f64944bfe833",
     "semantic_hash": ""
   },
@@ -1242,20 +1242,20 @@
     "semantic_hash": ""
   },
   "game/tools/gen_lumina.py": {
-    "mtime": 1795956241.7969882,
-    "seen": 1795957327.2196763,
-    "ast_hash": "53bdea579c017e0a3548e332c4989212",
+    "mtime": 1796024855.972046,
+    "seen": 1796026393.0267258,
+    "ast_hash": "789e482ceacbd11d70f5d7be929ce083",
     "semantic_hash": ""
   },
   "game/assets/sprites/hero_lumina.png": {
-    "mtime": 1795956250.6979063,
-    "seen": 1795957327.2201471,
+    "mtime": 1796024858.4861736,
+    "seen": 1796026393.027311,
     "ast_hash": "986fcbba0879504f77351459c85f9d6e",
     "semantic_hash": ""
   },
   "game/assets/sprites/portrait_lumina.png": {
-    "mtime": 1795956251.1790886,
-    "seen": 1795957327.2201629,
+    "mtime": 1796024859.3029344,
+    "seen": 1796026393.0273206,
     "ast_hash": "5a45b08c80c9ff99b8fab6f2c1e9066b",
     "semantic_hash": ""
   },
@@ -1632,405 +1632,27 @@
     "semantic_hash": ""
   },
   "game/assets/sprites/_glenn_link.json": {
-    "mtime": 1795956250.5695791,
-    "seen": 1795957327.2196188,
-    "ast_hash": "94cc669034193622b0dcb07772589c0f",
+    "mtime": 1796024858.4226332,
+    "seen": 1796026393.0266829,
+    "ast_hash": "bc7cbf2192ea726995735cd0bd378c89",
     "semantic_hash": ""
   },
   "game/assets/sprites/_lumina_link.json": {
-    "mtime": 1795956251.1739063,
-    "seen": 1795957327.219623,
-    "ast_hash": "3a9aef41be1a08927183e4242432c6a8",
+    "mtime": 1796024859.3016398,
+    "seen": 1796026393.0266862,
+    "ast_hash": "d84039dc4845d7c0021dc96067ca83a1",
     "semantic_hash": ""
   },
   "game/assets/sprites/_silver_link.json": {
-    "mtime": 1795956249.8302405,
-    "seen": 1795957327.2196267,
-    "ast_hash": "7869721f827b1faf30920b9a107978a4",
+    "mtime": 1796024857.3621736,
+    "seen": 1796026393.0266886,
+    "ast_hash": "ac28097a2983d51e53300a8ea184d8d5",
     "semantic_hash": ""
   },
   "game/tools/gear.py": {
-    "mtime": 1795956218.4290502,
-    "seen": 1795957327.2196662,
-    "ast_hash": "0702a3eccd4ad3acc1ce38fb5d8910e2",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bot_01.png": {
-    "mtime": 1795956250.2379062,
-    "seen": 1795957327.2198105,
-    "ast_hash": "09898adc7425f92c3bdb65cd99a5db9c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bot_02.png": {
-    "mtime": 1795956250.2499063,
-    "seen": 1795957327.219813,
-    "ast_hash": "ea0a288f45fc963777832c18c26c6b34",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bot_03.png": {
-    "mtime": 1795956250.2579062,
-    "seen": 1795957327.219816,
-    "ast_hash": "2706c4380562a06f8388d88d2504721c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bow_01.png": {
-    "mtime": 1795956249.9539063,
-    "seen": 1795957327.219823,
-    "ast_hash": "ab5eaf3a095ac83b104b3de1a653003d",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bow_02.png": {
-    "mtime": 1795956249.9699063,
-    "seen": 1795957327.2198255,
-    "ast_hash": "594ec3a4b2f69945d66549b8979a7925",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bow_03.png": {
-    "mtime": 1795956249.9859061,
-    "seen": 1795957327.219828,
-    "ast_hash": "8beeef36c85e321aad7cd77c4c5871f7",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_glv_01.png": {
-    "mtime": 1795956250.2899063,
-    "seen": 1795957327.2198343,
-    "ast_hash": "02268dfa57a0acacc33b1a3e2756831c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_glv_02.png": {
-    "mtime": 1795956250.3019063,
-    "seen": 1795957327.219838,
-    "ast_hash": "9138a834fc86326a04ee8b916db4610b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_glv_03.png": {
-    "mtime": 1795956250.3139062,
-    "seen": 1795957327.2198412,
-    "ast_hash": "2cfccced70ff493f5e84a2797ae8d0f5",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_hel_01.png": {
-    "mtime": 1795956250.0859063,
-    "seen": 1795957327.2198484,
-    "ast_hash": "4faa0911e6665d51fd59f8208e8e6856",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_hel_02.png": {
-    "mtime": 1795956250.1019063,
-    "seen": 1795957327.2198513,
-    "ast_hash": "3b5d806ad326a8cd74716ea129a0e3a8",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_hel_03.png": {
-    "mtime": 1795956250.1179063,
-    "seen": 1795957327.2198532,
-    "ast_hash": "eaf9a978d8feb9a37b216ea5431f01fb",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_sho_01.png": {
-    "mtime": 1795956250.3459063,
-    "seen": 1795957327.219872,
-    "ast_hash": "9e3a6a1ef3f4269297326f3ad81097aa",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_sho_02.png": {
-    "mtime": 1795956250.3539062,
-    "seen": 1795957327.2198756,
-    "ast_hash": "ee07e6ada0832c246c4a509135019df0",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_sho_03.png": {
-    "mtime": 1795956250.3659062,
-    "seen": 1795957327.2198787,
-    "ast_hash": "56960a1482652be2a68cca4243f04d5c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_top_01.png": {
-    "mtime": 1795956250.1619062,
-    "seen": 1795957327.2198849,
-    "ast_hash": "c77c4bc9e7105f25f6b634981fa80458",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_top_02.png": {
-    "mtime": 1795956250.1779063,
-    "seen": 1795957327.219887,
-    "ast_hash": "ab14fc258b4f89c212626974f3be10f9",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_top_03.png": {
-    "mtime": 1795956250.1939063,
-    "seen": 1795957327.2198899,
-    "ast_hash": "26a94d1c14d796635b79b59e2357ab79",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_bot_01.png": {
-    "mtime": 1795956250.9259062,
-    "seen": 1795957327.2199066,
-    "ast_hash": "7104dec34ac24a804aa5513f3ea37e71",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_bot_02.png": {
-    "mtime": 1795956250.9339063,
-    "seen": 1795957327.2199092,
-    "ast_hash": "87f222a6d05e3d88812ae0ecccaa735e",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_bot_03.png": {
-    "mtime": 1795956250.9419062,
-    "seen": 1795957327.2199137,
-    "ast_hash": "1299ea6dccc957588c12cfd9618f1496",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_glv_01.png": {
-    "mtime": 1795956250.9659064,
-    "seen": 1795957327.2199225,
-    "ast_hash": "a1bc29f5d6a672eea570ed2fcd4f9290",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_glv_02.png": {
-    "mtime": 1795956250.9739063,
-    "seen": 1795957327.219926,
-    "ast_hash": "eb4f2b12233b28b16d206797eb05b24f",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_glv_03.png": {
-    "mtime": 1795956250.9849727,
-    "seen": 1795957327.2199287,
-    "ast_hash": "4761411c8ab2ad8562f1c05587a44268",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_hel_01.png": {
-    "mtime": 1795956250.8139062,
-    "seen": 1795957327.2199352,
-    "ast_hash": "a1d26647be43bc797d6afd02fcb9c78b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_hel_02.png": {
-    "mtime": 1795956250.8219063,
-    "seen": 1795957327.2199373,
-    "ast_hash": "71c8a6f84efbf4458d7d311abb863457",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_hel_03.png": {
-    "mtime": 1795956250.8339062,
-    "seen": 1795957327.219939,
-    "ast_hash": "be55a5c61dd6d192b610014999ff298b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_sho_01.png": {
-    "mtime": 1795956251.0019064,
-    "seen": 1795957327.2199469,
-    "ast_hash": "e9b64fb89073b12e71a72b2b3ef85e4b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_sho_02.png": {
-    "mtime": 1795956251.0099063,
-    "seen": 1795957327.2199497,
-    "ast_hash": "ea607a391d3432e146d524b9358e7e35",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_sho_03.png": {
-    "mtime": 1795956251.0179062,
-    "seen": 1795957327.2199526,
-    "ast_hash": "c7c3e15a7537a04284cd95c3ae64cb7e",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_staff_01.png": {
-    "mtime": 1795956250.7099063,
-    "seen": 1795957327.2199614,
-    "ast_hash": "7da3491bc1d4921804b01dad9a78ce4b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_staff_02.png": {
-    "mtime": 1795956250.7219062,
-    "seen": 1795957327.2199645,
-    "ast_hash": "71fa33f9b2c9b53ab93d5fdfbb32afaf",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_staff_03.png": {
-    "mtime": 1795956250.7379062,
-    "seen": 1795957327.219967,
-    "ast_hash": "b8e11e1d2b04f604035270f8fea2ba25",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_top_01.png": {
-    "mtime": 1795956250.8699062,
-    "seen": 1795957327.2199721,
-    "ast_hash": "60c1e2122fd9885cd72c956b54fe5ae4",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_top_02.png": {
-    "mtime": 1795956250.8819063,
-    "seen": 1795957327.219974,
-    "ast_hash": "feddc1297109b0d129ff362ec1015525",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_top_03.png": {
-    "mtime": 1795956250.8939064,
-    "seen": 1795957327.2199762,
-    "ast_hash": "e20a39986c64860969a20c87832cada9",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_bot_01.png": {
-    "mtime": 1795956249.413906,
-    "seen": 1795957327.219992,
-    "ast_hash": "ac64ea7be964138274115c6cb2a2666b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_bot_02.png": {
-    "mtime": 1795956249.4299061,
-    "seen": 1795957327.2199943,
-    "ast_hash": "40e72bc0ab7b5e51dad6604380a70a19",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_bot_03.png": {
-    "mtime": 1795956249.4419062,
-    "seen": 1795957327.219997,
-    "ast_hash": "b2acb6b3ec730e5fbfc09a8565ddd85b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_glv_01.png": {
-    "mtime": 1795956249.4859061,
-    "seen": 1795957327.220003,
-    "ast_hash": "28be24493c448bbcd061dc18f346361e",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_glv_02.png": {
-    "mtime": 1795956249.4979062,
-    "seen": 1795957327.2200046,
-    "ast_hash": "19ff2fa7ce8763d8dcb64c2027aa91a1",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_glv_03.png": {
-    "mtime": 1795956249.5139062,
-    "seen": 1795957327.2200062,
-    "ast_hash": "72cc91bb2059c6938fc54b4bf0503277",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_hel_01.png": {
-    "mtime": 1795956249.2179062,
-    "seen": 1795957327.2200203,
-    "ast_hash": "4a48c45e6145cd291051f58bea8ce1a8",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_hel_02.png": {
-    "mtime": 1795956249.2379062,
-    "seen": 1795957327.2200224,
-    "ast_hash": "3a019dc9bef78582671bc52b3e8c28e3",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_hel_03.png": {
-    "mtime": 1795956249.2579062,
-    "seen": 1795957327.2200246,
-    "ast_hash": "647e2aee12d2f316cdbf1a73d65b8557",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_sho_01.png": {
-    "mtime": 1795956249.5499063,
-    "seen": 1795957327.220032,
-    "ast_hash": "eaf6d5530de85921a305b26c86fd1325",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_sho_02.png": {
-    "mtime": 1795956249.5659063,
-    "seen": 1795957327.2200344,
-    "ast_hash": "2a0cae7ef7a51580d868c0a311bf4f80",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_sho_03.png": {
-    "mtime": 1795956249.5819063,
-    "seen": 1795957327.2200365,
-    "ast_hash": "00e5c8db9cd92783a5f751079cc5f1f4",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_top_01.png": {
-    "mtime": 1795956249.3179061,
-    "seen": 1795957327.220042,
-    "ast_hash": "dc89546c797b4fbcad9ddc6f70577f65",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_top_02.png": {
-    "mtime": 1795956249.3379061,
-    "seen": 1795957327.2200446,
-    "ast_hash": "47f19371172d12660a8083a408d0ef17",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_top_03.png": {
-    "mtime": 1795956249.357906,
-    "seen": 1795957327.2200468,
-    "ast_hash": "8ed2c5b46b031ddad7ac657ec6bccba0",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_wpn_01.png": {
-    "mtime": 1795956249.045906,
-    "seen": 1795957327.220053,
-    "ast_hash": "ce25a88fc99a8810b75baf2c1d201601",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_wpn_02.png": {
-    "mtime": 1795956249.0659063,
-    "seen": 1795957327.2200553,
-    "ast_hash": "7d745189b369337afc72b649f868344d",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_wpn_03.png": {
-    "mtime": 1795956249.0899062,
-    "seen": 1795957327.2200582,
-    "ast_hash": "06484f3e54f54bd8a1095a1beac5a209",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_lbow_01.png": {
-    "mtime": 1795956250.0379062,
-    "seen": 1795957327.2198617,
-    "ast_hash": "7f9e165274da26d7147fad964c349fb7",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_lbow_02.png": {
-    "mtime": 1795956250.0579062,
-    "seen": 1795957327.2198656,
-    "ast_hash": "329b566444baf390eb1c689c0e6f3127",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_lbow_03.png": {
-    "mtime": 1795956250.0739062,
-    "seen": 1795957327.2198691,
-    "ast_hash": "582078aa9673ca9e4794f56d5b53b4fb",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_book_01.png": {
-    "mtime": 1795956250.7739062,
-    "seen": 1795957327.2198975,
-    "ast_hash": "87796b4f0fb80395f1acf5a3f4360026",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_book_02.png": {
-    "mtime": 1795956250.7939062,
-    "seen": 1795957327.2199004,
-    "ast_hash": "cfac8d2306f8e36aa9439d6fe765a996",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_book_03.png": {
-    "mtime": 1795956250.8019063,
-    "seen": 1795957327.2199035,
-    "ast_hash": "f33417a0a5a371ce0d051e43b49ca56c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_gsw_01.png": {
-    "mtime": 1795956249.1579063,
-    "seen": 1795957327.2200122,
-    "ast_hash": "cf28c22c81bbcb7da6dea7043b9825b2",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_gsw_02.png": {
-    "mtime": 1795956249.1779063,
-    "seen": 1795957327.220015,
-    "ast_hash": "d1863c0d4e270667cc9f4af902f7773f",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_gsw_03.png": {
-    "mtime": 1795956249.2019062,
-    "seen": 1795957327.220018,
-    "ast_hash": "af281e790258cc900802e95710ac91e3",
+    "mtime": 1796024821.0730705,
+    "seen": 1796026393.026716,
+    "ast_hash": "e7fc3fddb6e1546ac5d53a35dae9448b",
     "semantic_hash": ""
   },
   "game/assets/ui/icon_job.png": {
@@ -2237,322 +1859,10 @@
     "ast_hash": "311f2c7394296dcc17e610327a088988",
     "semantic_hash": ""
   },
-  "game/assets/sprites/gear/_preview_glenn_t1.png": {
-    "mtime": 1795956250.4219062,
-    "seen": 1795957327.2197814,
-    "ast_hash": "fd60d5fcd8880857c9c16589af79e5ea",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_glenn_t2.png": {
-    "mtime": 1795956250.4539063,
-    "seen": 1795957327.2197833,
-    "ast_hash": "847221352469d488dc235985b124e7d8",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_glenn_t3.png": {
-    "mtime": 1795956250.4899063,
-    "seen": 1795957327.2197855,
-    "ast_hash": "1f34aabd37f18a857159145ce19e7d68",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_glenn_t4.png": {
-    "mtime": 1795956250.5219064,
-    "seen": 1795957327.2197874,
-    "ast_hash": "a8ec3e6ac49bb3fb09f3fa9d488dd435",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_glenn_t5.png": {
-    "mtime": 1795956250.5619063,
-    "seen": 1795957327.2197888,
-    "ast_hash": "1e8e678a641863e93b114b43c45c0f0d",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_lumina_t1.png": {
-    "mtime": 1795956251.0579064,
-    "seen": 1795957327.2197907,
-    "ast_hash": "37af82aa99a0def6f2b01d6032e1f59b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_lumina_t2.png": {
-    "mtime": 1795956251.0859063,
-    "seen": 1795957327.2197924,
-    "ast_hash": "89759d7ee2e06792d01adab343eb37a4",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_lumina_t3.png": {
-    "mtime": 1795956251.1139064,
-    "seen": 1795957327.2197948,
-    "ast_hash": "cfe39e56d9100791dd30ba7be033c198",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_lumina_t4.png": {
-    "mtime": 1795956251.1419063,
-    "seen": 1795957327.2197964,
-    "ast_hash": "5eaf623da72122b44467c5dbf04f072c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_lumina_t5.png": {
-    "mtime": 1795956251.1699064,
-    "seen": 1795957327.2197988,
-    "ast_hash": "79fc6af8659fbb9df8f069155079e46c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_silver_t1.png": {
-    "mtime": 1795956249.6499062,
-    "seen": 1795957327.2198005,
-    "ast_hash": "7562fca655223bc30bbdfd20b659b900",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_silver_t2.png": {
-    "mtime": 1795956249.6899061,
-    "seen": 1795957327.2198029,
-    "ast_hash": "43d6b45f3cb9dc3ea8d5ea9a2aafa397",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_silver_t3.png": {
-    "mtime": 1795956249.7339063,
-    "seen": 1795957327.2198045,
-    "ast_hash": "e99c7bc0866fe9827e202d17f4295bf6",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_silver_t4.png": {
-    "mtime": 1795956249.7779062,
-    "seen": 1795957327.219806,
-    "ast_hash": "5d57688e22b2093c85cb7670fb4c628d",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/_preview_silver_t5.png": {
-    "mtime": 1795956249.8219063,
-    "seen": 1795957327.2198074,
-    "ast_hash": "c8a64f210a1c5509753865429532aeb3",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bot_04.png": {
-    "mtime": 1795956250.2699063,
-    "seen": 1795957327.2198179,
-    "ast_hash": "d32efd216f02b8fc09a5b46c34b79128",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bot_05.png": {
-    "mtime": 1795956250.2819061,
-    "seen": 1795957327.2198203,
-    "ast_hash": "6d6c6b0ba464448e6b0dfc6870ad2b5e",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bow_04.png": {
-    "mtime": 1795956250.0019062,
-    "seen": 1795957327.2198298,
-    "ast_hash": "f5e5ce006443d2a4e591298e0b962c72",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_bow_05.png": {
-    "mtime": 1795956250.0219061,
-    "seen": 1795957327.2198315,
-    "ast_hash": "fa9f06121b53feae7fdaa36946538099",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_glv_04.png": {
-    "mtime": 1795956250.3219063,
-    "seen": 1795957327.2198436,
-    "ast_hash": "841152bad44e5261e132c0a58fdcb7e8",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_glv_05.png": {
-    "mtime": 1795956250.3339062,
-    "seen": 1795957327.2198455,
-    "ast_hash": "25f6a92fb4fd88fb3264f347f6c17205",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_hel_04.png": {
-    "mtime": 1795956250.1299062,
-    "seen": 1795957327.2198553,
-    "ast_hash": "59286e47671519e8578aa087833665b8",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_hel_05.png": {
-    "mtime": 1795956250.1459062,
-    "seen": 1795957327.2198575,
-    "ast_hash": "b736a09907ec4dc9ea0b970f3a2bcb69",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_sho_04.png": {
-    "mtime": 1795956250.3779063,
-    "seen": 1795957327.2198803,
-    "ast_hash": "ff19c6223b2a4157e2b9beae4af74ead",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_sho_05.png": {
-    "mtime": 1795956250.3899062,
-    "seen": 1795957327.2198822,
-    "ast_hash": "b0fdb8f120426489847cb806260291d9",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_top_04.png": {
-    "mtime": 1795956250.2099063,
-    "seen": 1795957327.219893,
-    "ast_hash": "bf8ceedd7f6c8f79f529e5ceef99d31e",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/glenn_eq_top_05.png": {
-    "mtime": 1795956250.2259061,
-    "seen": 1795957327.2198951,
-    "ast_hash": "c11f0c78a98e6f657d2e926842e76858",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_bot_04.png": {
-    "mtime": 1795956250.9499063,
-    "seen": 1795957327.219917,
-    "ast_hash": "87cd9e60cd0329293c387aebe5850de9",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_bot_05.png": {
-    "mtime": 1795956250.964525,
-    "seen": 1795957327.2199197,
-    "ast_hash": "634d0f5917a6095d3f93bbef21e545be",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_glv_04.png": {
-    "mtime": 1795956250.9859064,
-    "seen": 1795957327.2199314,
-    "ast_hash": "665c6fbfb3057b9f30474ec8544e4b11",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_glv_05.png": {
-    "mtime": 1795956250.9939063,
-    "seen": 1795957327.2199335,
-    "ast_hash": "124ddf5cdb09acdfd6cb0d21e7cad7c6",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_hel_04.png": {
-    "mtime": 1795956250.8459063,
-    "seen": 1795957327.219941,
-    "ast_hash": "b2585071fc7e2d12cfdc0b862a22e21c",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_hel_05.png": {
-    "mtime": 1795956250.8579063,
-    "seen": 1795957327.2199428,
-    "ast_hash": "114da55dba2d9528f6959e5f295a61fe",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_sho_04.png": {
-    "mtime": 1795956251.0259063,
-    "seen": 1795957327.2199557,
-    "ast_hash": "1868867e4ca84e1b8f6838c628c9c5de",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_sho_05.png": {
-    "mtime": 1795956251.0339062,
-    "seen": 1795957327.2199585,
-    "ast_hash": "cbdee454f4403d2ce7ed5b2c8409f65b",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_staff_04.png": {
-    "mtime": 1795956250.7499063,
-    "seen": 1795957327.2199686,
-    "ast_hash": "a7f4e800be3d1571740cef526f66c288",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_staff_05.png": {
-    "mtime": 1795956250.7619064,
-    "seen": 1795957327.2199702,
-    "ast_hash": "da785da60ea8489e46be7b9490e948a3",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_top_04.png": {
-    "mtime": 1795956250.9059062,
-    "seen": 1795957327.2199793,
-    "ast_hash": "6a385fbdddd11bf8ffbb422bde71438a",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/lumina_eq_top_05.png": {
-    "mtime": 1795956250.9139063,
-    "seen": 1795957327.2199888,
-    "ast_hash": "0d8fc8c7ccff1721449b22e3c718cbc7",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_bot_04.png": {
-    "mtime": 1795956249.4579062,
-    "seen": 1795957327.219999,
-    "ast_hash": "047d3316be01c3d829fe7efe16d92102",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_bot_05.png": {
-    "mtime": 1795956249.4739063,
-    "seen": 1795957327.2200007,
-    "ast_hash": "06e1b870f79faf1c2f7164361c41f90f",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_glv_04.png": {
-    "mtime": 1795956249.5219061,
-    "seen": 1795957327.2200077,
-    "ast_hash": "bf582bc85fded7c104fb5d92372fd8eb",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_glv_05.png": {
-    "mtime": 1795956249.5379062,
-    "seen": 1795957327.2200098,
-    "ast_hash": "0fd0529e3e922fc9912b30849006df2d",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_hel_04.png": {
-    "mtime": 1795956249.2779062,
-    "seen": 1795957327.2200267,
-    "ast_hash": "b4704c5bec2aaf69b933548787fcf889",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_hel_05.png": {
-    "mtime": 1795956249.2979062,
-    "seen": 1795957327.2200289,
-    "ast_hash": "8b291a57f253424bc480c8e48be9d05d",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_sho_04.png": {
-    "mtime": 1795956249.5939062,
-    "seen": 1795957327.2200382,
-    "ast_hash": "2c19f80f9366438e75e94cc1f887ebaf",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_sho_05.png": {
-    "mtime": 1795956249.6099062,
-    "seen": 1795957327.2200398,
-    "ast_hash": "687a2eac4af108a205381b5e5a34d0fb",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_top_04.png": {
-    "mtime": 1795956249.377906,
-    "seen": 1795957327.220049,
-    "ast_hash": "70544a659a563da1ac03f95b84c70a61",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_top_05.png": {
-    "mtime": 1795956249.3979063,
-    "seen": 1795957327.2200503,
-    "ast_hash": "3610b93899e1430decfa5427d2600b73",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_wpn_04.png": {
-    "mtime": 1795956249.1099062,
-    "seen": 1795957327.2200627,
-    "ast_hash": "db1a3b6fca2051d4f47f9f5644ade2dd",
-    "semantic_hash": ""
-  },
-  "game/assets/sprites/gear/silver_eq_wpn_05.png": {
-    "mtime": 1795956249.1339061,
-    "seen": 1795957327.2200649,
-    "ast_hash": "ae130eebf570a4e8cd9d812525e183a5",
-    "semantic_hash": ""
-  },
   "game/assets/ui/item_book_legend.png": {
     "mtime": 1795956184.0741904,
     "seen": 1795957327.2202115,
     "ast_hash": "f1f52cb97470835ab3426751845f7673",
-    "semantic_hash": ""
-  },
-  "game/assets/ui/item_book_myth.png": {
-    "mtime": 1795956184.0748835,
-    "seen": 1795957327.2202132,
-    "ast_hash": "63181f67d75566d528f1152cf3cf06ff",
     "semantic_hash": ""
   },
   "game/assets/ui/item_bottom_legend.png": {
@@ -2561,22 +1871,10 @@
     "ast_hash": "c682b2924c2bba99aded8d4babaa5a13",
     "semantic_hash": ""
   },
-  "game/assets/ui/item_bottom_myth.png": {
-    "mtime": 1795956184.0761566,
-    "seen": 1795957327.2202213,
-    "ast_hash": "ab6a30de884bea291bb90dd2ad8d3129",
-    "semantic_hash": ""
-  },
   "game/assets/ui/item_bow_legend.png": {
     "mtime": 1795956184.0767355,
     "seen": 1795957327.2202275,
     "ast_hash": "b60758a7c7821bf9d17cd7c97fcec40a",
-    "semantic_hash": ""
-  },
-  "game/assets/ui/item_bow_myth.png": {
-    "mtime": 1795956184.0772705,
-    "seen": 1795957327.220229,
-    "ast_hash": "94531cee37734cff6900edc0f49be351",
     "semantic_hash": ""
   },
   "game/assets/ui/item_glove_legend.png": {
@@ -2585,22 +1883,10 @@
     "ast_hash": "27de1f1e8aba84e04282dc31252c0fec",
     "semantic_hash": ""
   },
-  "game/assets/ui/item_glove_myth.png": {
-    "mtime": 1795956184.078496,
-    "seen": 1795957327.2202368,
-    "ast_hash": "99dc98f4b56f9705344dc824ed308123",
-    "semantic_hash": ""
-  },
   "game/assets/ui/item_helm_legend.png": {
     "mtime": 1795956184.0791938,
     "seen": 1795957327.2202425,
     "ast_hash": "cad73b20c6018b5801fd66defc1c88ad",
-    "semantic_hash": ""
-  },
-  "game/assets/ui/item_helm_myth.png": {
-    "mtime": 1795956184.079753,
-    "seen": 1795957327.2202437,
-    "ast_hash": "e23ad0e9a5f6cb08bc0bed3cf98d97f3",
     "semantic_hash": ""
   },
   "game/assets/ui/item_longbow_legend.png": {
@@ -2609,22 +1895,10 @@
     "ast_hash": "f6dc96d5eda7d33f524fffe52987f092",
     "semantic_hash": ""
   },
-  "game/assets/ui/item_longbow_myth.png": {
-    "mtime": 1795956184.0807672,
-    "seen": 1795957327.2202513,
-    "ast_hash": "35759975efe8feb94d2ac11d97a8ac1f",
-    "semantic_hash": ""
-  },
   "game/assets/ui/item_shield_legend.png": {
     "mtime": 1795956184.0814557,
     "seen": 1795957327.2202573,
     "ast_hash": "c681b25712c77773606115ccf63961a8",
-    "semantic_hash": ""
-  },
-  "game/assets/ui/item_shield_myth.png": {
-    "mtime": 1795956184.0820093,
-    "seen": 1795957327.2202585,
-    "ast_hash": "5937625acc014eab613d15e2e345c358",
     "semantic_hash": ""
   },
   "game/assets/ui/item_shoe_legend.png": {
@@ -2633,22 +1907,10 @@
     "ast_hash": "37933c86e75ec231d517d7e286b1ea65",
     "semantic_hash": ""
   },
-  "game/assets/ui/item_shoe_myth.png": {
-    "mtime": 1795956184.0837953,
-    "seen": 1795957327.220265,
-    "ast_hash": "e2a4a4476c16660d87c03bf217c60e3d",
-    "semantic_hash": ""
-  },
   "game/assets/ui/item_staff_legend.png": {
     "mtime": 1795956184.0843008,
     "seen": 1795957327.2202716,
     "ast_hash": "a78f7739749ba907f903ee35a70fcaa3",
-    "semantic_hash": ""
-  },
-  "game/assets/ui/item_staff_myth.png": {
-    "mtime": 1795956184.0846767,
-    "seen": 1795957327.2202733,
-    "ast_hash": "8daa170d572191841a02d76c436d82a9",
     "semantic_hash": ""
   },
   "game/assets/ui/item_top_legend.png": {
@@ -2657,22 +1919,1708 @@
     "ast_hash": "1ee62ad82478136728b71e4e635589a4",
     "semantic_hash": ""
   },
-  "game/assets/ui/item_top_myth.png": {
-    "mtime": 1795956184.0861454,
-    "seen": 1795957327.2202806,
-    "ast_hash": "eb79425f4b12c4f62f3e6750af078fb8",
-    "semantic_hash": ""
-  },
   "game/assets/ui/item_weapon_legend.png": {
     "mtime": 1795956184.0867212,
     "seen": 1795957327.2202866,
     "ast_hash": "666045333fdfdc6ecf481c8a12307b53",
     "semantic_hash": ""
   },
-  "game/assets/ui/item_weapon_myth.png": {
-    "mtime": 1795956184.0871737,
-    "seen": 1795957327.2202883,
-    "ast_hash": "13ab4c0a2b7991dafeb5a849d92b7dc8",
+  "game/tools/gen_items.py": {
+    "mtime": 1796024658.2661664,
+    "seen": 1796026393.026723,
+    "ast_hash": "1591b0e21024820df4fd07b4a64cb0c2",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A00.png": {
+    "mtime": 1796024857.9261734,
+    "seen": 1796026393.026815,
+    "ast_hash": "09898adc7425f92c3bdb65cd99a5db9c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A01.png": {
+    "mtime": 1796024857.9341736,
+    "seen": 1796026393.0268173,
+    "ast_hash": "09898adc7425f92c3bdb65cd99a5db9c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A02.png": {
+    "mtime": 1796024857.9421735,
+    "seen": 1796026393.02682,
+    "ast_hash": "09898adc7425f92c3bdb65cd99a5db9c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A10.png": {
+    "mtime": 1796024857.9501736,
+    "seen": 1796026393.0268219,
+    "ast_hash": "0ae9ebd4dca09108960a071c46970b1d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A11.png": {
+    "mtime": 1796024857.9588628,
+    "seen": 1796026393.0268242,
+    "ast_hash": "ea0a288f45fc963777832c18c26c6b34",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A12.png": {
+    "mtime": 1796024857.9664052,
+    "seen": 1796026393.0268257,
+    "ast_hash": "99ccf2d61046d1741a0c7cfa4ea431db",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A21.png": {
+    "mtime": 1796024857.9701736,
+    "seen": 1796026393.0268276,
+    "ast_hash": "107233928b67ed16f23a73cc524b4018",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A22.png": {
+    "mtime": 1796024857.9781735,
+    "seen": 1796026393.0268297,
+    "ast_hash": "2706c4380562a06f8388d88d2504721c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A23.png": {
+    "mtime": 1796024857.9861736,
+    "seen": 1796026393.0268312,
+    "ast_hash": "2a2e796b7099c9a8f1fe8a661cd55021",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A31.png": {
+    "mtime": 1796024857.9941735,
+    "seen": 1796026393.026833,
+    "ast_hash": "a4cbf762849def092276401208b2e706",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A32.png": {
+    "mtime": 1796024858.0021734,
+    "seen": 1796026393.0268352,
+    "ast_hash": "c02041ac885e5413afd9bb817146077e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A33.png": {
+    "mtime": 1796024858.0101736,
+    "seen": 1796026393.026837,
+    "ast_hash": "d32efd216f02b8fc09a5b46c34b79128",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A42.png": {
+    "mtime": 1796024858.0191002,
+    "seen": 1796026393.0268383,
+    "ast_hash": "e1da91bb59588efcbfb4a362ea434349",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A43.png": {
+    "mtime": 1796024858.0266,
+    "seen": 1796026393.0268407,
+    "ast_hash": "bc87bdfc61228483a8084d223b9c15cb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A44.png": {
+    "mtime": 1796024858.0301735,
+    "seen": 1796026393.0268424,
+    "ast_hash": "6d6c6b0ba464448e6b0dfc6870ad2b5e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_bottom_A54.png": {
+    "mtime": 1796024858.0381734,
+    "seen": 1796026393.0268435,
+    "ast_hash": "8193d52730345987c4b36e6f563a0674",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A00.png": {
+    "mtime": 1796024858.0461736,
+    "seen": 1796026393.026845,
+    "ast_hash": "02268dfa57a0acacc33b1a3e2756831c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A01.png": {
+    "mtime": 1796024858.0550342,
+    "seen": 1796026393.0268466,
+    "ast_hash": "02268dfa57a0acacc33b1a3e2756831c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A02.png": {
+    "mtime": 1796024858.0581734,
+    "seen": 1796026393.0268488,
+    "ast_hash": "02268dfa57a0acacc33b1a3e2756831c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A10.png": {
+    "mtime": 1796024858.0661736,
+    "seen": 1796026393.0268502,
+    "ast_hash": "9ea9857b8a7f6ee2103ce55576c048c5",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A11.png": {
+    "mtime": 1796024858.0750666,
+    "seen": 1796026393.0268629,
+    "ast_hash": "9138a834fc86326a04ee8b916db4610b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A12.png": {
+    "mtime": 1796024858.0781736,
+    "seen": 1796026393.0268643,
+    "ast_hash": "c64cfd8b5112cfdb7604d1ce4b5786d2",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A21.png": {
+    "mtime": 1796024858.0861735,
+    "seen": 1796026393.026866,
+    "ast_hash": "20a31e301ee11a216edf1e07ef5a9b82",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A22.png": {
+    "mtime": 1796024858.095089,
+    "seen": 1796026393.0268674,
+    "ast_hash": "2cfccced70ff493f5e84a2797ae8d0f5",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A23.png": {
+    "mtime": 1796024858.0981736,
+    "seen": 1796026393.0268688,
+    "ast_hash": "1aa72c5e3a05013fb31436e726dd0a3a",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A31.png": {
+    "mtime": 1796024858.1061735,
+    "seen": 1796026393.0268698,
+    "ast_hash": "2edd9a1d7463634209ad45e2fa5c99d0",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A32.png": {
+    "mtime": 1796024858.1151388,
+    "seen": 1796026393.026871,
+    "ast_hash": "b9bbb8d64b10262dd69966eeb0746eb8",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A33.png": {
+    "mtime": 1796024858.1181736,
+    "seen": 1796026393.0268722,
+    "ast_hash": "841152bad44e5261e132c0a58fdcb7e8",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A42.png": {
+    "mtime": 1796024858.1261735,
+    "seen": 1796026393.0268736,
+    "ast_hash": "8bd4a0d9c68a326052c6407036a3cb34",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A43.png": {
+    "mtime": 1796024858.1341736,
+    "seen": 1796026393.0268757,
+    "ast_hash": "79f107f1e73560d75721061f5b292c9a",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A44.png": {
+    "mtime": 1796024858.1421735,
+    "seen": 1796026393.026877,
+    "ast_hash": "25f6a92fb4fd88fb3264f347f6c17205",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_glove_A54.png": {
+    "mtime": 1796024858.1504369,
+    "seen": 1796026393.026879,
+    "ast_hash": "4547d8032d0b8fe6204975cae250d632",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A00.png": {
+    "mtime": 1796024857.5821736,
+    "seen": 1796026393.0268805,
+    "ast_hash": "4faa0911e6665d51fd59f8208e8e6856",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A01.png": {
+    "mtime": 1796024857.5952013,
+    "seen": 1796026393.026882,
+    "ast_hash": "1dcd781d1690c3f0098bd377e9e9f6e8",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A02.png": {
+    "mtime": 1796024857.6021736,
+    "seen": 1796026393.0268831,
+    "ast_hash": "978a99aeaed3d883b14d1efd26a9a7b5",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A10.png": {
+    "mtime": 1796024857.6101735,
+    "seen": 1796026393.026885,
+    "ast_hash": "32475f2600dc5cd7ad2cb4b9a8311bfd",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A11.png": {
+    "mtime": 1796024857.6226952,
+    "seen": 1796026393.0268867,
+    "ast_hash": "3b5d806ad326a8cd74716ea129a0e3a8",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A12.png": {
+    "mtime": 1796024857.6301734,
+    "seen": 1796026393.0268884,
+    "ast_hash": "5e3659a90b01b648630082c731270122",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A21.png": {
+    "mtime": 1796024857.6421735,
+    "seen": 1796026393.0268896,
+    "ast_hash": "37d7f1f6b66d27f2cb0d01156b14cc43",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A22.png": {
+    "mtime": 1796024857.6541736,
+    "seen": 1796026393.0268912,
+    "ast_hash": "eaf9a978d8feb9a37b216ea5431f01fb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A23.png": {
+    "mtime": 1796024857.6621735,
+    "seen": 1796026393.026893,
+    "ast_hash": "ba1781ebf570031734d435d51e6e7713",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A31.png": {
+    "mtime": 1796024857.6741736,
+    "seen": 1796026393.0268943,
+    "ast_hash": "63b856eb32382c66ef1f2a051267568f",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A32.png": {
+    "mtime": 1796024857.6901736,
+    "seen": 1796026393.0268958,
+    "ast_hash": "ff14d9e3f1615360c85129ef659f753d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A33.png": {
+    "mtime": 1796024857.703205,
+    "seen": 1796026393.0268974,
+    "ast_hash": "59286e47671519e8578aa087833665b8",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A42.png": {
+    "mtime": 1796024857.714945,
+    "seen": 1796026393.0268986,
+    "ast_hash": "e2522879b8797438c663a0c9a2a2e19a",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A43.png": {
+    "mtime": 1796024857.7221735,
+    "seen": 1796026393.0269003,
+    "ast_hash": "fb93afdac89a1e4fba3a67116af24050",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A44.png": {
+    "mtime": 1796024857.7341735,
+    "seen": 1796026393.0269017,
+    "ast_hash": "b736a09907ec4dc9ea0b970f3a2bcb69",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_helm_A54.png": {
+    "mtime": 1796024857.7461736,
+    "seen": 1796026393.0269034,
+    "ast_hash": "3050d384785fc583102c2a0d4790c2e7",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A00.png": {
+    "mtime": 1796024858.1541736,
+    "seen": 1796026393.0269046,
+    "ast_hash": "9e3a6a1ef3f4269297326f3ad81097aa",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A01.png": {
+    "mtime": 1796024858.1621735,
+    "seen": 1796026393.0269058,
+    "ast_hash": "9e3a6a1ef3f4269297326f3ad81097aa",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A02.png": {
+    "mtime": 1796024858.1701736,
+    "seen": 1796026393.026908,
+    "ast_hash": "9e3a6a1ef3f4269297326f3ad81097aa",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A10.png": {
+    "mtime": 1796024858.1781735,
+    "seen": 1796026393.026909,
+    "ast_hash": "35014df37be5ff34cd189b67c58fc6f9",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A11.png": {
+    "mtime": 1796024858.1861734,
+    "seen": 1796026393.0269108,
+    "ast_hash": "ee07e6ada0832c246c4a509135019df0",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A12.png": {
+    "mtime": 1796024858.194995,
+    "seen": 1796026393.0269127,
+    "ast_hash": "c2a8cff8fd345dd5b5dbded5e0ff3730",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A21.png": {
+    "mtime": 1796024858.2026808,
+    "seen": 1796026393.0269148,
+    "ast_hash": "b57de8e3ab40345c5118d09cde345829",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A22.png": {
+    "mtime": 1796024858.2105188,
+    "seen": 1796026393.026917,
+    "ast_hash": "56960a1482652be2a68cca4243f04d5c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A23.png": {
+    "mtime": 1796024858.218196,
+    "seen": 1796026393.0269186,
+    "ast_hash": "fa41f63ebe8272672f3763330afd1e1e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A31.png": {
+    "mtime": 1796024858.2221735,
+    "seen": 1796026393.0269206,
+    "ast_hash": "792389e2c4baa0cbc2de1d47a2ace141",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A32.png": {
+    "mtime": 1796024858.2301736,
+    "seen": 1796026393.0269222,
+    "ast_hash": "1a535d669dad7266b5aae850c656f196",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A33.png": {
+    "mtime": 1796024858.2381735,
+    "seen": 1796026393.0269244,
+    "ast_hash": "ff19c6223b2a4157e2b9beae4af74ead",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A42.png": {
+    "mtime": 1796024858.2461736,
+    "seen": 1796026393.0269258,
+    "ast_hash": "dd671b4c801f25b09af19ebbea47907f",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A43.png": {
+    "mtime": 1796024858.2541735,
+    "seen": 1796026393.0269277,
+    "ast_hash": "31a7bfa9e6f60759d25b879b8590a786",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A44.png": {
+    "mtime": 1796024858.2621734,
+    "seen": 1796026393.0269287,
+    "ast_hash": "b0fdb8f120426489847cb806260291d9",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_shoe_A54.png": {
+    "mtime": 1796024858.2701735,
+    "seen": 1796026393.0269299,
+    "ast_hash": "d37e08ad8139f29c78a0e09273f8c339",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A00.png": {
+    "mtime": 1796024857.7589505,
+    "seen": 1796026393.0269313,
+    "ast_hash": "c77c4bc9e7105f25f6b634981fa80458",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A01.png": {
+    "mtime": 1796024857.7661736,
+    "seen": 1796026393.0269332,
+    "ast_hash": "b0070382d1f5c5c7edfacf961d450a11",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A02.png": {
+    "mtime": 1796024857.7781734,
+    "seen": 1796026393.0269349,
+    "ast_hash": "9c43072b8a1b850ed86ef0d7ec918527",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A10.png": {
+    "mtime": 1796024857.7861736,
+    "seen": 1796026393.0269365,
+    "ast_hash": "efb779b938fdb983d6c29cbb60ade2f4",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A11.png": {
+    "mtime": 1796024857.7981734,
+    "seen": 1796026393.0269382,
+    "ast_hash": "ab14fc258b4f89c212626974f3be10f9",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A12.png": {
+    "mtime": 1796024857.8101735,
+    "seen": 1796026393.0269396,
+    "ast_hash": "728e078908f6560c39e19919cb9d71b5",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A21.png": {
+    "mtime": 1796024857.8181734,
+    "seen": 1796026393.0269413,
+    "ast_hash": "7a9b36144379ddf7e319300b1fef632c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A22.png": {
+    "mtime": 1796024857.8301735,
+    "seen": 1796026393.0269425,
+    "ast_hash": "26a94d1c14d796635b79b59e2357ab79",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A23.png": {
+    "mtime": 1796024857.8421736,
+    "seen": 1796026393.026944,
+    "ast_hash": "321cd56ce383f22afe2919ea3f67d554",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A31.png": {
+    "mtime": 1796024857.8541734,
+    "seen": 1796026393.0269458,
+    "ast_hash": "8208fb6843f9c5ce46bd7f1a02f1966b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A32.png": {
+    "mtime": 1796024857.8621736,
+    "seen": 1796026393.0269475,
+    "ast_hash": "cc5c6e0b55b22af0cf054f12fd2334fb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A33.png": {
+    "mtime": 1796024857.8741734,
+    "seen": 1796026393.0269492,
+    "ast_hash": "bf8ceedd7f6c8f79f529e5ceef99d31e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A42.png": {
+    "mtime": 1796024857.8861735,
+    "seen": 1796026393.0269506,
+    "ast_hash": "28485da3f9e0d5e3c3256bea69988ff9",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A43.png": {
+    "mtime": 1796024857.8981736,
+    "seen": 1796026393.0269523,
+    "ast_hash": "345edf7cd1d14d11bc9672182a63f242",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A44.png": {
+    "mtime": 1796024857.9061735,
+    "seen": 1796026393.0269537,
+    "ast_hash": "c11f0c78a98e6f657d2e926842e76858",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_top_A54.png": {
+    "mtime": 1796024857.9181736,
+    "seen": 1796026393.0269554,
+    "ast_hash": "85af39667df3d3576ecb4946a1535719",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_bow_01.png": {
+    "mtime": 1796024857.4621735,
+    "seen": 1796026393.0269568,
+    "ast_hash": "ab5eaf3a095ac83b104b3de1a653003d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_bow_02.png": {
+    "mtime": 1796024857.4741735,
+    "seen": 1796026393.026958,
+    "ast_hash": "594ec3a4b2f69945d66549b8979a7925",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_bow_03.png": {
+    "mtime": 1796024857.4861734,
+    "seen": 1796026393.0269597,
+    "ast_hash": "8beeef36c85e321aad7cd77c4c5871f7",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_bow_04.png": {
+    "mtime": 1796024857.4981735,
+    "seen": 1796026393.026961,
+    "ast_hash": "f5e5ce006443d2a4e591298e0b962c72",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_bow_05.png": {
+    "mtime": 1796024857.5101736,
+    "seen": 1796026393.0269628,
+    "ast_hash": "fa9f06121b53feae7fdaa36946538099",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_bow_tales.png": {
+    "mtime": 1796024857.5261736,
+    "seen": 1796026393.0269642,
+    "ast_hash": "0e03727cf2c3a5f1cf630c6c4b1a3cda",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_lbow_01.png": {
+    "mtime": 1796024857.5381734,
+    "seen": 1796026393.0269656,
+    "ast_hash": "7f9e165274da26d7147fad964c349fb7",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_lbow_02.png": {
+    "mtime": 1796024857.5501735,
+    "seen": 1796026393.0269673,
+    "ast_hash": "329b566444baf390eb1c689c0e6f3127",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_lbow_03.png": {
+    "mtime": 1796024857.5621736,
+    "seen": 1796026393.0269685,
+    "ast_hash": "582078aa9673ca9e4794f56d5b53b4fb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/glenn_weapon_lbow_tales.png": {
+    "mtime": 1796024857.5741735,
+    "seen": 1796026393.0269701,
+    "ast_hash": "f302d8f5f1f47e10c5ad13c2da1ba7a1",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A00.png": {
+    "mtime": 1796024858.8739893,
+    "seen": 1796026393.0269713,
+    "ast_hash": "7104dec34ac24a804aa5513f3ea37e71",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A01.png": {
+    "mtime": 1796024858.8781736,
+    "seen": 1796026393.0269732,
+    "ast_hash": "7104dec34ac24a804aa5513f3ea37e71",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A02.png": {
+    "mtime": 1796024858.8861148,
+    "seen": 1796026393.0269747,
+    "ast_hash": "7104dec34ac24a804aa5513f3ea37e71",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A10.png": {
+    "mtime": 1796024858.8901734,
+    "seen": 1796026393.0269768,
+    "ast_hash": "e6d556d0afd2d4cb2675195b3a6e46cb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A11.png": {
+    "mtime": 1796024858.8981736,
+    "seen": 1796026393.0269783,
+    "ast_hash": "87f222a6d05e3d88812ae0ecccaa735e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A12.png": {
+    "mtime": 1796024858.907125,
+    "seen": 1796026393.0269797,
+    "ast_hash": "d12d8ad4a7a931829226417cc34f0389",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A21.png": {
+    "mtime": 1796024858.9141736,
+    "seen": 1796026393.0269814,
+    "ast_hash": "946a3028bdc497a38947a9716d245430",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A22.png": {
+    "mtime": 1796024858.9221735,
+    "seen": 1796026393.0269837,
+    "ast_hash": "1299ea6dccc957588c12cfd9618f1496",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A23.png": {
+    "mtime": 1796024858.9301736,
+    "seen": 1796026393.0269854,
+    "ast_hash": "a892e9c317e9cb16910f3b10826264cc",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A31.png": {
+    "mtime": 1796024858.9381735,
+    "seen": 1796026393.0269876,
+    "ast_hash": "0d7c08eb59ccc94775c9db4f7854a730",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A32.png": {
+    "mtime": 1796024858.9511728,
+    "seen": 1796026393.0269887,
+    "ast_hash": "a62ed97d44f7931feccf05e4c59c1a1d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A33.png": {
+    "mtime": 1796024858.9581735,
+    "seen": 1796026393.026991,
+    "ast_hash": "87cd9e60cd0329293c387aebe5850de9",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A42.png": {
+    "mtime": 1796024858.9661736,
+    "seen": 1796026393.0269923,
+    "ast_hash": "c0e2c9ba0cbc4111fa5d0ac34bcab779",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A43.png": {
+    "mtime": 1796024858.9741735,
+    "seen": 1796026393.0269942,
+    "ast_hash": "67cb2622b17558271e77342fe3519a0b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A44.png": {
+    "mtime": 1796024858.9821734,
+    "seen": 1796026393.0269957,
+    "ast_hash": "634d0f5917a6095d3f93bbef21e545be",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_bottom_A54.png": {
+    "mtime": 1796024858.9900186,
+    "seen": 1796026393.0269976,
+    "ast_hash": "a44d9b7a0d0ccd4e39a9c248970544d7",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A00.png": {
+    "mtime": 1796024858.9949584,
+    "seen": 1796026393.026999,
+    "ast_hash": "a1bc29f5d6a672eea570ed2fcd4f9290",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A01.png": {
+    "mtime": 1796024858.9981735,
+    "seen": 1796026393.0270004,
+    "ast_hash": "a1bc29f5d6a672eea570ed2fcd4f9290",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A02.png": {
+    "mtime": 1796024859.0021737,
+    "seen": 1796026393.0270016,
+    "ast_hash": "a1bc29f5d6a672eea570ed2fcd4f9290",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A10.png": {
+    "mtime": 1796024859.0100853,
+    "seen": 1796026393.027003,
+    "ast_hash": "9be5c9c3206fe20ec70bcbbbfad61e8e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A11.png": {
+    "mtime": 1796024859.0150435,
+    "seen": 1796026393.0270054,
+    "ast_hash": "eb4f2b12233b28b16d206797eb05b24f",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A12.png": {
+    "mtime": 1796024859.0181735,
+    "seen": 1796026393.0270069,
+    "ast_hash": "63dd7cad6ac6fc5baf6961b51f779e00",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A21.png": {
+    "mtime": 1796024859.0221736,
+    "seen": 1796026393.0270083,
+    "ast_hash": "4761411c8ab2ad8562f1c05587a44268",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A22.png": {
+    "mtime": 1796024859.029888,
+    "seen": 1796026393.02701,
+    "ast_hash": "4761411c8ab2ad8562f1c05587a44268",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A23.png": {
+    "mtime": 1796024859.0348375,
+    "seen": 1796026393.0270119,
+    "ast_hash": "4761411c8ab2ad8562f1c05587a44268",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A31.png": {
+    "mtime": 1796024859.0381737,
+    "seen": 1796026393.0270138,
+    "ast_hash": "665c6fbfb3057b9f30474ec8544e4b11",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A32.png": {
+    "mtime": 1796024859.0421736,
+    "seen": 1796026393.027016,
+    "ast_hash": "665c6fbfb3057b9f30474ec8544e4b11",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A33.png": {
+    "mtime": 1796024859.050741,
+    "seen": 1796026393.027017,
+    "ast_hash": "665c6fbfb3057b9f30474ec8544e4b11",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A42.png": {
+    "mtime": 1796024859.0541735,
+    "seen": 1796026393.0270188,
+    "ast_hash": "124ddf5cdb09acdfd6cb0d21e7cad7c6",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A43.png": {
+    "mtime": 1796024859.061867,
+    "seen": 1796026393.0270202,
+    "ast_hash": "124ddf5cdb09acdfd6cb0d21e7cad7c6",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A44.png": {
+    "mtime": 1796024859.0661736,
+    "seen": 1796026393.0270216,
+    "ast_hash": "124ddf5cdb09acdfd6cb0d21e7cad7c6",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_glove_A54.png": {
+    "mtime": 1796024859.0701735,
+    "seen": 1796026393.0270236,
+    "ast_hash": "cfd3c0910b683fc290f9d758cdf79649",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A00.png": {
+    "mtime": 1796024858.5821736,
+    "seen": 1796026393.0270252,
+    "ast_hash": "a1d26647be43bc797d6afd02fcb9c78b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A01.png": {
+    "mtime": 1796024858.5897264,
+    "seen": 1796026393.027027,
+    "ast_hash": "57c0261d97d2f0a4a319692ebf45d883",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A02.png": {
+    "mtime": 1796024858.5941734,
+    "seen": 1796026393.0270283,
+    "ast_hash": "54475173ef54815ff49b0ae284a64676",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A10.png": {
+    "mtime": 1796024858.6027339,
+    "seen": 1796026393.0270295,
+    "ast_hash": "461eebbc2de8d598d6b37de5f7d79da1",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A11.png": {
+    "mtime": 1796024858.6061735,
+    "seen": 1796026393.0270307,
+    "ast_hash": "71c8a6f84efbf4458d7d311abb863457",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A12.png": {
+    "mtime": 1796024858.6141737,
+    "seen": 1796026393.027032,
+    "ast_hash": "ac57c878a1f7b42a426fee68b75cbd93",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A21.png": {
+    "mtime": 1796024858.6221735,
+    "seen": 1796026393.027033,
+    "ast_hash": "fd55afc56206e56153802aca7bc87954",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A22.png": {
+    "mtime": 1796024858.6301734,
+    "seen": 1796026393.0270343,
+    "ast_hash": "be55a5c61dd6d192b610014999ff298b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A23.png": {
+    "mtime": 1796024858.6381736,
+    "seen": 1796026393.0270357,
+    "ast_hash": "c78fdfe45412beca472272df4476b94c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A31.png": {
+    "mtime": 1796024858.6501737,
+    "seen": 1796026393.027037,
+    "ast_hash": "12cce82bc2e2bfbcf5056eabd47f00f4",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A32.png": {
+    "mtime": 1796024858.6661735,
+    "seen": 1796026393.0270479,
+    "ast_hash": "1151c79735e81c206dfd910c52a13392",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A33.png": {
+    "mtime": 1796024858.6781735,
+    "seen": 1796026393.027049,
+    "ast_hash": "b2585071fc7e2d12cfdc0b862a22e21c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A42.png": {
+    "mtime": 1796024858.6861734,
+    "seen": 1796026393.02705,
+    "ast_hash": "112c9c3810b8abd1988bfe1e4c173b0d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A43.png": {
+    "mtime": 1796024858.7021735,
+    "seen": 1796026393.0270514,
+    "ast_hash": "fbdea68a45ab847313f5090077837829",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A44.png": {
+    "mtime": 1796024858.7141736,
+    "seen": 1796026393.0270526,
+    "ast_hash": "114da55dba2d9528f6959e5f295a61fe",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_helm_A54.png": {
+    "mtime": 1796024858.7261736,
+    "seen": 1796026393.027054,
+    "ast_hash": "e064cdc9bc1900dd27549be6c44f2244",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A00.png": {
+    "mtime": 1796024859.0782928,
+    "seen": 1796026393.0270555,
+    "ast_hash": "e9b64fb89073b12e71a72b2b3ef85e4b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A01.png": {
+    "mtime": 1796024859.0821736,
+    "seen": 1796026393.027057,
+    "ast_hash": "e9b64fb89073b12e71a72b2b3ef85e4b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A02.png": {
+    "mtime": 1796024859.0897715,
+    "seen": 1796026393.0270576,
+    "ast_hash": "e9b64fb89073b12e71a72b2b3ef85e4b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A10.png": {
+    "mtime": 1796024859.0941737,
+    "seen": 1796026393.0270593,
+    "ast_hash": "8d12bf52486471b6365ea9eb73dbbf50",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A11.png": {
+    "mtime": 1796024859.0981736,
+    "seen": 1796026393.0270603,
+    "ast_hash": "ea607a391d3432e146d524b9358e7e35",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A12.png": {
+    "mtime": 1796024859.1061735,
+    "seen": 1796026393.027062,
+    "ast_hash": "5a92fd394a5bc336bc0273f861cc7d87",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A21.png": {
+    "mtime": 1796024859.1101735,
+    "seen": 1796026393.0270634,
+    "ast_hash": "3a07acce58f50289711744c736f687e6",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A22.png": {
+    "mtime": 1796024859.1189375,
+    "seen": 1796026393.0270646,
+    "ast_hash": "c7c3e15a7537a04284cd95c3ae64cb7e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A23.png": {
+    "mtime": 1796024859.1221735,
+    "seen": 1796026393.0270655,
+    "ast_hash": "cc68b5527f898572b442e66f43c936fc",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A31.png": {
+    "mtime": 1796024859.1303737,
+    "seen": 1796026393.0270667,
+    "ast_hash": "cf2faa9012090433a6098f7caa274e20",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A32.png": {
+    "mtime": 1796024859.1341736,
+    "seen": 1796026393.027068,
+    "ast_hash": "d711b8dc312f143422184c93eb730869",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A33.png": {
+    "mtime": 1796024859.1416724,
+    "seen": 1796026393.027069,
+    "ast_hash": "1868867e4ca84e1b8f6838c628c9c5de",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A42.png": {
+    "mtime": 1796024859.1461735,
+    "seen": 1796026393.0270703,
+    "ast_hash": "0bb2a5cd3e2b983d86633a47f2f9d1ce",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A43.png": {
+    "mtime": 1796024859.1501737,
+    "seen": 1796026393.0270717,
+    "ast_hash": "b550f0ad8b4658cc86d0d202459f0d1d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A44.png": {
+    "mtime": 1796024859.1581736,
+    "seen": 1796026393.0270734,
+    "ast_hash": "cbdee454f4403d2ce7ed5b2c8409f65b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_shoe_A54.png": {
+    "mtime": 1796024859.1621735,
+    "seen": 1796026393.0270746,
+    "ast_hash": "2d0ee695fe9a7888d600b61b3214a474",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A00.png": {
+    "mtime": 1796024858.7381735,
+    "seen": 1796026393.027076,
+    "ast_hash": "60c1e2122fd9885cd72c956b54fe5ae4",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A01.png": {
+    "mtime": 1796024858.7461736,
+    "seen": 1796026393.0270774,
+    "ast_hash": "a6272cd148dbdf829e9323cbb28593f1",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A02.png": {
+    "mtime": 1796024858.7541735,
+    "seen": 1796026393.0270784,
+    "ast_hash": "ff3d0fd080dc812f2098c9121e22d669",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A10.png": {
+    "mtime": 1796024858.7621737,
+    "seen": 1796026393.0270796,
+    "ast_hash": "0ccfc4e0aa4cc8f0c3123f2b2a2496af",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A11.png": {
+    "mtime": 1796024858.7701735,
+    "seen": 1796026393.027081,
+    "ast_hash": "feddc1297109b0d129ff362ec1015525",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A12.png": {
+    "mtime": 1796024858.7781734,
+    "seen": 1796026393.0270824,
+    "ast_hash": "1c26f6f9460d37bbc3423857f11df7ec",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A21.png": {
+    "mtime": 1796024858.7903073,
+    "seen": 1796026393.0270844,
+    "ast_hash": "9f89534cbd0eafe233df8ce5fa5dc7cf",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A22.png": {
+    "mtime": 1796024858.7986848,
+    "seen": 1796026393.0270863,
+    "ast_hash": "e20a39986c64860969a20c87832cada9",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A23.png": {
+    "mtime": 1796024858.8070474,
+    "seen": 1796026393.0270882,
+    "ast_hash": "beebfa180d8db1ad6cebd0032ca55d88",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A31.png": {
+    "mtime": 1796024858.8141735,
+    "seen": 1796026393.0270898,
+    "ast_hash": "791057d939caacf9f504ff7cb465c932",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A32.png": {
+    "mtime": 1796024858.8221736,
+    "seen": 1796026393.0270915,
+    "ast_hash": "3e2e2afc88e33d5085fc810e2c816de9",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A33.png": {
+    "mtime": 1796024858.8301735,
+    "seen": 1796026393.027093,
+    "ast_hash": "6a385fbdddd11bf8ffbb422bde71438a",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A42.png": {
+    "mtime": 1796024858.8381736,
+    "seen": 1796026393.0270948,
+    "ast_hash": "ca21c32309aadf9d2da32a7b614102a6",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A43.png": {
+    "mtime": 1796024858.8461735,
+    "seen": 1796026393.0270965,
+    "ast_hash": "5d44b6f462238fd2775a773304e8d64d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A44.png": {
+    "mtime": 1796024858.858617,
+    "seen": 1796026393.0270984,
+    "ast_hash": "0d8fc8c7ccff1721449b22e3c718cbc7",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_top_A54.png": {
+    "mtime": 1796024858.8661735,
+    "seen": 1796026393.0270998,
+    "ast_hash": "2051dfc6912f741eb7a602ae32c9d1bd",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_book_01.png": {
+    "mtime": 1796024858.5541735,
+    "seen": 1796026393.0271018,
+    "ast_hash": "87796b4f0fb80395f1acf5a3f4360026",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_book_02.png": {
+    "mtime": 1796024858.5621736,
+    "seen": 1796026393.0271032,
+    "ast_hash": "cfac8d2306f8e36aa9439d6fe765a996",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_book_03.png": {
+    "mtime": 1796024858.570349,
+    "seen": 1796026393.0271049,
+    "ast_hash": "f33417a0a5a371ce0d051e43b49ca56c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_book_tales.png": {
+    "mtime": 1796024858.5741735,
+    "seen": 1796026393.027106,
+    "ast_hash": "5b5d3db772a37b307832944f232e8f85",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_staff_01.png": {
+    "mtime": 1796024858.5021734,
+    "seen": 1796026393.0271068,
+    "ast_hash": "7da3491bc1d4921804b01dad9a78ce4b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_staff_02.png": {
+    "mtime": 1796024858.5101736,
+    "seen": 1796026393.0271087,
+    "ast_hash": "71fa33f9b2c9b53ab93d5fdfbb32afaf",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_staff_03.png": {
+    "mtime": 1796024858.5181735,
+    "seen": 1796026393.02711,
+    "ast_hash": "b8e11e1d2b04f604035270f8fea2ba25",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_staff_04.png": {
+    "mtime": 1796024858.5311654,
+    "seen": 1796026393.0271118,
+    "ast_hash": "a7f4e800be3d1571740cef526f66c288",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_staff_05.png": {
+    "mtime": 1796024858.5381734,
+    "seen": 1796026393.0271134,
+    "ast_hash": "da785da60ea8489e46be7b9490e948a3",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/lumina_weapon_staff_tales.png": {
+    "mtime": 1796024858.5461736,
+    "seen": 1796026393.027115,
+    "ast_hash": "e0e1c077ab18627663e1e33740e58562",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A00.png": {
+    "mtime": 1796024856.7101734,
+    "seen": 1796026393.0271163,
+    "ast_hash": "ac64ea7be964138274115c6cb2a2666b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A01.png": {
+    "mtime": 1796024856.7221735,
+    "seen": 1796026393.0271177,
+    "ast_hash": "ac64ea7be964138274115c6cb2a2666b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A02.png": {
+    "mtime": 1796024856.7349174,
+    "seen": 1796026393.0271192,
+    "ast_hash": "ac64ea7be964138274115c6cb2a2666b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A10.png": {
+    "mtime": 1796024856.7421734,
+    "seen": 1796026393.0271206,
+    "ast_hash": "4f359987618b35e9f74e6c9c23b15b01",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A11.png": {
+    "mtime": 1796024856.7541735,
+    "seen": 1796026393.027122,
+    "ast_hash": "40e72bc0ab7b5e51dad6604380a70a19",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A12.png": {
+    "mtime": 1796024856.7621734,
+    "seen": 1796026393.0271237,
+    "ast_hash": "a82b5d2548d669424a49b9651a4fc990",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A21.png": {
+    "mtime": 1796024856.7741735,
+    "seen": 1796026393.0271254,
+    "ast_hash": "cb57922ab8aeea03b27b8d54302becd6",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A22.png": {
+    "mtime": 1796024856.7871134,
+    "seen": 1796026393.027127,
+    "ast_hash": "b2acb6b3ec730e5fbfc09a8565ddd85b",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A23.png": {
+    "mtime": 1796024856.7941735,
+    "seen": 1796026393.0271285,
+    "ast_hash": "cf2de86e4a0546943d8970a30c280524",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A31.png": {
+    "mtime": 1796024856.8061736,
+    "seen": 1796026393.0271304,
+    "ast_hash": "d46c3b7b7a12441f4360ec9c77b42584",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A32.png": {
+    "mtime": 1796024856.8141735,
+    "seen": 1796026393.0271323,
+    "ast_hash": "e85ec7eab838bb019dfde0226a05d979",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A33.png": {
+    "mtime": 1796024856.8261735,
+    "seen": 1796026393.0271342,
+    "ast_hash": "047d3316be01c3d829fe7efe16d92102",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A42.png": {
+    "mtime": 1796024856.8389344,
+    "seen": 1796026393.0271354,
+    "ast_hash": "da2c6aa36847d2995590af5cde6c569f",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A43.png": {
+    "mtime": 1796024856.8461735,
+    "seen": 1796026393.0271368,
+    "ast_hash": "5b9bcc6e713f589be4ea1f3c39fa6f21",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A44.png": {
+    "mtime": 1796024856.8581734,
+    "seen": 1796026393.0271385,
+    "ast_hash": "06e1b870f79faf1c2f7164361c41f90f",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_bottom_A54.png": {
+    "mtime": 1796024856.8661735,
+    "seen": 1796026393.0271404,
+    "ast_hash": "13b4d2740c7eb69c88b91d67f0f581d3",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A00.png": {
+    "mtime": 1796024856.8741734,
+    "seen": 1796026393.0271416,
+    "ast_hash": "28be24493c448bbcd061dc18f346361e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A01.png": {
+    "mtime": 1796024856.8861735,
+    "seen": 1796026393.0271435,
+    "ast_hash": "28be24493c448bbcd061dc18f346361e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A02.png": {
+    "mtime": 1796024856.8941734,
+    "seen": 1796026393.027145,
+    "ast_hash": "28be24493c448bbcd061dc18f346361e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A10.png": {
+    "mtime": 1796024856.9021735,
+    "seen": 1796026393.0271468,
+    "ast_hash": "69592ea5a8affcf5f3dc7707db462e10",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A11.png": {
+    "mtime": 1796024856.9101734,
+    "seen": 1796026393.027148,
+    "ast_hash": "19ff2fa7ce8763d8dcb64c2027aa91a1",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A12.png": {
+    "mtime": 1796024856.9181736,
+    "seen": 1796026393.0271497,
+    "ast_hash": "680efc7944ad27cfe2b1538e8633d516",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A21.png": {
+    "mtime": 1796024856.9312055,
+    "seen": 1796026393.0271513,
+    "ast_hash": "72cc91bb2059c6938fc54b4bf0503277",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A22.png": {
+    "mtime": 1796024856.9381735,
+    "seen": 1796026393.0271535,
+    "ast_hash": "72cc91bb2059c6938fc54b4bf0503277",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A23.png": {
+    "mtime": 1796024856.9461734,
+    "seen": 1796026393.027155,
+    "ast_hash": "72cc91bb2059c6938fc54b4bf0503277",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A31.png": {
+    "mtime": 1796024856.9541736,
+    "seen": 1796026393.027156,
+    "ast_hash": "bf582bc85fded7c104fb5d92372fd8eb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A32.png": {
+    "mtime": 1796024856.9661734,
+    "seen": 1796026393.0271573,
+    "ast_hash": "bf582bc85fded7c104fb5d92372fd8eb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A33.png": {
+    "mtime": 1796024856.9741735,
+    "seen": 1796026393.0271587,
+    "ast_hash": "bf582bc85fded7c104fb5d92372fd8eb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A42.png": {
+    "mtime": 1796024856.9821734,
+    "seen": 1796026393.0271597,
+    "ast_hash": "0fd0529e3e922fc9912b30849006df2d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A43.png": {
+    "mtime": 1796024856.9941735,
+    "seen": 1796026393.0271611,
+    "ast_hash": "0fd0529e3e922fc9912b30849006df2d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A44.png": {
+    "mtime": 1796024857.0021734,
+    "seen": 1796026393.0271628,
+    "ast_hash": "0fd0529e3e922fc9912b30849006df2d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_glove_A54.png": {
+    "mtime": 1796024857.0141735,
+    "seen": 1796026393.0271645,
+    "ast_hash": "3c7b4eae6a96af82a7a2de5953404b77",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A00.png": {
+    "mtime": 1796024856.2701735,
+    "seen": 1796026393.0271657,
+    "ast_hash": "4a48c45e6145cd291051f58bea8ce1a8",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A01.png": {
+    "mtime": 1796024856.2861733,
+    "seen": 1796026393.0271673,
+    "ast_hash": "f0c0bed28c10a68b00f35c5937b2a822",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A02.png": {
+    "mtime": 1796024856.2981734,
+    "seen": 1796026393.0271685,
+    "ast_hash": "073ced4080072ddaec5588b520bfd505",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A10.png": {
+    "mtime": 1796024856.3181734,
+    "seen": 1796026393.0271697,
+    "ast_hash": "cb618d74213ce2ae3d720d243f9ff896",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A11.png": {
+    "mtime": 1796024856.3301735,
+    "seen": 1796026393.0271714,
+    "ast_hash": "3a019dc9bef78582671bc52b3e8c28e3",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A12.png": {
+    "mtime": 1796024856.3421736,
+    "seen": 1796026393.0271728,
+    "ast_hash": "5378abac03591b04e81be15f4b6e826e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A21.png": {
+    "mtime": 1796024856.3541734,
+    "seen": 1796026393.0271747,
+    "ast_hash": "4844b7d6e7b5e9d00549818698dc47bb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A22.png": {
+    "mtime": 1796024856.3661735,
+    "seen": 1796026393.027176,
+    "ast_hash": "647e2aee12d2f316cdbf1a73d65b8557",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A23.png": {
+    "mtime": 1796024856.3821735,
+    "seen": 1796026393.0271776,
+    "ast_hash": "35be2a890a08b1ecc4098d6e51aafe9a",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A31.png": {
+    "mtime": 1796024856.3941734,
+    "seen": 1796026393.027179,
+    "ast_hash": "86cd1d888ca05fa0f52cecabdae78b81",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A32.png": {
+    "mtime": 1796024856.4101734,
+    "seen": 1796026393.0271802,
+    "ast_hash": "7535144e162c04254025bf2a0d4a41b6",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A33.png": {
+    "mtime": 1796024856.4221735,
+    "seen": 1796026393.0271819,
+    "ast_hash": "b4704c5bec2aaf69b933548787fcf889",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A42.png": {
+    "mtime": 1796024856.4381735,
+    "seen": 1796026393.0271833,
+    "ast_hash": "e2f6ffd5bd473c14e3d890f275a2c19c",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A43.png": {
+    "mtime": 1796024856.4501734,
+    "seen": 1796026393.0271847,
+    "ast_hash": "c4cd7d91656690e2e764d3e0c7c8f4a2",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A44.png": {
+    "mtime": 1796024856.4661734,
+    "seen": 1796026393.0271862,
+    "ast_hash": "8b291a57f253424bc480c8e48be9d05d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_helm_A54.png": {
+    "mtime": 1796024856.4781735,
+    "seen": 1796026393.0271883,
+    "ast_hash": "7563dad1c84745779025a46d1bfa6808",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A00.png": {
+    "mtime": 1796024857.0221734,
+    "seen": 1796026393.0271893,
+    "ast_hash": "eaf6d5530de85921a305b26c86fd1325",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A01.png": {
+    "mtime": 1796024857.0349488,
+    "seen": 1796026393.027191,
+    "ast_hash": "eaf6d5530de85921a305b26c86fd1325",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A02.png": {
+    "mtime": 1796024857.0421734,
+    "seen": 1796026393.0271928,
+    "ast_hash": "eaf6d5530de85921a305b26c86fd1325",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A10.png": {
+    "mtime": 1796024857.0501735,
+    "seen": 1796026393.0271947,
+    "ast_hash": "cee1b05f10b333733210005f6c3dd0f4",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A11.png": {
+    "mtime": 1796024857.0621736,
+    "seen": 1796026393.0271964,
+    "ast_hash": "2a0cae7ef7a51580d868c0a311bf4f80",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A12.png": {
+    "mtime": 1796024857.0701735,
+    "seen": 1796026393.0271978,
+    "ast_hash": "5f650bc9152226b739dcd63fa1c9b4df",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A21.png": {
+    "mtime": 1796024857.0821736,
+    "seen": 1796026393.0271993,
+    "ast_hash": "2f330e4361c0aebe67ee760aab123563",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A22.png": {
+    "mtime": 1796024857.0901735,
+    "seen": 1796026393.0272007,
+    "ast_hash": "00e5c8db9cd92783a5f751079cc5f1f4",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A23.png": {
+    "mtime": 1796024857.1021736,
+    "seen": 1796026393.0272024,
+    "ast_hash": "00cd59efef85192966d7e2893b4284d4",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A31.png": {
+    "mtime": 1796024857.1101735,
+    "seen": 1796026393.0272036,
+    "ast_hash": "58ab81fde416ae844ce76a50176cb345",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A32.png": {
+    "mtime": 1796024857.1221735,
+    "seen": 1796026393.0272052,
+    "ast_hash": "b565c76e8f789f2d8126765534494589",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A33.png": {
+    "mtime": 1796024857.1301734,
+    "seen": 1796026393.0272071,
+    "ast_hash": "2c19f80f9366438e75e94cc1f887ebaf",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A42.png": {
+    "mtime": 1796024857.1421735,
+    "seen": 1796026393.0272088,
+    "ast_hash": "8657aca0827084b3e6daa10398c1acf0",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A43.png": {
+    "mtime": 1796024857.1501734,
+    "seen": 1796026393.0272105,
+    "ast_hash": "d0cced300e42522741d013f9dc792d03",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A44.png": {
+    "mtime": 1796024857.1621735,
+    "seen": 1796026393.0272126,
+    "ast_hash": "687a2eac4af108a205381b5e5a34d0fb",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_shoe_A54.png": {
+    "mtime": 1796024857.1741736,
+    "seen": 1796026393.0272138,
+    "ast_hash": "57d937dd8224a8b49d9daad913b6084e",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A00.png": {
+    "mtime": 1796024856.4941735,
+    "seen": 1796026393.0272152,
+    "ast_hash": "dc89546c797b4fbcad9ddc6f70577f65",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A01.png": {
+    "mtime": 1796024856.5061734,
+    "seen": 1796026393.027217,
+    "ast_hash": "b0b07c67eed509fcdc32caeec0ed6fed",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A02.png": {
+    "mtime": 1796024856.5181735,
+    "seen": 1796026393.027218,
+    "ast_hash": "90607cd1cb198f04c173a96537ff63d8",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A10.png": {
+    "mtime": 1796024856.5341735,
+    "seen": 1796026393.0272198,
+    "ast_hash": "9619133c3c6ae384b25dc9a294ba2327",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A11.png": {
+    "mtime": 1796024856.5461736,
+    "seen": 1796026393.0272648,
+    "ast_hash": "47f19371172d12660a8083a408d0ef17",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A12.png": {
+    "mtime": 1796024856.5581734,
+    "seen": 1796026393.0272686,
+    "ast_hash": "99952e00533487b917cc52707e9a7fa0",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A21.png": {
+    "mtime": 1796024856.5741735,
+    "seen": 1796026393.0272706,
+    "ast_hash": "612dd7edaa6ab2a063e963b608cf3c65",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A22.png": {
+    "mtime": 1796024856.5861735,
+    "seen": 1796026393.0272727,
+    "ast_hash": "8ed2c5b46b031ddad7ac657ec6bccba0",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A23.png": {
+    "mtime": 1796024856.6021736,
+    "seen": 1796026393.0272748,
+    "ast_hash": "cf8b3eec6056f2b7959146451500c058",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A31.png": {
+    "mtime": 1796024856.6141734,
+    "seen": 1796026393.0272768,
+    "ast_hash": "b145e4aa7caf59ccb7e1feb65060faca",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A32.png": {
+    "mtime": 1796024856.6301734,
+    "seen": 1796026393.0272784,
+    "ast_hash": "cf8b245ea9bc390610372187133c2021",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A33.png": {
+    "mtime": 1796024856.6421735,
+    "seen": 1796026393.02728,
+    "ast_hash": "70544a659a563da1ac03f95b84c70a61",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A42.png": {
+    "mtime": 1796024856.6581736,
+    "seen": 1796026393.0272818,
+    "ast_hash": "7839aedfdf80b97524fa766b989d0d35",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A43.png": {
+    "mtime": 1796024856.6741734,
+    "seen": 1796026393.0272832,
+    "ast_hash": "699443cc885268f88f1ec3671b664dbe",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A44.png": {
+    "mtime": 1796024856.6861734,
+    "seen": 1796026393.0272846,
+    "ast_hash": "3610b93899e1430decfa5427d2600b73",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_top_A54.png": {
+    "mtime": 1796024856.7021735,
+    "seen": 1796026393.0272865,
+    "ast_hash": "9951556e7596193563966a5a58e01aa0",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_gsw_01.png": {
+    "mtime": 1796024856.2061734,
+    "seen": 1796026393.027288,
+    "ast_hash": "cf28c22c81bbcb7da6dea7043b9825b2",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_gsw_02.png": {
+    "mtime": 1796024856.2261734,
+    "seen": 1796026393.0272903,
+    "ast_hash": "d1863c0d4e270667cc9f4af902f7773f",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_gsw_03.png": {
+    "mtime": 1796024856.2421734,
+    "seen": 1796026393.0272923,
+    "ast_hash": "af281e790258cc900802e95710ac91e3",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_gsw_tales.png": {
+    "mtime": 1796024856.2581735,
+    "seen": 1796026393.0272937,
+    "ast_hash": "33fcd23dfde08c0a7c2316c325128a16",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_wpn_01.png": {
+    "mtime": 1796024856.1061735,
+    "seen": 1796026393.0272946,
+    "ast_hash": "ce25a88fc99a8810b75baf2c1d201601",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_wpn_02.png": {
+    "mtime": 1796024856.1221735,
+    "seen": 1796026393.0272968,
+    "ast_hash": "7d745189b369337afc72b649f868344d",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_wpn_03.png": {
+    "mtime": 1796024856.1381733,
+    "seen": 1796026393.027299,
+    "ast_hash": "06484f3e54f54bd8a1095a1beac5a209",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_wpn_04.png": {
+    "mtime": 1796024856.1541734,
+    "seen": 1796026393.0273004,
+    "ast_hash": "db1a3b6fca2051d4f47f9f5644ade2dd",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_wpn_05.png": {
+    "mtime": 1796024856.1741734,
+    "seen": 1796026393.027302,
+    "ast_hash": "ae130eebf570a4e8cd9d812525e183a5",
+    "semantic_hash": ""
+  },
+  "game/assets/sprites/gear/silver_weapon_wpn_tales.png": {
+    "mtime": 1796024856.1901734,
+    "seen": 1796026393.0273037,
+    "ast_hash": "d812f4716158d4c376eb636a99d82629",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/icon_challenge.png": {
+    "mtime": 1796024783.0681694,
+    "seen": 1796026393.0273457,
+    "ast_hash": "7d0306be1249644fc2d364898545cd30",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_book_unique.png": {
+    "mtime": 1796024730.6531074,
+    "seen": 1796026393.0273921,
+    "ast_hash": "02e956635cdd5cd98a7238d78e5703fb",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_bottom_unique.png": {
+    "mtime": 1796024730.6539025,
+    "seen": 1796026393.027404,
+    "ast_hash": "4dfeb615218c20c2cd5a068aab05552f",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_bow_unique.png": {
+    "mtime": 1796024730.654413,
+    "seen": 1796026393.027416,
+    "ast_hash": "72404965192d6d50aa3df791412e6ab2",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_glove_unique.png": {
+    "mtime": 1796024730.6548736,
+    "seen": 1796026393.027427,
+    "ast_hash": "09430d4605a173619db8c8a871fdae47",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_helm_unique.png": {
+    "mtime": 1796024730.6553485,
+    "seen": 1796026393.0274394,
+    "ast_hash": "17a5a38ad3c0ec7f2b98be20b2c74d0f",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_longbow_unique.png": {
+    "mtime": 1796024730.6557925,
+    "seen": 1796026393.0274518,
+    "ast_hash": "1cbdfd7297a24d0cf5fffc970bd4cb4c",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_shield_unique.png": {
+    "mtime": 1796024730.6563463,
+    "seen": 1796026393.027463,
+    "ast_hash": "477f9cc4c04738a3e82adf4376d95749",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_shoe_unique.png": {
+    "mtime": 1796024730.6567483,
+    "seen": 1796026393.0274749,
+    "ast_hash": "360745111e70201742794113bdea88a1",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_staff_unique.png": {
+    "mtime": 1796024730.6570556,
+    "seen": 1796026393.0274878,
+    "ast_hash": "c481e1358804a611130c62243dab83a1",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_top_unique.png": {
+    "mtime": 1796024730.657463,
+    "seen": 1796026393.0274997,
+    "ast_hash": "19eea398bb8c9be91092c6318c3d2b84",
+    "semantic_hash": ""
+  },
+  "game/assets/ui/item_weapon_unique.png": {
+    "mtime": 1796024730.6578114,
+    "seen": 1796026393.0275116,
+    "ast_hash": "746b20725a4d50e10e5f22dba3437535",
     "semantic_hash": ""
   }
 }
