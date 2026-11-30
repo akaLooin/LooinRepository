@@ -5,10 +5,25 @@ extends RefCounted
 
 const SLOTS := ["weapon", "helm", "top", "bottom", "glove", "shoe"]
 const SLOT_NAMES := { "weapon": "무기", "helm": "머리", "top": "상의", "bottom": "하의", "glove": "장갑", "shoe": "신발" }
-const GRADE_NAMES := { "common": "일반", "rare": "희귀", "epic": "영웅", "legend": "전설", "myth": "신화" }
-## 장비 단계: 5레벨마다 한 단계 위 장비 (Lv1 일반 → Lv5 희귀 → Lv10 영웅 → Lv15 전설 → Lv20 신화)
-const GRADE_ORDER := ["common", "rare", "epic", "legend", "myth"]
-const STAT_NAMES := { "atk": "공격", "def": "방어", "hp": "HP", "crit": "치명" }
+## 등급은 레벨이 아니라 희귀도: 같은 이름의 장비라도 얻을 때마다 등급(= 추가 옵션 수)이 정해진다.
+## 던전: 일반(0) / 희귀(1) / 유니크(2) / 에픽(3). 75레벨 「테일즈」 장비만 레전드(4).
+const GRADE_NAMES := { "common": "일반", "rare": "희귀", "unique": "유니크", "epic": "에픽", "legend": "레전드" }
+const GRADE_ORDER := ["common", "rare", "unique", "epic", "legend"]
+const GRADE_OPTS := { "common": 0, "rare": 1, "unique": 2, "epic": 3, "legend": 4 }
+const DROP_GRADE_W := { "normal": [0.55, 0.30, 0.12, 0.03], "hard": [0.40, 0.35, 0.19, 0.06] }
+const STAT_NAMES := { "atk": "공격", "def": "방어", "hp": "HP", "crit": "치명",
+	"atk_pct": "공격", "def_pct": "방어", "hp_pct": "HP", "mp_gain_pct": "MP 획득", "back_pct": "백어택 피해" }
+## 추가 옵션: [키, 기본값, 레벨당] — 부위마다 붙을 수 있는 옵션
+const OPT_POOL := {
+	"weapon": [["atk", 4.0, 0.9], ["crit", 0.01, 0.0004], ["atk_pct", 0.02, 0.0004], ["mp_gain_pct", 0.03, 0.0004], ["back_pct", 0.04, 0.0005]],
+	"helm": [["hp", 25.0, 9.0], ["def", 2.0, 0.5], ["hp_pct", 0.02, 0.0003], ["def_pct", 0.02, 0.0003], ["mp_gain_pct", 0.02, 0.0003]],
+	"top": [["hp", 30.0, 11.0], ["def", 3.0, 0.7], ["hp_pct", 0.02, 0.0003], ["def_pct", 0.02, 0.0003]],
+	"bottom": [["hp", 25.0, 9.0], ["def", 2.0, 0.6], ["hp_pct", 0.02, 0.0003], ["def_pct", 0.02, 0.0003]],
+	"glove": [["atk", 3.0, 0.6], ["crit", 0.01, 0.0003], ["atk_pct", 0.02, 0.0004], ["back_pct", 0.03, 0.0004]],
+	"shoe": [["hp", 20.0, 8.0], ["def", 2.0, 0.5], ["atk", 2.0, 0.4], ["mp_gain_pct", 0.02, 0.0003]],
+}
+const TRIAL_ID := "dgn_trial"
+const TRIAL_LV := 70
 const ENH_MAX := 5
 const ENH_RATE := [1.0, 0.9, 0.75, 0.6, 0.45]
 const ENH_BONUS := 0.12
@@ -49,12 +64,52 @@ static func find(uid: String) -> Dictionary:
 	return {}
 
 
-static func add_item(item_id: String) -> String:
+## grade 가 비면 일반(테일즈는 레전드). opts 가 비고 등급에 옵션이 있으면 새로 굴린다.
+static func add_item(item_id: String, grade: String = "", opts: Array = [], rng: RandomNumberGenerator = null) -> String:
 	var a := acc()
 	var uid := "i%d" % int(a["next_uid"])
 	a["next_uid"] = int(a["next_uid"]) + 1
-	inv().append({ "uid": uid, "item": item_id, "enh": 0 })
+	if grade == "":
+		grade = String(item_def(item_id).get("grade", "common"))
+	if opts.is_empty() and int(GRADE_OPTS.get(grade, 0)) > 0:
+		opts = roll_opts(item_id, grade, rng)
+	inv().append({ "uid": uid, "item": item_id, "enh": 0, "grade": grade, "opts": opts })
 	return uid
+
+
+static func item_grade(it: Dictionary) -> String:
+	return String(it.get("grade", item_def(it["item"]).get("grade", "common")))
+
+
+## 등급만큼 서로 다른 추가 옵션을 굴린다. 값은 아이템 레벨에 비례 (레전드는 더 높게).
+static func roll_opts(item_id: String, grade: String, rng: RandomNumberGenerator = null) -> Array:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var d := item_def(item_id)
+	var pool: Array = (OPT_POOL.get(d["slot"], []) as Array).duplicate()
+	var n := mini(int(GRADE_OPTS.get(grade, 0)), pool.size())
+	var lv := float(d["lv"])
+	var hi := 1.25 if grade == "legend" else 1.0
+	var out: Array = []
+	for i in range(n):
+		var pick: Array = pool.pop_at(rng.randi_range(0, pool.size() - 1))
+		var v := (float(pick[1]) + float(pick[2]) * lv) * rng.randf_range(0.8, 1.2) * hi
+		var key: String = pick[0]
+		if key in ["atk", "def", "hp"]:
+			v = maxf(1.0, roundf(v))
+		else:
+			v = snappedf(v, 0.001)
+		out.append([key, v])
+	return out
+
+
+static func opt_text(o: Array) -> String:
+	var k: String = o[0]
+	var v := float(o[1])
+	if k in ["atk", "def", "hp"]:
+		return "%s +%d" % [STAT_NAMES[k], int(v)]
+	return "%s +%.1f%%" % [STAT_NAMES[k], v * 100.0]
 
 
 static func equipped_by(uid: String) -> String:
@@ -114,6 +169,20 @@ static func item_stats(it: Dictionary) -> Dictionary:
 	var mul := 1.0 + ENH_BONUS * int(it.get("enh", 0))
 	for k in base:
 		out[k] = float(base[k]) if k == "crit" else float(int(round(float(base[k]) * mul)))
+	for o in it.get("opts", []):
+		var k: String = o[0]
+		if k in ["atk", "def", "hp", "crit"]:
+			out[k] = float(out.get(k, 0.0)) + float(o[1])
+	return out
+
+
+## 퍼센트 옵션 (공격 % 등) — 능력치 계산에서 패시브 % 와 함께 더한다
+static func item_pct(it: Dictionary) -> Dictionary:
+	var out := {}
+	for o in it.get("opts", []):
+		var k: String = o[0]
+		if k.ends_with("_pct"):
+			out[k] = float(out.get(k, 0.0)) + float(o[1])
 	return out
 
 
@@ -128,27 +197,14 @@ static func stat_text(st: Dictionary) -> String:
 static func item_label(it: Dictionary) -> String:
 	var d := item_def(it["item"])
 	var enh := int(it.get("enh", 0))
-	return "[%s] %s%s" % [GRADE_NAMES[d["grade"]], d["name"], (" +%d" % enh) if enh > 0 else ""]
-
-
-static func grade_color(item_id: String) -> Color:
-	match item_def(item_id)["grade"]:
-		"rare":
-			return Tk.MP
-		"epic":
-			return Tk.BACK_ATK
-		"legend":
-			return Color("ffb347")
-		"myth":
-			return Color("ff6a5a")
-	return Tk.TEXT
+	return "[%s] %s%s" % [GRADE_NAMES[item_grade(it)], d["name"], (" +%d" % enh) if enh > 0 else ""]
 
 
 # ---------- 강화 ----------
 
 static func enhance_cost(it: Dictionary) -> Dictionary:
 	var enh := int(it["enh"])
-	var grade_mul := GRADE_ORDER.find(item_def(it["item"])["grade"]) + 1
+	var grade_mul := GRADE_ORDER.find(item_grade(it)) + 1
 	return { "gold": 80 * (enh + 1) * grade_mul, "pages": enh + 1, "rate": ENH_RATE[mini(enh, ENH_RATE.size() - 1)] }
 
 
@@ -182,7 +238,7 @@ static func shop_price(entry: Dictionary) -> int:
 
 static func shop_name(entry: Dictionary) -> String:
 	if entry["kind"] == "item":
-		return item_label({ "item": entry["item"], "enh": 0 })
+		return item_label({ "item": entry["item"], "enh": 0, "grade": "common" })
 	return entry["name"]
 
 
@@ -310,6 +366,81 @@ static func equip_pet(cls: String, pid: String) -> void:
 
 # ---------- 드롭 ----------
 
+## 던전 드롭: 던전 권장 레벨 ±4 (어려움은 +5) 안의 장비 중 하나 + 등급 굴림. 무기는 지금 인물·직업 것만.
+static func drop_pool(dungeon_id: String, difficulty: String, cls: String) -> Array:
+	var dd: Dictionary = DataDB.get_row("dungeons", dungeon_id)
+	var center := int(dd.get("rec_lv", 1)) + int(dd.get("difficulties", {}).get(difficulty, {}).get("drop_lv", 0))
+	var out: Array = []
+	for iid in DataDB.tables["items"]:
+		var d: Dictionary = DataDB.tables["items"][iid]
+		if d.get("tales", false) or absi(int(d["lv"]) - center) > 4:
+			continue
+		if d.has("class") and (d["class"] != cls or int(d.get("job", 1)) != job(cls)):
+			continue
+		out.append(iid)
+	return out
+
+
+static func roll_dungeon_drops(dungeon_id: String, difficulty: String, cls: String, rng: RandomNumberGenerator) -> Array:
+	var dd: Dictionary = DataDB.get_row("dungeons", dungeon_id)
+	var dr: Dictionary = dd.get("drops", {})
+	var rolls := int(dd.get("difficulties", {}).get(difficulty, {}).get("drop_rolls", dr.get("rolls", 0)))
+	var pool := drop_pool(dungeon_id, difficulty, cls)
+	var w: Array = DROP_GRADE_W.get(difficulty, DROP_GRADE_W["normal"])
+	var out: Array = []
+	if pool.is_empty():
+		return out
+	for i in range(rolls):
+		if rng.randf() >= float(dr.get("chance", 0.0)):
+			continue
+		var iid: String = pool[rng.randi_range(0, pool.size() - 1)]
+		var r := rng.randf()
+		var g := "common"
+		var acc_w := 0.0
+		for gi in range(w.size()):
+			acc_w += float(w[gi])
+			if r < acc_w:
+				g = GRADE_ORDER[gi]
+				break
+		out.append({ "item": iid, "grade": g, "opts": roll_opts(iid, g, rng) })
+	return out
+
+
+# ---------- 챌린지북: 증명 시험 · 테일즈 장비 상자 ----------
+
+static func trial_done_today() -> bool:
+	return String(GameState.data["progress"].get("trial_last", "")) == Time.get_date_string_from_system()
+
+
+static func trial_can_enter(cls: String) -> String:
+	if int(GameState.char_data(cls)["lv"]) < TRIAL_LV:
+		return "Lv%d부터 도전할 수 있어요" % TRIAL_LV
+	if trial_done_today():
+		return "오늘은 이미 증명했어요. 내일 다시!"
+	return ""
+
+
+## 상자 하나를 열어 테일즈 장비 하나 (방어구 5종 + 지금 인물·직업의 테일즈 무기 중 무작위)
+static func open_tales_box(cls: String, rng: RandomNumberGenerator = null) -> String:
+	if int(acc().get("tales_boxes", 0)) <= 0:
+		return ""
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var pool: Array = []
+	for iid in DataDB.tables["items"]:
+		var d: Dictionary = DataDB.tables["items"][iid]
+		if not d.get("tales", false):
+			continue
+		if d.has("class") and (d["class"] != cls or int(d.get("job", 1)) != job(cls)):
+			continue
+		pool.append(iid)
+	if pool.is_empty():
+		return ""
+	acc()["tales_boxes"] = int(acc()["tales_boxes"]) - 1
+	return add_item(pool[rng.randi_range(0, pool.size() - 1)], "legend", [], rng)
+
+
 static func roll_drops(drops: Dictionary, rng: RandomNumberGenerator) -> Array:
 	var out: Array = []
 	for i in range(int(drops.get("rolls", 0))):
@@ -347,7 +478,7 @@ static func mission_done(mid: String) -> bool:
 			var order := GRADE_ORDER
 			for slot in SLOTS:
 				var it := equipped(cls, slot)
-				if not it.is_empty() and order.find(item_def(it["item"])["grade"]) >= order.find(c["grade"]):
+				if not it.is_empty() and order.find(item_grade(it)) >= order.find(c["grade"]):
 					return true
 			return false
 	return false

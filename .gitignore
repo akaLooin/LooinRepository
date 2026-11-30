@@ -6,3 +6,4 @@ graphify-out/cache/stat-index.json
 
 # Android SDK 경로 — 기기마다 달라서 커밋하지 않는다
 local.properties
+game/tools/_preview/

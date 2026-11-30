@@ -14,7 +14,8 @@ import gear  # noqa: E402
 
 LAYER = "body"
 GEAR = {}
-WEAPONS = ["eq_staff_01", "eq_staff_02", "eq_staff_03", "eq_staff_04", "eq_staff_05", "eq_book_01", "eq_book_02", "eq_book_03"]
+WEAPONS = ["eq_staff_%02d" % k for k in range(1, 16)] + ["eq_staff_tales"] + ["eq_book_%02d" % k for k in range(1, 14)] + ["eq_book_tales"]
+JOB2 = "eq_book"
 GRIMOIRE = [".cc.cc.", "cppcppc", "cppcppc", "cpqcqpc", ".ccccc."]
 
 
@@ -67,6 +68,7 @@ BOOK_COL = {
     "eq_book_01": (C("3f7a4a"), C("efe3c2"), C("9bd36b")),
     "eq_book_02": (C("aab6c6"), C("f6f9fc"), C("bfe3ff")),
     "eq_book_03": (C("33406e"), C("efe3c2"), C("ffd23f")),
+    "eq_book_tales": (C("e8b64c"), C("fff6c8"), C("9fd8ff")),
 }
 
 def stamp(cells, grid, ox, oy):
@@ -105,6 +107,8 @@ def staff(cells, hx, hy, ang, glow=None, ln=16):
         shaft, shaft2, ln = C("4a3a5a"), C("2a2238"), ln + 2
     elif style == "eq_staff_05":
         shaft, shaft2, ln = C("f6f9fc"), C("e8b64c"), ln + 3
+    elif style == "eq_staff_tales":
+        shaft, shaft2, ln = C("e8b64c"), C("fff6c8"), ln + 3
     for k in range(-4, ln):
         cells[(round(hx + dx * k), round(hy + dy * k))] = shaft if k < ln - 4 else shaft2
     tx, ty = hx + dx * ln, hy + dy * ln
@@ -135,6 +139,14 @@ def staff(cells, hx, hy, ang, glow=None, ln=16):
                 if ox * ox + oy * oy <= 4:
                     cells[(round(cx + ox), round(cy + oy))] = C("bfe3ff")
         cells[(round(cx - 1), round(cy - 1))] = C("ffffff")
+    elif style == "eq_staff_tales":  # 테일즈: 지팡이 끝에 떠 있는 작은 펼친 책 + 빛
+        bx, by_ = round(tx + dx * 3) - 3, round(ty + dy * 3) - 2
+        for j, row in enumerate(GRIMOIRE):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    cells[(bx + i, by_ + j)] = {"c": C("e8b64c"), "p": C("fff6c8"), "q": C("9fd8ff")}[ch]
+        for d in range(0, 360, 45):
+            cells.setdefault((round(bx + 3 + math.cos(math.radians(d)) * 5), round(by_ + 2 + math.sin(math.radians(d)) * 5)), C("bfe3ff", 120))
     elif style == "eq_staff_05":    # 초승달: 금빛 초승달 + 별
         cx, cy = tx + dx * 3, ty + dy * 3
         for d in range(0, 360, 20):
@@ -224,13 +236,24 @@ def build_rows():
     ]
 
 
+def weapon_look(iid):
+    """무기 아이템 → 모양 이름. 1차 15단계 = 5모양, 2차 13단계 = 3모양, 테일즈 = 전용."""
+    if iid.endswith("_tales"):
+        return iid
+    k = int(iid[-2:])
+    base = iid[:-3]
+    if base == JOB2:
+        return "%s_%02d" % (base, min(2, (k - 1) // 4) + 1)
+    return "%s_%02d" % (base, min(4, (k - 1) // 3) + 1)
+
+
 def _set_mode(layer, g):
     global LAYER, GEAR
     LAYER, GEAR = layer, g
 
 
 ROWS = build_rows()
-_info, GEAR_PATHS = gear.write_sheets(OUT, "lumina", build_rows, _set_mode, WEAPONS, "eq_staff_01")
+_info, GEAR_PATHS = gear.write_sheets(OUT, "lumina", build_rows, _set_mode, WEAPONS, "eq_staff_01", weapon_look)
 rows = {k: v["row"] for k, v in _info.items()}
 
 

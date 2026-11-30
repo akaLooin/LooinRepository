@@ -67,14 +67,15 @@ func begin(args: PackedStringArray) -> void:
 			push_error("job change failed: " + jerr)
 	var gi := args.find("--gear")
 	if gi >= 0:
-		# 외형 검증용: 지정 등급 장비를 모두 착용 (--gear epic / rare)
+		# 외형 검증용: 지정 레벨 장비를 에픽 등급으로 모두 착용 (--gear 35), --gear tales 는 테일즈(레전드)
 		var g: String = args[gi + 1]
 		var cls1 := GameState.current_class
-		GameState.char_data(cls1)["lv"] = maxi(int(GameState.char_data(cls1)["lv"]), int({ "common": 1, "rare": 5, "epic": 10, "legend": 15, "myth": 20 }.get(g, 5)))
+		var glv := 75 if g == "tales" else int(g)
+		GameState.char_data(cls1)["lv"] = maxi(int(GameState.char_data(cls1)["lv"]), glv)
 		for iid in DataDB.tables["items"]:
 			var d: Dictionary = DataDB.tables["items"][iid]
-			if d["grade"] == g and String(d.get("class", cls1)) == cls1:
-				Meta.equip(cls1, Meta.add_item(iid))
+			if int(d["lv"]) == glv and String(d.get("class", cls1)) == cls1 and int(d.get("job", 1)) == Meta.job(cls1):
+				Meta.equip(cls1, Meta.add_item(iid, "legend" if g == "tales" else "epic"))
 	var lo := args.find("--loadout")
 	if lo >= 0:
 		GameState.char_data(GameState.current_class)["loadout"] = String(args[lo + 1]).split(",")
@@ -102,7 +103,7 @@ func _gear_up(lv: int) -> void:
 				best = item_id
 				best_lv = int(d["lv"])
 		if best != "":
-			var uid := Meta.add_item(best)
+			var uid := Meta.add_item(best, "rare")
 			Meta.find(uid)["enh"] = 2
 			Meta.equip(cls, uid)
 	for sid in ["sk_mp2", "sk_mp3", "ps_atk", "ps_atk", "ps_hp", "ps_hp", "ps_def", "ps_atk", "ps_hp", "ps_def"]:
@@ -119,7 +120,7 @@ func _menu_tour() -> void:
 	Meta.add_item("eq_top_03")
 	Meta.learn("cls_silver", "sk_mp2")
 	Meta.learn("cls_silver", "sk_mp3")
-	var tour := ["title", "select", "town", "lounge", "jobs", "equip", "skills", "enhance", "shop", "pets", "missions", "options", "layout", "map", "room", "loading"]
+	var tour := ["title", "select", "town", "lounge", "jobs", "challenge", "equip", "skills", "enhance", "shop", "pets", "missions", "options", "layout", "map", "room", "loading"]
 	if shots_dir.contains("luminatabs"):
 		GameState.current_class = "cls_lumina"
 		GameState.char_data()["lv"] = 12
@@ -154,6 +155,25 @@ func _menu_tour() -> void:
 		await shot("town_glenn")
 		get_tree().quit(0)
 		return
+	if shots_dir.contains("challengetabs"):
+		var cc := GameState.current_class
+		GameState.char_data(cc)["lv"] = 70
+		GameState.data["account"]["tales_boxes"] = 2
+		main.go("challenge")
+		await _frames(20)
+		await shot("ch_ready")
+		var got := Meta.open_tales_box(cc)
+		main.go("challenge", { "got": got, "msg": "테일즈 장비를 얻었어요!" })
+		await _frames(20)
+		await shot("ch_opened")
+		for g in ["common", "rare", "unique", "epic"]:
+			Meta.add_item("eq_hel_08", g)
+		main.go("equip", { "sel": got })
+		await _frames(20)
+		await shot("ch_equip_tales")
+		main.go("equip", { "sel": "i%d" % (int(GameState.data["account"]["next_uid"]) - 1) })
+		await _frames(20)
+		await shot("ch_equip_epic")
 	if shots_dir.contains("jobtabs"):
 		var jc := GameState.current_class
 		GameState.char_data(jc)["lv"] = 12

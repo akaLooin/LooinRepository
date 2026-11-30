@@ -111,13 +111,17 @@ func _fill_card() -> void:
 		row.add_child(b)
 	var recd: Dictionary = GameState.data["progress"]["cleared"].get("%s:%s" % [sel, diff], {})
 	_card.add_child(UiKit.label("최고 기록: %s" % ("%s 랭크 · %.0f초" % [recd["best_rank"], recd["best_time"]] if not recd.is_empty() else "없음"), Color("5a4a3a")))
-	# 얻을 수 있는 장비 (상위 3개)
-	var tbl: Array = d.get("drops", {}).get("table", [])
-	var names: PackedStringArray = []
-	for i in range(mini(2, tbl.size())):
-		names.append(Meta.item_def(tbl[i][0])["name"])
-	if not names.is_empty():
-		var dl := UiKit.label("획득 가능: " + ", ".join(names) + " 등", Color("5a4a3a"))
+	# 얻을 수 있는 장비: 레벨대 + 등급 (일반~에픽)
+	var lvs := {}
+	for iid in Meta.drop_pool(sel, diff, GameState.current_class):
+		lvs[int(Meta.item_def(iid)["lv"])] = true
+	var lv_list: Array = lvs.keys()
+	lv_list.sort()
+	if not lv_list.is_empty():
+		var lvt: PackedStringArray = []
+		for l in lv_list:
+			lvt.append("Lv%d" % int(l))
+		var dl := UiKit.label("획득 가능: %s 장비 (일반~에픽)" % "·".join(lvt), Color("5a4a3a"))
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dl.custom_minimum_size = Vector2(150, 0)
 		_card.add_child(dl)

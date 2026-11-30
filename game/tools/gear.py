@@ -31,16 +31,27 @@ TIER_TRIM = [("6b4a2e", "4a3220"), ("c08a4a", "8a5a2a"), ("c9d2dc", "8a96a6"), (
 CUR = {"cls": "silver"}
 
 
-def pal(tier):
+def pal(trim):
     cp = CLASS_PAL[CUR["cls"]]
-    t, T = TIER_TRIM[tier]
+    t, T = TIER_TRIM[trim]
     d = {k: C(v) for k, v in cp.items()}
     d.update({"t": C(t), "T": C(T), "h": C("ffffff")})
     return d
 
 
-def tier_of(item_id):
-    return int(item_id[-2:]) - 1
+def armour_look(item_id):
+    """방어구 아이템 → 그림 키. 15단계 = 모양 5가지 × 금속 3가지, 테일즈는 전용 모양."""
+    if item_id.endswith("_tales"):
+        return "A:5:4"
+    k = int(item_id[-2:]) - 1
+    f = min(4, k // 3)
+    tr = min(4, (k % 3) + f // 2)
+    return "A:%d:%d" % (f, tr)
+
+
+def _look(key):
+    _, f, tr = key.split(":")
+    return int(f), int(tr)
 
 
 # 머리 (단계 1~5): 천 모자 / 베레모 / 깃털 투구 / 날개 투구 / 관 투구
@@ -53,6 +64,9 @@ HELMS = [
           "..TttaaaaaTt..", "..tt......Tt..", "..tt.........."]),
     (-5, ["..t..t..t..t..", "..tt.tt.tt.tt.", "..tttttttttt..", "..thttotthtt..", ".tTTTTTTTTTTt.", ".tttttttttttt.",
           ".tTTaaaaaaTTt.", ".tt.......Ttt.", ".tt........t..", ".TT..........."]),
+    # 테일즈: 펼친 책 문장이 달린 빛의 관
+    (-6, ["....hhhhhh....", "...hoooooh....", "....hhhhh.....", "..tttttttttt..", ".tTaaaaaaaaTt.", ".tttttttttttt.",
+          ".to.......ot..", ".tt........t..", ".T............"]),
 ]
 # 상의 (단계 1~5): 코트 / 테두리 코트 / 견갑 갑옷 / 판금 + 망토 깃 / 빛나는 갑주  (+ 소매 역할)
 TOPS = [
@@ -66,21 +80,26 @@ TOPS = [
       "..tTaaaaTt...", "..ttttttt....", "..tTt..tTt..."], "t"),
     (["httth.httth..", "tTTttoottTTt.", "ttthaaaahttt.", ".tTaaoaaaTt..", ".tTaooooaTt..", "..tTaoaaTt...",
       "..tTaaaaTt...", "..thtttht....", "..tTt..tTt..."], "t"),
+    # 테일즈: 책 문장 갑주 + 빛 테두리
+    (["ottto.ottto..", "tTTtaaaatTTt.", "tttahhhhattt.", ".tTaohhoaTt..", ".tTahooha.T..", "..tTahhaTt...",
+      "..tTaaaaTt...", "..oooooo.....", "..tTo..oTt..."], "o"),
 ]
 # 하의: (밝은 역할, 어두운 역할, 장식 역할, 장식 방식)
-BOTTOMS = [("s", "S", None, None), ("a", "A", "t", "knee"), ("a", "A", "t", "band"), ("t", "T", "a", "stripe"), ("t", "T", "o", "knee")]
+BOTTOMS = [("s", "S", None, None), ("a", "A", "t", "knee"), ("a", "A", "t", "band"), ("t", "T", "a", "stripe"), ("t", "T", "o", "knee"), ("a", "t", "o", "band")]
 # 신발: (본색, 밑창, 장식 역할, 장식 방식)
-SHOES = [("S", "A", None, None), ("A", "A", "t", "toe"), ("t", "T", "a", "fin"), ("t", "T", "a", "cuff"), ("t", "T", "o", "wing")]
+SHOES = [("S", "A", None, None), ("A", "A", "t", "toe"), ("t", "T", "a", "fin"), ("t", "T", "a", "cuff"), ("t", "T", "o", "wing"), ("a", "t", "o", "wing")]
 # 장갑: (손, 손목, 빛)
-GLOVES = [("S", "S", False), ("a", "t", False), ("t", "A", False), ("t", "a", False), ("t", "o", True)]
+GLOVES = [("S", "S", False), ("a", "t", False), ("t", "A", False), ("t", "a", False), ("t", "o", True), ("o", "t", True)]
 
 SLOT_OF = {}
 SHARED_ITEMS = []
 for _k, _s in (("hel", "helm"), ("top", "top"), ("bot", "bottom"), ("glv", "glove"), ("sho", "shoe")):
-    for _t in range(5):
+    for _t in range(15):
         _id = "eq_%s_%02d" % (_k, _t + 1)
         SLOT_OF[_id] = _s
         SHARED_ITEMS.append(_id)
+    SLOT_OF["eq_%s_tales" % _k] = _s
+    SHARED_ITEMS.append("eq_%s_tales" % _k)
 
 
 def _stamp(cells, grid, ox, oy, P):
@@ -93,22 +112,22 @@ def _stamp(cells, grid, ox, oy, P):
 def draw_gear(parts, gear, a):
     """a: 프레임 기준점 {x, by, legs(다리 격자), arm(팔 칸 목록), hand(손 칸)}"""
     x, by = a["x"], a["by"]
-    if gear.get("helm") in SLOT_OF:
-        t = tier_of(gear["helm"])
+    if gear.get("helm"):
+        t, tr = _look(gear["helm"])
         dy, grid = HELMS[t]
-        _stamp(parts["helm"], grid, x - 1 + a.get("head_dx", 0), by + dy, pal(t))
-    if gear.get("top") in SLOT_OF:
-        t = tier_of(gear["top"])
-        P = pal(t)
+        _stamp(parts["helm"], grid, x - 1 + a.get("head_dx", 0), by + dy, pal(tr))
+    if gear.get("top"):
+        t, tr = _look(gear["top"])
+        P = pal(tr)
         grid, sleeve = TOPS[t]
         _stamp(parts["top"], grid, x, by + 9, P)
         for p in a.get("arm", []):
             parts["top"][p] = P[sleeve]
     legs = a.get("legs")
     if legs:
-        if gear.get("bottom") in SLOT_OF:
-            t = tier_of(gear["bottom"])
-            P = pal(t)
+        if gear.get("bottom"):
+            t, tr = _look(gear["bottom"])
+            P = pal(tr)
             lr, dr, acc, mode = BOTTOMS[t]
             for j in range(0, 3):
                 for i, ch in enumerate(legs[j]):
@@ -122,9 +141,9 @@ def draw_gear(parts, gear, a):
                     first = i == 0 or legs[row][i - 1] == "."
                     if mode == "band" or first:
                         parts["bottom"][(x + i, by + 18 + row)] = P[acc]
-        if gear.get("shoe") in SLOT_OF:
-            t = tier_of(gear["shoe"])
-            P = pal(t)
+        if gear.get("shoe"):
+            t, tr = _look(gear["shoe"])
+            P = pal(tr)
             main, sole, acc, mode = SHOES[t]
             for j in range(3, 5):
                 if j >= len(legs):
@@ -149,9 +168,9 @@ def draw_gear(parts, gear, a):
                         if mode == "wing":
                             parts["shoe"][(x + i - 2, by + 20)] = P[acc]
                             parts["shoe"][(x + i - 1, by + 20)] = P["h"]
-    if gear.get("glove") in SLOT_OF and a.get("hand"):
-        t = tier_of(gear["glove"])
-        P = pal(t)
+    if gear.get("glove") and a.get("hand"):
+        t, tr = _look(gear["glove"])
+        P = pal(tr)
         hand_r, cuff_r, glow = GLOVES[t]
         hx, hy = a["hand"]
         parts["glove"][(hx, hy)] = P[hand_r]
@@ -193,12 +212,14 @@ def compose(parts, layer):
     return im
 
 
-def write_sheets(out_dir, cls_key, build_rows, set_mode, weapons, default_weapon):
+def write_sheets(out_dir, cls_key, build_rows, set_mode, weapons, default_weapon, weapon_look=None):
     """build_rows(): [(키, [프레임 이미지...])] — set_mode(layer, gear) 뒤에 부르면 그 레이어로 그려진다.
-    반환: (anims 행 정보, gear 경로 표)"""
+    gear 값은 그림 키(방어구 "A:모양:금속", 무기는 weapon_look(아이템) 이 돌려주는 모양 이름).
+    같은 그림을 쓰는 아이템은 시트 하나를 같이 쓴다. 반환: (anims 행 정보, {아이템: 시트 경로})"""
     import os
     os.makedirs(os.path.join(out_dir, "gear"), exist_ok=True)
     CUR["cls"] = cls_key
+    weapon_look = weapon_look or (lambda iid: iid)
 
     def sheet_for(layer, gear):
         set_mode(layer, gear)
@@ -214,19 +235,37 @@ def write_sheets(out_dir, cls_key, build_rows, set_mode, weapons, default_weapon
 
     base, info = sheet_for("body", {})
     base.save(os.path.join(out_dir, "hero_%s.png" % cls_key))
-    gear_paths = {}
+    for old in os.listdir(os.path.join(out_dir, "gear")):
+        if old.startswith(cls_key + "_") or old.startswith("_preview_" + cls_key):
+            os.remove(os.path.join(out_dir, "gear", old))
+    gear_paths, made = {}, {}
     for item in list(weapons) + SHARED_ITEMS:
-        slot = "weapon" if item in weapons else SLOT_OF[item]
-        sh, _ = sheet_for(slot, {slot: item})
-        fn = "gear/%s_%s.png" % (cls_key, item)
-        sh.save(os.path.join(out_dir, fn))
-        gear_paths[item] = "res://assets/sprites/" + fn
-    # 미리보기: 단계별 세트 (무기는 1차 무기 같은 단계)
-    for t in range(5):
-        g = {"weapon": weapons[t] if t < len(weapons) else weapons[-1]}
-        for k, sl in (("hel", "helm"), ("top", "top"), ("bot", "bottom"), ("glv", "glove"), ("sho", "shoe")):
-            g[sl] = "eq_%s_%02d" % (k, t + 1)
+        if item in weapons:
+            slot, look = "weapon", weapon_look(item)
+        else:
+            slot, look = SLOT_OF[item], armour_look(item)
+        key = slot + "|" + look
+        if key not in made:
+            sh, _ = sheet_for(slot, {slot: look})
+            fn = "gear/%s_%s_%s.png" % (cls_key, slot, look.replace(":", "").replace("eq_", ""))
+            sh.save(os.path.join(out_dir, fn))
+            made[key] = "res://assets/sprites/" + fn
+        gear_paths[item] = made[key]
+    # 미리보기 (저장소 밖 tools/_preview): 모양 5가지 + 테일즈
+    pv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_preview")
+    os.makedirs(pv, exist_ok=True)
+    for t in range(6):
+        if t < 5:
+            k = 3 * t + 3
+            g = {"weapon": weapon_look(weapons[min(k, 15) - 1])}
+            ids = {sl: "eq_%s_%02d" % (kk, k) for kk, sl in (("hel", "helm"), ("top", "top"), ("bot", "bottom"), ("glv", "glove"), ("sho", "shoe"))}
+        else:
+            g = {"weapon": weapon_look([w for w in weapons if w.endswith("_tales")][0])}
+            ids = {sl: "eq_%s_tales" % kk for kk, sl in (("hel", "helm"), ("top", "top"), ("bot", "bottom"), ("glv", "glove"), ("sho", "shoe"))}
+        for sl, iid in ids.items():
+            g[sl] = armour_look(iid)
         sh, _ = sheet_for("full", g)
-        sh.save(os.path.join(out_dir, "gear", "_preview_%s_t%d.png" % (cls_key, t + 1)))
+        sh.save(os.path.join(pv, "%s_t%d.png" % (cls_key, t + 1)))
     set_mode("body", {})
+    print("  %s: %d gear sheets for %d items" % (cls_key, len(made), len(gear_paths)))
     return info, gear_paths

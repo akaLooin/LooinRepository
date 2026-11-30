@@ -66,14 +66,24 @@ static func run() -> int:
 	var v1 := { "version": 1, "account": { "gold": 77, "potions": 1, "revives": 0, "pages": 2, "applied_runs": [] },
 		"characters": { "cls_silver": { "lv": 4, "exp": 3 } }, "progress": { "cleared": {} }, "settings": {} }
 	var m := GameState._migrate(v1)
-	ck.call(int(m["version"]) == 4 and int(m["account"]["gold"]) == 77 and int(m["characters"]["cls_silver"]["lv"]) == 4, "migration keeps progress")
+	ck.call(int(m["version"]) == 5 and int(m["account"]["gold"]) == 77 and int(m["characters"]["cls_silver"]["lv"]) == 4, "migration keeps progress")
 	ck.call(m["characters"]["cls_silver"]["equip"]["weapon"] == "i1" and m["account"]["inventory"].size() == 2, "migration grants starter gear")
 	# 드롭 굴림
 	var cnt := 0
 	rng.seed = 9
+	var grades := {}
+	var bad_opts := 0
 	for i in range(200):
-		cnt += Meta.roll_drops(DataDB.get_row("dungeons", "dgn_01")["drops"], rng).size()
-	ck.call(cnt > 100 and cnt < 400, "drop rate sane (%d per 200 runs)" % cnt)
+		for dr in Meta.roll_dungeon_drops("dgn_01", "normal", "cls_silver", rng):
+			cnt += 1
+			grades[dr["grade"]] = int(grades.get(dr["grade"], 0)) + 1
+			if (dr["opts"] as Array).size() != int(Meta.GRADE_OPTS[dr["grade"]]):
+				bad_opts += 1
+			if int(Meta.item_def(dr["item"])["lv"]) > 5:
+				bad_opts += 100
+	ck.call(cnt > 150 and cnt < 330, "drop rate sane (%d per 200 runs)" % cnt)
+	ck.call(grades.has("common") and grades.has("rare") and grades.has("unique") and not grades.has("legend"), "drops roll common/rare/unique/epic grades, never legend")
+	ck.call(bad_opts == 0, "option count matches grade, drops stay near dungeon level")
 	# 미션: 조건 달성 → 받기 1회만, 보상 지급
 	GameState.data = GameState.new_save()
 	ck.call(Meta.mission_state("msn_02") == "open", "level mission open at lv1")
@@ -162,9 +172,38 @@ static func run() -> int:
 		var dd: Dictionary = DataDB.tables["items"][iid]
 		if not dd.has("class"):
 			tiers[int(dd["lv"])] = int(tiers.get(int(dd["lv"]), 0)) + 1
-	ck.call(tiers.keys().size() == 5 and tiers.has(15) and tiers.has(20), "gear: armour tiers every 5 levels")
-	ck.call(tiers.values().all(func(n): return n == 5), "gear: 5 armour slots per tier")
-	ck.call(Meta.item_def("eq_wpn_05")["lv"] == 20 and Meta.item_def("eq_bow_05")["grade"] == "myth", "gear: top weapon tier at Lv20")
+	ck.call(tiers.keys().size() == 16 and tiers.has(70) and tiers.has(75), "gear: armour every 5 levels to 70 + tales 75")
+	ck.call(tiers.values().all(func(n): return n == 5), "gear: 5 armour slots per level")
+	ck.call(Meta.item_def("eq_wpn_15")["lv"] == 70 and not Meta.item_def("eq_bow_15").has("grade"), "gear: Lv70 weapon, grade is per drop")
+	# 등급 = 옵션 수 (같은 이름 장비라도 등급이 다르다), 테일즈 = 레전드
+	GameState.data = GameState.new_save()
+	var u1 := Meta.add_item("eq_hel_02", "common")
+	var u2 := Meta.add_item("eq_hel_02", "epic")
+	ck.call(Meta.item_def("eq_hel_02")["name"] == Meta.item_def(Meta.find(u2)["item"])["name"] and (Meta.find(u2)["opts"] as Array).size() == 3 and (Meta.find(u1)["opts"] as Array).is_empty(), "grade: same item, epic has 3 options")
+	ck.call(Meta.item_stats(Meta.find(u2)).size() >= Meta.item_stats(Meta.find(u1)).size(), "grade: options add stats")
+	ck.call(Meta.item_def("eq_top_tales")["lv"] == 75 and Meta.item_def("eq_top_tales")["grade"] == "legend", "tales: Lv75 legend")
+	var lvset := {}
+	for iid in DataDB.tables["items"]:
+		lvset[int(Meta.item_def(iid)["lv"])] = true
+	ck.call(lvset.has(70) and lvset.has(35) and lvset.has(75) and not lvset.has(80), "gear levels 1..70 every 5 + tales 75")
+	# 챌린지북: 증명 시험 하루 1회 → 상자 → 테일즈
+	GameState.char_data("cls_silver")["lv"] = 70
+	ck.call(Meta.trial_can_enter("cls_silver") == "", "trial: open at Lv70")
+	var tr := GameState.apply_rewards({ "run_id": "tr1", "dungeon": Meta.TRIAL_ID, "cleared": true, "trial": true, "time": 100.0, "rank": "A", "exp": 0, "gold": 0, "drops": [] })
+	ck.call(tr.get("tales_box", false) and int(GameState.data["account"]["tales_boxes"]) == 1, "trial: clear gives a Tales box")
+	ck.call(Meta.trial_can_enter("cls_silver") != "", "trial: once per day")
+	var tr2 := GameState.apply_rewards({ "run_id": "tr2", "dungeon": Meta.TRIAL_ID, "cleared": true, "trial": true, "time": 100.0, "rank": "A", "exp": 0, "gold": 0, "drops": [] })
+	ck.call(not tr2.get("tales_box", false) and int(GameState.data["account"]["tales_boxes"]) == 1, "trial: no second box today")
+	var tu := Meta.open_tales_box("cls_silver")
+	ck.call(tu != "" and Meta.item_def(Meta.find(tu)["item"]).get("tales", false) and Meta.item_grade(Meta.find(tu)) == "legend" and (Meta.find(tu)["opts"] as Array).size() == 4, "box: opens a Tales legend item with 4 options")
+	ck.call(Meta.open_tales_box("cls_silver") == "", "box: none left")
+	# 세이브 v4 → v5: 기존 장비는 일반 등급
+	var old := GameState.new_save()
+	old["version"] = 4
+	old["account"]["inventory"][0].erase("grade")
+	old["account"]["inventory"][0].erase("opts")
+	var mg := GameState._migrate(old)
+	ck.call(mg["account"]["inventory"][0]["grade"] == "common" and int(mg["version"]) == 5, "migration v5: grade on items")
 	# 전직: 조건 → 전직 → 무기·필살기·이름 → 다시 1차로
 	GameState.data = GameState.new_save()
 	var jc := "cls_silver"

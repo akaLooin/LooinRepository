@@ -273,6 +273,98 @@ static func jobs(router: Node, args: Dictionary = {}) -> MenuScreen:
 	return s
 
 
+## 챌린지북 — 하루 한 번 「증명 시험」 → 테일즈 장비 상자 → 75레벨 테일즈(레전드) 장비
+static func challenge(router: Node, args: Dictionary = {}) -> MenuScreen:
+	var s := MenuScreen.new()
+	s.router = router
+	var cls := GameState.current_class
+	var sz: Vector2 = router.get_viewport().get_visible_rect().size
+	var bb := UiKit.button("", func(): router.go("town"), false, "back")
+	bb.position = Vector2(8, 6)
+	s.add_child(bb)
+	var t := UiParts.ribbon_title("챌린지북")
+	t.position = Vector2(40, 6)
+	t.size = Vector2(150, 20)
+	s.add_child(t)
+	var msg: String = args.get("msg", "")
+	if msg != "":
+		var ml := UiKit.label(msg, Tk.GOLD, 12, true, true)
+		ml.position = Vector2(200, 8)
+		s.add_child(ml)
+	var w := (sz.x - 24) / 2.0
+	# 왼쪽: 증명 시험
+	var lp := UiKit.paper_panel()
+	lp.position = Vector2(8, 30)
+	lp.custom_minimum_size = Vector2(w, sz.y - 38)
+	s.add_child(lp)
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 3)
+	lp.add_child(lv)
+	lv.add_child(UiKit.label("증명 시험 — 하루 한 번", Tk.INK, 13, false, true))
+	var d1 := UiKit.label("이야기의 문지기들과 세 장의 수호자를 연달아 쓰러뜨려 테일즈의 자격을 증명하세요. 클리어하면 「테일즈 장비 상자」를 하나 얻어요.", Color("4a3a2a"), 11)
+	d1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d1.custom_minimum_size = Vector2(w - 16, 0)
+	lv.add_child(d1)
+	lv.add_child(UiKit.label("입장: Lv%d 이상 · 매일 0시에 다시 열림" % Meta.TRIAL_LV, Tk.LEATHER, 11))
+	var why := Meta.trial_can_enter(cls)
+	var state := "오늘 도전 가능!" if why == "" else why
+	lv.add_child(UiKit.label(state, Color("3f6a3a") if why == "" else Tk.DANGER.darkened(0.2), 12, false, true))
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lv.add_child(sp)
+	var go := UiKit.button("증명 시험 도전", func(): router.go("room", { "dungeon": Meta.TRIAL_ID, "difficulty": "normal" }), true, "star")
+	go.disabled = why != ""
+	go.custom_minimum_size = Vector2(0, 22)
+	lv.add_child(go)
+	# 오른쪽: 테일즈 장비 상자
+	var rp := UiKit.paper_panel()
+	rp.position = Vector2(16 + w, 30)
+	rp.custom_minimum_size = Vector2(w, sz.y - 38)
+	s.add_child(rp)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 3)
+	rp.add_child(rv)
+	var boxes := int(GameState.data["account"].get("tales_boxes", 0))
+	rv.add_child(UiKit.label("테일즈 장비 상자 ×%d" % boxes, Color("c05a1a"), 13, false, true))
+	var d2 := UiKit.label("열면 75레벨 「테일즈」 장비(레전드 등급, 추가 옵션 4개) 중 하나가 무작위로 나와요. 방어구 5종 + 지금 인물·직업의 테일즈 무기.", Color("4a3a2a"), 11)
+	d2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d2.custom_minimum_size = Vector2(w - 16, 0)
+	rv.add_child(d2)
+	var got: String = args.get("got", "")
+	if got != "":
+		var it := Meta.find(got)
+		if not it.is_empty():
+			var gh := HBoxContainer.new()
+			gh.add_theme_constant_override("separation", 6)
+			rv.add_child(gh)
+			gh.add_child(UiParts.item_tile(it, func(): router.go("equip", { "sel": got }), true, 34.0))
+			var gv := VBoxContainer.new()
+			gh.add_child(gv)
+			gv.add_child(UiKit.label(Meta.item_label(it), UiParts.GRADE_COL["legend"].darkened(0.3), 12, false, true))
+			var ot: PackedStringArray = []
+			for o in it.get("opts", []):
+				ot.append(Meta.opt_text(o))
+			var ol := UiKit.label(" · ".join(ot), Color("5a4a3a"), 11)
+			ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ol.custom_minimum_size = Vector2(w - 60, 0)
+			gv.add_child(ol)
+	var sp2 := Control.new()
+	sp2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rv.add_child(sp2)
+	var ob := UiKit.button("상자 열기", func():
+		var uid := Meta.open_tales_box(cls)
+		GameState.save_game()
+		if uid != "":
+			Sfx.play("fanfare", 0.0)
+			router.go("challenge", { "got": uid, "msg": "테일즈 장비를 얻었어요!" })
+		else:
+			router.go("challenge", { "msg": "열 상자가 없어요" }), true, "bag")
+	ob.disabled = boxes <= 0
+	ob.custom_minimum_size = Vector2(0, 22)
+	rv.add_child(ob)
+	return s
+
+
 static func _portrait_tex(cls: String) -> Texture2D:
 	var spd: Dictionary = DataDB.tables.get("sprites", {}).get(cls, {})
 	if not spd.has("portrait") or not ResourceLoader.exists(spd["portrait"]):
@@ -370,10 +462,21 @@ static func equip(router: Node, args: Dictionary) -> MenuScreen:
 		var hv := VBoxContainer.new()
 		hv.add_theme_constant_override("separation", 0)
 		head.add_child(hv)
-		hv.add_child(UiKit.label(Meta.item_label(it_sel), UiParts.GRADE_COL[d["grade"]].darkened(0.35), 13, false, true))
+		hv.add_child(UiKit.label(Meta.item_label(it_sel), UiParts.GRADE_COL[Meta.item_grade(it_sel)].darkened(0.35), 13, false, true))
 		hv.add_child(UiKit.label("%s · 착용 Lv%d · 판매 %dG" % [Meta.SLOT_NAMES[d["slot"]], d["lv"], Meta.sell_price(it_sel)], Color("5a4a3a"), 11))
 		var ist := Meta.item_stats(it_sel)
-		cv.add_child(UiKit.label(Meta.stat_text(ist), Tk.INK, 12))
+		var base_only := it_sel.duplicate()
+		base_only["opts"] = []
+		cv.add_child(UiKit.label(Meta.stat_text(Meta.item_stats(base_only)), Tk.INK, 12))
+		var ops: Array = it_sel.get("opts", [])
+		if not ops.is_empty():
+			var ot: PackedStringArray = []
+			for o in ops:
+				ot.append(Meta.opt_text(o))
+			var ol := UiKit.label("추가 옵션: " + " · ".join(ot), UiParts.GRADE_COL[Meta.item_grade(it_sel)].darkened(0.45), 11)
+			ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ol.custom_minimum_size = Vector2(220, 0)
+			cv.add_child(ol)
 		var owner := Meta.equipped_by(sel)
 		if owner == "":
 			var cur := Meta.equipped(cls, d["slot"])
@@ -584,7 +687,7 @@ static func enhance(router: Node, args: Dictionary) -> MenuScreen:
 	if it.is_empty():
 		left.add_child(_wrap(UiKit.label("오른쪽 가방에서 강화할 장비를 고르세요.\n강화 1단계마다 능력치 +%d%%. 실패해도 강화 수치는 떨어지지 않아요." % int(Meta.ENH_BONUS * 100), Tk.TEXT_DIM, 11), 200))
 	else:
-		left.add_child(UiKit.label(Meta.item_label(it), UiParts.GRADE_COL[Meta.item_def(it["item"])["grade"]], 13, true, true))
+		left.add_child(UiKit.label(Meta.item_label(it), UiParts.GRADE_COL[Meta.item_grade(it)], 13, true, true))
 		if int(it["enh"]) >= Meta.ENH_MAX:
 			left.add_child(UiKit.label("최대 강화(+%d)에 도달했어요!" % Meta.ENH_MAX, Tk.GOLD, 12, true))
 		else:

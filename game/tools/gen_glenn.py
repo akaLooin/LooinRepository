@@ -15,7 +15,8 @@ import gear  # noqa: E402
 
 LAYER = "body"
 GEAR = {}
-WEAPONS = ["eq_bow_01", "eq_bow_02", "eq_bow_03", "eq_bow_04", "eq_bow_05", "eq_lbow_01", "eq_lbow_02", "eq_lbow_03"]
+WEAPONS = ["eq_bow_%02d" % k for k in range(1, 16)] + ["eq_bow_tales"] + ["eq_lbow_%02d" % k for k in range(1, 14)] + ["eq_lbow_tales"]
+JOB2 = "eq_lbow"
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/sprites"
 os.makedirs(OUT, exist_ok=True)
@@ -82,9 +83,10 @@ def bow(cells, cx, cy, aim_deg, pull=0.0, arrow=True):
     a = math.radians(aim_deg)
     fx, fy = math.cos(a), math.sin(a)          # 앞
     nx, ny = -fy, fx                           # 활 길이 방향
-    L = {"eq_bow_02": 11, "eq_bow_03": 10, "eq_bow_04": 10, "eq_bow_05": 11}.get(style, 13 if style.startswith("eq_lbow") else 9)
+    L = {"eq_bow_02": 11, "eq_bow_03": 10, "eq_bow_04": 10, "eq_bow_05": 11, "eq_bow_tales": 12, "eq_lbow_tales": 14}.get(style, 13 if style.startswith("eq_lbow") else 9)
     wood, tipc = {"eq_bow_02": (C("6b7a3a"), C("3a5a2a")), "eq_bow_03": (C("e8b64c"), C("b4842f")),
                   "eq_bow_04": (C("8a96a6"), C("c08a4a")), "eq_bow_05": (C("9bd36b"), C("e8b64c")),
+                  "eq_bow_tales": (C("f6f9fc"), C("e8b64c")), "eq_lbow_tales": (C("f6f9fc"), C("e8b64c")),
                   "eq_lbow_01": (C("6b4a2e"), C("e8b64c")), "eq_lbow_02": (C("e6ecf2"), C("5b9a5a")),
                   "eq_lbow_03": (C("33406e"), C("ffd23f"))}.get(style, (P["b"], P["B"]))
     tips = []
@@ -98,6 +100,14 @@ def bow(cells, cx, cy, aim_deg, pull=0.0, arrow=True):
         cells[(round(x), round(y))] = wood if abs(k) < L - 1 else tipc
         if abs(k) == L:
             tips.append((x, y))
+    if style.endswith("_tales"):                # 테일즈: 흰 활대 + 금 끝 + 책장 깃 + 하늘빛 번짐
+        for tx, ty in tips:
+            cells.setdefault((round(tx + fx), round(ty + fy)), C("ffffff"))
+            cells.setdefault((round(tx + fx * 2), round(ty + fy * 2)), C("9fd8ff"))
+        for k in (-1, 0, 1):
+            cells[(round(cx + nx * k + fx * 2.5), round(cy + ny * k + fy * 2.5))] = C("e8b64c")
+        for k in range(-L + 2, L - 1, 2):
+            cells.setdefault((round(cx + nx * k + fx * 4), round(cy + ny * k + fy * 4)), C("bfe3ff", 110))
     if style == "eq_bow_04":                    # 강철 촉 복합궁: 가운데 놋쇠 이음쇠 + 강철 끝
         for k in (-1, 0, 1):
             cells[(round(cx + nx * k + fx * 2.5), round(cy + ny * k + fy * 2.5))] = C("c08a4a")
@@ -244,13 +254,24 @@ def build_rows():
 
 
 
+def weapon_look(iid):
+    """무기 아이템 → 모양 이름. 1차 15단계 = 5모양, 2차 13단계 = 3모양, 테일즈 = 전용."""
+    if iid.endswith("_tales"):
+        return iid
+    k = int(iid[-2:])
+    base = iid[:-3]
+    if base == JOB2:
+        return "%s_%02d" % (base, min(2, (k - 1) // 4) + 1)
+    return "%s_%02d" % (base, min(4, (k - 1) // 3) + 1)
+
+
 def _set_mode(layer, g):
     global LAYER, GEAR
     LAYER, GEAR = layer, g
 
 
 ROWS = build_rows()
-_info, GEAR_PATHS = gear.write_sheets(OUT, "glenn", build_rows, _set_mode, WEAPONS, "eq_bow_01")
+_info, GEAR_PATHS = gear.write_sheets(OUT, "glenn", build_rows, _set_mode, WEAPONS, "eq_bow_01", weapon_look)
 rows = {k: v["row"] for k, v in _info.items()}
 
 

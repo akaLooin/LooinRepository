@@ -71,7 +71,7 @@ static func options(router: Node, args: Dictionary = {}) -> MenuScreen:
 	if args.get("msg", "") != "":
 		right.add_child(UiKit.label(args["msg"], Tk.EXP, 12, true))
 	right.add_child(UiParts.hsep(10))
-	right.add_child(UiKit.label("테일즈토피아 RPG 데모 v0.15", Tk.TEXT_DIM, 11))
+	right.add_child(UiKit.label("테일즈토피아 RPG 데모 v0.16", Tk.TEXT_DIM, 11))
 	right.add_child(UiKit.label("글꼴: 프리텐다드 · 갈무리 (SIL OFL)", Tk.TEXT_DIM, 11))
 	right.add_child(UiKit.label("엔진: Godot (MIT)", Tk.TEXT_DIM, 11))
 	return s
@@ -114,11 +114,13 @@ static func result(router: Node, r: Dictionary) -> MenuScreen:
 		box.add_child(UiKit.label("레벨 업! → Lv%d  (SP +%d)" % [int(GameState.char_data()["lv"]), receipt["level_ups"]], Tk.RIBBON))
 	if not r.get("drops", []).is_empty():
 		var names: PackedStringArray = []
-		for item_id in r["drops"]:
-			names.append(Meta.item_label({ "item": item_id, "enh": 0 }))
+		for dr in r["drops"]:
+			names.append(Meta.item_label({ "item": dr["item"], "enh": 0, "grade": dr.get("grade", "common") }) if dr is Dictionary else Meta.item_label({ "item": dr, "enh": 0 }))
 		var dl := UiKit.label("획득 장비: " + ", ".join(names), Color("2f4f8a"))
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(dl)
+	if receipt.get("tales_box", false):
+		box.add_child(UiKit.label("증명 완료! 「테일즈 장비 상자」를 얻었다 (챌린지북에서 열기)", Color("c05a1a"), 12, false, true))
 	if receipt.get("new_pet", "") != "":
 		box.add_child(UiKit.label("새 동료! 「%s」가 따라오기 시작했다" % DataDB.get_row("pets", receipt["new_pet"])["name"], Color("3f6a3a")))
 	if r["cleared"]:
@@ -154,6 +156,10 @@ static func result(router: Node, r: Dictionary) -> MenuScreen:
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 4)
 	box.add_child(btns)
+	if r.get("trial", false):
+		btns.add_child(UiKit.button("챌린지북으로", func(): router.go("challenge"), true))
+		btns.add_child(UiKit.button("책 지도로", func(): router.go("town")))
+		return s
 	btns.add_child(UiKit.button("다시 펼치기", func(): router.go("loading", { "dungeon": r["dungeon"], "difficulty": r.get("difficulty", "normal") })))
 	btns.add_child(UiKit.button("대기실로", func(): router.go("room", { "dungeon": r["dungeon"], "difficulty": r.get("difficulty", "normal") }), true))
 	btns.add_child(UiKit.button("열람실로", func(): router.go("town")))

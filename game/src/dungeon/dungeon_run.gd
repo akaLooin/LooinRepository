@@ -649,17 +649,11 @@ func _finish(cleared: bool) -> void:
 		"exp": int((exp_gain if cleared else exp_gain / 3) * float(diff.get("reward", 1.0))),
 		"gold": int((gold_gain if cleared else gold_gain / 3) * float(diff.get("reward", 1.0))),
 		"path": stage_path,
-		"drops": Meta.roll_drops(_drop_table(), rng) if cleared else [],
+		"drops": Meta.roll_dungeon_drops(dungeon_id, difficulty, GameState.current_class, rng) if cleared else [],
+		"trial": dungeon.get("mode", "") == "trial",
 		"pet": dungeon.get("first_clear_pet", "") if cleared else "",
 	}
 	finished.emit(result)
-
-
-func _drop_table() -> Dictionary:
-	var t: Dictionary = dungeon.get("drops", {}).duplicate()
-	if diff.has("drop_rolls"):
-		t["rolls"] = int(diff["drop_rolls"])
-	return t
 
 
 func _longest_path(st_id: String) -> int:

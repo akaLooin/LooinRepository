@@ -56,7 +56,7 @@ func _draw() -> void:
 	# 장비 (떠 있음)
 	if not item.is_empty():
 		var bob := sin(_t * 0.08) * 2.0 if _anim == 0 else 0.0
-		var tex := UiParts.item_icon(item["item"])
+		var tex := UiParts.item_icon(item["item"], Meta.item_grade(item))
 		if tex:
 			draw_texture_rect(tex, Rect2(c.x - 16, c.y - 20 + bob, 32, 32), false)
 		UiKit.text(self, Vector2(c.x + 22, c.y - 14), "+%d" % int(item["enh"]), Tk.GOLD, 12, false)

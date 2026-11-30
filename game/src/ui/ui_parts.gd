@@ -2,12 +2,14 @@ class_name UiParts
 extends RefCounted
 ## 화면 공통 부품: 아이템 칸, 아이콘 칸, 리본 제목, 진행 막대, 캐릭터 스프라이트, 비교 수치.
 
-const GRADE_COL := { "common": Color("9aa7b8"), "rare": Color("4fb3ff"), "epic": Color("c77dff"), "legend": Color("ffb347"), "myth": Color("ff6a5a") }
+const GRADE_COL := { "common": Color("9aa7b8"), "rare": Color("4fb3ff"), "unique": Color("f0cc48"), "epic": Color("c77dff"), "legend": Color("ff8a3c") }
 
 
-static func item_icon(item_id: String) -> Texture2D:
+static func item_icon(item_id: String, grade: String = "") -> Texture2D:
 	var d := Meta.item_def(item_id)
-	return UiKit.tex("item_%s_%s" % [d.get("icon", d["slot"]), d["grade"]])
+	if grade == "":
+		grade = String(d.get("grade", "common"))
+	return UiKit.tex("item_%s_%s" % [d.get("icon", d["slot"]), grade])
 
 
 ## 아이템 한 칸 (등급 색 테두리 + 아이콘 2배 + 강화 수치 + 착용 표시)
@@ -17,8 +19,8 @@ static func item_tile(it: Dictionary, cb: Callable, selected: bool = false, sz: 
 	b.focus_mode = Control.FOCUS_ALL
 	b.flat = true
 	if not it.is_empty():
-		b.icon_tex = item_icon(it["item"])
-		b.frame_col = GRADE_COL[Meta.item_def(it["item"])["grade"]]
+		b.icon_tex = item_icon(it["item"], Meta.item_grade(it))
+		b.frame_col = GRADE_COL[Meta.item_grade(it)]
 		b.corner = ("+%d" % int(it["enh"])) if int(it.get("enh", 0)) > 0 else ""
 		b.badge = "E" if it.has("uid") and Meta.equipped_by(it["uid"]) != "" else ""
 	b.selected = selected

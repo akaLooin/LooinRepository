@@ -3,8 +3,8 @@ extends Node
 
 const SAVE_DIR := "user://save"
 const SAVE_PATH := "user://save/slot0.json"
-const SAVE_VERSION := 4
-const LEVEL_CAP := 20
+const SAVE_VERSION := 5
+const LEVEL_CAP := 75
 
 var data: Dictionary = {}
 var current_class := "cls_silver"
@@ -33,10 +33,10 @@ static func new_save() -> Dictionary:
 		"version": SAVE_VERSION,
 		"saved_at": "",
 		"account": { "gold": 300, "potions": 3, "revives": 1, "pages": 5, "applied_runs": [],
-			"inventory": [ { "uid": "i1", "item": "eq_wpn_01", "enh": 0 }, { "uid": "i2", "item": "eq_top_01", "enh": 0 } ],
-			"next_uid": 3, "pets": [] },
+			"inventory": [ { "uid": "i1", "item": "eq_wpn_01", "enh": 0, "grade": "common", "opts": [] }, { "uid": "i2", "item": "eq_top_01", "enh": 0, "grade": "common", "opts": [] } ],
+			"next_uid": 3, "pets": [], "tales_boxes": 0 },
 		"characters": { "cls_silver": c },
-		"progress": { "cleared": {}, "missions": {}, "seen": {}, "attend": { "last": "", "count": 0 } },
+		"progress": { "cleared": {}, "missions": {}, "seen": {}, "attend": { "last": "", "count": 0 }, "trial_last": "" },
 		"settings": { "show_touch": "auto", "show_hitboxes": false, "charge_attack": false, "layout": {}, "bgm": 0.7, "sfx": 1.0 },
 	}
 
@@ -84,6 +84,13 @@ func _migrate(d: Dictionary) -> Dictionary:
 			if not d["characters"][cls].has("loadout"):
 				d["characters"][cls]["loadout"] = ["sk_mp1", "sk_mp2", "sk_mp3"]
 		d["version"] = 4
+	if int(d.get("version", 1)) < 5:
+		# v4 -> v5: 등급이 아이템 정의에서 가방 속 개체로 (옵션 수 = 등급). 기존 장비는 일반 등급.
+		for it in d["account"].get("inventory", []):
+			if not it.has("grade"):
+				it["grade"] = "common"
+				it["opts"] = []
+		d["version"] = 5
 	for k in base:
 		if not d.has(k):
 			d[k] = base[k]
@@ -160,6 +167,7 @@ func stats(cls: String = "") -> Dictionary:
 		"def": float(c["base"]["def"] + c["growth"]["def"] * lv),
 		"crit": float(c["base"]["crit"]),
 	}
+	var pct := { "atk_pct": 0.0, "hp_pct": 0.0, "def_pct": 0.0, "crit_add": 0.0, "mp_gain_pct": 0.0, "back_pct": 0.0 }
 	for slot in cd["equip"]:
 		var it := Meta.find(cd["equip"][slot])
 		if it.is_empty():
@@ -167,7 +175,9 @@ func stats(cls: String = "") -> Dictionary:
 		var ist := Meta.item_stats(it)
 		for k in ist:
 			st[k] = float(st.get(k, 0.0)) + float(ist[k])
-	var pct := { "atk_pct": 0.0, "hp_pct": 0.0, "def_pct": 0.0, "crit_add": 0.0, "mp_gain_pct": 0.0, "back_pct": 0.0 }
+		var ip := Meta.item_pct(it)
+		for k in ip:
+			pct[k] = float(pct.get(k, 0.0)) + float(ip[k])
 	var nodes := Meta.tree(cls)
 	for sid in cd["skills"]:
 		if not Meta.skill_usable(cls, sid):
@@ -227,8 +237,15 @@ func apply_rewards(result: Dictionary) -> Dictionary:
 		var prev: Dictionary = data["progress"]["cleared"].get(key, {})
 		if prev.is_empty() or RankCalc.rank_value(result["rank"]) > RankCalc.rank_value(prev["best_rank"]):
 			data["progress"]["cleared"][key] = { "best_rank": result["rank"], "best_time": result["time"] }
-	for item_id in result.get("drops", []):
-		Meta.add_item(item_id)
+	for dr in result.get("drops", []):
+		if dr is Dictionary:
+			Meta.add_item(dr["item"], dr.get("grade", "common"), dr.get("opts", []))
+		else:
+			Meta.add_item(String(dr))
+	if result.get("trial", false) and result.get("cleared", false) and not Meta.trial_done_today():
+		data["progress"]["trial_last"] = Time.get_date_string_from_system()
+		data["account"]["tales_boxes"] = int(data["account"].get("tales_boxes", 0)) + 1
+		receipt["tales_box"] = true
 	var pet: String = result.get("pet", "")
 	if pet != "" and not data["account"]["pets"].has(pet):
 		data["account"]["pets"].append(pet)

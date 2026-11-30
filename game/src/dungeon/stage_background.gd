@@ -13,6 +13,8 @@ const PALETTES := {
 	"bell_boss": [Color("3c4a48"), Color("5b4a3a"), Color("2a3433"), Color("121818")],
 	"water": [Color("bfd9d2"), Color("86b3ad"), Color("3f6f74"), Color("1d3438")],
 	"water_boss": [Color("23404a"), Color("2f5560"), Color("173038"), Color("0a171c")],
+	"trial": [Color("f3e2b0"), Color("d9b46a"), Color("8a5aa8"), Color("33204a")],
+	"trial_boss": [Color("4a2f5a"), Color("7a4a3a"), Color("2a1a38"), Color("120a1a")],
 }
 
 var run: Node

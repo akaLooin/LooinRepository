@@ -16,7 +16,8 @@ import gear  # noqa: E402
 
 LAYER = "body"   # 그릴 레이어 (gear.compose 참고)
 GEAR = {}        # 이번에 그릴 장비 {부위: 아이템 id}
-WEAPONS = ["eq_wpn_01", "eq_wpn_02", "eq_wpn_03", "eq_wpn_04", "eq_wpn_05", "eq_gsw_01", "eq_gsw_02", "eq_gsw_03"]
+WEAPONS = ["eq_wpn_%02d" % k for k in range(1, 16)] + ["eq_wpn_tales"] + ["eq_gsw_%02d" % k for k in range(1, 14)] + ["eq_gsw_tales"]
+JOB2 = "eq_gsw"
 ANCHOR = (0, 0)  # 이번 프레임의 몸 기준점 (방패 위치)
 SHIELD = [
     "MmmmmmM",
@@ -84,6 +85,7 @@ SHIELD_COL = {
     "eq_gsw_01": {"M": C("5a6474"), "m": C("aab6c6"), "f": C("3f6fc0"), "x": C("f6f9fc")},
     "eq_gsw_02": {"M": C("b4842f"), "m": C("e8b64c"), "f": C("c9d2dc"), "x": C("3f6fc0")},
     "eq_gsw_03": {"M": C("b4842f"), "m": C("ffe680"), "f": C("f6f9fc"), "x": C("e8b64c")},
+    "eq_gsw_tales": {"M": C("e8b64c"), "m": C("fff6c8"), "f": C("9fd8ff"), "x": C("ffffff")},
 }
 
 def stamp(cells, grid, ox, oy):
@@ -109,6 +111,10 @@ def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
         blade, side, guard, gw, length = C("3a2a52"), C("e6ecf2"), C("b4842f"), 3, length + 3
     elif style == "eq_wpn_04":    # 은빛 기사단의 검: 은빛 날 + 넓은 금 가드 + 푸른 보석
         blade, side, guard, gw, length = C("f6f9fc"), C("aab6c6"), C("e8b64c"), 3, length + 2
+    elif style in ("eq_wpn_tales", "eq_gsw_tales"):   # 테일즈: 빛나는 하늘빛 날 + 펼친 책 모양 가드
+        blade, side, guard, gw = C("fff6c8"), C("9fd8ff"), C("e8b64c"), 3
+        length = length + (5 if style == "eq_wpn_tales" else 1)
+        glow = glow or C("bfe3ff", 120)
     elif style == "eq_wpn_05":    # 새벽빛 장검: 옅은 금빛 날 + 빛 번짐
         blade, side, guard, gw, length = C("fff6c8"), C("e8b64c"), C("ffe680"), 3, length + 4
         glow = glow or C("ffe680", 110)
@@ -129,6 +135,9 @@ def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
             cells.setdefault((round(hx + nx * 2), round(hy + ny * 2) + k), col)
     if style == "eq_wpn_03":
         cells[(round(hx + dx * (length + 2)), round(hy + dy * (length + 2)))] = C("e6ecf2")
+    if style in ("eq_wpn_tales", "eq_gsw_tales"):   # 가드 위 책장(흰 종이) 두 장
+        for k in (-2, -1, 1, 2):
+            cells[(round(hx + dx * 2 + nx * k), round(hy + dy * 2 + ny * k))] = C("ffffff")
     if style in ("eq_wpn_04", "eq_wpn_05"):
         cells[(round(hx - dx * 3), round(hy - dy * 3))] = C("4fb3ff") if style == "eq_wpn_04" else C("ffffff")
         cells[(round(hx + dx * (length + 2)), round(hy + dy * (length + 2)))] = C("ffffff")
@@ -230,13 +239,24 @@ def build_rows():
 
 
 
+def weapon_look(iid):
+    """무기 아이템 → 모양 이름. 1차 15단계 = 5모양, 2차 13단계 = 3모양, 테일즈 = 전용."""
+    if iid.endswith("_tales"):
+        return iid
+    k = int(iid[-2:])
+    base = iid[:-3]
+    if base == JOB2:
+        return "%s_%02d" % (base, min(2, (k - 1) // 4) + 1)
+    return "%s_%02d" % (base, min(4, (k - 1) // 3) + 1)
+
+
 def _set_mode(layer, g):
     global LAYER, GEAR
     LAYER, GEAR = layer, g
 
 
 ROWS = build_rows()
-anims, GEAR_PATHS = gear.write_sheets(OUT, "silver", build_rows, _set_mode, WEAPONS, "eq_wpn_01")
+anims, GEAR_PATHS = gear.write_sheets(OUT, "silver", build_rows, _set_mode, WEAPONS, "eq_wpn_01", weapon_look)
 
 
 # 게임 연결표 조각 (sprites.json 에 반영)

@@ -3,7 +3,7 @@ extends RefCounted
 ## 메인 화면 공통 틀: 위쪽 인물 정보·재화, 아래쪽 메뉴 바. 메인(책 지도)과 열람실이 함께 쓴다.
 
 const MENU := [
-	["char", "캐릭터", "equip"], ["skill", "스킬", "skills"], ["job", "전직", "jobs"], ["enhance", "강화", "enhance"], ["shop", "상점", "shop"],
+	["char", "캐릭터", "equip"], ["skill", "스킬", "skills"], ["job", "전직", "jobs"], ["challenge", "챌린지", "challenge"], ["enhance", "강화", "enhance"], ["shop", "상점", "shop"],
 	["pet", "펫", "pets"], ["mission", "미션", "missions"], ["star", "인물", "select"], ["page", "열람실", "lounge"], ["options", "옵션", "options"],
 ]
 
@@ -85,6 +85,10 @@ static func bottombar(host: Control, router: Node, here: String, action: Button 
 		var badge := mcount if target == "missions" else (Meta.sp_left(GameState.current_class) if target == "skills" else 0)
 		if target == "jobs" and Meta.any_job_ready(GameState.current_class):
 			badge = 1
+		if target == "challenge":
+			badge = int(GameState.data["account"].get("tales_boxes", 0))
+			if Meta.trial_can_enter(GameState.current_class) == "":
+				badge += 1
 		bar.add_child(UiKit.icon_button(e[0], e[1], func(): router.go(target), badge))
 	if action:
 		action.custom_minimum_size = Vector2(84, 28)
