@@ -42,8 +42,8 @@ android {
         applicationId = "world.looin.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 7
-        versionName = "0.6.0"
+        versionCode = 8
+        versionName = "0.7.0"
     }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1,INDEX.LIST,io.netty.versions.properties}" } }
     buildTypes { getByName("release") { isMinifyEnabled = false } }
@@ -84,5 +84,14 @@ tasks.register<JavaExec>("tour") {
     classpath(jvmCompilation.output.allOutputs, jvmCompilation.runtimeDependencyFiles)
     mainClass.set("world.looin.app.debug.AppTourKt")
     args((project.findProperty("tour") as String? ?: "").split(" ").filter { it.isNotBlank() })
+    dependsOn(jvmCompilation.compileTaskProvider)
+}
+
+// 개발용: ./gradlew :composeApp:importCheck -Pargs="url token file"
+tasks.register<JavaExec>("importCheck") {
+    val jvmCompilation = kotlin.jvm().compilations["main"]
+    classpath(jvmCompilation.output.allOutputs, jvmCompilation.runtimeDependencyFiles)
+    mainClass.set("world.looin.app.debug.ImportCheckKt")
+    args((project.findProperty("args") as String? ?: "").split(" ").filter { it.isNotBlank() })
     dependsOn(jvmCompilation.compileTaskProvider)
 }

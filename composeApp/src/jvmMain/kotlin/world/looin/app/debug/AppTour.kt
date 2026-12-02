@@ -30,6 +30,7 @@ fun main(args: Array<String>) {
     scene.render(System.nanoTime()); shot("0_splash")
     pump(4000); shot("1_home")
     val ctl = c!!
+    ctl.tab = Tab.Me; pump(2500); shot("1c_me"); ctl.tab = Tab.Home; pump(800)
     // 새 알림 배너 (앱을 보는 중 새 댓글이 왔을 때)
     ctl.notices?.items?.firstOrNull()?.let { ctl.banner = it; pump(900); shot("1b_banner"); ctl.banner = null; pump(600) }
     ctl.push(Route.Notifications); pump(2000); shot("2_notifications"); ctl.pop(); pump(600)
