@@ -5,7 +5,7 @@
 
 능력치는 '그 레벨의 평범한 플레이어'(권장 레벨, 그 레벨 장비 희귀+2)에 맞춰 정한다:
   기준 = 3장(권장 Lv7)에서 한 대 맞을 때 잃는 HP 비율과, 잡는 데 드는 타수.
-  레벨이 오를수록 조금씩(레벨당 0.4%) 더 어렵게.
+  레벨이 오를수록 조금씩(레벨당 0.15%) 더 어렵게. (봇 측정으로 조정: 0.4%·5%는 Lv20부터 너무 어려웠다)
 경험치는 권장 레벨에서 보통 클리어 2~3번이면 한 레벨이 오르도록.
 """
 import json
@@ -18,7 +18,7 @@ D = os.path.join(ROOT, "data")
 REF = {7: (2988, 295, 176), 10: (3849, 396, 248), 15: (5049, 507, 333), 20: (5911, 666, 412), 25: (6796, 785, 511),
        30: (7812, 897, 603), 35: (9435, 1040, 619), 40: (9842, 1134, 731), 45: (11258, 1229, 813), 50: (12995, 1443, 884),
        55: (14353, 1505, 939), 60: (15874, 1626, 974), 65: (15410, 1784, 1112), 70: (17872, 1899, 1177), 75: (20964, 2473, 1472)}
-HIT_RATIO = 0.053      # 3장: 한 대에 최대 HP 의 약 5%
+HIT_RATIO = 0.042      # 한 대에 최대 HP 의 약 4% (3장은 5%지만, 뒤 장은 몬스터 수가 많아 낮춘다)
 MOB_ATK_BASE = 105.0   # 3장 몬스터 평균 기본 공격
 MOB_HP_BASE = 715.0    # 3장 몬스터 평균 기본 HP
 MOB_HP_CH3 = 1250.0    # 3장 몬스터 실제 HP (×1.75)
@@ -102,9 +102,9 @@ def main():
             ch += 1
             did = "dgn_%02d" % ch
             hp, atk, df = ref(L)
-            d = 1.0 + 0.004 * (L - 7)
+            d = 1.0 + 0.0015 * (L - 7)
             sc_atk = round((HIT_RATIO * d * hp + 0.5 * df) / MOB_ATK_BASE, 2)
-            sc_hp = round(MOB_HP_CH3 * (atk / atk7) * d / MOB_HP_BASE, 2)
+            sc_hp = round(MOB_HP_CH3 * (atk / atk7) * d * 0.85 / MOB_HP_BASE, 2)
             bbase = M[BASE_BOSS[bkind]]
             boss_id = "boss_c%d" % ch
             bm = dict(bbase)
@@ -134,7 +134,7 @@ def main():
                         row.append([mid, x, 110 if fly else 238])
                     out.append(row)
                 return out
-            n0 = 3 + ci
+            n0 = 3 + ci // 2
             st[pre + "1"] = {"title": "1쪽 · %s" % title, "width": 920, "palette": pal, "platforms": plats(0, 920), "spawn": [40, 238],
                              "waves": waves(2, easy, n0, 920, ch), "next": [[pre + "2", 880, 238]]}
             st[pre + "2"] = {"title": "2쪽 · %s" % title, "width": 980, "palette": pal, "platforms": plats(1, 980) + [[860, 150, 120, 6, "oneway"]], "spawn": [40, 238],
