@@ -4,6 +4,8 @@ extends Fighter
 
 var mon: Dictionary = {}
 var mon_id := ""
+## 변종 몬스터: 그림·동작은 base 몬스터, 색만 tint
+var draw_id := ""
 var ai := "melee"
 var speed := 1.0
 var reach := 22.0
@@ -30,7 +32,10 @@ func setup(id: String) -> void:
 	gravity = 0.3
 	cooldown = 30 + randi() % 40
 	facing = -1
-	load_sprite(id)
+	draw_id = String(mon.get("base", id))
+	load_sprite(draw_id)
+	if mon.has("tint"):
+		self_modulate = Color(String(mon["tint"])).lerp(Color.WHITE, 0.25)
 
 
 func melee_attack() -> Dictionary:
@@ -159,11 +164,11 @@ func _draw() -> void:
 	if draw_sprite():
 		draw_debug_boxes()
 		return
-	if mon_id.begins_with("mon_dummy"):
+	if draw_id.begins_with("mon_dummy"):
 		_draw_dummy(tele)
 		draw_debug_boxes()
 		return
-	match mon_id:
+	match draw_id:
 		"mon_inkblob":
 			_draw_inkblob(tele)
 		"mon_crane":

@@ -3,13 +3,11 @@ extends Control
 ## S04/S05 책 지도: 펼친 책 위에 장(던전)들이 밀랍 인장 노드로 이어져 있다.
 ## 노드를 고르면 오른쪽 카드에 정보·난이도·입장 버튼. 오른쪽 가장자리 책갈피는 다른 책(추후 추가).
 
-const BOOK := "얼룩진 동화책"
-## 페이지 위 노드 위치(책 영역 기준 0~1)와 곁들일 삽화
-const NODES := {
-	"dgn_01": [Vector2(0.16, 0.66), "forest"],
-	"dgn_02": [Vector2(0.48, 0.30), "bell"],
-	"dgn_03": [Vector2(0.80, 0.62), "lighthouse"],
-}
+## 책(세계)마다 장(던전) 노드. data/books.json: [{ id, name, dungeons[], sketches[] }]
+## 노드 위치는 장 수에 맞춰 지그재그로 자동 배치, ◀ ▶ 로 다른 책을 넘긴다.
+var NODES := {}
+var _books: Array = []
+var book_i := 0
 
 var router: Node
 var sel := ""
@@ -26,10 +24,33 @@ func _init() -> void:
 func _ready() -> void:
 	var sz := get_viewport_rect().size
 	_book = Rect2(12, 52, sz.x - 190, sz.y - 102)
+	_books = DataDB.tables.get("books", {}).get("books", [])
 	if sel == "":
-		for did in NODES:
-			if _unlocked(did):
-				sel = did
+		for bk in _books:
+			for did in bk["dungeons"]:
+				if _unlocked(did):
+					sel = did
+	for i in range(_books.size()):
+		if (_books[i]["dungeons"] as Array).has(sel):
+			book_i = i
+	var cur: Dictionary = _books[book_i]
+	var ids: Array = cur["dungeons"]
+	var n := ids.size()
+	for i in range(n):
+		var fx := 0.5 if n == 1 else 0.13 + 0.74 * float(i) / float(n - 1)
+		var fy := 0.5 if n == 1 else (0.66 if i % 2 == 0 else 0.30)
+		NODES[ids[i]] = [Vector2(fx, fy), String(cur["sketches"][i]) if i < (cur["sketches"] as Array).size() else "forest"]
+	# 책 넘기기
+	for dirv in [-1, 1]:
+		var j: int = book_i + int(dirv)
+		var ab := UiKit.button("◀" if dirv < 0 else "▶", func():
+			Sfx.play("page", 0.0)
+			router.go("map", { "sel": _books[j]["dungeons"][0], "difficulty": diff }))
+		ab.custom_minimum_size = Vector2(18, 16)
+		ab.position = Vector2(_book.position.x + 4 if dirv < 0 else _book.end.x - 24, _book.position.y + 3)
+		ab.disabled = j < 0 or j >= _books.size() or not _unlocked(_books[j]["dungeons"][0])
+		ab.focus_mode = Control.FOCUS_NONE
+		add_child(ab)
 	MainChrome.topbar(self, router)
 	# 모드 탭: 모험(던전)만 열려 있고 나머지는 이후 업데이트
 	var tabs_row := HBoxContainer.new()
@@ -54,14 +75,6 @@ func _ready() -> void:
 			Sfx.play("page", 0.0)
 			router.go("map", { "sel": id, "difficulty": diff }))
 		add_child(b)
-	# 책갈피 탭 (다른 책들 — 데모에는 1권만)
-	var tabs := [[BOOK, true], ["???", false], ["???", false]]
-	for i in range(tabs.size()):
-		var tb := UiKit.button(tabs[i][0], func(): pass, tabs[i][1])
-		tb.position = Vector2(_book.end.x - 2, _book.position.y + 10 + i * 24)
-		tb.custom_minimum_size = Vector2(16, 20)
-		tb.disabled = not tabs[i][1]
-		tb.visible = false   # 공간이 좁으면 카드와 겹치므로 그림으로만 표시
 	var card_panel := UiKit.paper_panel()
 	card_panel.position = Vector2(sz.x - 172, 34)
 	card_panel.custom_minimum_size = Vector2(166, sz.y - 76)
@@ -187,7 +200,7 @@ func _draw() -> void:
 			draw_circle(p + Vector2(cos(a), sin(a)) * 11.0, 3, seal)
 		draw_circle(p, 11, seal)
 		draw_circle(p, 8, seal.darkened(0.25))
-		var num := String(DataDB.get_row("dungeons", did)["name"]).substr(0, 2)
+		var num := String(DataDB.get_row("dungeons", did)["name"]).split(" — ")[0]
 		UiKit.text(self, p + Vector2(0, 4), num, Tk.PAPER, 11, true, Color(0, 0, 0, 0))
 		if not open:
 			var lk := UiKit.icon("lock")
@@ -198,16 +211,47 @@ func _draw() -> void:
 			draw_circle(p + Vector2(14, -12), 7, Color(Tk.INK, 0.15))
 			draw_arc(p + Vector2(14, -12), 7, 0, TAU, 16, Color("b23a3a"), 1.5)
 			UiKit.text(self, p + Vector2(14, -8), cleared["best_rank"], Color("b23a3a"), 11, true, Color(0, 0, 0, 0))
-	# 오른쪽 가장자리 책갈피 탭 (다른 책)
-	for i in range(3):
-		var y := b.position.y + 8 + i * 22
-		var col := Tk.RIBBON if i == 0 else Color("4a4258")
-		draw_rect(Rect2(b.end.x + 4, y, 6, 18), col)
+	# 책 제목 + 오른쪽 가장자리 책갈피 (책마다 하나, 지금 책은 빨강)
+	var bk: Dictionary = _books[book_i]
+	UiKit.text(self, Vector2(mid, b.position.y + 26), "「%s」  %d / %d권" % [bk["name"], book_i + 1, _books.size()], Tk.LEATHER, 11, true, Color(0, 0, 0, 0))
+	for i in range(_books.size()):
+		var y := b.position.y + 6 + i * 14
+		var opened := _unlocked(_books[i]["dungeons"][0])
+		var col := Tk.RIBBON if i == book_i else (Color("8a7a5a") if opened else Color("4a4258"))
+		draw_rect(Rect2(b.end.x + 4, y, 6, 12), col)
 
 
 func _draw_sketch(kind: String, o: Vector2) -> void:
 	var ink := Color(Tk.INK, 0.55)
+	var faint := Color(Tk.INK, 0.3)
 	match kind:
+		"dune", "pyramid":
+			draw_colored_polygon(PackedVector2Array([Vector2(o.x, o.y + 16), Vector2(o.x + 12, o.y + (-2 if kind == "pyramid" else 6)), Vector2(o.x + 24, o.y + 16)]), faint)
+			draw_line(Vector2(o.x - 2, o.y + 16), Vector2(o.x + 26, o.y + 16), ink, 1.0)
+		"hourglass", "clock":
+			draw_circle(Vector2(o.x + 11, o.y + 6), 8, faint)
+			draw_line(Vector2(o.x + 11, o.y + 6), Vector2(o.x + 11, o.y), ink, 1.0)
+			draw_line(Vector2(o.x + 11, o.y + 6), Vector2(o.x + 15, o.y + 8), ink, 1.0)
+		"wave", "shell", "coral":
+			for k in range(3):
+				draw_arc(Vector2(o.x + 4 + k * 8, o.y + 12), 4, PI, TAU, 8, ink, 1.0)
+			if kind == "coral":
+				draw_line(Vector2(o.x + 10, o.y + 12), Vector2(o.x + 10, o.y - 2), Color("b23a3a", 0.6), 2.0)
+		"castle", "tower", "banner":
+			draw_rect(Rect2(o.x + 4, o.y, 14, 16), faint)
+			for k in range(3):
+				draw_rect(Rect2(o.x + 4 + k * 5, o.y - 3, 3, 3), ink)
+			if kind == "banner":
+				draw_rect(Rect2(o.x + 20, o.y - 6, 6, 4), Color(Tk.RIBBON, 0.7))
+		"star", "moon", "comet":
+			draw_circle(Vector2(o.x + 12, o.y + 6), 5, Color(Tk.GOLD, 0.6))
+			if kind == "comet":
+				draw_line(Vector2(o.x + 12, o.y + 6), Vector2(o.x - 4, o.y + 14), Color(Tk.GOLD, 0.5), 2.0)
+			for k in range(3):
+				draw_rect(Rect2(o.x + k * 10, o.y - 4 + k * 3, 2, 2), ink)
+		"archive":
+			for k in range(5):
+				draw_rect(Rect2(o.x + k * 5, o.y + (k % 2) * 2, 4, 16 - (k % 2) * 2), Color(Tk.GOLD, 0.45) if k == 2 else faint)
 		"forest":
 			for k in range(3):
 				var x := o.x + k * 9.0

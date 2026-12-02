@@ -173,7 +173,7 @@ func spawn_monster(id: String, at: Vector2) -> Enemy:
 	e.world = self
 	e.setup(id)
 	var sc: Dictionary = dungeon.get("scale", {})
-	var hp_scale := 1.0 if mon.get("boss", false) else float(sc.get("hp", 1.0))
+	var hp_scale := float(sc.get("boss_hp", 1.0)) if mon.get("boss", false) else float(sc.get("hp", 1.0))
 	e.max_hp = int(e.max_hp * float(diff.get("hp", 1.0)) * hp_scale)
 	e.atk *= float(sc.get("atk", 1.0))
 	e.hp = e.max_hp
@@ -425,8 +425,8 @@ func _apply_hit(att: Fighter, o: Fighter, a: Dictionary, from_pos = null) -> voi
 		var sr := Rect2(mid.x - 10, mid.y - 2, 20, 4)
 		_add_fx("slash", Vector2.ZERO, { "rect": sr, "color": Tk.PAPER, "life": 6 })
 	if o.dead and o.team == 1:
-		exp_gain += int(o.mon["exp"])
-		gold_gain += int(o.mon["gold"])
+		exp_gain += int(float(o.mon["exp"]) * float(dungeon.get("exp_mul", 1.0)))
+		gold_gain += int(float(o.mon["gold"]) * float(dungeon.get("gold_mul", 1.0)))
 
 
 func _cleanup() -> void:
@@ -815,8 +815,8 @@ func dot_damage(o: Fighter, dmg: int) -> void:
 		o.hp = 1
 		o.take_hit(player, { "kb": [0.5, 0.0], "launch": 0.0, "hitstun": 0 }, { "dmg": 1 })
 		if o.dead and o.team == 1:
-			exp_gain += int(o.mon["exp"])
-			gold_gain += int(o.mon["gold"])
+			exp_gain += int(float(o.mon["exp"]) * float(dungeon.get("exp_mul", 1.0)))
+			gold_gain += int(float(o.mon["gold"]) * float(dungeon.get("gold_mul", 1.0)))
 			Sfx.play("enemy_die")
 
 

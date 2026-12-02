@@ -1,0 +1,86 @@
+{
+  "books": [
+    {
+      "id": "book_1",
+      "name": "얼룩진 동화책",
+      "dungeons": [
+        "dgn_01",
+        "dgn_02",
+        "dgn_03"
+      ],
+      "sketches": [
+        "forest",
+        "bell",
+        "lighthouse"
+      ]
+    },
+    {
+      "id": "book_2",
+      "name": "모래시계 연대기",
+      "dungeons": [
+        "dgn_04",
+        "dgn_05",
+        "dgn_06",
+        "dgn_07"
+      ],
+      "sketches": [
+        "dune",
+        "clock",
+        "pyramid",
+        "hourglass"
+      ]
+    },
+    {
+      "id": "book_3",
+      "name": "심해 도감",
+      "dungeons": [
+        "dgn_08",
+        "dgn_09",
+        "dgn_10"
+      ],
+      "sketches": [
+        "wave",
+        "coral",
+        "shell"
+      ]
+    },
+    {
+      "id": "book_4",
+      "name": "잿빛 성채의 기사담",
+      "dungeons": [
+        "dgn_11",
+        "dgn_12",
+        "dgn_13"
+      ],
+      "sketches": [
+        "castle",
+        "tower",
+        "banner"
+      ]
+    },
+    {
+      "id": "book_5",
+      "name": "별자리 서사시",
+      "dungeons": [
+        "dgn_14",
+        "dgn_15",
+        "dgn_16"
+      ],
+      "sketches": [
+        "star",
+        "moon",
+        "comet"
+      ]
+    },
+    {
+      "id": "book_6",
+      "name": "원전의 서고",
+      "dungeons": [
+        "dgn_17"
+      ],
+      "sketches": [
+        "archive"
+      ]
+    }
+  ]
+}

@@ -50,8 +50,9 @@ func think(_f: Dictionary) -> void:
 		cooldown -= 1
 	if phase == 2 and not summoned:
 		summoned = true
-		world.spawn_monster("mon_inkblob", Vector2(80, 238))
-		world.spawn_monster("mon_inkblob", Vector2(float(world.width) - 80.0, 238))
+		var sm: String = mon.get("summon", "mon_inkblob")
+		world.spawn_monster(sm, Vector2(80, 238))
+		world.spawn_monster(sm, Vector2(float(world.width) - 80.0, 238))
 	if state == "atk":
 		_run_pattern(p)
 		return

@@ -161,6 +161,22 @@ func _menu_tour() -> void:
 		await shot("town_glenn")
 		get_tree().quit(0)
 		return
+	if shots_dir.contains("booktabs"):
+		for did in DataDB.tables["dungeons"]:
+			GameState.data["progress"]["cleared"][did + ":normal"] = { "best_rank": "A", "best_time": 120.0 }
+		var bi := 0
+		for bk in DataDB.tables["books"]["books"]:
+			main.go("map", { "sel": bk["dungeons"][0] })
+			await _frames(20)
+			await shot("book_%d" % bi)
+			bi += 1
+		for did in ["dgn_05", "dgn_09", "dgn_12", "dgn_15", "dgn_17"]:
+			GameState.char_data()["lv"] = int(DataDB.get_row("dungeons", did)["rec_lv"])
+			main.go("dungeon", { "dungeon": did, "seed": 3 })
+			await _frames(300)
+			await shot("stage_" + did)
+		get_tree().quit()
+		return
 	if shots_dir.contains("practicetabs"):
 		GameState.data["settings"]["show_touch"] = "on"
 		main.go("practice")

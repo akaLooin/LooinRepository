@@ -196,5 +196,770 @@
     "gold": 0,
     "fly": true,
     "reach": 20
+  },
+  "mon_b2_blob": {
+    "name": "모래 얼룩",
+    "ai": "melee",
+    "hp": 820,
+    "atk": 115,
+    "def": 26,
+    "size": [
+      18,
+      14
+    ],
+    "speed": 1.1,
+    "exp": 32,
+    "gold": 11,
+    "fly": false,
+    "reach": 22,
+    "base": "mon_inkblob2",
+    "tint": "e0b86a"
+  },
+  "mon_b2_crane": {
+    "name": "사막 종이새",
+    "ai": "ranged",
+    "hp": 260,
+    "atk": 60,
+    "def": 6,
+    "size": [
+      16,
+      12
+    ],
+    "speed": 1.1,
+    "exp": 16,
+    "gold": 7,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_crane",
+    "tint": "d9a05a"
+  },
+  "mon_b2_quill": {
+    "name": "모래시계 파수꾼",
+    "ai": "melee",
+    "hp": 620,
+    "atk": 90,
+    "def": 20,
+    "size": [
+      14,
+      26
+    ],
+    "speed": 1.1,
+    "exp": 24,
+    "gold": 10,
+    "fly": false,
+    "reach": 26,
+    "base": "mon_quill",
+    "tint": "c9a06a"
+  },
+  "mon_b2_scroll": {
+    "name": "구르는 파피루스",
+    "ai": "charger",
+    "hp": 900,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      20,
+      14
+    ],
+    "speed": 1.0,
+    "exp": 38,
+    "gold": 15,
+    "fly": false,
+    "reach": 160,
+    "base": "mon_scroll",
+    "tint": "e8d2a0"
+  },
+  "mon_b2_note": {
+    "name": "시간의 초침",
+    "ai": "ranged",
+    "hp": 520,
+    "atk": 95,
+    "def": 18,
+    "size": [
+      14,
+      16
+    ],
+    "speed": 1.2,
+    "exp": 30,
+    "gold": 12,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_note",
+    "tint": "b8864a"
+  },
+  "boss_c4": {
+    "name": "모래 제본사",
+    "ai": "boss_binder",
+    "hp": 32603,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      44,
+      58
+    ],
+    "speed": 1.0,
+    "exp": 220,
+    "gold": 120,
+    "fly": false,
+    "reach": 40,
+    "boss": true,
+    "stagger": 2013,
+    "base": "boss_binder",
+    "tint": "d9b86a",
+    "summon": "mon_b2_blob"
+  },
+  "boss_c5": {
+    "name": "시계탑 종지기",
+    "ai": "boss_bell",
+    "hp": 42567,
+    "atk": 170,
+    "def": 45,
+    "size": [
+      46,
+      56
+    ],
+    "speed": 1.0,
+    "exp": 520,
+    "gold": 260,
+    "fly": false,
+    "reach": 44,
+    "boss": true,
+    "stagger": 2199,
+    "base": "boss_bell",
+    "tint": "c9a06a",
+    "summon": "mon_b2_blob"
+  },
+  "boss_c6": {
+    "name": "사구 장어",
+    "ai": "boss_eel",
+    "hp": 57000,
+    "atk": 210,
+    "def": 60,
+    "size": [
+      40,
+      34
+    ],
+    "speed": 1.0,
+    "exp": 900,
+    "gold": 420,
+    "fly": false,
+    "reach": 60,
+    "boss": true,
+    "stagger": 2709,
+    "base": "boss_eel",
+    "tint": "e0c07a",
+    "summon": "mon_b2_blob"
+  },
+  "boss_c7": {
+    "name": "시간을 먹는 골렘",
+    "ai": "boss_binder",
+    "hp": 68462,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      44,
+      58
+    ],
+    "speed": 1.0,
+    "exp": 220,
+    "gold": 120,
+    "fly": false,
+    "reach": 40,
+    "boss": true,
+    "stagger": 3991,
+    "base": "boss_binder",
+    "tint": "a8864a",
+    "summon": "mon_b2_blob"
+  },
+  "mon_b3_blob": {
+    "name": "해파리 잉크",
+    "ai": "melee",
+    "hp": 820,
+    "atk": 115,
+    "def": 26,
+    "size": [
+      18,
+      14
+    ],
+    "speed": 1.1,
+    "exp": 32,
+    "gold": 11,
+    "fly": false,
+    "reach": 22,
+    "base": "mon_inkblob2",
+    "tint": "6ab0d8"
+  },
+  "mon_b3_crane": {
+    "name": "날치 종이",
+    "ai": "ranged",
+    "hp": 260,
+    "atk": 60,
+    "def": 6,
+    "size": [
+      16,
+      12
+    ],
+    "speed": 1.1,
+    "exp": 16,
+    "gold": 7,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_crane",
+    "tint": "5a9ac8"
+  },
+  "mon_b3_quill": {
+    "name": "산호 창병",
+    "ai": "melee",
+    "hp": 620,
+    "atk": 90,
+    "def": 20,
+    "size": [
+      14,
+      26
+    ],
+    "speed": 1.1,
+    "exp": 24,
+    "gold": 10,
+    "fly": false,
+    "reach": 26,
+    "base": "mon_quill",
+    "tint": "d86a7a"
+  },
+  "mon_b3_scroll": {
+    "name": "해초 두루마리",
+    "ai": "charger",
+    "hp": 900,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      20,
+      14
+    ],
+    "speed": 1.0,
+    "exp": 38,
+    "gold": 15,
+    "fly": false,
+    "reach": 160,
+    "base": "mon_scroll",
+    "tint": "4a8a6a"
+  },
+  "mon_b3_note": {
+    "name": "심해 등불",
+    "ai": "ranged",
+    "hp": 520,
+    "atk": 95,
+    "def": 18,
+    "size": [
+      14,
+      16
+    ],
+    "speed": 1.2,
+    "exp": 30,
+    "gold": 12,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_note",
+    "tint": "3a6aa8"
+  },
+  "boss_c8": {
+    "name": "난파선의 종",
+    "ai": "boss_bell",
+    "hp": 79690,
+    "atk": 170,
+    "def": 45,
+    "size": [
+      46,
+      56
+    ],
+    "speed": 1.0,
+    "exp": 520,
+    "gold": 260,
+    "fly": false,
+    "reach": 44,
+    "boss": true,
+    "stagger": 3892,
+    "base": "boss_bell",
+    "tint": "5a8ab8",
+    "summon": "mon_b3_blob"
+  },
+  "boss_c9": {
+    "name": "심연 장어",
+    "ai": "boss_eel",
+    "hp": 94086,
+    "atk": 210,
+    "def": 60,
+    "size": [
+      40,
+      34
+    ],
+    "speed": 1.0,
+    "exp": 900,
+    "gold": 420,
+    "fly": false,
+    "reach": 60,
+    "boss": true,
+    "stagger": 4230,
+    "base": "boss_eel",
+    "tint": "3a5a9a",
+    "summon": "mon_b3_blob"
+  },
+  "boss_c10": {
+    "name": "산호 거인",
+    "ai": "boss_binder",
+    "hp": 104435,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      44,
+      58
+    ],
+    "speed": 1.0,
+    "exp": 220,
+    "gold": 120,
+    "fly": false,
+    "reach": 40,
+    "boss": true,
+    "stagger": 5766,
+    "base": "boss_binder",
+    "tint": "d87a8a",
+    "summon": "mon_b3_blob"
+  },
+  "mon_b4_blob": {
+    "name": "녹슨 갑옷 얼룩",
+    "ai": "melee",
+    "hp": 820,
+    "atk": 115,
+    "def": 26,
+    "size": [
+      18,
+      14
+    ],
+    "speed": 1.1,
+    "exp": 32,
+    "gold": 11,
+    "fly": false,
+    "reach": 22,
+    "base": "mon_inkblob2",
+    "tint": "8a8a96"
+  },
+  "mon_b4_crane": {
+    "name": "까마귀 깃 문장",
+    "ai": "ranged",
+    "hp": 260,
+    "atk": 60,
+    "def": 6,
+    "size": [
+      16,
+      12
+    ],
+    "speed": 1.1,
+    "exp": 16,
+    "gold": 7,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_crane",
+    "tint": "5a5068"
+  },
+  "mon_b4_quill": {
+    "name": "망령 기사",
+    "ai": "melee",
+    "hp": 620,
+    "atk": 90,
+    "def": 20,
+    "size": [
+      14,
+      26
+    ],
+    "speed": 1.1,
+    "exp": 24,
+    "gold": 10,
+    "fly": false,
+    "reach": 26,
+    "base": "mon_quill",
+    "tint": "9aa3b8"
+  },
+  "mon_b4_scroll": {
+    "name": "굴러오는 방패",
+    "ai": "charger",
+    "hp": 900,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      20,
+      14
+    ],
+    "speed": 1.0,
+    "exp": 38,
+    "gold": 15,
+    "fly": false,
+    "reach": 160,
+    "base": "mon_scroll",
+    "tint": "a8a08a"
+  },
+  "mon_b4_note": {
+    "name": "저주받은 종소리",
+    "ai": "ranged",
+    "hp": 520,
+    "atk": 95,
+    "def": 18,
+    "size": [
+      14,
+      16
+    ],
+    "speed": 1.2,
+    "exp": 30,
+    "gold": 12,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_note",
+    "tint": "7a5a8a"
+  },
+  "boss_c11": {
+    "name": "성채의 제본 기사",
+    "ai": "boss_binder",
+    "hp": 115184,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      44,
+      58
+    ],
+    "speed": 1.0,
+    "exp": 220,
+    "gold": 120,
+    "fly": false,
+    "reach": 40,
+    "boss": true,
+    "stagger": 6249,
+    "base": "boss_binder",
+    "tint": "8a8aa0",
+    "summon": "mon_b4_blob"
+  },
+  "boss_c12": {
+    "name": "검은 종루",
+    "ai": "boss_bell",
+    "hp": 137588,
+    "atk": 170,
+    "def": 45,
+    "size": [
+      46,
+      56
+    ],
+    "speed": 1.0,
+    "exp": 520,
+    "gold": 260,
+    "fly": false,
+    "reach": 44,
+    "boss": true,
+    "stagger": 6261,
+    "base": "boss_bell",
+    "tint": "4a4258",
+    "summon": "mon_b4_blob"
+  },
+  "boss_c13": {
+    "name": "해자의 용",
+    "ai": "boss_eel",
+    "hp": 145949,
+    "atk": 210,
+    "def": 60,
+    "size": [
+      40,
+      34
+    ],
+    "speed": 1.0,
+    "exp": 900,
+    "gold": 420,
+    "fly": false,
+    "reach": 60,
+    "boss": true,
+    "stagger": 6122,
+    "base": "boss_eel",
+    "tint": "6a7a6a",
+    "summon": "mon_b4_blob"
+  },
+  "mon_b5_blob": {
+    "name": "별먼지",
+    "ai": "melee",
+    "hp": 820,
+    "atk": 115,
+    "def": 26,
+    "size": [
+      18,
+      14
+    ],
+    "speed": 1.1,
+    "exp": 32,
+    "gold": 11,
+    "fly": false,
+    "reach": 22,
+    "base": "mon_inkblob2",
+    "tint": "9a8ae0"
+  },
+  "mon_b5_crane": {
+    "name": "유성 종이새",
+    "ai": "ranged",
+    "hp": 260,
+    "atk": 60,
+    "def": 6,
+    "size": [
+      16,
+      12
+    ],
+    "speed": 1.1,
+    "exp": 16,
+    "gold": 7,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_crane",
+    "tint": "e8d26a"
+  },
+  "mon_b5_quill": {
+    "name": "별자리 궁수",
+    "ai": "melee",
+    "hp": 620,
+    "atk": 90,
+    "def": 20,
+    "size": [
+      14,
+      26
+    ],
+    "speed": 1.1,
+    "exp": 24,
+    "gold": 10,
+    "fly": false,
+    "reach": 26,
+    "base": "mon_quill",
+    "tint": "6ab0e8"
+  },
+  "mon_b5_scroll": {
+    "name": "혜성 두루마리",
+    "ai": "charger",
+    "hp": 900,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      20,
+      14
+    ],
+    "speed": 1.0,
+    "exp": 38,
+    "gold": 15,
+    "fly": false,
+    "reach": 160,
+    "base": "mon_scroll",
+    "tint": "e89a6a"
+  },
+  "mon_b5_note": {
+    "name": "성운",
+    "ai": "ranged",
+    "hp": 520,
+    "atk": 95,
+    "def": 18,
+    "size": [
+      14,
+      16
+    ],
+    "speed": 1.2,
+    "exp": 30,
+    "gold": 12,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_note",
+    "tint": "c87ae0"
+  },
+  "boss_c14": {
+    "name": "황도의 수호자",
+    "ai": "boss_binder",
+    "hp": 160329,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      44,
+      58
+    ],
+    "speed": 1.0,
+    "exp": 220,
+    "gold": 120,
+    "fly": false,
+    "reach": 40,
+    "boss": true,
+    "stagger": 8267,
+    "base": "boss_binder",
+    "tint": "e8d26a",
+    "summon": "mon_b5_blob"
+  },
+  "boss_c15": {
+    "name": "천구의 종",
+    "ai": "boss_bell",
+    "hp": 178811,
+    "atk": 170,
+    "def": 45,
+    "size": [
+      46,
+      56
+    ],
+    "speed": 1.0,
+    "exp": 520,
+    "gold": 260,
+    "fly": false,
+    "reach": 44,
+    "boss": true,
+    "stagger": 7740,
+    "base": "boss_bell",
+    "tint": "9ab0e8",
+    "summon": "mon_b5_blob"
+  },
+  "boss_c16": {
+    "name": "은하 장어",
+    "ai": "boss_eel",
+    "hp": 193427,
+    "atk": 210,
+    "def": 60,
+    "size": [
+      40,
+      34
+    ],
+    "speed": 1.0,
+    "exp": 900,
+    "gold": 420,
+    "fly": false,
+    "reach": 60,
+    "boss": true,
+    "stagger": 7724,
+    "base": "boss_eel",
+    "tint": "8a6ae0",
+    "summon": "mon_b5_blob"
+  },
+  "mon_b6_blob": {
+    "name": "금서의 얼룩",
+    "ai": "melee",
+    "hp": 820,
+    "atk": 115,
+    "def": 26,
+    "size": [
+      18,
+      14
+    ],
+    "speed": 1.1,
+    "exp": 32,
+    "gold": 11,
+    "fly": false,
+    "reach": 22,
+    "base": "mon_inkblob2",
+    "tint": "c8a040"
+  },
+  "mon_b6_crane": {
+    "name": "원전의 책장새",
+    "ai": "ranged",
+    "hp": 260,
+    "atk": 60,
+    "def": 6,
+    "size": [
+      16,
+      12
+    ],
+    "speed": 1.1,
+    "exp": 16,
+    "gold": 7,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_crane",
+    "tint": "f0e0a0"
+  },
+  "mon_b6_quill": {
+    "name": "서고의 집행자",
+    "ai": "melee",
+    "hp": 620,
+    "atk": 90,
+    "def": 20,
+    "size": [
+      14,
+      26
+    ],
+    "speed": 1.1,
+    "exp": 24,
+    "gold": 10,
+    "fly": false,
+    "reach": 26,
+    "base": "mon_quill",
+    "tint": "3a2a52"
+  },
+  "mon_b6_scroll": {
+    "name": "봉인된 두루마리",
+    "ai": "charger",
+    "hp": 900,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      20,
+      14
+    ],
+    "speed": 1.0,
+    "exp": 38,
+    "gold": 15,
+    "fly": false,
+    "reach": 160,
+    "base": "mon_scroll",
+    "tint": "8a2a3a"
+  },
+  "mon_b6_note": {
+    "name": "마지막 문장",
+    "ai": "ranged",
+    "hp": 520,
+    "atk": 95,
+    "def": 18,
+    "size": [
+      14,
+      16
+    ],
+    "speed": 1.2,
+    "exp": 30,
+    "gold": 12,
+    "fly": true,
+    "reach": 140,
+    "base": "mon_note",
+    "tint": "e8b64c"
+  },
+  "boss_c17": {
+    "name": "잊힌 장서관장",
+    "ai": "boss_binder",
+    "hp": 294305,
+    "atk": 120,
+    "def": 30,
+    "size": [
+      44,
+      58
+    ],
+    "speed": 1.0,
+    "exp": 220,
+    "gold": 120,
+    "fly": false,
+    "reach": 40,
+    "boss": true,
+    "stagger": 12574,
+    "base": "boss_binder",
+    "tint": "e8b64c",
+    "summon": "mon_b6_blob"
+  },
+  "boss_c17b": {
+    "name": "원전의 그림자",
+    "ai": "boss_eel",
+    "hp": 264874,
+    "atk": 210,
+    "def": 60,
+    "size": [
+      40,
+      34
+    ],
+    "speed": 1.0,
+    "exp": 900,
+    "gold": 420,
+    "fly": false,
+    "reach": 60,
+    "boss": true,
+    "stagger": 12574,
+    "base": "boss_eel",
+    "tint": "2a1840",
+    "summon": "mon_b6_note"
   }
 }
