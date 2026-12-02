@@ -233,6 +233,12 @@ def build_rows():
         ("cast_up", [frame("stand", -90, (10, 4), glow=GL, arms_up=True), frame("stand", -90, (10, 3), bob=-1, glow=PURP, arms_up=True), frame("stand", -60, (11, 7))]),
         ("cast_wide", [frame("stand", -45, (12, 8), glow=GL, book=(-7, 3)), frame("air", -45, (12, 8), bob=-1, glow=PURP, book=(-7, 2)), frame("stand", -45, (11, 9))]),
         ("hurt", [frame("stand", -120, (8, 12), bob=2, lean=-2), down_frame(), frame("stand", -80, (9, 12), bob=2)]),
+        # ── v0.18 기술·꾹 누르기 모션 ──
+        ("hold_charge", [frame("stand", -90, (10, 6), glow=PURP, arms_up=True), frame("stand", -90, (10, 5), bob=-1, glow=GL, arms_up=True)]),
+        ("stream", [frame("run3", 0, (13, 11), lean=1, glow=GL), frame("run3", 6, (13, 12), lean=1), frame("run3", -6, (13, 10), lean=1, glow=PURP)]),
+        ("triple", [frame("stand", -40, (12, 7), glow=C("ff7a3c", 150)), frame("stand", -90, (10, 4), glow=C("9fd8ff", 150), arms_up=True), frame("stand", -10, (13, 10), glow=C("ffe76a", 150))]),
+        ("fusion", [frame("stand", -130, (6, 8), glow=PURP, book=(-7, 3)), frame("air", 0, (13, 10), bob=-1, glow=GL, book=(-7, 2)), frame("stand", 15, (12, 11))]),
+        ("book_raise", [frame("stand", -90, (10, 4), glow=GL, arms_up=True, book=(-6, 1)), frame("stand", -90, (10, 3), bob=-1, glow=PURP, arms_up=True, book=(-6, 0)), frame("stand", -45, (12, 8), book=(-7, 4))]),
     ]
 
 
@@ -254,6 +260,8 @@ def _set_mode(layer, g):
 
 ROWS = build_rows()
 _info, GEAR_PATHS = gear.write_sheets(OUT, "lumina", build_rows, _set_mode, WEAPONS, "eq_staff_01", weapon_look)
+with open(os.path.join(OUT, "_lumina_rows.json"), "w") as _f:
+    json.dump(_info, _f)
 rows = {k: v["row"] for k, v in _info.items()}
 
 

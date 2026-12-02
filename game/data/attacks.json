@@ -2966,5 +2966,49 @@
     "launch": 0.0,
     "lunge": 0.0,
     "mp": 0.0
+  },
+  "atk_tech_triple": {
+    "startup": 9,
+    "active": 1,
+    "recovery": 18,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
+  },
+  "atk_tech_fusion": {
+    "startup": 9,
+    "active": 1,
+    "recovery": 18,
+    "cancel": 99,
+    "hitbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mul": 0.0,
+    "hitstop": 0,
+    "hitstun": 0,
+    "kb": [
+      0,
+      0
+    ],
+    "launch": 0.0,
+    "lunge": 0.0,
+    "mp": 0.0
   }
 }

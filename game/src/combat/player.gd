@@ -65,6 +65,11 @@ var aim_t := 0
 var arrow_i := 0
 var hold_t := 0
 var hold_fired := false
+## 공격 버튼: 톡(짧게) = 뗄 때 일반 공격, 꾹 = 꾹 누르기 기술만 (일반 공격이 먼저 나가지 않게)
+var press_t := 0
+var press_used := false
+const TAP_MAX := 12   # 이보다 길게 누르면 '꾹': 떼도 일반 공격은 나가지 않는다
+var swap_pose_t := 0
 var elem_i := 0
 var swap_t := 0
 var shield := 0.0
@@ -292,6 +297,7 @@ func think(f: Dictionary) -> void:
 					var cid: String = cls["charge"]["attacks"][lv - 1]
 					_count("cast%d" % lv)
 					start_attack(cid, _atk(cid))
+					press_used = true
 				cast_hold = 0
 	if ranged and not charge_mode and hold_kind() == "release":
 		# 차지 샷: 공격을 누르고 있다가 떼면 관통 화살
@@ -302,13 +308,19 @@ func think(f: Dictionary) -> void:
 				_count("charge")
 				var cid: String = cls["moves"]["charge"]
 				start_attack(cid, _atk(cid))
+				press_used = true
 			shot_hold = 0
 	_think_tech(f)
 	_think_hold(f)
-	if f["attack_p"]:
+	var tap: bool = f["attack_p"]
+	if not charge_mode and cls.has("hold"):
+		tap = _resolve_press(f)
+	if tap:
 		atk_buffer = BUFFER
 	elif atk_buffer > 0:
 		atk_buffer -= 1
+	if swap_pose_t > 0:
+		swap_pose_t -= 1
 	if potion_cd > 0:
 		potion_cd -= 1
 	if f["potion_p"] and potion_cd == 0:
@@ -337,6 +349,22 @@ func think(f: Dictionary) -> void:
 				_count("guard_cancel")
 				world.banner("수호 취소 — MP 일부 회수", Tk.TEXT_DIM)
 				set_state("idle" if on_ground else "air")
+
+
+## 기술·꾹 누르기 자세 (시트에 그 줄이 있을 때만)
+func anim_name() -> String:
+	var an: Dictionary = sprite.get("anims", {}) if not sprite.is_empty() else {}
+	if state == "guard" and guard_is_parry and an.has("parry"):
+		return "parry"
+	if shield_up and an.has("shield_up"):
+		return "shield_up"
+	if aim_t > 0 and an.has("aim"):
+		return "aim"
+	if swap_pose_t > 0 and state in ["idle", "run"] and an.has("swap"):
+		return "swap"
+	if (charging_hold() or (state in ["idle", "run"] and (shot_hold > 8 or cast_hold > 8))) and an.has("hold_charge"):
+		return "hold_charge"
+	return super.anim_name()
 
 
 func tech() -> Dictionary:
@@ -416,6 +444,7 @@ func _think_tech(f: Dictionary) -> void:
 				arrow_i += 1
 				_tech_set_cd()
 				world.banner("화살: %s" % { "normal": "일반", "pierce": "관통", "blast": "폭발" }[arrow_mode()], Tk.GOLD)
+				swap_pose_t = 14
 				Sfx.play("click", 0.0)
 				_count("arrow_" + arrow_mode())
 		"triple", "fusion":
@@ -472,7 +501,28 @@ func _think_hold(f: Dictionary) -> void:
 			_start_hold(hd["attack"])
 
 
+## 톡/꾹 판별: 누르고 있는 동안은 아무것도 하지 않고, 뗄 때 꾹 기술이 안 나갔으면 일반 공격
+func _resolve_press(f: Dictionary) -> bool:
+	if f["attack_h"]:
+		press_t += 1
+		return false
+	var tapped := press_t > 0 and press_t <= TAP_MAX and not press_used
+	if f["attack_p"] and press_t == 0:
+		tapped = true   # 같은 틱에 누르고 뗌
+	press_t = 0
+	press_used = false
+	if tapped:
+		_count("tap")
+	return tapped
+
+
+## 꾹 누르는 중인가 (모으는 자세·게이지 표시용)
+func charging_hold() -> bool:
+	return press_t > 8 and not press_used and not dead and state in ["idle", "run", "air"]
+
+
 func _start_hold(id: String) -> void:
+	press_used = true
 	start_attack(id, _atk(id))
 	invuln = maxi(invuln, int(_fx("tech_invuln")))
 	gain_mp(_fx("hold_mp"))
@@ -1113,6 +1163,10 @@ func _draw() -> void:
 		var gr := 16.0 + sin(t * 0.4) * 2.0
 		draw_arc(Vector2(0, -14), gr, 0, TAU, 24, Color("dfe6ee", 0.9), 2.0)
 		draw_arc(Vector2(0, -14), gr - 4, 0, TAU, 24, Color(Tk.MP, 0.5), 1.0)
+	if charging_hold() and hold_kind() != "release":
+		var need := float(cls["hold"]["frames"]) * maxf(0.4, 1.0 - _fx("hold_fast"))
+		var r := clampf(float(press_t) / need, 0.0, 1.0)
+		draw_arc(Vector2(0, -14), 17, -PI / 2.0, -PI / 2.0 + TAU * r, 24, Color(Tk.GOLD, 0.85), 2.0)
 	if gold_ready or gold_attack:
 		for i in range(4):
 			var ga := t * 0.15 + i * PI / 2.0

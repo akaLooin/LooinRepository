@@ -108,3 +108,13 @@
   - 인물 팔레트(`tools/gear.py` CLASS_PAL): 실버 파랑·은백, 글렌 숲 초록·가죽 갈색, 루미나 보라·크림. 새 인물은 한 줄 추가로 방어구 전부가 그 색으로 만들어진다.
 - **무기만 인물·직업마다 모양이 다르다**: 1차 15단계 → 모양 5가지, 2차 13단계(Lv10~70) → 모양 3가지, 테일즈 무기는 전용 모양.
 - 같은 그림을 쓰는 아이템은 레이어 시트 하나를 공유한다(인물당 시트 90장 / 아이템 110개).
+
+
+## 기술 모션 줄 (v0.18)
+
+- 인물 시트 아래에 기술·꾹 누르기 전용 줄을 덧붙였다(기존 줄 번호는 그대로).
+  - 실버: hold_charge · hold_slash · parry · parry_counter · shield_up · shield_bash · wall_rush · throw · leap_slam
+  - 글렌: hold_charge · aim · rapid · swap · flip
+  - 루미나: hold_charge · stream · triple · fusion · book_raise
+- 상태 이름(hold_charge·parry·shield_up·aim·swap)은 Player.anim_name() 이 고르고, 공격 이름은 sprites.json anims 에서 그 줄로 연결한다.
+- 그림 교체 때도 같은 줄 이름으로 그리면 바로 바뀐다.

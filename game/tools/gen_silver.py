@@ -19,6 +19,7 @@ GEAR = {}        # 이번에 그릴 장비 {부위: 아이템 id}
 WEAPONS = ["eq_wpn_%02d" % k for k in range(1, 16)] + ["eq_wpn_tales"] + ["eq_gsw_%02d" % k for k in range(1, 14)] + ["eq_gsw_tales"]
 JOB2 = "eq_gsw"
 ANCHOR = (0, 0)  # 이번 프레임의 몸 기준점 (방패 위치)
+SHIELD_OFF = (2, 11)  # 몸 기준점에서 방패 왼쪽 위 (방패를 들거나 내밀 때 바꾼다)
 SHIELD = [
     "MmmmmmM",
     "mffxffm",
@@ -142,14 +143,16 @@ def sword(cells, hx, hy, ang_deg, length=15, glow=None, style="eq_wpn_01"):
         cells[(round(hx - dx * 3), round(hy - dy * 3))] = C("4fb3ff") if style == "eq_wpn_04" else C("ffffff")
         cells[(round(hx + dx * (length + 2)), round(hy + dy * (length + 2)))] = C("ffffff")
     if style in SHIELD_COL:       # 방패는 몸 앞(뒷팔)에
-        sx, sy = ANCHOR[0] + 2, ANCHOR[1] + 11
+        sx, sy = ANCHOR[0] + SHIELD_OFF[0], ANCHOR[1] + SHIELD_OFF[1]
         for j, row in enumerate(SHIELD):
             for i, ch in enumerate(row):
                 if ch != ".":
                     cells[(sx + i, sy + j)] = SHIELD_COL[style][ch]
 
 
-def frame(legs="stand", ang=100, hand=(10, 12), bob=0, lean=0, glow=None, arm_back=False, trail=None, length=15):
+def frame(legs="stand", ang=100, hand=(10, 12), bob=0, lean=0, glow=None, arm_back=False, trail=None, length=15, shield=(2, 11)):
+    global SHIELD_OFF
+    SHIELD_OFF = shield
     parts = gear.new_parts()
     cells = parts["body"]
     by = 44 - 23 + bob
@@ -235,6 +238,16 @@ def build_rows():
         ("cast", [frame("stand", -90, (9, 5), glow=GOLD), frame("stand", -90, (9, 4), bob=-1, glow=GOLD), frame("stand", 20, (11, 12), glow=GOLD, trail=(-90, 20))]),
         ("guard", [frame("crouch", -80, (11, 9), bob=2, glow=C("bfe3ff", 150))]),
         ("hurt", [frame("crouch", 130, (8, 13), bob=2, lean=-2), down_frame(), frame("crouch", 100, (9, 14), bob=2)]),
+        # ── v0.18 기술·꾹 누르기 모션 ──
+        ("hold_charge", [frame("crouch", -165, (2, 10), bob=2, lean=-2, glow=GOLD), frame("crouch", -160, (2, 9), bob=2, lean=-2, glow=C("fff1b8", 200))]),
+        ("hold_slash", [frame("crouch", -170, (2, 9), bob=2, lean=-2, glow=GOLD), frame("lunge", 10, (13, 11), bob=1, lean=4, trail=(-170, 40), length=19, glow=GOLD), frame("lunge", 70, (12, 14), bob=1, lean=3)]),
+        ("parry", [frame("stand", -50, (11, 8), glow=C("bfe3ff", 160), shield=(5, 9)), frame("stand", -45, (11, 8), bob=1, glow=C("bfe3ff", 110), shield=(5, 9))]),
+        ("parry_counter", [frame("crouch", 160, (3, 12), bob=1, lean=-1), frame("lunge", -40, (12, 10), lean=3, trail=(170, -40), glow=C("bfe3ff", 140)), frame("stand", 60, (10, 13))]),
+        ("shield_up", [frame("crouch", 150, (3, 13), bob=2, shield=(7, 7)), frame("crouch", 150, (3, 13), bob=2, shield=(7, 8))]),
+        ("shield_bash", [frame("stand", 150, (3, 13), shield=(3, 11)), frame("lunge", 150, (3, 13), lean=3, bob=1, shield=(10, 9)), frame("stand", 150, (3, 13), shield=(6, 10))]),
+        ("wall_rush", [frame("crouch", 160, (2, 13), bob=2, shield=(7, 9)), frame("lunge", 160, (2, 13), lean=4, bob=1, shield=(11, 9)), frame("lunge", 160, (2, 13), lean=3, bob=1, shield=(10, 9))]),
+        ("throw", [frame("stand", -130, (4, 7), lean=-1), frame("lunge", -10, (13, 10), lean=2, trail=(-130, -10)), frame("stand", 40, (10, 13))]),
+        ("leap_slam", [frame("air", -100, (8, 5), bob=-3), frame("fall", 90, (9, 14), bob=-1, trail=(-100, 90)), frame("crouch", 95, (10, 16), bob=3, lean=1)]),
     ]
 
 
@@ -257,6 +270,8 @@ def _set_mode(layer, g):
 
 ROWS = build_rows()
 anims, GEAR_PATHS = gear.write_sheets(OUT, "silver", build_rows, _set_mode, WEAPONS, "eq_wpn_01", weapon_look)
+with open(os.path.join(OUT, "_silver_rows.json"), "w") as _f:
+    json.dump(anims, _f)
 
 
 # 게임 연결표 조각 (sprites.json 에 반영)

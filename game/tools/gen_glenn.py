@@ -178,6 +178,15 @@ def frame(legs="stand", aim=0, pull=0.0, bob=0, lean=0, arrow=True, hold="bow", 
         hand = (hx, hy)
         sx, sy = bow(cells, hx, hy, aim, pull, arrow)
         cells[(round(sx), round(sy))] = P["s"]
+    elif hold == "quiver":    # 화살통에서 화살을 뽑는다 (화살 교체)
+        for k in range(3):
+            cells[(x + 3 - k, by + 11 - k * 2)] = P["w"]
+            arm.append((x + 3 - k, by + 11 - k * 2))
+        hand = (x + 1, by + 6)
+        cells[hand] = P["s"]
+        for k in range(1, 7):
+            cells[(x + 1 + k // 3, by + 6 - k)] = P["q"] if k < 6 else P["m"]
+        bow(cells, x + 10, by + 14, 70, 0.0, False)
     elif hold == "low":       # 활을 아래로 들고 있음 (이동)
         hx, hy = x + 10, by + 14
         cells[(hx, hy)] = P["s"]
@@ -250,6 +259,12 @@ def build_rows():
         ("snipe", [frame("kneel", 0, 1.0, bob=3, glow=GOLD), frame("kneel", 0, 1.0, bob=3), frame("kneel", 0, 0.0, arrow=False, bob=3)]),
         ("volley", [frame("stand", -60, 0.9), frame("stand", -60, 0.0, arrow=False), frame("stand", -60, 0.1, arrow=False)]),
         ("hurt", [frame("back", hold="low", bob=2, lean=-2), down_frame(), frame("kneel", hold="low", bob=3)]),
+        # ── v0.18 기술·꾹 누르기 모션 ──
+        ("hold_charge", [frame("stand", 0, 1.0, lean=-1, glow=GOLD), frame("stand", 0, 1.0, lean=-2, glow=C("fff1b8", 200))]),
+        ("aim", [frame("kneel", 0, 0.9, bob=3, glow=C("bfe3ff", 110)), frame("kneel", 0, 1.0, bob=3)]),
+        ("rapid", [frame("stand", -4, 0.6, lean=1), frame("stand", 0, 0.0, arrow=False, lean=1), frame("stand", 4, 0.5, lean=1)]),
+        ("swap", [frame("stand", hold="quiver"), frame("stand", hold="quiver", bob=1)]),
+        ("flip", [frame("air", hold="low", bob=-4, lean=-2), frame("air", -20, 0.5, bob=-3, lean=-1), frame("back", 0, 0.0, arrow=False)]),
     ]
 
 
@@ -272,6 +287,8 @@ def _set_mode(layer, g):
 
 ROWS = build_rows()
 _info, GEAR_PATHS = gear.write_sheets(OUT, "glenn", build_rows, _set_mode, WEAPONS, "eq_bow_01", weapon_look)
+with open(os.path.join(OUT, "_glenn_rows.json"), "w") as _f:
+    json.dump(_info, _f)
 rows = {k: v["row"] for k, v in _info.items()}
 
 

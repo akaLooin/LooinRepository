@@ -85,7 +85,7 @@
             "특수 공격 「은빛 돌파」"
           ],
           [
-            "Z 꾹 (0.5초)",
+            "Z 꾹 (0.4초)",
             "은빛 차지 베기 — 누르는 즉시 발동"
           ],
           [
@@ -137,7 +137,7 @@
           "hold": {
             "kind": "instant",
             "name": "성벽 돌진",
-            "frames": 30,
+            "frames": 22,
             "attack": "atk_hold_guard"
           }
         },
@@ -170,7 +170,7 @@
             "특수 공격 「방패 돌진」"
           ],
           [
-            "Z 꾹 (0.5초)",
+            "Z 꾹 (0.4초)",
             "성벽 돌진 — 누르는 즉시 돌진"
           ],
           [
@@ -219,7 +219,7 @@
     "hold": {
       "kind": "instant",
       "name": "은빛 차지 베기",
-      "frames": 32,
+      "frames": 22,
       "attack": "atk_hold_silver"
     }
   },
@@ -361,7 +361,7 @@
           "hold": {
             "kind": "stream",
             "name": "속사",
-            "frames": 18,
+            "frames": 14,
             "interval": 9,
             "attack": "atk_lb_rapid"
           }
@@ -581,13 +581,13 @@
             "kind": "fusion",
             "name": "원소 융합",
             "cd": 300,
-            "cast": "atk_tech_cast",
+            "cast": "atk_tech_fusion",
             "short": "융합"
           },
           "hold": {
             "kind": "stream",
             "name": "원소 흐름",
-            "frames": 22,
+            "frames": 16,
             "interval": 12,
             "attack": "atk_m_stream"
           }
@@ -659,7 +659,7 @@
       "kind": "triple",
       "name": "삼원소 시전",
       "cd": 240,
-      "cast": "atk_tech_cast",
+      "cast": "atk_tech_triple",
       "short": "삼원"
     },
     "hold": {

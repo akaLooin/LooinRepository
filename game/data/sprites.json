@@ -121,7 +121,7 @@
         "fps": 20
       },
       "atk_cross": {
-        "row": 10,
+        "row": 26,
         "frames": 3,
         "phased": true
       },
@@ -155,7 +155,7 @@
         "phased": true
       },
       "atk_s_lance": {
-        "row": 7,
+        "row": 25,
         "frames": 3,
         "phased": true
       },
@@ -170,7 +170,7 @@
         "phased": true
       },
       "atk_gd1": {
-        "row": 4,
+        "row": 23,
         "frames": 3,
         "phased": true
       },
@@ -185,17 +185,17 @@
         "phased": true
       },
       "atk_gd4": {
-        "row": 12,
+        "row": 24,
         "frames": 3,
         "phased": true
       },
       "atk_sp_guard": {
-        "row": 12,
+        "row": 24,
         "frames": 3,
         "phased": true
       },
       "atk_gd_throw": {
-        "row": 7,
+        "row": 25,
         "frames": 3,
         "phased": true
       },
@@ -205,12 +205,12 @@
         "phased": true
       },
       "atk_gd_judge": {
-        "row": 10,
+        "row": 26,
         "frames": 3,
         "phased": true
       },
       "atk_gd_bash": {
-        "row": 14,
+        "row": 23,
         "frames": 3,
         "phased": true
       },
@@ -220,17 +220,17 @@
         "phased": true
       },
       "atk_gd_spear": {
-        "row": 7,
+        "row": 25,
         "frames": 3,
         "phased": true
       },
       "atk_gd_quake": {
-        "row": 10,
+        "row": 26,
         "frames": 3,
         "phased": true
       },
       "atk_gd_rampart": {
-        "row": 14,
+        "row": 24,
         "frames": 3,
         "phased": true
       },
@@ -255,24 +255,39 @@
         "phased": true
       },
       "atk_parry": {
-        "row": 8,
+        "row": 21,
         "frames": 3,
         "phased": true
       },
       "atk_hold_silver": {
-        "row": 7,
+        "row": 19,
         "frames": 3,
         "phased": true
       },
       "atk_shield_bash": {
-        "row": 4,
+        "row": 23,
         "frames": 3,
         "phased": true
       },
       "atk_hold_guard": {
-        "row": 12,
+        "row": 24,
         "frames": 3,
         "phased": true
+      },
+      "hold_charge": {
+        "row": 18,
+        "frames": 2,
+        "fps": 8
+      },
+      "parry": {
+        "row": 20,
+        "frames": 2,
+        "fps": 6
+      },
+      "shield_up": {
+        "row": 22,
+        "frames": 2,
+        "fps": 4
       }
     },
     "portrait": "res://assets/sprites/portrait_silver.png",
@@ -494,7 +509,7 @@
         "phased": true
       },
       "atk_backstep": {
-        "row": 8,
+        "row": 19,
         "frames": 3,
         "phased": true
       },
@@ -564,7 +579,7 @@
         "col": 1
       },
       "atk_sp_glenn": {
-        "row": 8,
+        "row": 19,
         "frames": 3,
         "phased": true
       },
@@ -669,9 +684,24 @@
         "phased": true
       },
       "atk_lb_rapid": {
-        "row": 4,
+        "row": 17,
         "frames": 3,
         "phased": true
+      },
+      "hold_charge": {
+        "row": 15,
+        "frames": 2,
+        "fps": 8
+      },
+      "aim": {
+        "row": 16,
+        "frames": 2,
+        "fps": 4
+      },
+      "swap": {
+        "row": 18,
+        "frames": 2,
+        "fps": 8
       }
     },
     "gear": {
@@ -954,7 +984,7 @@
         "phased": true
       },
       "atk_sp_mage": {
-        "row": 10,
+        "row": 15,
         "frames": 3,
         "phased": true
       },
@@ -969,7 +999,7 @@
         "phased": true
       },
       "atk_m_abyss": {
-        "row": 9,
+        "row": 16,
         "frames": 3,
         "phased": true
       },
@@ -1004,27 +1034,42 @@
         "phased": true
       },
       "atk_m_judge": {
-        "row": 9,
+        "row": 16,
         "frames": 3,
         "phased": true
       },
       "atk_m_star": {
-        "row": 9,
+        "row": 16,
         "frames": 3,
         "phased": true
       },
       "atk_m_eclipse": {
-        "row": 9,
+        "row": 16,
         "frames": 3,
         "phased": true
       },
       "atk_m_stream": {
-        "row": 4,
+        "row": 13,
         "frames": 3,
         "phased": true
       },
       "atk_tech_cast": {
-        "row": 7,
+        "row": 14,
+        "frames": 3,
+        "phased": true
+      },
+      "hold_charge": {
+        "row": 12,
+        "frames": 2,
+        "fps": 6
+      },
+      "atk_tech_triple": {
+        "row": 14,
+        "frames": 3,
+        "phased": true
+      },
+      "atk_tech_fusion": {
+        "row": 15,
         "frames": 3,
         "phased": true
       }

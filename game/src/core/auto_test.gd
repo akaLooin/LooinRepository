@@ -17,12 +17,14 @@ var _shot_marks: Dictionary = {}
 var _first_warn := ""
 var _deadline := 60 * 60 * 8
 var _wall := 0
-var techtest := false   # --techtest: 연습실에서 때리는 허수아비에게 패리·방패·조준을 정확한 때에 써 본다
+var techtest := false
+var holdtest := false   # --techtest: 연습실에서 때리는 허수아비에게 패리·방패·조준을 정확한 때에 써 본다
 
 
 func begin(args: PackedStringArray) -> void:
 	god = args.has("--god")
-	techtest = args.has("--techtest")
+	techtest = args.has("--techtest") or args.has("--holdtest")
+	holdtest = args.has("--holdtest")
 	if techtest:
 		dungeon_id = "dgn_practice"
 	var si := args.find("--skill")
@@ -174,9 +176,14 @@ func _menu_tour() -> void:
 		main.go("skills", { "tab": "tech", "job": 2 })
 		await _frames(20)
 		await shot("pr_skills_tech_j2")
+		techtest = true
+		holdtest = true
 		main.go("dungeon", { "dungeon": "dgn_practice" })
 		await _frames(240)
 		await shot("pr_stage")
+		for i in range(8):
+			await _frames(9)
+			await shot("pr_motion_%d" % i)
 		get_tree().quit()
 		return
 	if shots_dir.contains("challengetabs"):
@@ -510,6 +517,16 @@ func _bot_techtest(f: Dictionary, p: Player) -> Dictionary:
 		return f
 	if p.facing != int(signf(dx)) and p.state in ["idle", "run"]:
 		f["x"] = int(signf(dx))
+		return f
+	if holdtest:
+		# 40틱 꾹 → 떼고 40틱 쉼 (꾹 기술만 나와야 함), 그다음 4틱짜리 톡 3번 (일반 공격만)
+		var cyc := k % 160
+		if cyc < 40:
+			f["attack_h"] = true
+			f["attack_p"] = cyc == 0
+		elif cyc >= 90 and cyc < 150 and (cyc - 90) % 20 < 4:
+			f["attack_h"] = true
+			f["attack_p"] = (cyc - 90) % 20 == 0
 		return f
 	match kind:
 		"parry":
