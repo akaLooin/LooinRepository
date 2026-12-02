@@ -3,6 +3,7 @@ package world.looin.shared
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestBuilder
@@ -174,6 +175,8 @@ class LooinApi(baseUrl: String, private val token: String) {
     suspend fun importChatGpt(name: String, size: Long, open: () -> io.ktor.utils.io.ByteReadChannel): ImportJob =
         http.post(url("/import/chatgpt")) {
             auth()
+            // 큰 파일은 느린 네트워크에서 오래 걸릴 수 있다
+            timeout { requestTimeoutMillis = 3 * 3_600_000L; socketTimeoutMillis = 15 * 60_000L }
             url { parameters.append("name", name) }
             setBody(object : io.ktor.http.content.OutgoingContent.ReadChannelContent() {
                 override val contentLength: Long? = size.takeIf { it > 0 }

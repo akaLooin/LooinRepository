@@ -1,6 +1,5 @@
 package world.looin.app
 
-import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,8 +40,8 @@ actual fun rememberLargeFilePicker(onPicked: (LargeFile?) -> Unit): () -> Unit {
                 if (!c.isNull(1)) size = c.getLong(1)
             }
         }
-        callback(LargeFile(name, size) {
-            cr.openInputStream(uri)!!.toByteReadChannel()
+        callback(LargeFile(name, size) { progress ->
+            ExportSlimmer.channel(name, { cr.openInputStream(uri) ?: error("파일을 열 수 없어요") }, progress)
         })
     }
     return { launcher.launch(arrayOf("application/zip", "application/json", "application/octet-stream", "*/*")) }

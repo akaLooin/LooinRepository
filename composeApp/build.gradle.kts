@@ -23,6 +23,9 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
         }
+        // Android 와 PC(JVM) 가 함께 쓰는 코드 (zip 골라내기 등)
+        androidMain { kotlin.srcDir("src/jvmShared/kotlin") }
+        jvmMain { kotlin.srcDir("src/jvmShared/kotlin") }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.work)
@@ -42,8 +45,8 @@ android {
         applicationId = "world.looin.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 8
-        versionName = "0.7.0"
+        versionCode = 9
+        versionName = "0.7.1"
     }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1,INDEX.LIST,io.netty.versions.properties}" } }
     buildTypes { getByName("release") { isMinifyEnabled = false } }
@@ -92,6 +95,7 @@ tasks.register<JavaExec>("importCheck") {
     val jvmCompilation = kotlin.jvm().compilations["main"]
     classpath(jvmCompilation.output.allOutputs, jvmCompilation.runtimeDependencyFiles)
     mainClass.set("world.looin.app.debug.ImportCheckKt")
+    jvmArgs("-Xmx128m")
     args((project.findProperty("args") as String? ?: "").split(" ").filter { it.isNotBlank() })
     dependsOn(jvmCompilation.compileTaskProvider)
 }

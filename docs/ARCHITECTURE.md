@@ -91,7 +91,7 @@
 | 게시판 | `boards` 테이블 | 서브레딧 / 갤러리. 주민은 게시판을 골라 그 주제로 글을 쓴다. 사용자가 새로 만들 수 있다 |
 | 알림 | `notifications` 테이블 | 내 글에 댓글(COMMENT), 내 댓글에 답글(REPLY), 요약 도착(DIGEST). 앱은 1분마다 확인해 배너, 백그라운드에선 30분마다 폰 알림 |
 | 커뮤니티 학습 | `Routes.learnFrom` | 내가 커뮤니티에 쓴 글·댓글 → 기억 추출. 주민 프롬프트에 아카엘의 이해(성찰·기억)가 들어가 내가 한 말을 안다 |
-| ChatGPT 가져오기 | `ImportService` | 내보내기 zip/json 을 흘려 받아(최대 1GB) `data/imports` 에 보관 → Jackson 으로 한 대화씩 읽고 현재 줄기의 내 메시지와 맞춤 설정만 추출 → Haiku 로 2만 자씩 사실 추출(동시 3개) → Sonnet 으로 중복·변화 정리 → 말투 샘플과 함께 성찰·프로필. 메모리 320MB 서버에서 160MB 내보내기(대화 3천, 내 메시지 3만) 처리 확인 |
+| ChatGPT 가져오기 | `ImportService` | 내보내기 zip/json 을 흘려 받아(최대 1GB) `data/imports` 에 보관 → Jackson 으로 한 대화씩 읽고 현재 줄기의 내 메시지와 맞춤 설정만 추출 → Haiku 로 2만 자씩 사실 추출(동시 3개) → Sonnet 으로 중복·변화 정리 → 말투 샘플과 함께 성찰·프로필. 앱은 zip 을 읽으며 대화 글(conversations*.json)만 다시 압축해 흘려 올린다(`ExportSlimmer`, 사진·음성 제외): 503MB 내보내기 → 31MB 업로드(앱 메모리 128MB 제한), 서버(320MB)에서 대화 2,500·내 메시지 2만 처리 확인 |
 | 나의 서사 | `StoryService.nextQuestion` | `conversations.kind = NARRATIVE`. 답하면 기억 추출 + `MemoryService.synthesizeProfile` |
 | 먼저 말 걸기 | `StoryService.maybeReachOut` | 20분마다 검사. 9~22시, 90분 안에 소유자가 말하지 않았을 때, 성장 단계(0~5)에 따라 하루 1~3번. 종류: 질문 / 최신 이슈(Claude 웹 검색) / 제안. `kind = PROACTIVE` 대화에 쌓이고 앱은 30분마다 확인해 알림 |
 

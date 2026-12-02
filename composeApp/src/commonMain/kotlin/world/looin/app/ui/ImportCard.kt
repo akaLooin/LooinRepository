@@ -49,6 +49,8 @@ private fun phaseLabel(j: ImportJob) = when (j.phase) {
 fun ImportCard(c: AppController) {
     var job by remember { mutableStateOf<ImportJob?>(null) }
     var uploading by remember { mutableStateOf(false) }
+    var readBytes by remember { mutableStateOf(0L) }
+    var totalBytes by remember { mutableStateOf(0L) }
     var howTo by remember { mutableStateOf(false) }
     var pasting by remember { mutableStateOf(false) }
 
@@ -65,8 +67,10 @@ fun ImportCard(c: AppController) {
     }
     val pick = rememberLargeFilePicker { f ->
         if (f == null) return@rememberLargeFilePicker
-        uploading = true
-        c.run({ it.importChatGpt(f.name, f.size, f.open) }) { j -> job = j; uploading = false }
+        uploading = true; readBytes = 0; totalBytes = f.size
+        // zip 이면 올리는 크기를 미리 알 수 없다(대화 글만 골라 다시 압축하므로) → 진행률은 원본을 읽은 양으로
+        val uploadSize = if (f.name.endsWith(".json", ignoreCase = true)) f.size else -1L
+        c.run({ it.importChatGpt(f.name, uploadSize) { f.open { n -> readBytes = n } } }) { j -> job = j; uploading = false }
     }
 
     SectionCard {
@@ -93,8 +97,13 @@ fun ImportCard(c: AppController) {
         }
         if (uploading) {
             Spacer(Modifier.height(10.dp))
-            Text("파일을 올리는 중… (큰 파일은 몇 분 걸려요. 앱을 켜둬 주세요)", style = MaterialTheme.typography.bodySmall)
-            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(
+                "대화 글만 골라 올리는 중… ${readBytes / 1_000_000}MB" + (if (totalBytes > 0) " / ${totalBytes / 1_000_000}MB" else "") +
+                    "\n사진·음성은 올리지 않아요. 앱을 켜둬 주세요.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            if (totalBytes > 0) LinearProgressIndicator(progress = { (readBytes.toFloat() / totalBytes).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+            else LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -107,7 +116,7 @@ fun ImportCard(c: AppController) {
                 "【전체 기록】",
                 "1. ChatGPT 앱/웹 → 설정 → 데이터 제어 → '데이터 내보내기' → 확인",
                 "2. 몇 분~몇 시간 뒤 이메일로 온 링크에서 .zip 파일을 받아요 (24시간 안에)",
-                "3. 위의 '📦 파일 올리기'로 그 .zip 을 그대로 골라요 (압축 풀지 않아도 돼요)",
+                "3. 위의 '📦 파일 올리기'로 그 .zip 을 그대로 골라요. 수백 MB 여도 괜찮아요 — 대화 글만 골라 올리고 사진·음성은 올리지 않아요",
                 "【저장된 메모리만 빠르게】",
                 "ChatGPT → 설정 → 개인 맞춤 설정 → 메모리 관리 → 목록을 복사해서 '📋 붙여넣기'.",
                 "또는 ChatGPT 에게 \"네가 나에 대해 기억하는 걸 모두 목록으로 알려줘\" 라고 물어 그 답을 붙여넣어도 돼요.",

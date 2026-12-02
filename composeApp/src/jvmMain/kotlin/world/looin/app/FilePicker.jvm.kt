@@ -1,6 +1,5 @@
 package world.looin.app
 
-import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,7 +29,7 @@ actual fun rememberLargeFilePicker(onPicked: (LargeFile?) -> Unit): () -> Unit {
             val dialog = FileDialog(null as Frame?, "ChatGPT 내보내기 파일 고르기", FileDialog.LOAD)
             dialog.isVisible = true
             val f = dialog.files.firstOrNull()
-            callback(f?.let { file -> LargeFile(file.name, file.length()) { file.inputStream().toByteReadChannel() } })
+            callback(f?.let { file -> LargeFile(file.name, file.length()) { progress -> ExportSlimmer.channel(file.name, { file.inputStream() }, progress) } })
         }
     }
 }
