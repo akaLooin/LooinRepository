@@ -1,0 +1,187 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>주인공 캐릭터 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* layout: 같은 디자인을 세 가지 작화 밀도로 나란히 놓고, 아래에 실제 플레이 크기 비교와 제작 조건 표 */
+:root{
+  color-scheme:dark;
+  --bg:#07070d; --panel:#11121c; --line:#2a2c40; --fg:#eef0f7; --dim:#9a9eb8;
+  --accent:#35f2ff; --accent2:#ff3d9a;
+  --display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:36px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,6vw,40px);margin:0;letter-spacing:.02em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:22px;margin:0 0 12px;text-wrap:balance}
+p{margin:0;max-width:65ch}
+.lead{color:var(--dim);margin-top:8px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.trio{grid-template-columns:1fr}}
+figure{margin:0;min-width:0;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+figure canvas{display:block;width:100%;height:auto;aspect-ratio:46/62}
+figcaption{padding:12px 14px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+figcaption b{font-family:var(--display);font-weight:400;font-size:18px}
+figcaption span{color:var(--dim);font-size:13px;line-height:1.5}
+figcaption i{font-style:normal;font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--accent)}
+#strip{display:block;width:100%;height:190px;border:1px solid var(--line);background:#0e0b2e}
+.note{color:var(--dim);font-size:13px;margin-top:8px}
+.tw{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--dim);white-space:nowrap}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pal div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);border:1px solid var(--line);padding:4px 10px 4px 4px}
+.pal s{width:22px;height:22px;display:block}
+ul{margin:0;padding-left:1.2em;max-width:65ch}
+li+li{margin-top:6px}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>주인공 캐릭터 시안</h1>
+    <p class="lead">같은 디자인을 세 가지 작화 밀도로 그렸습니다. 스프라이트 시트로 제작했을 때 게임 안에서 어떤 느낌이 되는지 비교하기 위한 시트입니다.</p>
+  </header>
+
+  <section>
+    <div class="trio">
+      <figure><canvas id="c1"></canvas><figcaption><i>1안</i><b>픽셀 · 키 64px</b><span>지금 프로토타입의 밀도입니다. 도트가 또렷하게 보이고 얼굴은 눈 한 점 정도만 남습니다.</span></figcaption></figure>
+      <figure><canvas id="c2"></canvas><figcaption><i>2안</i><b>고밀도 픽셀 · 키 128px</b><span>도트 느낌은 유지하면서 얼굴, 갑주, 옷 주름이 읽힙니다.</span></figcaption></figure>
+      <figure><canvas id="c3"></canvas><figcaption><i>3안</i><b>고해상도 셀 작화</b><span>도트를 버리고 선과 2단 명암으로 그립니다. 블레이블루 엔트로피 이펙트 쪽 방향입니다.</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>실제 플레이 크기</h2>
+    <canvas id="strip"></canvas>
+    <p class="note">폰 가로 화면에서 캐릭터가 차지하는 크기입니다. 왼쪽부터 1안, 2안, 3안입니다. 위의 큰 그림보다 이 크기에서 어떻게 보이는지가 실제 체감에 가깝습니다.</p>
+  </section>
+
+  <section>
+    <h2>제작 조건 비교</h2>
+    <div class="tw"><table>
+      <tr><th></th><th>1안 픽셀 64px</th><th>2안 고밀도 픽셀 128px</th><th>3안 고해상도 셀 작화</th></tr>
+      <tr><td>프레임당 작업량</td><td>가장 적음</td><td>1안의 3~4배</td><td>가장 많음. 선화와 채색을 프레임마다 그림</td></tr>
+      <tr><td>동작 수 늘리기</td><td>쉬움. 무기와 캐릭터 추가에 유리</td><td>가능하지만 인력 필요</td><td>캐릭터 한 명에 수백 프레임. 캐릭터 수를 줄여야 함</td></tr>
+      <tr><td>화면에서의 인상</td><td>레트로, 가독성 좋음</td><td>디테일과 도트 감성의 중간</td><td>애니메이션에 가장 가까움</td></tr>
+      <tr><td>이펙트와의 어울림</td><td>도트 이펙트로 통일</td><td>도트 이펙트 + 발광</td><td>고해상도 이펙트가 따로 필요</td></tr>
+      <tr><td>앱 용량과 메모리</td><td>작음</td><td>보통</td><td>큼. 저사양 폰에서 부담</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>디자인 구성</h2>
+    <ul>
+      <li>은발에 뒤로 길게 날리는 머리, 분홍 목도리 두 갈래, 분홍 안감의 남색 롱코트. 달릴 때 뒤로 흐르는 실루엣이 세 겹으로 생깁니다.</li>
+      <li>오른쪽 어깨 견갑과 건틀릿, 무릎 보호대만 금속으로 두어 검을 쥔 팔이 눈에 먼저 들어옵니다.</li>
+      <li>칼날 한쪽이 청록으로 발광합니다. 참격 이펙트와 같은 색입니다.</li>
+    </ul>
+    <div class="pal" id="pal" style="margin-top:14px"></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+const OUT='#0b0a1a';
+// 아트 좌표계: 460 x 620, 캐릭터는 오른쪽을 봄. 각 파트 = 바탕 도형 + 그 안에 클립되는 명암 도형
+const ART=[
+{f:'#d92f85',d:'M196,150 C170,160 146,176 124,180 C104,184 84,196 62,218 C92,214 114,206 134,200 C156,194 180,182 202,168Z',s:[['#b3266e','M202,168 C180,182 156,194 134,200 C114,206 92,214 62,218 C90,208 112,198 132,192 C156,186 178,176 199,162Z']]},
+{f:'#ff3d9a',d:'M198,138 C170,118 140,110 112,122 C90,132 66,130 34,108 C50,140 78,156 108,148 C138,140 168,148 200,164 Z',
+ s:[['#b3266e','M200,164 C168,148 138,140 108,148 C78,156 50,140 34,108 C54,132 80,144 108,138 C140,130 170,142 199,156Z'],['#ff8cc6','M182,128 C160,119 140,117 120,123 C140,121 160,125 180,133Z']]},
+{t:[1.14,208,132],f:'#c9d3ea',d:'M184,58 C150,60 120,76 94,70 C114,88 140,92 158,90 C130,104 104,110 72,102 C98,126 132,126 160,113 C140,133 116,143 90,142 C122,158 158,148 180,128 C188,118 192,100 194,84 Z',
+ s:[['#a9b4d6','M158,90 C130,104 104,110 72,102 C100,113 130,109 160,97Z'],['#a9b4d6','M160,113 C140,133 116,143 90,142 C120,148 148,138 168,120Z'],['#ffffff','M172,64 C150,66 130,75 110,74 C132,80 152,76 174,71Z']]},
+{f:'#1a2148',d:'M190,168 C176,190 172,240 180,292 L200,296 C194,250 198,206 208,176Z',s:[['#131838','M190,168 C176,190 172,240 180,292 L188,293 C182,246 184,200 196,172Z']]},
+{f:'#131838',d:'M184,300 C172,340 156,380 146,414 C134,452 122,490 114,528 L142,536 C152,500 164,462 176,428 C190,390 206,345 218,300Z',
+ s:[['#0b0e22','M137,444 C128,474 120,502 114,528 L142,536 C150,508 158,480 167,452Z'],['#b3266e','M139,436 L170,446 L168,453 L137,443Z'],['#5c6c98','M146,398 C152,388 174,392 178,408 C176,424 158,428 148,420 C144,414 144,404 146,398Z']]},
+{f:'#0b0e22',d:'M112,526 L144,534 C156,540 166,550 168,562 L108,562Z',s:[['#05060f','M108,557 L168,557 L168,562 L108,562Z']]},
+{f:'#1a2148',d:'M186,290 C150,310 104,340 70,390 C54,412 40,436 24,452 C64,448 100,432 130,408 C138,426 136,450 124,480 C160,452 188,412 204,370 L210,298Z',
+ s:[['#ff3d9a','M24,452 C64,448 100,432 130,408 C138,426 136,450 124,480 C132,450 132,430 126,420 C96,440 62,452 24,452Z'],['#2b3768','M176,310 C142,334 106,368 80,404 C114,378 150,348 184,326Z']]},
+{f:'#2b3768',d:'M196,298 C172,350 136,400 96,450 C82,470 70,492 58,520 C94,508 126,486 150,458 C156,480 152,504 142,532 C180,498 206,452 222,400 L232,298Z',
+ s:[['#1a2148','M196,298 C182,350 160,400 132,446 C156,418 186,364 208,300Z'],['#ff3d9a','M58,520 C94,508 126,486 150,458 C156,480 152,504 142,532 C150,502 150,482 144,472 C118,496 90,512 58,520Z'],['#4254a0','M222,400 C206,452 180,498 142,532 C172,492 196,448 210,402Z']]},
+{f:'#141833',d:'M204,298 L214,316 L98,374 L88,360 Z',s:[['#93a6cc','M108,350 L98,374 L88,360 L102,346Z'],['#35f2ff','M196,307 L198,311 L114,353 L112,349Z']]},
+{f:'#5c6c98',d:'M180,288 C175,300 182,313 193,311 C204,308 203,293 196,287Z',s:[['#93a6cc','M186,290 C192,288 198,292 199,298 C195,294 190,292 186,293Z']]},
+{f:'#2b3768',d:'M188,160 C182,200 184,250 190,296 L234,300 C240,260 246,210 240,166 C226,150 204,148 188,160 Z',
+ s:[['#1a2148','M188,160 C182,200 184,250 190,296 L205,297 C199,250 199,200 205,154Z'],['#10142c','M222,150 L238,162 C242,200 238,240 232,272 C228,240 226,190 222,150Z'],['#ff3d9a','M222,150 C226,190 228,240 232,272 L229,272 C225,240 223,190 219,152Z'],
+    ['#4254a0','M206,172 C212,167 220,167 224,172 C219,171 212,171 206,176Z'],['#131838','M186,200 L240,236 L240,245 L186,209Z'],['#35f2ff','M212,217 l9,6 l-3,5 l-9,-6Z']]},
+{f:'#10132a',d:'M187,285 L237,290 L237,305 L187,300Z',s:[['#93a6cc','M216,288 l14,1.4 l0,14 l-14,-1.4Z'],['#35f2ff','M220,292 l6,.6 l0,6 l-6,-.6Z']]},
+{f:'#d99a86',d:'M203,116 L225,126 L227,154 L199,152Z',s:[['#b87868','M203,116 L225,126 L226,136 C216,134 208,128 202,122Z']]},
+{f:'#1e2548',d:'M202,300 C214,340 236,380 246,412 C246,450 246,490 248,532 L280,532 C280,492 280,452 282,408 C276,370 258,330 240,300Z',
+ s:[['#131838','M202,300 C214,340 236,380 246,412 C246,450 246,490 248,532 L258,532 C257,492 256,452 256,414 C246,380 228,340 214,300Z'],['#10132a','M246,444 L282,444 C281,474 280,504 280,532 L248,532 C247,504 246,474 246,444Z'],
+    ['#2a3158','M272,448 C272,474 272,504 272,528 L268,528 C268,504 268,474 267,448Z'],['#ff3d9a','M245,438 L283,438 L283,446 L245,446Z'],
+    ['#93a6cc','M245,404 C252,390 276,390 284,404 C285,422 278,432 266,434 C254,432 245,420 245,404Z'],['#5c6c98','M245,411 C252,425 276,427 284,412 C285,422 278,432 266,434 C254,432 245,420 245,411Z'],['#dbe6ff','M254,399 C260,394 270,394 276,399 C268,397 260,397 254,401Z']]},
+{f:'#10132a',d:'M246,530 L282,530 C296,538 310,549 316,562 L244,562Z',s:[['#05060f','M244,557 L316,557 L316,562 L244,562Z'],['#2a3158','M285,537 C294,542 302,549 306,555 L300,555 C296,550 290,544 283,540Z']]},
+{f:'#2b3768',d:'M206,300 L240,302 C256,336 270,368 274,398 C262,392 250,396 238,406 C232,372 220,335 206,300Z',
+ s:[['#1a2148','M206,300 L217,301 C230,336 240,372 245,400 L238,406 C232,372 220,335 206,300Z'],['#ff3d9a','M274,398 C262,392 250,396 238,406 L237,399 C249,389 261,384 272,390Z']]},
+{f:'#d8eef8',d:'M302.3,339.5 L396.7,504.4 L402,524 L388.1,509.4 L293.7,344.5Z',s:[['#8fb3cc','M302.3,339.5 L396.7,504.4 L402,524 L392.4,506.9 L298,342Z'],['#35f2ff','M293.7,344.5 L388.1,509.4 L402,524 L390.6,508 L296.2,343.1Z']],glow:1},
+{f:'#10132a',d:'M295,343.7 L301,340.3 L279.1,302.1 L273.1,305.5Z',s:[['#ff3d9a','M291,334 l5,-3 l-3,-5 l-5,3Z'],['#ff3d9a','M285,323 l5,-3 l-3,-5 l-5,3Z']]},
+{f:'#93a6cc',d:'M285,345 L290,353 L311,340 L306,332Z',s:[['#dbe6ff','M287,345 L289,348 L308,337 L306,334Z']]},
+{f:'#93a6cc',d:'M270,300 C270,295 277,294 280,298 C282,303 277,308 272,306Z',s:[]},
+{f:'#ff3d9a',d:'M192,138 C204,129 228,133 241,146 C245,156 241,167 233,171 C219,163 203,161 190,161 C186,152 188,144 192,138Z',
+ s:[['#b3266e','M190,151 C204,150 222,154 239,164 L233,171 C219,163 203,161 190,161Z'],['#ff8cc6','M200,138 C210,134 222,137 232,144 C222,140 210,139 200,141Z']]},
+{t:[1.14,208,132],f:'#f6d2b6',d:'M196,66 C214,58 238,62 246,80 C250,92 249,104 245,114 C241,124 235,131 227,134 C217,133 207,128 200,120 C194,110 192,88 196,66Z',
+ s:[['#d99a86','M196,66 C214,58 238,62 247,82 C236,75 216,76 200,84Z'],['#d99a86','M200,120 C207,128 217,133 227,134 C218,128 210,122 204,108 C200,100 198,92 198,86 C195,98 196,110 200,120Z'],
+    ['#ffffff','M218,95 C223,88 234,88 239,94 C234,101 223,102 218,95Z'],['#35f2ff','M224,90 C230,87 235,91 235,95.5 C234,100 228,101 224.5,99 C222,96 222,92 224,90Z'],['#0b6d86','M227.5,92 l3.4,0 l0,5.4 l-3.4,0Z'],['#ffffff','M225.4,90.6 l2.6,0 l0,2.6 l-2.6,0Z'],
+    [OUT,'M216,94 C222,84.5 236,84.5 241,92.5 C235,88 224,88 218.5,96Z'],['#35f2ff','M243.4,92 C245,89 247.4,89 248.2,92 C247.6,96.4 245,97 243.4,95Z'],[OUT,'M242,91.4 C244,86.6 248.4,86.6 249.6,91.4 C247.6,89 245,89 243,92.6Z'],
+    ['#7a86b4','M217,84 C224,79.6 232,79.6 239,82.6 L239,85 C232,82.4 224,82.8 217,86.4Z'],['#d99a86','M247,101 l3.4,5.6 l-4.6,1Z'],['#a8604f','M235.6,118.6 C239,120.4 242,120 244.4,118.2 L244.4,120 C241,122.2 238,122.2 235.6,120.6Z']]},
+{t:[1.14,208,132],f:'#e6ecf8',d:'M214,41 C218,28 228,21 241,20 C233,27 229,34 229,43Z M197,51 C184,40 170,37 154,41 C170,46 180,55 188,66Z',s:[['#a9b4d6','M197,51 C184,44 172,42 162,43 C174,47 182,55 188,66Z']]},
+{t:[1.14,208,132],f:'#e6ecf8',d:'M190,96 C182,70 192,44 216,38 C236,34 252,44 256,62 C258,72 256,82 252,91 C250,80 246,72 240,66 C242,78 240,90 234,101 C232,88 226,76 216,68 C218,82 214,96 206,107 C206,92 202,80 198,72 C200,92 200,112 204,140 C196,128 190,112 190,96Z',
+ s:[['#a9b4d6','M240,66 C242,78 240,90 234,101 C237,88 237,76 234,64Z'],['#a9b4d6','M216,68 C218,82 214,96 206,107 C211,94 212,80 209,66Z'],['#a9b4d6','M190,96 C190,112 196,128 204,140 C200,120 198,104 198,84 C194,88 191,92 190,96Z'],
+    ['#ffffff','M200,53 C212,44 231,44 245,53 C232,49 214,49 202,58Z'],['#ffffff','M207,63 C214,58.6 222,58.6 228,60.4 C222,60.6 214,62.4 208.6,66.4Z']]},
+{f:'#2b3768',d:'M224,168 C236,160 252,166 256,180 C262,204 270,228 275,248 C268,259 256,261 247,255 C242,230 234,204 226,186Z',s:[['#1a2148','M224,168 C226,186 234,204 242,230 L247,255 L254,258 C250,236 244,212 238,194 C234,184 229,175 224,168Z'],['#4254a0','M256,196 C261,212 266,228 270,244 L267,245 C263,229 258,213 253,198Z']]},
+{f:'#93a6cc',d:'M245,250 C254,241 270,241 277,250 C285,270 293,292 297,310 C293,321 280,325 273,319 C266,298 254,274 245,250Z',
+ s:[['#5c6c98','M245,250 C254,274 266,298 273,319 C278,323 285,323 289,320 C279,300 267,276 259,252Z'],['#dbe6ff','M273,253 C281,271 289,291 293,307 L290,308 C285,291 277,271 269,255Z'],['#35f2ff','M262,264 l14,-5 l1.6,4.2 l-14,5Z'],['#5c6c98','M243,249 C254,238 272,240 279,251 L277,257 C270,248 256,246 246,255Z']]},
+{f:'#10132a',d:'M275,312 C284,305 297,310 299,321 C301,331 292,339 284,337 C275,334 271,322 275,312Z',s:[['#2a3158','M284,313 C290,311 295,316 296,321 C292,317 288,316 284,317Z']]},
+{f:'#93a6cc',d:'M215,172 C217,151 245,145 259,160 C265,170 265,185 259,195 C247,187 231,185 218,191 C214,185 214,178 215,172Z',
+ s:[['#5c6c98','M218,191 C231,185 247,187 259,195 C263,188 264,182 263,176 C248,172 232,172 215,181 C214,185 216,188 218,191Z'],['#dbe6ff','M224,160 C232,152 247,152 255,160 C247,157 234,157 226,163.4Z'],['#ff3d9a','M218,191 C231,185 247,187 259,195 L257,199.4 C247,192 231,190 219.4,195.4Z']]}
+];
+const VW=460,VH=620,TOP=14,FOOT=562;
+function drawArt(ctx,sc,line,glow){ctx.save();ctx.scale(sc,sc);ctx.lineJoin='round';
+ for(const g of ART){const P=new Path2D(g.d);ctx.save();if(g.t){ctx.translate(g.t[1],g.t[2]);ctx.scale(g.t[0],g.t[0]);ctx.translate(-g.t[1],-g.t[2])}
+  if(line>0&&line<9){ctx.strokeStyle=OUT;ctx.lineWidth=line*2;ctx.stroke(P)}
+  if(line!==99){ctx.fillStyle=g.f;ctx.fill(P);ctx.save();ctx.clip(P);for(const s of g.s){ctx.fillStyle=s[0];ctx.fill(new Path2D(s[1]))}ctx.restore()}
+  else{ctx.strokeStyle='#000';ctx.lineWidth=glow;ctx.stroke(P)}
+  if(glow&&g.glow&&line!==99){ctx.save();ctx.shadowColor='#35f2ff';ctx.shadowBlur=14*sc;ctx.fillStyle='#35f2ff';for(let i=0;i<2;i++)ctx.fill(new Path2D(g.s[1][1]));ctx.restore()}ctx.restore()}
+ ctx.restore()}
+const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+// 벡터 원화를 격자당 최빈색으로 내려 찍어 도트화한다
+function pixelate(tall,inner){const sc=tall/(FOOT-TOP),ss=6,cw=Math.ceil(VW*sc),chh=Math.ceil(VH*sc),big=mkC(cw*ss,chh*ss),bx=big.getContext('2d');drawArt(bx,sc*ss,0,0);
+ const src=bx.getImageData(0,0,big.width,big.height).data;let ln=null;
+ if(inner){const lc=mkC(cw*ss,chh*ss),lx=lc.getContext('2d');drawArt(lx,sc*ss,99,1.25/sc);ln=lx.getImageData(0,0,lc.width,lc.height).data}
+ const out=mkC(cw,chh),ox=out.getContext('2d'),im=ox.createImageData(cw,chh),d=im.data,cells=new Int32Array(cw*chh).fill(-1);
+ for(let y=0;y<chh;y++)for(let x=0;x<cw;x++){const cnt=new Map();let op=0,lcv=0;for(let j=0;j<ss;j++)for(let i=0;i<ss;i++){const k=((y*ss+j)*big.width+x*ss+i)*4;if(ln&&ln[k+3]>128)lcv++;if(src[k+3]>200){op++;const key=src[k]<<16|src[k+1]<<8|src[k+2];cnt.set(key,(cnt.get(key)||0)+1)}}
+  if(op>=ss*ss*.5){let b=0,bk=0;for(const[k,v]of cnt)if(v>b){b=v;bk=k}cells[y*cw+x]=bk;if(ln&&lcv>ss*ss*.46)cells[y*cw+x]=-2-bk}}
+ const dark=k=>[(k>>16&255)*.22+11*.78,(k>>8&255)*.22+10*.78,(k&255)*.22+26*.78];
+ for(let y=0;y<chh;y++)for(let x=0;x<cw;x++){const i=y*cw+x,c=cells[i],o=i*4;let col=null;
+  if(c>=0)col=[c>>16&255,c>>8&255,c&255];else if(c<=-2)col=dark(-2-c);
+  else{const n=[x>0?cells[i-1]:-1,x<cw-1?cells[i+1]:-1,y>0?cells[i-cw]:-1,y<chh-1?cells[i+cw]:-1].find(v=>v!==-1);if(n!==undefined)col=dark(n>=0?n:-2-n)}
+  if(col){d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}}
+ // 윗면 림라이트
+ if(!inner)for(let y=1;y<chh;y++)for(let x=0;x<cw;x++){const i=y*cw+x;if(cells[i]>=0&&cells[i-cw]===-1){const o=i*4;d[o]=d[o]*.6+255*.4;d[o+1]=d[o+1]*.6+122*.4;d[o+2]=d[o+2]*.6+192*.4}}
+ ox.putImageData(im,0,0);
+ const gl=mkC(cw,chh),gx=gl.getContext('2d'),gi=gx.createImageData(cw,chh);for(let i=0;i<cw*chh;i++)if(cells[i]===0x35f2ff){gi.data[i*4]=0x35;gi.data[i*4+1]=0xf2;gi.data[i*4+2]=0xff;gi.data[i*4+3]=255}gx.putImageData(gi,0,0);
+ return{c:out,g:gl,sc}}
+function backdrop(x,w,h,gy){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b0924');g.addColorStop(.6,'#2a1456');g.addColorStop(1,'#6b1d6e');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='#161a2e';x.fillRect(0,gy,w,h-gy);x.fillStyle='#6d8fb8';x.fillRect(0,gy,w,Math.max(2,h*.006));x.fillStyle='#0a0c18';x.fillRect(0,gy+Math.max(2,h*.006),w,Math.max(1,h*.004))}
+function shadowEl(x,cx,gy,rw){x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(cx,gy+rw*.12,rw,rw*.16,0,0,7);x.fill()}
+function drawPixel(x,P,left,footY,k){x.imageSmoothingEnabled=false;const w=P.c.width*k,h=P.c.height*k,top=footY-FOOT*P.sc*k;
+ x.save();x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=true;x.globalAlpha=.55;x.filter='none';const s=mkC(Math.ceil(P.c.width/3),Math.ceil(P.c.height/3)),sx=s.getContext('2d');sx.drawImage(P.g,0,0,s.width,s.height);x.drawImage(s,left,top,w,h);x.drawImage(s,left,top,w,h);x.restore();
+ x.imageSmoothingEnabled=false;x.drawImage(P.c,left,top,w,h)}
+function drawHi(x,left,footY,tall){const sc=tall/(FOOT-TOP);x.save();x.translate(left,footY-FOOT*sc);x.imageSmoothingEnabled=true;drawArt(x,sc,1.5,1);x.restore()}
+let P64,P128;
+function paint(){const dpr=Math.min(3,window.devicePixelRatio||1);P64=P64||pixelate(64,false);P128=P128||pixelate(128,true);
+ for(const[id,kind]of[['c1',1],['c2',2],['c3',3]]){const c=document.getElementById(id),r=c.getBoundingClientRect();if(r.width<10)continue;const w=c.width=Math.round(r.width*dpr),h=c.height=Math.round(r.width*dpr*62/46),x=c.getContext('2d'),gy=Math.round(h*.93),tall=h*.86;
+  backdrop(x,w,h,gy);shadowEl(x,w*.47,gy,w*.27);
+  if(kind===3)drawHi(x,(w-VW*tall/(FOOT-TOP))/2,gy,tall);
+  else{const P=kind===1?P64:P128,k=Math.max(1,Math.floor(tall/(kind===1?64:128)));drawPixel(x,P,Math.round((w-P.c.width*k)/2),gy,k)}}
+ const c=document.getElementById('strip'),r=c.getBoundingClientRect();if(r.width>10){const w=c.width=Math.round(r.width*dpr),h=c.height=Math.round(r.height*dpr),x=c.getContext('2d'),gy=Math.round(h*.8),tall=64*dpr;backdrop(x,w,h,gy);
+  x.fillStyle='#140c2c';for(let i=0;i<12;i++){const bw=w*(.05+((i*37)%7)/100),bh=h*(.25+((i*53)%9)/22);x.fillRect(i*w/11-bw/2,gy-bh,bw,bh)}
+  [.2,.5,.8].forEach((fx,i)=>{const cx=w*fx;shadowEl(x,cx,gy,tall*.22);
+   if(i===2)drawHi(x,cx-VW*tall/(FOOT-TOP)/2,gy,tall);else{const P=i?P128:P64,k=tall/(i?128:64);drawPixel(x,P,Math.round(cx-P.c.width*k/2),gy,k)}
+   x.fillStyle='#eef0f7';x.font=`700 ${11*dpr}px "IBM Plex Sans KR",sans-serif`;x.textAlign='center';x.fillText(['1안','2안','3안'][i],cx,gy+18*dpr)})}}
+const PAL=[['#e6ecf8','머리'],['#f6d2b6','피부'],['#2b3768','코트'],['#ff3d9a','안감·목도리'],['#93a6cc','갑주'],['#35f2ff','칼날·발광'],['#10132a','부츠·장갑']];
+for(const[c,n]of PAL){const d=document.createElement('div'),s=document.createElement('s');s.style.background=c;d.append(s,n);document.getElementById('pal').append(d)}
+paint();let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(paint,120)}).observe(document.body);
+</script>
