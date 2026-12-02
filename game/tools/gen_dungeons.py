@@ -24,45 +24,78 @@ MOB_HP_BASE = 715.0    # 3장 몬스터 평균 기본 HP
 MOB_HP_CH3 = 1250.0    # 3장 몬스터 실제 HP (×1.75)
 BOSS_HP_CH3 = 24000.0  # 3장 보스 HP
 
-BASE_MON = {"blob": "mon_inkblob2", "crane": "mon_crane", "quill": "mon_quill", "scroll": "mon_scroll", "note": "mon_note"}
-BASE_BOSS = {"binder": "boss_binder", "bell": "boss_bell", "eel": "boss_eel"}
+# 책마다 고유 몬스터·보스 (v0.20)
+def MON(name, ai, look, tint, hp, atk, df, size, speed, fly=False, reach=24, exp=32, gold=12, **kw):
+    d = {"name": name, "ai": ai, "look": look, "tint": tint, "hp": hp, "atk": atk, "def": df, "size": size, "speed": speed,
+         "exp": exp, "gold": gold, "fly": fly, "reach": reach}
+    d.update(kw)
+    return d
+
+
+def BOSS(name, look, color, patterns, p2, size, summon_kind, names=None, phase_text=None):
+    d = {"name": name, "ai": "boss_x", "look": look, "color": color, "patterns": patterns, "p2": p2, "size": size,
+         "hp": 20000, "atk": 160, "def": 45, "speed": 1.0, "exp": 600, "gold": 300, "fly": False, "reach": 44, "boss": True,
+         "stagger": 1800, "_summon_kind": summon_kind}
+    if names:
+        d["names"] = names
+    if phase_text:
+        d["phase_text"] = phase_text
+    return d
+
 
 BOOKS = [
     {"id": "book_2", "name": "모래시계 연대기", "pal": "sand", "mons": {
-        "blob": ("모래 얼룩", "e0b86a"), "crane": ("사막 종이새", "d9a05a"), "quill": ("모래시계 파수꾼", "c9a06a"),
-        "scroll": ("구르는 파피루스", "e8d2a0"), "note": ("시간의 초침", "b8864a")},
+        "a": MON("모래 지렁이", "burrow", "sandworm", "d9b06a", 600, 110, 20, [12, 34], 1.0),
+        "b": MON("쇠똥 풍뎅이", "hopper", "scarab", "3a5a6a", 650, 100, 26, [20, 12], 1.0),
+        "c": MON("모래시계 포탑", "turret", "hourglass", "e8d2a0", 520, 95, 20, [14, 26], 0.0, reach=300),
+        "d": MON("미라 사서", "melee", "mummy", "e0d6b8", 900, 110, 30, [12, 28], 0.7, reach=26),
+        "e": MON("시간의 초침", "ranged", "clockhand", "b8864a", 520, 95, 18, [12, 24], 1.1, fly=True, reach=140)},
      "chapters": [
-        (10, "모래가 흐르는 서문", "dune", ("binder", "모래 제본사", "d9b86a")),
-        (15, "멈춘 시계탑", "clock", ("bell", "시계탑 종지기", "c9a06a")),
-        (20, "사구 아래의 장서", "pyramid", ("eel", "사구 장어", "e0c07a")),
-        (25, "시간을 먹는 방", "hourglass", ("binder", "시간을 먹는 골렘", "a8864a"))]},
+        (10, "모래가 흐르는 서문", "dune", BOSS("모래 제본사", "sand_golem", "d9a05a", ["swipe", "slam", "drops"], ["summon"], [44, 58], "a", {"drops": "모래 폭포"})),
+        (15, "멈춘 시계탑", "clock", BOSS("시계탑 종지기", "clock_keeper", "e8b64c", ["timestop", "fan", "pillars"], ["charge"], [34, 64], "e", {"fan": "시곗바늘 탄막", "pillars": "톱니 기둥"})),
+        (20, "사구 아래의 장서", "pyramid", BOSS("사구의 모래뱀", "sand_serpent", "e0c07a", ["teleport", "tide", "drops"], ["charge"], [40, 60], "a", {"teleport": "모래 속 기습", "tide": "모래 해일 — 점프!"})),
+        (25, "시간을 먹는 방", "hourglass", BOSS("시간을 먹는 스핑크스", "sphinx", "3f6fc0", ["beam", "timestop", "charge", "quake"], ["meteor"], [52, 54], "c", {"beam": "눈빛 광선 — 점프!", "quake": "무너지는 석판"}))]},
     {"id": "book_3", "name": "심해 도감", "pal": "abyss", "mons": {
-        "blob": ("해파리 잉크", "6ab0d8"), "crane": ("날치 종이", "5a9ac8"), "quill": ("산호 창병", "d86a7a"),
-        "scroll": ("해초 두루마리", "4a8a6a"), "note": ("심해 등불", "3a6aa8")},
+        "a": MON("해파리 잉크", "melee", "jelly", "8ad0f0", 700, 100, 20, [18, 20], 0.8, split="_mini"),
+        "b": MON("날치 종이", "swimmer", "flyfish", "5a9ac8", 480, 95, 16, [18, 10], 1.2, fly=True, reach=140),
+        "c": MON("산호 창병", "melee", "coral_spear", "d86a7a", 750, 110, 26, [12, 26], 0.9, reach=34),
+        "d": MON("아귀 등불", "turret", "angler", "3a5a8a", 600, 100, 22, [20, 16], 0.0, reach=300),
+        "e": MON("소라게 장서", "melee", "hermit", "c8a070", 800, 105, 34, [20, 20], 0.8, guard=0.75)},
      "chapters": [
-        (30, "가라앉은 목차", "wave", ("bell", "난파선의 종", "5a8ab8")),
-        (35, "산호 서가", "coral", ("eel", "심연 장어", "3a5a9a")),
-        (40, "빛이 닿지 않는 쪽", "shell", ("binder", "산호 거인", "d87a8a"))]},
+        (30, "가라앉은 목차", "wave", BOSS("난파선 선장 유령", "captain", "6ab0d8", ["charge", "fan", "summon", "tide"], ["teleport"], [32, 60], "e", {"fan": "대포 사격", "tide": "물보라 — 점프!"})),
+        (35, "산호 서가", "coral", BOSS("심연의 아귀", "angler_king", "fff1b8", ["vortex", "beam", "fan"], ["summon"], [48, 40], "b", {"vortex": "유혹의 등불 — 멀어지세요", "beam": "심해 섬광 — 점프!"})),
+        (40, "빛이 닿지 않는 쪽", "shell", BOSS("산호 거인", "coral_giant", "d86a7a", ["pillars", "slam", "spin", "summon"], ["quake"], [40, 60], "c", {"pillars": "산호 가시"}))]},
     {"id": "book_4", "name": "잿빛 성채의 기사담", "pal": "ruin", "mons": {
-        "blob": ("녹슨 갑옷 얼룩", "8a8a96"), "crane": ("까마귀 깃 문장", "5a5068"), "quill": ("망령 기사", "9aa3b8"),
-        "scroll": ("굴러오는 방패", "a8a08a"), "note": ("저주받은 종소리", "7a5a8a")},
+        "a": MON("성채 방패병", "melee", "shieldman", "8a8aa0", 850, 105, 34, [14, 30], 0.7, guard=0.8),
+        "b": MON("망령 기사", "phaser", "wraith_knight", "9aa3b8", 650, 115, 24, [12, 30], 0.9, reach=28),
+        "c": MON("석궁 망령", "turret", "crossbow", "7a8090", 560, 100, 20, [12, 26], 0.0, reach=300),
+        "d": MON("까마귀 문장", "ranged", "crow", "2a2830", 480, 95, 16, [16, 10], 1.2, fly=True, reach=140),
+        "e": MON("굴러오는 갑옷", "charger", "armor_roll", "8a8a96", 900, 120, 30, [20, 18], 1.0, reach=160)},
      "chapters": [
-        (45, "무너진 성문", "castle", ("binder", "성채의 제본 기사", "8a8aa0")),
-        (50, "검은 종루", "tower", ("bell", "검은 종루", "4a4258")),
-        (55, "해자의 끝", "banner", ("eel", "해자의 용", "6a7a6a"))]},
+        (45, "무너진 성문", "castle", BOSS("흑철 기사", "iron_knight", "c9d2dc", ["swipe", "charge", "teleport", "slam"], ["spin"], [26, 58], "a")),
+        (50, "검은 종루", "tower", BOSS("검은 종루의 망령", "bell_ghost", "8a8aa0", ["drops", "pillars", "vortex"], ["fan"], [40, 56], "b", {"drops": "떨어지는 종"})),
+        (55, "해자의 끝", "banner", BOSS("해자의 용", "moat_dragon", "e87a3a", ["beam", "tide", "meteor", "swipe"], ["fan"], [44, 56], "e", {"beam": "화염 숨결 — 점프!", "fan": "불씨 흩뿌리기"}))]},
     {"id": "book_5", "name": "별자리 서사시", "pal": "star", "mons": {
-        "blob": ("별먼지", "9a8ae0"), "crane": ("유성 종이새", "e8d26a"), "quill": ("별자리 궁수", "6ab0e8"),
-        "scroll": ("혜성 두루마리", "e89a6a"), "note": ("성운", "c87ae0")},
+        "a": MON("유성 종이새", "bomber", "meteor_bird", "e8d26a", 500, 100, 18, [16, 10], 1.1, fly=True, reach=140),
+        "b": MON("별먼지", "melee", "stardust", "9a8ae0", 700, 105, 22, [16, 16], 0.9, split="_mini"),
+        "c": MON("별자리 궁수", "turret", "star_archer", "6ab0e8", 600, 95, 22, [12, 28], 0.0, reach=300, spread=3),
+        "d": MON("성운", "healer", "nebula", "c87ae0", 600, 60, 20, [20, 20], 0.9, fly=True, reach=140),
+        "e": MON("혜성", "charger", "comet", "e89a6a", 850, 120, 28, [18, 14], 1.1, reach=170)},
      "chapters": [
-        (60, "황도를 걷는 쪽", "star", ("binder", "황도의 수호자", "e8d26a")),
-        (65, "천구의 종", "moon", ("bell", "천구의 종", "9ab0e8")),
-        (70, "은하의 여백", "comet", ("eel", "은하 장어", "8a6ae0"))]},
+        (60, "황도를 걷는 쪽", "star", BOSS("황도의 수호자", "zodiac", "e8d26a", ["meteor", "beam", "quake", "teleport"], ["fan"], [32, 56], "c", {"quake": "별자리 기둥", "meteor": "떨어지는 별"})),
+        (65, "천구의 종", "moon", BOSS("천구의 관측자", "orrery", "9ab0e8", ["timestop", "fan", "vortex", "summon"], ["meteor"], [40, 60], "d", {"vortex": "중력 우물 — 멀어지세요"})),
+        (70, "은하의 여백", "comet", BOSS("은하의 고래", "star_whale", "8a7ae0", ["tide", "beam", "meteor", "vortex"], ["drops"], [60, 40], "a", {"tide": "은하 물결 — 점프!", "drops": "별비"}))]},
     {"id": "book_6", "name": "원전의 서고", "pal": "archive", "mons": {
-        "blob": ("금서의 얼룩", "c8a040"), "crane": ("원전의 책장새", "f0e0a0"), "quill": ("서고의 집행자", "3a2a52"),
-        "scroll": ("봉인된 두루마리", "8a2a3a"), "note": ("마지막 문장", "e8b64c")},
+        "a": MON("금서의 얼룩", "melee", "tome_blot", "c8a040", 750, 110, 24, [18, 16], 1.0, split="_mini"),
+        "b": MON("서고의 집행자", "phaser", "executor", "e8b64c", 800, 125, 30, [12, 30], 0.9, reach=30),
+        "c": MON("봉인된 두루마리", "charger", "sealed_scroll", "8a2a3a", 950, 125, 32, [24, 14], 1.0, reach=170),
+        "d": MON("마지막 문장", "bomber", "last_line", "e8b64c", 560, 105, 20, [20, 8], 1.1, fly=True, reach=140),
+        "e": MON("책장 골렘", "melee", "shelf_golem", "6b4a2e", 1100, 120, 40, [24, 36], 0.6, guard=0.7, reach=30)},
      "chapters": [
-        (75, "원전 — 첫 문장의 방", "archive", ("binder", "잊힌 장서관장", "e8b64c"))]},
+        (75, "원전 — 첫 문장의 방", "archive", BOSS("잊힌 장서관장", "librarian", "e8b64c", ["teleport", "pillars", "fan", "summon", "swipe"], ["timestop"], [30, 64], "b", {"pillars": "책장 기둥", "fan": "날아드는 책장"}))]},
 ]
+FINAL_BOSS = BOSS("원전의 그림자", "shadow", "a070e0", ["meteor", "beam", "vortex", "tide", "teleport", "quake"], ["fan", "drops"], [36, 62], "d",
+                  {"tide": "검은 잉크 해일 — 점프!"}, "원전의 그림자가 모든 이야기를 삼키려 한다!")
 
 LAYOUTS = [
     [[0, 238, None, 40, "solid"], [160, 186, 120, 6, "oneway"], [360, 146, 120, 6, "oneway"], [600, 186, 120, 6, "oneway"]],
@@ -80,7 +113,7 @@ def main():
     DG = json.load(open(os.path.join(D, "dungeons.json")))
     for k in [k for k in DG if k.startswith("dgn_") and k[4:].isdigit() and int(k[4:]) >= 4]:
         del DG[k]
-    for k in [k for k in M if k.startswith("mon_b") or k.startswith("boss_c")]:
+    for k in [k for k in list(M) if k.startswith("mon_b") or k.startswith("boss_c")]:
         del M[k]
     hp7, atk7, def7 = REF[7]
     books_out = [{"id": "book_1", "name": "얼룩진 동화책", "dungeons": ["dgn_01", "dgn_02", "dgn_03"],
@@ -90,32 +123,36 @@ def main():
     for bi, bk in enumerate(BOOKS):
         bno = bi + 2
         mids = {}
-        for kind, (nm, tint) in bk["mons"].items():
-            base = M[BASE_MON[kind]]
+        for kind, mm in bk["mons"].items():
             mid = "mon_b%d_%s" % (bno, kind)
-            mm = dict(base)
-            mm.update({"name": nm, "base": BASE_MON[kind], "tint": tint})
+            mm = dict(mm)
+            if mm.get("split") == "_mini":
+                mini = dict(mm)
+                mini.update({"name": mm["name"] + " 조각", "look": mm["look"] + "_mini", "hp": int(mm["hp"] * 0.35),
+                             "atk": int(mm["atk"] * 0.7), "size": [11, 10], "exp": 8, "gold": 3, "speed": mm["speed"] * 1.3})
+                mini.pop("split")
+                M[mid + "_mini"] = mini
+                mm["split"] = mid + "_mini"
             M[mid] = mm
             mids[kind] = mid
         book = {"id": bk["id"], "name": bk["name"], "dungeons": [], "sketches": []}
-        for ci, (L, title, sketch, (bkind, bname, btint)) in enumerate(bk["chapters"]):
+        for ci, (L, title, sketch, bdef) in enumerate(bk["chapters"]):
             ch += 1
             did = "dgn_%02d" % ch
             hp, atk, df = ref(L)
             d = 1.0 + 0.0015 * (L - 7)
             sc_atk = round((HIT_RATIO * d * hp + 0.5 * df) / MOB_ATK_BASE, 2)
             sc_hp = round(MOB_HP_CH3 * (atk / atk7) * d * 0.85 / MOB_HP_BASE, 2)
-            bbase = M[BASE_BOSS[bkind]]
             boss_id = "boss_c%d" % ch
-            bm = dict(bbase)
-            bm.update({"name": bname, "base": BASE_BOSS[bkind], "tint": btint,
-                       "hp": int(BOSS_HP_CH3 * (atk / atk7) * d * (1.15 if ch == 17 else 1.0)),
-                       "stagger": int(float(bbase.get("stagger", 900)) * (BOSS_HP_CH3 / float(bbase["hp"])) * 0.5 * (atk / atk7)),
-                       "summon": mids["blob"], "exp": int(bbase["exp"]), "gold": int(bbase["gold"])})
+            bm = dict(bdef)
+            bm["summon"] = mids[bm.pop("_summon_kind")]
+            bm["hp"] = int(BOSS_HP_CH3 * (atk / atk7) * d * (1.15 if ch == 17 else 1.0))
+            bm["stagger"] = int(1800 * (atk / atk7) * 0.5)
+            bname = bm["name"]
             M[boss_id] = bm
             # 장이 뒤일수록 강한 몬스터를 더 섞는다
-            easy = [mids["blob"], mids["crane"], mids["quill"]]
-            hard = [mids["scroll"], mids["note"], mids["quill"]]
+            easy = [mids["a"], mids["b"], mids["c"]]
+            hard = [mids["d"], mids["e"], mids["c"]]
             pal = bk["pal"]
             st = {}
             pre = "stg_%02d_" % ch
@@ -142,13 +179,14 @@ def main():
             st[pre + "3a"] = {"title": "3쪽 · 아랫길", "width": 860, "palette": pal, "platforms": plats(2, 860), "spawn": [40, 238],
                               "waves": waves(2, hard, n0, 860, ch + 2), "next": [[pre + "boss", 820, 238]]}
             st[pre + "3b"] = {"title": "3쪽 · 윗길", "width": 860, "palette": pal, "platforms": plats(1, 860), "spawn": [40, 238],
-                              "waves": waves(2, [mids["crane"], mids["note"], mids["blob"]], n0, 860, ch + 3), "next": [[pre + "boss", 820, 238]]}
+                              "waves": waves(2, [mids["b"], mids["e"], mids["a"]], n0, 860, ch + 3), "next": [[pre + "boss", 820, 238]]}
             bwaves = [[[boss_id, 380, 238]]]
             if ch == 17:
                 fin = "boss_c17b"
-                fm = dict(M["boss_eel"])
-                fm.update({"name": "원전의 그림자", "base": "boss_eel", "tint": "2a1840", "hp": int(bm["hp"] * 0.9),
-                           "stagger": bm["stagger"], "summon": mids["note"]})
+                fm = dict(FINAL_BOSS)
+                fm["summon"] = mids[fm.pop("_summon_kind")]
+                fm["hp"] = int(bm["hp"] * 0.9)
+                fm["stagger"] = bm["stagger"]
                 M[fin] = fm
                 bwaves.append([[fin, 320, 238]])
             st[pre + "boss"] = {"title": "마지막 쪽 · %s" % bname, "width": 640, "palette": pal + "_boss",

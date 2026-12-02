@@ -161,6 +161,23 @@ func _menu_tour() -> void:
 		await shot("town_glenn")
 		get_tree().quit(0)
 		return
+	if shots_dir.contains("bosstabs"):
+		for n in range(4, 18):
+			var did := "dgn_%02d" % n
+			var dd: Dictionary = DataDB.tables["dungeons"][did]
+			dd["first_stage"] = "stg_%02d_boss" % n
+			GameState.char_data()["lv"] = int(dd["rec_lv"])
+			main.go("dungeon", { "dungeon": did, "seed": 5 })
+			await _frames(150)
+			await shot("boss_%02d" % n)
+		for n in [4, 8, 11, 14, 17]:
+			var did2 := "dgn_%02d" % n
+			DataDB.tables["dungeons"][did2]["first_stage"] = "stg_%02d_2" % n
+			main.go("dungeon", { "dungeon": did2, "seed": 5 })
+			await _frames(200)
+			await shot("mobs_%02d" % n)
+		get_tree().quit()
+		return
 	if shots_dir.contains("booktabs"):
 		for did in DataDB.tables["dungeons"]:
 			GameState.data["progress"]["cleared"][did + ":normal"] = { "best_rank": "A", "best_time": 120.0 }

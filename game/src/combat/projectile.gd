@@ -47,6 +47,10 @@ func tick() -> void:
 		remove_me = true
 		world.explode(owner_f, position, data)
 		return
+	if kind == "drop" and position.y >= ground_y:
+		remove_me = true
+		world.explode(owner_f, Vector2(position.x, ground_y), data)
+		return
 	if (kind == "bell" or gravity > 0.0) and position.y >= ground_y:
 		remove_me = true
 		world.spawn_dust(Vector2(position.x, ground_y), 4)
@@ -63,6 +67,35 @@ func tick() -> void:
 
 
 func _draw() -> void:
+	var ecol := Color(String(data.get("color", "e2574c")))
+	# 보스·몬스터 공격 (v0.20)
+	if kind in ["pillar", "beam"]:
+		var r := Rect2(-size.x / 2.0, -size.y, size.x, size.y)
+		if delay > 0:
+			if (delay / 4) % 2 == 0:
+				draw_rect(r, Color(Tk.DANGER, 0.25))
+				draw_rect(r, Color(Tk.DANGER, 0.8), false, 1.0)
+			return
+		draw_rect(r, Color(ecol, 0.85))
+		draw_rect(r.grow(-2), Color(1, 1, 1, 0.35))
+		return
+	if kind == "tide":
+		draw_rect(Rect2(-size.x / 2.0, -size.y, size.x, size.y), Color(ecol, 0.75))
+		draw_rect(Rect2(-size.x / 2.0, -size.y, size.x, 4), Color(1, 1, 1, 0.6))
+		return
+	if kind == "drop":
+		if delay > 0:
+			var gy2 := ground_y - position.y
+			if (delay / 4) % 2 == 0:
+				draw_rect(Rect2(-10, gy2 - 2, 20, 2), Color(Tk.DANGER, 0.85))
+			return
+		draw_circle(Vector2(0, -4), 5, ecol)
+		draw_circle(Vector2(-1, -6), 2, Color(1, 1, 1, 0.6))
+		return
+	if kind == "eorb":
+		draw_circle(Vector2(0, -3), 5 + sin(life * 0.5), Color(ecol, 0.3))
+		draw_circle(Vector2(0, -3), 3.5, ecol)
+		return
 	if delay > 0 and kind == "bell":
 		# 떨어질 자리 예고: 바닥의 깜빡이는 표시 (자기 위치 기준 아래쪽)
 		var gy := ground_y - position.y

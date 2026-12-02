@@ -168,6 +168,8 @@ func spawn_monster(id: String, at: Vector2) -> Enemy:
 			e = BossBell.new()
 		"boss_eel":
 			e = BossEel.new()
+		"boss_x":
+			e = BossX.new()
 		_:
 			e = Boss.new() if mon.get("boss", false) else Enemy.new()
 	e.world = self
@@ -525,6 +527,16 @@ func spawn_projectile(owner_f: Fighter, at: Vector2, v: Vector2, data: Dictionar
 	pr.data = data
 	pr.kind = kind
 	pr.size = Vector2(12, 14) if kind == "wave" else Vector2(6, 6)
+	if data.has("size"):
+		pr.size = Vector2(data["size"][0], data["size"][1])
+	if data.has("delay"):
+		pr.delay = int(data["delay"])
+	if kind in ["pillar", "beam"]:
+		pr.pierce = true
+		pr.life = int(data.get("stay", 20))
+	elif kind == "tide":
+		pr.pierce = true
+		pr.life = 400
 	if kind == "page":
 		pr.life = 90
 	elif kind in ["arrow", "rainarrow"]:
@@ -739,6 +751,16 @@ func aggro_mul() -> float:
 ## 폭발: 반경 안의 모든 적에게 피해. data 에 radius, shrapnel
 func explode(owner_f: Fighter, at: Vector2, data: Dictionary) -> void:
 	var rad := float(data.get("radius", 36.0))
+	if owner_f != null and owner_f.team != player.team:
+		# 몬스터·보스의 폭발: 플레이어를 맞힌다
+		var pc: Vector2 = player.position + Vector2(0, -player.h / 2.0)
+		if not player.dead and player.invuln <= 0 and pc.distance_to(at + Vector2(0, -6)) <= rad + player.w / 2.0:
+			_apply_hit(owner_f, player, data, at)
+		_add_fx("ring", at + Vector2(0, -6), { "size": rad, "color": Color(String(data.get("color", "e2574c"))), "life": 18 })
+		for i in range(8):
+			spawn_spark(at + Vector2(0, -6), Color(String(data.get("color", "e2574c"))), 3.0)
+		shake(3.0)
+		return
 	for e in enemies.duplicate():
 		if e.dead or (owner_f.team == e.team):
 			continue

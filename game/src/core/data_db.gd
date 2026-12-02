@@ -59,6 +59,8 @@ func _validate() -> void:
 			_need("monsters", mm["base"], mid)
 		if mm.has("summon"):
 			_need("monsters", mm["summon"], mid)
+		if mm.has("split"):
+			_need("monsters", mm["split"], mid)
 	if nos.size() != 24:
 		errors.append("roster: need 24 unique slots, got %d" % nos.size())
 	for cid in tables["classes"]:

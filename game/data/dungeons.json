@@ -1562,7 +1562,7 @@
       "hp": 2.0,
       "boss_hp": 1.0
     },
-    "exp_mul": 1.12,
+    "exp_mul": 0.72,
     "gold_mul": 2.25,
     "stages": {
       "stg_04_1": {
@@ -1606,39 +1606,39 @@
         "waves": [
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               432,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               569,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               706,
               238
             ]
           ],
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               523,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               660,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               797,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               334,
               238
             ]
@@ -1707,66 +1707,66 @@
         "waves": [
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               485,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               622,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               759,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               576,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               713,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               850,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               327,
               238
             ]
           ],
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               667,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               804,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               281,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               418,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               555,
               238
             ]
@@ -1826,39 +1826,39 @@
         "waves": [
           [
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               538,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               675,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               272,
               238
             ]
           ],
           [
             [
-              "mon_b2_note",
+              "mon_b2_e",
               629,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               226,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               363,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               500,
               110
             ]
@@ -1920,39 +1920,39 @@
         "waves": [
           [
             [
-              "mon_b2_note",
+              "mon_b2_e",
               591,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               728,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               325,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               682,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               279,
-              110
+              238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               416,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               553,
               238
             ]
@@ -2050,7 +2050,7 @@
       "hp": 2.58,
       "boss_hp": 1.0
     },
-    "exp_mul": 1.85,
+    "exp_mul": 1.59,
     "gold_mul": 2.88,
     "stages": {
       "stg_05_1": {
@@ -2094,39 +2094,39 @@
         "waves": [
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               485,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               622,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               759,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               576,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               713,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               250,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               387,
               238
             ]
@@ -2195,66 +2195,66 @@
         "waves": [
           [
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               538,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               675,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               812,
               238
             ]
           ],
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               629,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               766,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               243,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               380,
               110
             ]
           ],
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               720,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               857,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               334,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               471,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               608,
               238
             ]
@@ -2314,39 +2314,39 @@
         "waves": [
           [
             [
-              "mon_b2_note",
+              "mon_b2_e",
               591,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               728,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               325,
               238
             ]
           ],
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               682,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               279,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               416,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               553,
               238
             ]
@@ -2408,41 +2408,41 @@
         "waves": [
           [
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               644,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               241,
-              110
+              238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               378,
               110
             ]
           ],
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               735,
-              110
+              238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               332,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               469,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               606,
-              110
+              238
             ]
           ]
         ],
@@ -2538,7 +2538,7 @@
       "hp": 3.42,
       "boss_hp": 1.0
     },
-    "exp_mul": 2.22,
+    "exp_mul": 2.43,
     "gold_mul": 3.5,
     "stages": {
       "stg_06_1": {
@@ -2582,49 +2582,49 @@
         "waves": [
           [
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               538,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               675,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               812,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               349,
               238
             ]
           ],
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               629,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               766,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               303,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               440,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               577,
               238
             ]
@@ -2693,81 +2693,81 @@
         "waves": [
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               591,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               728,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               865,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               342,
               110
             ]
           ],
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               682,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               819,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               296,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               433,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               570,
               238
             ]
           ],
           [
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               773,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               250,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               387,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               524,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               661,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               798,
               238
             ]
@@ -2827,49 +2827,49 @@
         "waves": [
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               644,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               241,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               378,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               515,
               238
             ]
           ],
           [
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               735,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               332,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               469,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               606,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               743,
               110
             ]
@@ -2931,49 +2931,49 @@
         "waves": [
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               697,
-              110
+              238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               294,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               431,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               568,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b2_note",
+              "mon_b2_e",
               248,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               385,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               522,
-              110
+              238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               659,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               256,
               238
             ]
@@ -2988,7 +2988,7 @@
         ]
       },
       "stg_06_boss": {
-        "title": "마지막 쪽 · 사구 장어",
+        "title": "마지막 쪽 · 사구의 모래뱀",
         "width": 640,
         "palette": "sand_boss",
         "platforms": [
@@ -3071,7 +3071,7 @@
       "hp": 4.06,
       "boss_hp": 1.0
     },
-    "exp_mul": 5.54,
+    "exp_mul": 3.79,
     "gold_mul": 4.12,
     "stages": {
       "stg_07_1": {
@@ -3115,49 +3115,49 @@
         "waves": [
           [
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               591,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               728,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               265,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               402,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               682,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               819,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               356,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               493,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               630,
               238
             ]
@@ -3226,81 +3226,81 @@
         "waves": [
           [
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               644,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               781,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               258,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               395,
               238
             ]
           ],
           [
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               735,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               872,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               349,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               486,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               623,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b2_note",
+              "mon_b2_e",
               826,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               303,
               238
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               440,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               577,
-              110
+              238
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               714,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               851,
               238
             ]
@@ -3360,49 +3360,49 @@
         "waves": [
           [
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               697,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               294,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               431,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               568,
               238
             ]
           ],
           [
             [
-              "mon_b2_note",
+              "mon_b2_e",
               248,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               385,
               238
             ],
             [
-              "mon_b2_scroll",
+              "mon_b2_d",
               522,
               238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               659,
               110
             ],
             [
-              "mon_b2_quill",
+              "mon_b2_c",
               256,
               238
             ]
@@ -3464,51 +3464,51 @@
         "waves": [
           [
             [
-              "mon_b2_note",
+              "mon_b2_e",
               750,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               347,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               484,
-              110
+              238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               621,
               110
             ]
           ],
           [
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               301,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               438,
-              110
+              238
             ],
             [
-              "mon_b2_note",
+              "mon_b2_e",
               575,
               110
             ],
             [
-              "mon_b2_blob",
+              "mon_b2_a",
               712,
               238
             ],
             [
-              "mon_b2_crane",
+              "mon_b2_b",
               309,
-              110
+              238
             ]
           ]
         ],
@@ -3521,7 +3521,7 @@
         ]
       },
       "stg_07_boss": {
-        "title": "마지막 쪽 · 시간을 먹는 골렘",
+        "title": "마지막 쪽 · 시간을 먹는 스핑크스",
         "width": 640,
         "palette": "sand_boss",
         "platforms": [
@@ -3604,7 +3604,7 @@
       "hp": 4.67,
       "boss_hp": 1.0
     },
-    "exp_mul": 7.32,
+    "exp_mul": 6.3,
     "gold_mul": 4.75,
     "stages": {
       "stg_08_1": {
@@ -3648,39 +3648,39 @@
         "waves": [
           [
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               644,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               781,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               318,
               110
             ]
           ],
           [
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               735,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               272,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               409,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               546,
               238
             ]
@@ -3749,66 +3749,66 @@
         "waves": [
           [
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               697,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               834,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               311,
               238
             ]
           ],
           [
             [
-              "mon_b3_note",
+              "mon_b3_e",
               788,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               265,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               402,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               539,
               110
             ]
           ],
           [
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               879,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               356,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               493,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               630,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               767,
               238
             ]
@@ -3868,39 +3868,39 @@
         "waves": [
           [
             [
-              "mon_b3_note",
+              "mon_b3_e",
               750,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               347,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               484,
               238
             ]
           ],
           [
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               301,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               438,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               575,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               712,
               238
             ]
@@ -3962,39 +3962,39 @@
         "waves": [
           [
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               263,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               400,
               110
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               537,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               354,
               110
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               491,
-              110
+              238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               628,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               225,
               110
             ]
@@ -4009,7 +4009,7 @@
         ]
       },
       "stg_08_boss": {
-        "title": "마지막 쪽 · 난파선의 종",
+        "title": "마지막 쪽 · 난파선 선장 유령",
         "width": 640,
         "palette": "abyss_boss",
         "platforms": [
@@ -4092,7 +4092,7 @@
       "hp": 5.46,
       "boss_hp": 1.0
     },
-    "exp_mul": 7.65,
+    "exp_mul": 8.57,
     "gold_mul": 5.38,
     "stages": {
       "stg_09_1": {
@@ -4136,39 +4136,39 @@
         "waves": [
           [
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               697,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               234,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               371,
               238
             ]
           ],
           [
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               788,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               325,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               462,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               599,
               110
             ]
@@ -4237,68 +4237,68 @@
         "waves": [
           [
             [
-              "mon_b3_note",
+              "mon_b3_e",
               750,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               227,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               364,
               238
             ]
           ],
           [
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               841,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               318,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               455,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               592,
               238
             ]
           ],
           [
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               272,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               409,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               546,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               683,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               820,
-              110
+              238
             ]
           ]
         ],
@@ -4356,39 +4356,39 @@
         "waves": [
           [
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               263,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               400,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               537,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               354,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               491,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               628,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               225,
               238
             ]
@@ -4450,41 +4450,41 @@
         "waves": [
           [
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               316,
               110
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               453,
-              110
+              238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               590,
               238
             ]
           ],
           [
             [
-              "mon_b3_note",
+              "mon_b3_e",
               407,
-              110
+              238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               544,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               681,
               110
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               278,
-              110
+              238
             ]
           ]
         ],
@@ -4497,7 +4497,7 @@
         ]
       },
       "stg_09_boss": {
-        "title": "마지막 쪽 · 심연 장어",
+        "title": "마지막 쪽 · 심연의 아귀",
         "width": 640,
         "palette": "abyss_boss",
         "platforms": [
@@ -4580,7 +4580,7 @@
       "hp": 6.0,
       "boss_hp": 1.0
     },
-    "exp_mul": 14.41,
+    "exp_mul": 9.68,
     "gold_mul": 6.0,
     "stages": {
       "stg_10_1": {
@@ -4624,49 +4624,49 @@
         "waves": [
           [
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               750,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               287,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               424,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               561,
               110
             ]
           ],
           [
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               241,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               378,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               515,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               652,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               789,
               238
             ]
@@ -4735,81 +4735,81 @@
         "waves": [
           [
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               803,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               280,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               417,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               554,
               238
             ]
           ],
           [
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               234,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               371,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               508,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               645,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               782,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               325,
               110
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               462,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               599,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               736,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               873,
               238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               350,
               238
             ]
@@ -4869,49 +4869,49 @@
         "waves": [
           [
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               316,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               453,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               590,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               727,
               238
             ]
           ],
           [
             [
-              "mon_b3_note",
+              "mon_b3_e",
               407,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               544,
               238
             ],
             [
-              "mon_b3_scroll",
+              "mon_b3_d",
               681,
               238
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               278,
-              110
+              238
             ],
             [
-              "mon_b3_quill",
+              "mon_b3_c",
               415,
               238
             ]
@@ -4973,49 +4973,49 @@
         "waves": [
           [
             [
-              "mon_b3_note",
+              "mon_b3_e",
               369,
-              110
+              238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               506,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               643,
               110
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               240,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               460,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               597,
               110
             ],
             [
-              "mon_b3_note",
+              "mon_b3_e",
               734,
-              110
+              238
             ],
             [
-              "mon_b3_blob",
+              "mon_b3_a",
               331,
               238
             ],
             [
-              "mon_b3_crane",
+              "mon_b3_b",
               468,
               110
             ]
@@ -5113,7 +5113,7 @@
       "hp": 6.54,
       "boss_hp": 1.0
     },
-    "exp_mul": 21.75,
+    "exp_mul": 14.16,
     "gold_mul": 6.62,
     "stages": {
       "stg_11_1": {
@@ -5157,39 +5157,39 @@
         "waves": [
           [
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               803,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               340,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               477,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               294,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               431,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               568,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               705,
               238
             ]
@@ -5258,66 +5258,66 @@
         "waves": [
           [
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               856,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               333,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               470,
               238
             ]
           ],
           [
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               287,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               424,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               561,
-              238
+              110
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               698,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               378,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               515,
-              238
-            ],
-            [
-              "mon_b4_note",
-              652,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              652,
+              238
+            ],
+            [
+              "mon_b4_c",
               789,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               266,
               238
             ]
@@ -5377,39 +5377,39 @@
         "waves": [
           [
             [
-              "mon_b4_note",
+              "mon_b4_e",
               369,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               506,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               643,
-              238
+              110
             ]
           ],
           [
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               460,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               597,
-              238
-            ],
-            [
-              "mon_b4_note",
-              734,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              734,
+              238
+            ],
+            [
+              "mon_b4_c",
               331,
               238
             ]
@@ -5471,41 +5471,41 @@
         "waves": [
           [
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               422,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               559,
-              110
+              238
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               696,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               513,
-              110
+              238
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               650,
-              110
+              238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               247,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               384,
-              110
+              238
             ]
           ]
         ],
@@ -5518,7 +5518,7 @@
         ]
       },
       "stg_11_boss": {
-        "title": "마지막 쪽 · 성채의 제본 기사",
+        "title": "마지막 쪽 · 흑철 기사",
         "width": 640,
         "palette": "ruin_boss",
         "platforms": [
@@ -5601,7 +5601,7 @@
       "hp": 7.74,
       "boss_hp": 1.0
     },
-    "exp_mul": 20.25,
+    "exp_mul": 17.47,
     "gold_mul": 7.25,
     "stages": {
       "stg_12_1": {
@@ -5645,41 +5645,41 @@
         "waves": [
           [
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               256,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               393,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               530,
               238
             ]
           ],
           [
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               347,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               484,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               621,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               758,
-              110
+              238
             ]
           ]
         ],
@@ -5746,68 +5746,68 @@
         "waves": [
           [
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               249,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               386,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               523,
-              238
+              110
             ]
           ],
           [
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               340,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               477,
-              238
-            ],
-            [
-              "mon_b4_note",
-              614,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              614,
+              238
+            ],
+            [
+              "mon_b4_c",
               751,
               238
             ]
           ],
           [
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               431,
-              238
-            ],
-            [
-              "mon_b4_note",
-              568,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              568,
+              238
+            ],
+            [
+              "mon_b4_c",
               705,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               842,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               319,
-              110
+              238
             ]
           ]
         ],
@@ -5865,41 +5865,41 @@
         "waves": [
           [
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               422,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               559,
-              238
+              110
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               696,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               513,
-              238
-            ],
-            [
-              "mon_b4_note",
-              650,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              650,
+              238
+            ],
+            [
+              "mon_b4_c",
               247,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               384,
-              238
+              110
             ]
           ]
         ],
@@ -5959,41 +5959,41 @@
         "waves": [
           [
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               475,
-              110
+              238
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               612,
-              110
+              238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               749,
               238
             ]
           ],
           [
             [
-              "mon_b4_note",
+              "mon_b4_e",
               566,
-              110
+              238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               703,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               300,
-              110
+              238
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               437,
-              110
+              238
             ]
           ]
         ],
@@ -6006,7 +6006,7 @@
         ]
       },
       "stg_12_boss": {
-        "title": "마지막 쪽 · 검은 종루",
+        "title": "마지막 쪽 · 검은 종루의 망령",
         "width": 640,
         "palette": "ruin_boss",
         "platforms": [
@@ -6089,7 +6089,7 @@
       "hp": 8.13,
       "boss_hp": 1.0
     },
-    "exp_mul": 16.71,
+    "exp_mul": 18.28,
     "gold_mul": 7.88,
     "stages": {
       "stg_13_1": {
@@ -6133,49 +6133,49 @@
         "waves": [
           [
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               309,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               446,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               583,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               720,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               400,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               537,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               674,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               811,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               348,
               238
             ]
@@ -6244,83 +6244,83 @@
         "waves": [
           [
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               302,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               439,
-              238
-            ],
-            [
-              "mon_b4_note",
-              576,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              576,
+              238
+            ],
+            [
+              "mon_b4_c",
               713,
               238
             ]
           ],
           [
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               393,
-              238
-            ],
-            [
-              "mon_b4_note",
-              530,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              530,
+              238
+            ],
+            [
+              "mon_b4_c",
               667,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               804,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               281,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b4_note",
+              "mon_b4_e",
               484,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               621,
               238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               758,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               235,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               372,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               509,
-              238
+              110
             ]
           ]
         ],
@@ -6378,49 +6378,49 @@
         "waves": [
           [
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               475,
-              238
-            ],
-            [
-              "mon_b4_note",
-              612,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              612,
+              238
+            ],
+            [
+              "mon_b4_c",
               749,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               346,
-              238
+              110
             ]
           ],
           [
             [
-              "mon_b4_note",
+              "mon_b4_e",
               566,
-              110
+              238
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_c",
               703,
               238
             ],
             [
-              "mon_b4_scroll",
+              "mon_b4_d",
               300,
-              238
-            ],
-            [
-              "mon_b4_note",
-              437,
               110
             ],
             [
-              "mon_b4_quill",
+              "mon_b4_e",
+              437,
+              238
+            ],
+            [
+              "mon_b4_c",
               574,
               238
             ]
@@ -6482,51 +6482,51 @@
         "waves": [
           [
             [
-              "mon_b4_note",
+              "mon_b4_e",
               528,
-              110
+              238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               665,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               262,
-              110
+              238
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               399,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               619,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               756,
-              110
+              238
             ],
             [
-              "mon_b4_note",
+              "mon_b4_e",
               353,
-              110
+              238
             ],
             [
-              "mon_b4_blob",
+              "mon_b4_a",
               490,
               238
             ],
             [
-              "mon_b4_crane",
+              "mon_b4_b",
               627,
-              110
+              238
             ]
           ]
         ],
@@ -6622,7 +6622,7 @@
       "hp": 8.84,
       "boss_hp": 1.0
     },
-    "exp_mul": 38.65,
+    "exp_mul": 25.16,
     "gold_mul": 8.5,
     "stages": {
       "stg_14_1": {
@@ -6666,41 +6666,41 @@
         "waves": [
           [
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               362,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               499,
-              238
+              110
             ],
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               636,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               453,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              590,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              590,
+              238
+            ],
+            [
+              "mon_b5_c",
               727,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               264,
-              238
+              110
             ]
           ]
         ],
@@ -6767,68 +6767,68 @@
         "waves": [
           [
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               355,
-              238
-            ],
-            [
-              "mon_b5_note",
-              492,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_e",
+              492,
+              238
+            ],
+            [
+              "mon_b5_c",
               629,
               238
             ]
           ],
           [
             [
-              "mon_b5_note",
+              "mon_b5_e",
               446,
-              110
+              238
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               583,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               720,
-              238
+              110
             ],
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               857,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               537,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               674,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              811,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              811,
+              238
+            ],
+            [
+              "mon_b5_c",
               288,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               425,
-              238
+              110
             ]
           ]
         ],
@@ -6886,39 +6886,39 @@
         "waves": [
           [
             [
-              "mon_b5_note",
+              "mon_b5_e",
               528,
-              110
+              238
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               665,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               262,
-              238
+              110
             ]
           ],
           [
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               619,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               756,
-              238
-            ],
-            [
-              "mon_b5_note",
-              353,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_e",
+              353,
+              238
+            ],
+            [
+              "mon_b5_c",
               490,
               238
             ]
@@ -6980,41 +6980,41 @@
         "waves": [
           [
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               581,
+              110
+            ],
+            [
+              "mon_b5_b",
+              718,
               238
             ],
             [
-              "mon_b5_crane",
-              718,
-              110
-            ],
-            [
-              "mon_b5_note",
+              "mon_b5_e",
               315,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               672,
-              110
-            ],
-            [
-              "mon_b5_note",
-              269,
-              110
-            ],
-            [
-              "mon_b5_blob",
-              406,
               238
             ],
             [
-              "mon_b5_crane",
-              543,
+              "mon_b5_e",
+              269,
+              238
+            ],
+            [
+              "mon_b5_a",
+              406,
               110
+            ],
+            [
+              "mon_b5_b",
+              543,
+              238
             ]
           ]
         ],
@@ -7110,7 +7110,7 @@
       "hp": 9.77,
       "boss_hp": 1.0
     },
-    "exp_mul": 34.54,
+    "exp_mul": 29.52,
     "gold_mul": 9.12,
     "stages": {
       "stg_15_1": {
@@ -7154,41 +7154,41 @@
         "waves": [
           [
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               415,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              552,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              552,
+              238
+            ],
+            [
+              "mon_b5_c",
               689,
               238
             ]
           ],
           [
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               506,
-              110
+              238
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               643,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               780,
-              238
+              110
             ],
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               317,
-              110
+              238
             ]
           ]
         ],
@@ -7255,68 +7255,68 @@
         "waves": [
           [
             [
-              "mon_b5_note",
+              "mon_b5_e",
               408,
-              110
+              238
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               545,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               682,
-              238
+              110
             ]
           ],
           [
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               499,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               636,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              773,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              773,
+              238
+            ],
+            [
+              "mon_b5_c",
               250,
               238
             ]
           ],
           [
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               590,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              727,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              727,
+              238
+            ],
+            [
+              "mon_b5_c",
               864,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               341,
-              238
+              110
             ],
             [
-              "mon_b5_note",
+              "mon_b5_e",
               478,
-              110
+              238
             ]
           ]
         ],
@@ -7374,41 +7374,41 @@
         "waves": [
           [
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               581,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               718,
-              238
+              110
             ],
             [
-              "mon_b5_note",
+              "mon_b5_e",
               315,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               672,
-              238
-            ],
-            [
-              "mon_b5_note",
-              269,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_e",
+              269,
+              238
+            ],
+            [
+              "mon_b5_c",
               406,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               543,
-              238
+              110
             ]
           ]
         ],
@@ -7468,41 +7468,41 @@
         "waves": [
           [
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               634,
-              110
-            ],
-            [
-              "mon_b5_note",
-              231,
-              110
-            ],
-            [
-              "mon_b5_blob",
-              368,
               238
+            ],
+            [
+              "mon_b5_e",
+              231,
+              238
+            ],
+            [
+              "mon_b5_a",
+              368,
+              110
             ]
           ],
           [
             [
-              "mon_b5_note",
+              "mon_b5_e",
               725,
-              110
-            ],
-            [
-              "mon_b5_blob",
-              322,
               238
             ],
             [
-              "mon_b5_crane",
-              459,
+              "mon_b5_a",
+              322,
               110
             ],
             [
-              "mon_b5_note",
+              "mon_b5_b",
+              459,
+              238
+            ],
+            [
+              "mon_b5_e",
               596,
-              110
+              238
             ]
           ]
         ],
@@ -7515,7 +7515,7 @@
         ]
       },
       "stg_15_boss": {
-        "title": "마지막 쪽 · 천구의 종",
+        "title": "마지막 쪽 · 천구의 관측자",
         "width": 640,
         "palette": "star_boss",
         "platforms": [
@@ -7598,7 +7598,7 @@
       "hp": 10.47,
       "boss_hp": 1.0
     },
-    "exp_mul": 27.36,
+    "exp_mul": 29.6,
     "gold_mul": 9.75,
     "stages": {
       "stg_16_1": {
@@ -7642,51 +7642,51 @@
         "waves": [
           [
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               468,
-              110
+              238
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               605,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               742,
-              238
+              110
             ],
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               279,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               559,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               696,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              233,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              233,
+              238
+            ],
+            [
+              "mon_b5_c",
               370,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               507,
-              238
+              110
             ]
           ]
         ],
@@ -7753,83 +7753,83 @@
         "waves": [
           [
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               461,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               598,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              735,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              735,
+              238
+            ],
+            [
+              "mon_b5_c",
               872,
               238
             ]
           ],
           [
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               552,
-              238
-            ],
-            [
-              "mon_b5_crane",
-              689,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_b",
+              689,
+              238
+            ],
+            [
+              "mon_b5_c",
               826,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               303,
-              238
+              110
             ],
             [
-              "mon_b5_note",
+              "mon_b5_e",
               440,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               643,
-              110
+              238
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               780,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               257,
-              238
-            ],
-            [
-              "mon_b5_note",
-              394,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_e",
+              394,
+              238
+            ],
+            [
+              "mon_b5_c",
               531,
               238
             ],
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               668,
-              238
+              110
             ]
           ]
         ],
@@ -7887,49 +7887,49 @@
         "waves": [
           [
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               634,
-              238
-            ],
-            [
-              "mon_b5_note",
-              231,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_e",
+              231,
+              238
+            ],
+            [
+              "mon_b5_c",
               368,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               505,
-              238
+              110
             ]
           ],
           [
             [
-              "mon_b5_note",
+              "mon_b5_e",
               725,
-              110
+              238
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_c",
               322,
               238
             ],
             [
-              "mon_b5_scroll",
+              "mon_b5_d",
               459,
-              238
-            ],
-            [
-              "mon_b5_note",
-              596,
               110
             ],
             [
-              "mon_b5_quill",
+              "mon_b5_e",
+              596,
+              238
+            ],
+            [
+              "mon_b5_c",
               733,
               238
             ]
@@ -7991,51 +7991,51 @@
         "waves": [
           [
             [
-              "mon_b5_note",
+              "mon_b5_e",
               687,
-              110
-            ],
-            [
-              "mon_b5_blob",
-              284,
               238
             ],
             [
-              "mon_b5_crane",
-              421,
+              "mon_b5_a",
+              284,
               110
             ],
             [
-              "mon_b5_note",
+              "mon_b5_b",
+              421,
+              238
+            ],
+            [
+              "mon_b5_e",
               558,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b5_blob",
+              "mon_b5_a",
               238,
-              238
+              110
             ],
             [
-              "mon_b5_crane",
+              "mon_b5_b",
               375,
-              110
-            ],
-            [
-              "mon_b5_note",
-              512,
-              110
-            ],
-            [
-              "mon_b5_blob",
-              649,
               238
             ],
             [
-              "mon_b5_crane",
-              246,
+              "mon_b5_e",
+              512,
+              238
+            ],
+            [
+              "mon_b5_a",
+              649,
               110
+            ],
+            [
+              "mon_b5_b",
+              246,
+              238
             ]
           ]
         ],
@@ -8048,7 +8048,7 @@
         ]
       },
       "stg_16_boss": {
-        "title": "마지막 쪽 · 은하 장어",
+        "title": "마지막 쪽 · 은하의 고래",
         "width": 640,
         "palette": "star_boss",
         "platforms": [
@@ -8131,7 +8131,7 @@
       "hp": 13.73,
       "boss_hp": 1.0
     },
-    "exp_mul": 30.72,
+    "exp_mul": 27.69,
     "gold_mul": 10.38,
     "stages": {
       "stg_17_1": {
@@ -8175,39 +8175,39 @@
         "waves": [
           [
             [
-              "mon_b6_quill",
+              "mon_b6_c",
               521,
               238
             ],
             [
-              "mon_b6_blob",
+              "mon_b6_a",
               658,
               238
             ],
             [
-              "mon_b6_crane",
+              "mon_b6_b",
               795,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b6_blob",
+              "mon_b6_a",
               612,
               238
             ],
             [
-              "mon_b6_crane",
+              "mon_b6_b",
               749,
-              110
+              238
             ],
             [
-              "mon_b6_quill",
+              "mon_b6_c",
               286,
               238
             ],
             [
-              "mon_b6_blob",
+              "mon_b6_a",
               423,
               238
             ]
@@ -8276,66 +8276,66 @@
         "waves": [
           [
             [
-              "mon_b6_blob",
+              "mon_b6_a",
               514,
               238
             ],
             [
-              "mon_b6_crane",
+              "mon_b6_b",
               651,
-              110
+              238
             ],
             [
-              "mon_b6_quill",
+              "mon_b6_c",
               788,
               238
             ]
           ],
           [
             [
-              "mon_b6_crane",
+              "mon_b6_b",
               605,
-              110
+              238
             ],
             [
-              "mon_b6_quill",
+              "mon_b6_c",
               742,
               238
             ],
             [
-              "mon_b6_scroll",
+              "mon_b6_d",
               879,
-              238
+              110
             ],
             [
-              "mon_b6_note",
+              "mon_b6_e",
               356,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b6_quill",
+              "mon_b6_c",
               696,
               238
             ],
             [
-              "mon_b6_scroll",
+              "mon_b6_d",
               833,
-              238
-            ],
-            [
-              "mon_b6_note",
-              310,
               110
             ],
             [
-              "mon_b6_quill",
+              "mon_b6_e",
+              310,
+              238
+            ],
+            [
+              "mon_b6_c",
               447,
               238
             ],
             [
-              "mon_b6_blob",
+              "mon_b6_a",
               584,
               238
             ]
@@ -8395,39 +8395,39 @@
         "waves": [
           [
             [
-              "mon_b6_note",
+              "mon_b6_e",
               687,
-              110
+              238
             ],
             [
-              "mon_b6_quill",
+              "mon_b6_c",
               284,
               238
             ],
             [
-              "mon_b6_scroll",
+              "mon_b6_d",
               421,
-              238
+              110
             ]
           ],
           [
             [
-              "mon_b6_quill",
+              "mon_b6_c",
               238,
               238
             ],
             [
-              "mon_b6_scroll",
+              "mon_b6_d",
               375,
-              238
-            ],
-            [
-              "mon_b6_note",
-              512,
               110
             ],
             [
-              "mon_b6_quill",
+              "mon_b6_e",
+              512,
+              238
+            ],
+            [
+              "mon_b6_c",
               649,
               238
             ]
@@ -8489,41 +8489,41 @@
         "waves": [
           [
             [
-              "mon_b6_blob",
+              "mon_b6_a",
               740,
               238
             ],
             [
-              "mon_b6_crane",
+              "mon_b6_b",
               337,
-              110
+              238
             ],
             [
-              "mon_b6_note",
+              "mon_b6_e",
               474,
-              110
+              238
             ]
           ],
           [
             [
-              "mon_b6_crane",
+              "mon_b6_b",
               291,
-              110
+              238
             ],
             [
-              "mon_b6_note",
+              "mon_b6_e",
               428,
-              110
+              238
             ],
             [
-              "mon_b6_blob",
+              "mon_b6_a",
               565,
               238
             ],
             [
-              "mon_b6_crane",
+              "mon_b6_b",
               702,
-              110
+              238
             ]
           ]
         ],
