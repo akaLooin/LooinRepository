@@ -1,18 +1,18 @@
-# Graph Report - LooinRepository  (2026-11-30)
+# Graph Report - LooinRepository  (2026-12-02)
 
 ## Corpus Check
-- 71 files · ~89,629 words
+- 71 files · ~90,436 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 918 file(s) not represented in the graph (top: .import 808, .gd 49, .uid 49)
 - WARNING: 918 of 1801 files seen (51%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 531 nodes · 755 edges · 42 communities (36 shown, 6 thin omitted)
+- 532 nodes · 758 edges · 42 communities (36 shown, 6 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fa314f4e`
+- Built from commit: `c00271de`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -64,10 +64,10 @@
 2. `replica-recon` - 12 edges
 3. `Icon` - 11 edges
 4. `render_song()` - 11 edges
-5. `캐릭터 시트 — 실버 (슬롯 1 · 근접 입문형)` - 10 edges
-6. `compare()` - 10 edges
-7. `sfx()` - 10 edges
-8. `draw_gear()` - 10 edges
+5. `compare()` - 10 edges
+6. `sfx()` - 10 edges
+7. `draw_gear()` - 10 edges
+8. `캐릭터 시트 — 실버 (슬롯 1 · 근접 입문형)` - 10 edges
 9. `Recon map: {{app}} ({{platform}})` - 10 edges
 10. `Recon map: 그랜드체이스 (PC 원작 / Classic) → 모바일 픽셀 리디자인 (Android 우선)` - 10 edges
 
@@ -201,8 +201,8 @@ Cohesion: 0.08
 Nodes (13): blob(), hero_down(), hero_frame(), stamp(), px(), sprite(), C(), draw() (+5 more)
 
 ### Community 34 - "아트 규격서 — 테일즈토피아 RPG"
-Cohesion: 0.18
-Nodes (10): 1. 공통 규칙, 2. 스프라이트 시트 구조, 3. 게임에 연결하기, 4. UI 그림, 5. 지금 들어 있는 시범 그림, 보스 (칸 96×96 ~ 160×160), 아트 규격서 — 테일즈토피아 RPG, 일반 몬스터 (칸 24×20 / 32×32 / 48×48 중 몸집에 맞게) (+2 more)
+Cohesion: 0.17
+Nodes (11): 1. 공통 규칙, 2. 스프라이트 시트 구조, 3. 게임에 연결하기, 4. UI 그림, 5. 지금 들어 있는 시범 그림, 기술 모션 줄 (v0.18), 보스 (칸 96×96 ~ 160×160), 아트 규격서 — 테일즈토피아 RPG (+3 more)
 
 ### Community 35 - "게임 진행 흐름 — 원작 방식 대응표"
 Cohesion: 0.40
@@ -239,15 +239,15 @@ Nodes (11): badge(), base_for(), C(), draw(), hourglass(), load(), main(), orbs(
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `장비 레이어 (v0.13)` connect `gen_glenn.py` to `아트 규격서 — 테일즈토피아 RPG`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `캐릭터 시트 — 루미나 (슬롯 3 · 마법사)` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
 - **Why does `아트 규격서 — 테일즈토피아 RPG` connect `아트 규격서 — 테일즈토피아 RPG` to `gen_glenn.py`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `imgdiff.py` be split into smaller, more focused modules?**
   _Cohesion score 0.1206896551724138 - nodes in this community are weakly interconnected._
-- **Why does `load()` connect `json` to `Architecture: 테일즈토피아 RPG (그랜드체이스 PvE 코어 기능의 오리지널 재구성)`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `draw_gear()` connect `gen_glenn.py` to `gen_silver.py`, `concept_field_battle.py`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Should `데모 기획안 v0.2 — 가제 「테일즈토피아 RPG」` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `json` be split into smaller, more focused modules?**
