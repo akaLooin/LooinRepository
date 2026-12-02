@@ -34,7 +34,7 @@ def MON(name, ai, look, tint, hp, atk, df, size, speed, fly=False, reach=24, exp
 
 def BOSS(name, look, color, patterns, p2, size, summon_kind, names=None, phase_text=None):
     d = {"name": name, "ai": "boss_x", "look": look, "color": color, "patterns": patterns, "p2": p2, "size": size,
-         "hp": 20000, "atk": 160, "def": 45, "speed": 1.0, "exp": 600, "gold": 300, "fly": False, "reach": 44, "boss": True,
+         "hp": 20000, "atk": 120, "def": 45, "speed": 1.0, "exp": 600, "gold": 300, "fly": False, "reach": 44, "boss": True,
          "stagger": 1800, "_summon_kind": summon_kind}
     if names:
         d["names"] = names

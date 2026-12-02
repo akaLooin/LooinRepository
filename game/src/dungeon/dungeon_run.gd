@@ -527,8 +527,8 @@ func spawn_projectile(owner_f: Fighter, at: Vector2, v: Vector2, data: Dictionar
 	pr.data = data
 	pr.kind = kind
 	pr.size = Vector2(12, 14) if kind == "wave" else Vector2(6, 6)
-	if data.has("size"):
-		pr.size = Vector2(data["size"][0], data["size"][1])
+	if data.has("psize"):
+		pr.size = Vector2(data["psize"][0], data["psize"][1])
 	if data.has("delay"):
 		pr.delay = int(data["delay"])
 	if kind in ["pillar", "beam"]:

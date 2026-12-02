@@ -139,11 +139,11 @@ func _plan_pattern(p: Fighter) -> void:
 				for i in range(5 if phase == 1 else 7):
 					_plan.append(randf_range(30.0, float(world.width) - 30.0))
 			for x in _plan:
-				world.spawn_projectile(self, Vector2(x, _gy()), Vector2.ZERO, _shot(1.2, { "size": [16, 74], "delay": s, "stay": 20, "launch": 4.2 }), "pillar")
+				world.spawn_projectile(self, Vector2(x, _gy()), Vector2.ZERO, _shot(1.2, { "psize": [16, 74], "delay": s, "stay": 20, "launch": 4.2 }), "pillar")
 		"beam":
 			var by := _gy()
 			_plan.append(by)
-			world.spawn_projectile(self, Vector2(float(world.width) / 2.0, by), Vector2.ZERO, _shot(1.3, { "size": [world.width, 14], "delay": s, "stay": 24 }), "beam")
+			world.spawn_projectile(self, Vector2(float(world.width) / 2.0, by), Vector2.ZERO, _shot(1.3, { "psize": [world.width, 14], "delay": s, "stay": 24 }), "beam")
 		"meteor":
 			var tgt := Vector2(p.position.x, _gy())
 			_plan.append(tgt)
@@ -214,10 +214,10 @@ func _run_pattern(p: Fighter) -> void:
 			vel.x = 0.0
 			if t == s:
 				var dir := signf(p.position.x - position.x)
-				world.spawn_projectile(self, Vector2(position.x, _gy()), Vector2(dir * 2.6, 0), _shot(1.2, { "size": [26, 34] }), "tide")
+				world.spawn_projectile(self, Vector2(position.x, _gy()), Vector2(dir * 2.6, 0), _shot(1.2, { "psize": [26, 34] }), "tide")
 				if phase == 2:
 					var sx := float(world.width) - 10.0 if dir < 0 else 10.0
-					world.spawn_projectile(self, Vector2(sx, _gy()), Vector2(-dir * 2.2, 0), _shot(1.2, { "size": [26, 34] }), "tide")
+					world.spawn_projectile(self, Vector2(sx, _gy()), Vector2(-dir * 2.2, 0), _shot(1.2, { "psize": [26, 34] }), "tide")
 		"timestop":
 			vel.x = 0.0
 			if t == s and not _plan.is_empty():

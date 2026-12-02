@@ -61,7 +61,7 @@ func on_getup() -> void:
 
 
 func take_hit(attacker: Fighter, a: Dictionary, res: Dictionary) -> void:
-	if flying and float(a["launch"]) > 0.0 and ai not in ["bomber", "healer", "swimmer"]:
+	if flying and float(a["launch"]) > 0.0:
 		flying = false   # 띄우는 공격에 맞으면 날개를 접고 떨어진다
 	if front_guard > 0.0 and attacker != null and state not in ["down", "getup"]:
 		if signf(attacker.position.x - position.x) == float(facing):
@@ -229,7 +229,7 @@ func _think_bomber(p: Fighter) -> void:
 		if t >= atk_total(cur_atk):
 			_end_atk(100)
 		return
-	var target := p.position + Vector2(sin(_bob) * 50.0, -86.0)
+	var target := p.position + Vector2(sin(_bob) * 50.0, -72.0)
 	var to := target - position
 	vel = to.limit_length(speed) if to.length() > 4.0 else vel * 0.8
 	facing = 1 if p.position.x > position.x else -1
@@ -274,11 +274,11 @@ func _think_healer(p: Fighter) -> void:
 	vel = to.limit_length(speed) if to.length() > 4.0 else vel * 0.8
 	facing = 1 if p.position.x > position.x else -1
 	_ai_t += 1
-	if _ai_t >= 180:
+	if _ai_t >= 240:
 		_ai_t = 0
 		for e in world.enemies:
 			if e != self and not e.dead and e.position.distance_to(position) < 160.0:
-				var amt := int(e.max_hp * 0.08)
+				var amt := int(e.max_hp * 0.05)
 				e.hp = mini(e.max_hp, e.hp + amt)
 				world.spawn_number(e.position + Vector2(0, -e.h - 4), "+%d" % amt, Color("7ad36b"))
 				world.spawn_spark(e.position + Vector2(0, -e.h / 2.0), Color("7ad36b"), 2.0)
