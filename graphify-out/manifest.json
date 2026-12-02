@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "game/data/dungeons.json": {
-    "mtime": 1796200108.2752829,
-    "seen": 1796200828.6758444,
+    "mtime": 1796201666.7555676,
+    "seen": 1796201680.3038092,
     "ast_hash": "aa1fd94c19d2d819605be926e0de203e",
     "semantic_hash": ""
   },
   "game/data/monsters.json": {
-    "mtime": 1796200108.2725356,
-    "seen": 1796200828.6758523,
-    "ast_hash": "eb569cf97226a07ef44e856ff4350ce2",
+    "mtime": 1796201666.7544463,
+    "seen": 1796201680.303816,
+    "ast_hash": "ff43e97c374464b0b67796aa36e4a467",
     "semantic_hash": ""
   },
   "game/data/skills.json": {
@@ -5298,15 +5298,15 @@
     "semantic_hash": ""
   },
   "game/data/books.json": {
-    "mtime": 1796200108.2801502,
-    "seen": 1796200828.6758344,
+    "mtime": 1796201666.7601354,
+    "seen": 1796201680.3038008,
     "ast_hash": "8e9775b44b0997e78339e06721d80305",
     "semantic_hash": ""
   },
   "game/tools/gen_dungeons.py": {
-    "mtime": 1796200108.2364264,
-    "seen": 1796200828.6758735,
-    "ast_hash": "2b2b996798c0a6f6d29998ea575b0d00",
+    "mtime": 1796201666.7286513,
+    "seen": 1796201680.3038342,
+    "ast_hash": "ae51b019318fa4e9758a75d9ed7d8cf2",
     "semantic_hash": ""
   },
   "replica/dungeons.md": {
