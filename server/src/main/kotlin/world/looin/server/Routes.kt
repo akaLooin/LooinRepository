@@ -9,6 +9,7 @@ import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.principal
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveChannel
+import io.ktor.server.request.receiveStream
 import io.ktor.utils.io.toByteArray
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytesWriter
@@ -21,6 +22,7 @@ import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import io.ktor.utils.io.writeStringUtf8
 import world.looin.server.service.FileService
+import world.looin.server.service.ImportService
 import world.looin.server.service.NotFound
 import world.looin.shared.AddMemoryRequest
 import world.looin.shared.BrainSettingsUpdate
@@ -28,6 +30,7 @@ import world.looin.shared.BrainSettingsView
 import world.looin.shared.ChatStreamEvent
 import world.looin.shared.CreateAgentRequest
 import world.looin.shared.CreateBoardRequest
+import world.looin.shared.ImportTextRequest
 import world.looin.shared.CreateCommentRequest
 import world.looin.shared.Notices
 import world.looin.shared.CreateFolderRequest
@@ -172,6 +175,22 @@ fun Route.apiRoutes(app: App) {
                 require(len == null || len <= FileService.MAX_BYTES) { "파일이 너무 커요 (최대 25MB)" }
                 val bytes = call.receiveChannel().toByteArray()
                 call.respond(app.files.save(w, name, mime, bytes))
+            }
+
+            // ---- 다른 AI(ChatGPT) 기록 가져오기 ----
+            post("/import/chatgpt") {
+                val w = call.world()
+                val len = call.request.headers["Content-Length"]?.toLongOrNull()
+                require(len == null || len <= ImportService.MAX_UPLOAD) { "파일이 너무 커요 (최대 1GB)" }
+                val name = call.request.queryParameters["name"] ?: "export.zip"
+                call.respond(app.imports.startFile(w, name, call.receiveStream()))
+            }
+            post("/import/text") {
+                val r = call.receive<ImportTextRequest>()
+                call.respond(app.imports.startText(call.world(), r.text, r.source))
+            }
+            get("/import/status") {
+                app.imports.status(call.world())?.let { call.respond(it) } ?: call.respond(HttpStatusCode.NoContent)
             }
 
             // ---- 두뇌 설정 (앱에서 API 키 입력) ----

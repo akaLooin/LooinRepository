@@ -26,6 +26,7 @@ import world.looin.server.db.Repository
 import world.looin.server.service.ChatService
 import world.looin.server.service.CommunityPulse
 import world.looin.server.service.FileService
+import world.looin.server.service.ImportService
 import world.looin.server.service.GrowthService
 import world.looin.server.service.MemoryService
 import world.looin.server.service.NotFound
@@ -55,6 +56,7 @@ class App(
     val growth = GrowthService(repo, brain, sim, config.autoWorldHours, memory)
     val story = StoryService(repo, brain, config.zone, config.proactive)
     val pulse = CommunityPulse(repo, brain, sim, config.zone, config.communityDailyCap)
+    val imports = ImportService(repo, brain, growth, File(config.dataDir, "imports"), background, config.zone)
 
     init {
         Seed.ensure(repo, config.ownerToken)

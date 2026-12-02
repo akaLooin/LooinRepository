@@ -166,6 +166,25 @@ class LooinApi(baseUrl: String, private val token: String) {
             setBody(bytes)
         }.ok()
 
+    // --- ChatGPT 기록 가져오기 ---
+    /**
+     * 큰 파일(수백 MB)도 메모리에 다 올리지 않고 흘려보내며 올린다.
+     * open: 파일 내용을 읽는 채널을 여는 함수 (플랫폼별로 InputStream 을 감싼 것)
+     */
+    suspend fun importChatGpt(name: String, size: Long, open: () -> io.ktor.utils.io.ByteReadChannel): ImportJob =
+        http.post(url("/import/chatgpt")) {
+            auth()
+            url { parameters.append("name", name) }
+            setBody(object : io.ktor.http.content.OutgoingContent.ReadChannelContent() {
+                override val contentLength: Long? = size.takeIf { it > 0 }
+                override val contentType = ContentType.Application.OctetStream
+                override fun readFrom() = open()
+            })
+        }.ok()
+    suspend fun importText(r: ImportTextRequest): ImportJob = http.post(url("/import/text")) { auth(); setBody(r) }.ok()
+    suspend fun importStatus(): ImportJob? =
+        http.get(url("/import/status")) { auth() }.let { if (it.status.value == 204) null else it.ok<ImportJob>() }
+
     // --- 두뇌 설정 ---
     suspend fun brainSettings(): BrainSettingsView = http.get(url("/settings/brain")) { auth() }.ok()
     suspend fun updateBrainSettings(u: BrainSettingsUpdate): BrainSettingsView =

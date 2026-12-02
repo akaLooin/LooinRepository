@@ -51,7 +51,7 @@ class GrowthService(
         nextAutoRunAt = nextAutoRunAt,
     )
 
-    suspend fun reflect(world: World): Insight {
+    suspend fun reflect(world: World, extra: String = ""): Insight {
         val owner = repo.profile(world.id)
         val memories = repo.memories(world.id)
         val previous = repo.latestInsight(world.id)
@@ -66,6 +66,7 @@ class GrowthService(
                 recent.forEach { appendLine("- ${it.take(300)}") }
                 appendLine()
             }
+            if (extra.isNotBlank()) { appendLine(extra.take(20_000)); appendLine() }
             appendLine("## 이전 버전의 이해 (v${previous?.version ?: 0})")
             appendLine(previous?.content ?: "(처음 쓰는 것이다)")
         }

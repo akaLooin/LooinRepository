@@ -103,6 +103,7 @@ data class ClaudeModels(
         Task.MEETING_SUMMARY -> Route(chat, Effort.HIGH)
         Task.NARRATIVE, Task.PROACTIVE -> Route(chat, Effort.MEDIUM)
         Task.PROFILE -> Route(chat, Effort.LOW)
+        Task.CONSOLIDATE -> Route(chat, Effort.MEDIUM)
         Task.CHAT_DEEP, Task.REFLECTION -> Route(deep, Effort.HIGH)
         Task.CHAT_BEST -> Route(best, Effort.HIGH)
     }

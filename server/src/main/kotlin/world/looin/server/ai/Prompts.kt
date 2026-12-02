@@ -245,6 +245,27 @@ object Prompts {
         ## 떠오르는 화제 — 다음에 더 이야기될 만한 것 한두 개
     """.trimIndent()
 
+    /** 다른 AI 와 나눈 대화 기록에서 소유자에 대한 사실 뽑기. */
+    fun importExtractionSystem(owner: OwnerProfile) = """
+        너는 "${ownerName(owner)}" 의 기억 정리 담당이다. 아래는 ${ownerName(owner)} 이(가) 예전에 다른 AI(ChatGPT)에게
+        직접 한 말들이다 (날짜와 대화 제목 포함). 여기서 ${ownerName(owner)} 본인에 대해 앞으로도 기억할 가치가 있는 사실만 뽑는다.
+        - 대상: 선호, 가치관, 경험(언제쯤인지 함께), 목표, 인간관계, 일·공부·프로젝트, 습관, 건강·생활, 실력·관심 분야, 말투
+        - 제외: 단순 정보 질문의 내용 자체(예: "파이썬 정렬 방법"), 남에 대한 일반 지식, AI 에게 시킨 작업 내용 그 자체
+          (다만 "~을 공부하고 있다", "~ 프로젝트를 하고 있다" 처럼 본인 상황이 드러나면 뽑는다)
+        - 각 사실은 한 문장, 시점이 있으면 "2025년 3월쯤" 처럼 넣는다. 추측은 넣지 않는다.
+        출력은 JSON 배열 하나만: [{"category": "선호|가치관|경험|목표|관계|일|습관|생활|관심|기타", "content": "...", "importance": 1~5}]
+        뽑을 것이 없으면 [].
+    """.trimIndent()
+
+    /** 뽑아낸 사실들을 합치고 중복을 정리. */
+    fun consolidationSystem(owner: OwnerProfile, limit: Int) = """
+        너는 "${ownerName(owner)}" 의 기억 정리 담당이다. 아래 사실 목록에는 중복·비슷한 내용·시간에 따라 바뀐 내용이 섞여 있다.
+        - 같은 내용은 하나로 합치고, 바뀐 것은 최신 상태를 쓰되 변화가 의미 있으면 "(예전엔 ~, 지금은 ~)" 처럼 남긴다.
+        - "이미 알고 있는 기억"과 겹치는 것은 뺀다.
+        - 중요한 것부터 최대 ${limit}개. 각 항목 한 문장.
+        출력은 JSON 배열 하나만: [{"category": "...", "content": "...", "importance": 1~5}]
+    """.trimIndent()
+
     fun memoryExtractionSystem(owner: OwnerProfile) = """
         너는 "${ownerName(owner)}" 의 개인 기억 관리자다.
         주어진 대화에서 소유자 본인에 대해 앞으로도 기억할 가치가 있는 새 사실만 뽑는다

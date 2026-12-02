@@ -18,6 +18,8 @@ enum class Task {
     PROACTIVE,
     /** 기억으로 프로필 정리 */
     PROFILE,
+    /** 가져온 기록에서 뽑은 사실들을 합치고 중복 정리 */
+    CONSOLIDATE,
 }
 
 /** 두뇌에 넘기는 첨부 파일. bytes: 사진·PDF 원본, text: 뽑아둔 글자 (텍스트 파일·PDF). */

@@ -315,6 +315,28 @@ data class BrainSettingsView(val settings: List<BrainSetting>, val brain: BrainI
 @Serializable
 data class BrainSettingsUpdate(val values: Map<String, String>)
 
+// ---------- 다른 AI(ChatGPT) 기록 가져오기 ----------
+
+/** 가져오기 진행 상황. phase: UPLOADED → READING → EXTRACTING → CONSOLIDATING → REFLECTING → DONE / FAILED */
+@Serializable
+data class ImportJob(
+    val id: String,
+    val source: String,
+    val phase: String,
+    val done: Int = 0,
+    val total: Int = 0,
+    val conversations: Int = 0,
+    val userMessages: Int = 0,
+    val factsFound: Int = 0,
+    val memoriesSaved: Int = 0,
+    val error: String? = null,
+    val startedAt: Long,
+    val finishedAt: Long? = null,
+)
+
+@Serializable
+data class ImportTextRequest(val text: String, val source: String = "chatgpt-memory")
+
 // ---------- 요청 ----------
 
 @Serializable
