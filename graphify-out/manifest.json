@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "composeApp/build.gradle.kts": {
-    "mtime": 1796197381.855992,
-    "seen": 1796197561.0844285,
-    "ast_hash": "5ef04f7ad84aa83cfb8ce760aaaa71da",
+    "mtime": 1796197796.2342386,
+    "seen": 1796197876.4818575,
+    "ast_hash": "6f4943df412eca94f8c79642f8bfcf44",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/world/looin/app/MainActivity.kt": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "shared/src/commonMain/kotlin/world/looin/shared/LooinApi.kt": {
-    "mtime": 1796196664.7663007,
-    "seen": 1796197561.0845153,
-    "ast_hash": "fef62db090df252a70cd0f6c3411efcf",
+    "mtime": 1796197715.8933449,
+    "seen": 1796197876.481942,
+    "ast_hash": "f773268aabeac7f6d17a5415ac58bae2",
     "semantic_hash": ""
   },
   "shared/src/commonMain/kotlin/world/looin/shared/Models.kt": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796197544.9399548,
-    "seen": 1796197561.0845406,
-    "ast_hash": "3da29777c017b3b20768250ca17edcfc",
+    "mtime": 1796197796.2523804,
+    "seen": 1796197876.4819684,
+    "ast_hash": "81b75cac5d42700d61e4cc2fa94beb5b",
     "semantic_hash": ""
   },
   "docs/ROADMAP.md": {
@@ -666,15 +666,15 @@
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/world/looin/app/FilePicker.android.kt": {
-    "mtime": 1796197312.507534,
-    "seen": 1796197561.0844314,
-    "ast_hash": "5d3c226dc9c3bcad1dfa02dcf07b57a6",
+    "mtime": 1796197715.9113138,
+    "seen": 1796197876.48186,
+    "ast_hash": "73c111ecfd1276cbb668ec004e1621f6",
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/world/looin/app/FilePicker.kt": {
-    "mtime": 1796197282.8423207,
-    "seen": 1796197561.0844412,
-    "ast_hash": "dd794e2834c5e0234153daf81aa348ca",
+    "mtime": 1796197715.8886893,
+    "seen": 1796197876.481869,
+    "ast_hash": "4802dc07bcbff202e757862294e5cdd8",
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/world/looin/app/ui/Markdown.kt": {
@@ -684,9 +684,9 @@
     "semantic_hash": ""
   },
   "composeApp/src/jvmMain/kotlin/world/looin/app/FilePicker.jvm.kt": {
-    "mtime": 1796197312.5027783,
-    "seen": 1796197561.0844631,
-    "ast_hash": "461acb6e09bef58bfd0647a6a20c1511",
+    "mtime": 1796197715.911836,
+    "seen": 1796197876.4818892,
+    "ast_hash": "01b24f6b1ac45ff4c53636a8d897eac8",
     "semantic_hash": ""
   },
   "composeApp/src/jvmMain/kotlin/world/looin/app/debug/Showcase.kt": {
@@ -762,15 +762,15 @@
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/world/looin/app/ui/ImportCard.kt": {
-    "mtime": 1796197544.9193199,
-    "seen": 1796197561.0844543,
-    "ast_hash": "c7ee628689e7f4b8552974b9b6f44a7a",
+    "mtime": 1796197796.2368104,
+    "seen": 1796197876.4818811,
+    "ast_hash": "5ac0f8edd6be9471e37292f39ad37a5a",
     "semantic_hash": ""
   },
   "composeApp/src/jvmMain/kotlin/world/looin/app/debug/ImportCheck.kt": {
-    "mtime": 1796197381.855992,
-    "seen": 1796197561.0844672,
-    "ast_hash": "880db447464009b89a5cbeadd76c5344",
+    "mtime": 1796197715.9122646,
+    "seen": 1796197876.4818928,
+    "ast_hash": "604fc38ca351dc957ed4e3e883d34231",
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/service/ImportService.kt": {
@@ -783,6 +783,12 @@
     "mtime": 1796197193.3041048,
     "seen": 1796197561.0845091,
     "ast_hash": "e78d7b54fc4dec2c30112bd861707b48",
+    "semantic_hash": ""
+  },
+  "composeApp/src/jvmShared/kotlin/world/looin/app/ExportSlimmer.kt": {
+    "mtime": 1796197715.8623464,
+    "seen": 1796197876.4818966,
+    "ast_hash": "2267671a93a67571141a4ac1bfb0eec5",
     "semantic_hash": ""
   }
 }
