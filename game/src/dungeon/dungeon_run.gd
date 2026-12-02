@@ -288,6 +288,9 @@ func _resolve_hits() -> void:
 				for i in range(4):
 					spawn_spark(pr.position, Tk.PAPER, 2.0)
 	for pr in projectiles:
+		if not is_instance_valid(pr.owner_f):
+			pr.remove_me = true   # 쏜 몬스터가 이미 사라졌으면 탄도 사라진다
+			continue
 		if pr.remove_me or not pr.active():
 			continue
 		for o in fighters:
@@ -750,6 +753,8 @@ func aggro_mul() -> float:
 
 ## 폭발: 반경 안의 모든 적에게 피해. data 에 radius, shrapnel
 func explode(owner_f: Fighter, at: Vector2, data: Dictionary) -> void:
+	if owner_f != null and not is_instance_valid(owner_f):
+		return
 	var rad := float(data.get("radius", 36.0))
 	if owner_f != null and owner_f.team != player.team:
 		# 몬스터·보스의 폭발: 플레이어를 맞힌다

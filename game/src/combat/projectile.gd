@@ -29,6 +29,9 @@ func rect() -> Rect2:
 
 
 func tick() -> void:
+	if owner_f != null and not is_instance_valid(owner_f):
+		remove_me = true
+		return
 	if delay > 0:
 		delay -= 1
 		queue_redraw()

@@ -268,7 +268,7 @@ func _think_healer(p: Fighter) -> void:
 	_bob += 0.05
 	flying = true
 	var side := -1.0 if position.x < p.position.x else 1.0
-	var target := p.position + Vector2(side * 150.0, -90.0 + sin(_bob) * 10.0)
+	var target := p.position + Vector2(side * 130.0, -60.0 + sin(_bob) * 10.0)
 	target.x = clampf(target.x, 30.0, float(world.width) - 30.0)
 	var to := target - position
 	vel = to.limit_length(speed) if to.length() > 4.0 else vel * 0.8

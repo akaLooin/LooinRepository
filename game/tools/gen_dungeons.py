@@ -83,7 +83,7 @@ BOOKS = [
         "e": MON("혜성", "charger", "comet", "e89a6a", 850, 120, 28, [18, 14], 1.1, reach=170)},
      "chapters": [
         (60, "황도를 걷는 쪽", "star", BOSS("황도의 수호자", "zodiac", "e8d26a", ["meteor", "beam", "quake", "teleport"], ["fan"], [32, 56], "c", {"quake": "별자리 기둥", "meteor": "떨어지는 별"})),
-        (65, "천구의 종", "moon", BOSS("천구의 관측자", "orrery", "9ab0e8", ["timestop", "fan", "vortex", "summon"], ["meteor"], [40, 60], "d", {"vortex": "중력 우물 — 멀어지세요"})),
+        (65, "천구의 종", "moon", BOSS("천구의 관측자", "orrery", "9ab0e8", ["timestop", "fan", "vortex", "summon"], ["meteor"], [40, 60], "b", {"vortex": "중력 우물 — 멀어지세요"})),
         (70, "은하의 여백", "comet", BOSS("은하의 고래", "star_whale", "8a7ae0", ["tide", "beam", "meteor", "vortex"], ["drops"], [60, 40], "a", {"tide": "은하 물결 — 점프!", "drops": "별비"}))]},
     {"id": "book_6", "name": "원전의 서고", "pal": "archive", "mons": {
         "a": MON("금서의 얼룩", "melee", "tome_blot", "c8a040", 750, 110, 24, [18, 16], 1.0, split="_mini"),
@@ -146,7 +146,7 @@ def main():
             boss_id = "boss_c%d" % ch
             bm = dict(bdef)
             bm["summon"] = mids[bm.pop("_summon_kind")]
-            bm["hp"] = int(BOSS_HP_CH3 * (atk / atk7) * d * (1.15 if ch == 17 else 1.0))
+            bm["hp"] = int(BOSS_HP_CH3 * (atk / atk7) * d * 0.65)   # 패턴이 많은 새 보스는 HP 를 줄인다 (봇 측정)
             bm["stagger"] = int(1800 * (atk / atk7) * 0.5)
             bname = bm["name"]
             M[boss_id] = bm
@@ -164,8 +164,13 @@ def main():
                 out = []
                 for wv in range(n_waves):
                     row = []
+                    healers = 0
                     for i in range(n + wv):
                         mid = pool[(i + wv + seed) % len(pool)]
+                        if M[mid]["ai"] == "healer":
+                            healers += 1
+                            if healers > 1:   # 치유 몬스터는 웨이브당 하나
+                                mid = pool[(i + wv + seed + 1) % len(pool)]
                         fly = M[mid]["fly"]
                         x = 220 + ((i * 137 + wv * 91 + seed * 53) % (w - 320))
                         row.append([mid, x, 110 if fly else 238])
@@ -185,7 +190,7 @@ def main():
                 fin = "boss_c17b"
                 fm = dict(FINAL_BOSS)
                 fm["summon"] = mids[fm.pop("_summon_kind")]
-                fm["hp"] = int(bm["hp"] * 0.9)
+                fm["hp"] = int(bm["hp"] * 0.6)
                 fm["stagger"] = bm["stagger"]
                 M[fin] = fm
                 bwaves.append([[fin, 320, 238]])
