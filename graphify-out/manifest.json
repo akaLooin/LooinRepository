@@ -72,27 +72,27 @@
     "semantic_hash": ""
   },
   "game/src/game/MineScene.ts": {
-    "mtime": 1796558802.9822853,
-    "seen": 1796558819.4017937,
-    "ast_hash": "c62f82569ddab408f3010dc6c84db2e1",
+    "mtime": 1796560187.323238,
+    "seen": 1796560352.1506143,
+    "ast_hash": "b60092ff32a40f744a1fb0e6aab983b2",
     "semantic_hash": ""
   },
   "game/src/game/config.ts": {
-    "mtime": 1796558740.2279694,
-    "seen": 1796558819.4017947,
-    "ast_hash": "885aaca996ab47eee38291f7b8b3663d",
+    "mtime": 1796560129.9592776,
+    "seen": 1796560352.1506171,
+    "ast_hash": "1dcc7907a3d7af27f2163f3aa16467ba",
     "semantic_hash": ""
   },
   "game/src/game/state.ts": {
-    "mtime": 1796558457.5035183,
-    "seen": 1796558819.4017956,
-    "ast_hash": "3bdc7162e0b6239f92f76530fc155b16",
+    "mtime": 1796560129.9600186,
+    "seen": 1796560352.1506195,
+    "ast_hash": "b17d80e65af786c08fb35cf9a7451971",
     "semantic_hash": ""
   },
   "game/src/game/textures.ts": {
-    "mtime": 1796558505.3035202,
-    "seen": 1796558819.4017963,
-    "ast_hash": "5aa700a5d73f4b9e736ca0eb7f4c3dff",
+    "mtime": 1796560242.8560073,
+    "seen": 1796560352.1506205,
+    "ast_hash": "9f10ff3d470d3c932cdd388686f8597c",
     "semantic_hash": ""
   },
   "game/src/game/world.ts": {
@@ -108,15 +108,15 @@
     "semantic_hash": ""
   },
   "game/src/style.css": {
-    "mtime": 1796558705.6829414,
-    "seen": 1796558819.4017987,
-    "ast_hash": "79b8bdf26d99c9ff8c645e52232a18d2",
+    "mtime": 1796560259.014854,
+    "seen": 1796560352.1506238,
+    "ast_hash": "0ce5efe0263f05e50509779667036303",
     "semantic_hash": ""
   },
   "game/src/ui/ui.ts": {
-    "mtime": 1796558705.683117,
-    "seen": 1796558819.4017997,
-    "ast_hash": "b93cb92db77859c425034fd74aae657f",
+    "mtime": 1796560242.8792398,
+    "seen": 1796560352.1506248,
+    "ast_hash": "8f1966ee9dd212cc117e217befcf5ef9",
     "semantic_hash": ""
   },
   "game/src/vite-env.d.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "game/tests/core.test.ts": {
-    "mtime": 1796558740.229739,
-    "seen": 1796558819.401801,
-    "ast_hash": "0b92544044a5efcd21c1217b6e50151c",
+    "mtime": 1796560129.9604173,
+    "seen": 1796560352.1506267,
+    "ast_hash": "3ca01f5724eec60710bf444659f27743",
     "semantic_hash": ""
   },
   "game/tsconfig.json": {
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "game/README.md": {
-    "mtime": 1796558793.9293935,
-    "seen": 1796558819.401816,
-    "ast_hash": "9bff6bd65b3af8ceb2eaa0fe517d3c35",
+    "mtime": 1796560325.3428285,
+    "seen": 1796560352.1506672,
+    "ast_hash": "c64d7e20c6709fa1494830bd6aba49ec",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -255,6 +255,18 @@
     "mtime": 1796477407.2574275,
     "seen": 1796558819.4018173,
     "ast_hash": "cecee7e00251e27ba618aa679eaa3d56",
+    "semantic_hash": ""
+  },
+  "game/src/game/audio.ts": {
+    "mtime": 1796560129.9655583,
+    "seen": 1796560352.1506157,
+    "ast_hash": "ac05eb294d2f7b080a45306c716a2130",
+    "semantic_hash": ""
+  },
+  "game/src/game/settings.ts": {
+    "mtime": 1796560129.9643972,
+    "seen": 1796560352.150618,
+    "ast_hash": "bd5385ae98d4b0200d69b1ee2fd6a007",
     "semantic_hash": ""
   },
   "game/package-lock.json": {
