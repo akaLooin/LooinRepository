@@ -6,3 +6,10 @@ graphify-out/cache/stat-index.json
 
 # Android: 이 컴퓨터 전용 SDK 경로
 local.properties
+
+# Android / Gradle 빌드 산출물
+.gradle/
+build/
+*.apk
+.idea/
+*.iml
