@@ -233,14 +233,17 @@ function terrain(x, z) {
   const f = k * k * (3 - 2 * k);
   return f * (2.4 * Math.sin(x * 0.05 + seedOff) * Math.cos(z * 0.045 - seedOff) + 1.1 * Math.sin(x * 0.11 + z * 0.07 + seedOff * 2));
 }
+// Sloped pieces: [slope along local z, top height at the centre, half width, half depth, thickness].
+// Stairs are solid down to the ground; a roof is a thin slab you can walk under and on.
+const RAMP = { stair: [0.75, 1.5, 2, 2, 99], roof: [0.684, 1.51, 2.15, 2.02, 0.27] };
 function groundAt(x, z, py) {
   let g = terrain(x, z);
   for (const b of S.builds) {
-    if (b.d !== S.dim || (b.t !== 'floor' && b.t !== 'stair')) continue;
+    const rp = RAMP[b.t]; if (b.d !== S.dim || (b.t !== 'floor' && !rp)) continue;
     const dx = x - b.x, dz = z - b.z, c = Math.cos(-b.r), s = Math.sin(-b.r);
     const lx = dx * c + dz * s, lz = -dx * s + dz * c;
-    if (Math.abs(lx) > 2 || Math.abs(lz) > 2) continue;
-    const top = b.y + (b.t === 'floor' ? 0.25 : (lz + 2) / 4 * 3);
+    if (Math.abs(lx) > (rp ? rp[2] : 2) || Math.abs(lz) > (rp ? rp[3] : 2)) continue;
+    const top = b.y + (rp ? rp[1] + rp[0] * lz : 0.25);
     if (top <= py + 0.75 && top > g) g = top;
   }
   return g;
@@ -254,8 +257,18 @@ function collide(x, z, y, rad) {
     if (d < min && y - terrain(o.x, o.z) < o.h) { const k = d > 0.001 ? min / d : 0; x = o.x + (k ? dx * k : min); z = o.z + dz * k; }
   }
   for (const b of S.builds) {
-    const segs = SEGS[b.t]; if (!segs || b.d !== S.dim || y >= b.y + 3 || y + 1.8 <= b.y) continue;
-    const c = Math.cos(b.r), sn = Math.sin(b.r);
+    if (b.d !== S.dim) continue;
+    const c = Math.cos(b.r), sn = Math.sin(b.r), rp = RAMP[b.t];
+    if (rp) {
+      // blocked where the slope is too high to step onto and too low to pass under
+      const dx = x - b.x, dz = z - b.z; let lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+      const lo = Math.max(-rp[3], (y + 0.75 - b.y - rp[1]) / rp[0]), hi = Math.min(rp[3] + rad, (y + 1.8 - b.y - rp[1] + rp[4]) / rp[0]);
+      const px = rp[2] + rad - Math.abs(lx), pl = lz - lo, ph = hi - lz;
+      if (px <= 0 || pl <= 0 || ph <= 0) continue;
+      if (px <= pl && px <= ph) lx += lx >= 0 ? px : -px; else if (pl <= ph) lz = lo - 0.01; else lz = hi;
+      x = b.x + lx * c + lz * sn; z = b.z - lx * sn + lz * c; continue;
+    }
+    const segs = SEGS[b.t]; if (!segs || y >= b.y + 3 || y + 1.8 <= b.y) continue;
     for (const sg of segs) {
       const dx = x - b.x, dz = z - b.z; let lx = dx * c - dz * sn - sg[0], lz = dx * sn + dz * c;
       const ox = sg[1] + rad - Math.abs(lx), oz = sg[2] + rad - Math.abs(lz);
