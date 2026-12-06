@@ -1,0 +1,695 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>황혼의 차원문</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/* Layout: full-screen 3D canvas, HUD pinned to the four corners inside the safe area. */
+:root {
+  color-scheme: dark;
+  --ink: #171a45;
+  --glass: rgba(18, 14, 40, .62);
+  --line: rgba(255, 255, 255, .22);
+  --text: #ffffff;
+  --muted: #d9d0f0;
+  --gold: #ffcf7a;
+  --gold-ink: #2a1d08;
+  --hp: #e85d75;
+  --go: #58e08a;
+  --go-ink: #10281a;
+  --rift: #b9a0ff;
+  --font: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: var(--ink); color: var(--text); font-family: var(--font);
+  overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui {
+  position: fixed; inset: 0; pointer-events: none; box-sizing: border-box;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#hud { position: relative; width: 100%; height: 100%; }
+#hud > * { position: absolute; }
+button { font-family: inherit; border: 0; padding: 0; cursor: pointer; color: var(--text); pointer-events: auto; touch-action: none; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.glass { background: var(--glass); border: 1px solid var(--line); }
+
+#stat { left: 0; top: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.bar { width: 150px; height: 12px; border-radius: 6px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--hp); width: 100%; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; max-width: 220px; }
+.chip { border-radius: 12px; padding: 3px 9px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.dot { width: 9px; height: 9px; border-radius: 3px; }
+#quest { border-radius: 12px; padding: 7px 11px; display: flex; flex-direction: column; gap: 3px; }
+#quest b { font-size: 11px; color: var(--gold); font-weight: 700; }
+#quest span { font-size: 12px; font-weight: 700; }
+#pips { display: flex; gap: 4px; }
+#pips i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--rift); box-sizing: border-box; }
+#pips i.on { background: #efe6ff; border-color: #efe6ff; }
+
+#top { left: 50%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; text-shadow: 0 1px 4px #0a0820; }
+#dimname { font-size: 13px; font-weight: 900; }
+#guide { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #efe6ff; }
+#arrow { width: 16px; height: 16px; }
+
+#menu { right: 0; top: 0; display: flex; gap: 6px; }
+.round { width: 48px; height: 48px; border-radius: 50%; font-size: 12px; font-weight: 700; }
+#toast { left: 50%; top: 58px; transform: translateX(-50%); border-radius: 14px; padding: 7px 14px; font-size: 13px; font-weight: 700; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; transition: opacity .3s; opacity: 0; }
+
+#stick { left: 14px; bottom: 14px; width: 108px; height: 108px; border-radius: 50%; background: rgba(18, 14, 40, .3); border: 1.5px solid rgba(255, 255, 255, .45); box-sizing: border-box; }
+#knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 255, 255, .85); }
+
+#act { right: 0; bottom: 0; width: 190px; height: 160px; }
+#act button { position: absolute; }
+#bAtk { right: 0; bottom: 0; width: 84px; height: 84px; border-radius: 50%; background: rgba(18, 14, 40, .55); border: 2px solid var(--gold); color: var(--gold); font-size: 16px; font-weight: 900; }
+#bJump { right: 94px; bottom: 0; width: 56px; height: 56px; border-radius: 50%; font-size: 13px; font-weight: 700; }
+#bCap { right: 8px; bottom: 94px; width: 64px; height: 64px; border-radius: 50%; background: rgba(42, 29, 82, .85); border: 2px solid var(--rift); color: #efe6ff; font-size: 12px; font-weight: 900; line-height: 1.25; }
+
+#tag { left: 0; top: 0; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 3px; text-shadow: 0 1px 4px #0a0820; pointer-events: none; }
+#tagName { font-size: 12px; font-weight: 700; white-space: nowrap; }
+#tagBar { width: 84px; height: 6px; border-radius: 3px; overflow: hidden; }
+#tagBar > i { display: block; height: 100%; background: var(--hp); }
+#tagNote { font-size: 11px; font-weight: 700; color: #ffe08a; }
+
+#bmode { left: 0; right: 0; bottom: 0; top: 0; pointer-events: none; }
+#bmode > * { position: absolute; }
+#bInfo { left: 50%; top: 96px; transform: translateX(-50%); border-radius: 12px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; border-color: var(--go); }
+#pieces { left: 132px; right: 196px; bottom: 0; display: flex; gap: 6px; overflow-x: auto; pointer-events: auto; touch-action: pan-x; scrollbar-width: none; }
+#pieces button { flex: 0 0 auto; width: 70px; height: 52px; border-radius: 12px; font-size: 11px; font-weight: 700; line-height: 1.35; touch-action: pan-x; }
+#pieces button.on { background: rgba(31, 58, 44, .92); border: 2px solid var(--go); }
+#pieces small { color: #ffcf9a; font-size: 11px; }
+#btools { right: 0; bottom: 0; width: 186px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#btools button { height: 46px; border-radius: 23px; font-size: 12px; font-weight: 700; }
+#bPlace { grid-column: span 2; background: var(--go); color: var(--go-ink); font-size: 15px; font-weight: 900; border: 0; }
+#bSnap.on { background: var(--go); color: var(--go-ink); }
+
+#fade { position: fixed; inset: 0; background: #efe6ff; opacity: 0; pointer-events: none; transition: opacity .5s; }
+.sheet { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 8, 32, .6); pointer-events: auto; box-sizing: border-box; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); }
+.card { width: min(440px, 100%); max-height: 100%; overflow: auto; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; background: rgba(18, 14, 40, .9); border: 1px solid var(--line); }
+.card h1 { margin: 0; font-size: 24px; font-weight: 900; text-wrap: balance; }
+.card h2 { margin: 0; font-size: 18px; font-weight: 900; }
+.card p, .card li { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); font-weight: 500; }
+.card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.card b { color: var(--text); }
+.cta { height: 50px; border-radius: 25px; background: var(--gold); color: var(--gold-ink); font-size: 16px; font-weight: 900; }
+.ghost { height: 44px; border-radius: 22px; background: transparent; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+#palList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#palList button { height: 64px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#palList button.on { border: 2px solid var(--gold); }
+#palList i { width: 22px; height: 22px; border-radius: 50%; }
+</style>
+
+<canvas id="view"></canvas>
+<div id="ui">
+  <div id="hud">
+    <div id="stat">
+      <div class="bar glass" role="img" aria-label="체력"><i id="hpFill"></i></div>
+      <div class="chips">
+        <span class="chip glass"><i class="dot" style="background:#d9935a"></i>나무 <b id="nWood">0</b></span>
+        <span class="chip glass"><i class="dot" style="background:#b0aacb"></i>돌 <b id="nStone">0</b></span>
+        <span class="chip glass"><i class="dot" style="background:#b9a0ff"></i>결속석 <b id="nOrb">0</b></span>
+      </div>
+      <div id="quest" class="glass"><b>주요 목표</b><span id="questText">차원석 조각을 모아라</span><div id="pips"></div></div>
+    </div>
+    <div id="top">
+      <div id="dimname"></div>
+      <div id="guide"><svg id="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5 12-5-3-5 3z" fill="#efe6ff"/></svg><span id="guideText"></span></div>
+    </div>
+    <div id="menu">
+      <button id="bPals" class="round glass" aria-label="동료 몬스터 목록">동료</button>
+      <button id="bBuild" class="round glass" aria-label="건축 모드">건축</button>
+    </div>
+    <div id="toast" class="glass" role="status"></div>
+    <div id="tag" hidden><div id="tagName"></div><div id="tagBar" class="glass"><i id="tagFill"></i></div><div id="tagNote"></div></div>
+    <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+    <div id="act">
+      <button id="bAtk" aria-label="공격 또는 채집">공격</button>
+      <button id="bJump" class="glass" aria-label="점프">점프</button>
+      <button id="bCap" aria-label="결속석을 던져 포획">포획</button>
+    </div>
+    <div id="bmode" hidden>
+      <div id="bInfo" class="glass"></div>
+      <div id="pieces"></div>
+      <div id="btools">
+        <button id="bRotL" class="glass" aria-label="왼쪽으로 회전">회전 -</button>
+        <button id="bRotR" class="glass" aria-label="오른쪽으로 회전">회전 +</button>
+        <button id="bSnap" class="glass" aria-label="격자 스냅 전환">스냅</button>
+        <button id="bDown" class="glass" aria-label="높이 내리기">높이 -</button>
+        <button id="bUp" class="glass" aria-label="높이 올리기">높이 +</button>
+        <button id="bDemo" class="glass" aria-label="가까운 조각 철거">철거</button>
+        <button id="bPlace" aria-label="이 위치에 설치">설치</button>
+        <button id="bExit" class="glass" aria-label="건축 모드 나가기">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="fade"></div>
+<div id="intro" class="sheet">
+  <div class="card">
+    <h1>황혼의 차원문</h1>
+    <p>차원석 조각 5개를 모아 차원문을 열고 다음 차원으로 넘어가는 3D 프로토타입입니다. 휴대폰을 <b>가로로</b> 돌리면 더 넓게 보입니다.</p>
+    <ul>
+      <li><b>이동</b>: 화면 왼쪽을 누른 채 끌기</li>
+      <li><b>시점</b>: 화면 오른쪽을 끌기</li>
+      <li><b>공격</b>: 나무와 바위를 치면 재료, 몬스터를 치면 약해집니다</li>
+      <li><b>포획</b>: 약해진 몬스터에게 결속석을 던져 동료로 만듭니다</li>
+      <li><b>건축</b>: 조각을 고르고 회전과 높이를 맞춰 자유롭게 설치합니다</li>
+    </ul>
+    <button id="bStart" class="cta">시작하기</button>
+    <button id="bReset" class="ghost">처음부터 다시 시작</button>
+  </div>
+</div>
+<div id="pals" class="sheet" hidden>
+  <div class="card">
+    <h2>동료 몬스터</h2>
+    <p id="palHint"></p>
+    <div id="palList"></div>
+    <button id="bPalClose" class="ghost">닫기</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const T = window.THREE;
+const $ = (id) => document.getElementById(id);
+if (!T) { $('intro').querySelector('p').textContent = '3D 엔진을 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 다시 열어주세요.'; return; }
+
+// ---------- data ----------
+const DIMS = [
+  { name: '황혼 초원', mon: '이끼뿔', skyTop: 0x171a45, skyMid: 0xd45f8c, skyBot: 0xffc27a, fog: 0xc98496, g1: 0x6d9458, g2: 0x2f5e48, leaf: 0x2f8f5a, leaf2: 0x49b86a, trunk: 0x6b4a35, rock: 0x8a84a8, sun: 0xffe9b0, light: 0xffd0a0, amb: 0x9a8ad0, body: 0x5f79d6, cap: 0x4fae6a },
+  { name: '별무리 군도', mon: '별뿔', skyTop: 0x050a2a, skyMid: 0x1f6a9a, skyBot: 0x9af0e0, fog: 0x3f8aa6, g1: 0x58c8b0, g2: 0x245a80, leaf: 0x5fd0e0, leaf2: 0xbff8ff, trunk: 0x3a4a7a, rock: 0x6a7ad0, sun: 0xe6feff, light: 0xbff0ff, amb: 0x5a7ac0, body: 0xe85d95, cap: 0xffcf7a },
+  { name: '불씨 협곡', mon: '불씨뿔', skyTop: 0x2a0a1a, skyMid: 0xb83a2a, skyBot: 0xffb347, fog: 0xb85a3a, g1: 0xa8703a, g2: 0x5a2a2a, leaf: 0xd9534f, leaf2: 0xffb347, trunk: 0x3a2418, rock: 0x6a6480, sun: 0xfff3c4, light: 0xffc890, amb: 0xa06a7a, body: 0x7a5ad0, cap: 0xff8a5a }
+];
+const PIECES = {
+  floor: { name: '바닥', wood: 4, stone: 0 },
+  wall: { name: '나무 벽', wood: 4, stone: 0 },
+  door: { name: '문틀', wood: 5, stone: 0 },
+  roof: { name: '지붕', wood: 6, stone: 0 },
+  stair: { name: '계단', wood: 5, stone: 0 },
+  swall: { name: '돌 벽', wood: 0, stone: 6 }
+};
+const SAVE_KEY = 'dusk-portal-save-v1';
+const WORLD_R = 125;
+const S = { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [] };
+
+// ---------- renderer ----------
+const canvas = $('view');
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(60, 1, 0.1, 900);
+const grad = new T.DataTexture(new Uint8Array([110, 185, 255]), 3, 1, T.LuminanceFormat);
+grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
+const toon = (c, o) => new T.MeshToonMaterial(Object.assign({ color: c, gradientMap: grad }, o || {}));
+const basic = (c, o) => new T.MeshBasicMaterial(Object.assign({ color: c }, o || {}));
+const hemi = new T.HemisphereLight(0xffffff, 0x223344, 0.7);
+const sunLight = new T.DirectionalLight(0xffffff, 0.75);
+scene.add(hemi, sunLight);
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mesh = (g, m, x, y, z) => { const o = new T.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); return o; };
+
+// ---------- terrain ----------
+let seedOff = 0;
+function terrain(x, z) {
+  const d = Math.hypot(x, z);
+  const k = Math.min(1, Math.max(0, (d - 10) / 30));
+  const f = k * k * (3 - 2 * k);
+  return f * (2.4 * Math.sin(x * 0.05 + seedOff) * Math.cos(z * 0.045 - seedOff) + 1.1 * Math.sin(x * 0.11 + z * 0.07 + seedOff * 2));
+}
+function groundAt(x, z, py) {
+  let g = terrain(x, z);
+  for (const b of S.builds) {
+    if (b.d !== S.dim || (b.t !== 'floor' && b.t !== 'stair')) continue;
+    const dx = x - b.x, dz = z - b.z, c = Math.cos(-b.r), s = Math.sin(-b.r);
+    const lx = dx * c + dz * s, lz = -dx * s + dz * c;
+    if (Math.abs(lx) > 2 || Math.abs(lz) > 2) continue;
+    const top = b.y + (b.t === 'floor' ? 0.25 : (lz + 2) / 4 * 3);
+    if (top <= py + 0.75 && top > g) g = top;
+  }
+  return g;
+}
+
+// ---------- models ----------
+function makePlayer() {
+  const g = new T.Group();
+  const cloth = toon(0x2f7f8f), dark = toon(0x34304a), skin = toon(0xf0c098), hair = toon(0x4a2f24), leather = toon(0x8a5a34);
+  const leg = (x) => { const p = new T.Group(); p.position.set(x, 0.78, 0); p.add(mesh(new T.BoxGeometry(0.22, 0.78, 0.26), dark, 0, -0.39, 0)); g.add(p); return p; };
+  const arm = (x) => { const p = new T.Group(); p.position.set(x, 1.5, 0); p.add(mesh(new T.BoxGeometry(0.15, 0.62, 0.15), cloth, 0, -0.3, 0)); p.add(mesh(new T.SphereGeometry(0.09, 8, 6), skin, 0, -0.64, 0)); g.add(p); return p; };
+  g.userData.legL = leg(-0.14); g.userData.legR = leg(0.14);
+  g.userData.armL = arm(-0.4); g.userData.armR = arm(0.4);
+  g.add(mesh(new T.CylinderGeometry(0.27, 0.44, 0.86, 10), cloth, 0, 1.17, 0));
+  g.add(mesh(new T.SphereGeometry(0.24, 12, 10), skin, 0, 1.82, 0));
+  const h = mesh(new T.SphereGeometry(0.265, 12, 10), hair, 0, 1.87, -0.05); h.scale.set(1, 1, 1.02); g.add(h);
+  const tail = mesh(new T.ConeGeometry(0.1, 0.42, 6), hair, 0, 1.6, -0.27); tail.rotation.x = 2.7; g.add(tail);
+  const scarf = mesh(new T.TorusGeometry(0.2, 0.075, 6, 12), toon(0xd9534f), 0, 1.6, 0); scarf.rotation.x = Math.PI / 2; g.add(scarf);
+  g.add(mesh(new T.BoxGeometry(0.12, 0.08, 0.5), toon(0xd9534f), -0.16, 1.56, -0.42));
+  g.add(mesh(new T.BoxGeometry(0.38, 0.44, 0.2), leather, 0, 1.2, -0.34));
+  const roll = mesh(new T.CylinderGeometry(0.09, 0.09, 0.5, 8), toon(0xd9c7a0), 0, 1.5, -0.34); roll.rotation.z = Math.PI / 2; g.add(roll);
+  const sw = new T.Group(); sw.position.set(0, -0.64, 0);
+  sw.add(mesh(new T.BoxGeometry(0.07, 0.03, 0.95), toon(0xeef3fa), 0, 0, 0.55));
+  sw.add(mesh(new T.BoxGeometry(0.28, 0.05, 0.06), toon(0xf0c04a), 0, 0, 0.08));
+  g.userData.armR.add(sw);
+  return g;
+}
+function makeMonster(body, cap, scale) {
+  const g = new T.Group();
+  const b = mesh(new T.SphereGeometry(0.7, 14, 10), toon(body), 0, 0.6, 0); b.scale.set(1, 0.82, 1); g.add(b);
+  const c = mesh(new T.SphereGeometry(0.73, 14, 6, 0, Math.PI * 2, 0, Math.PI * 0.42), toon(cap), 0, 0.62, 0); c.scale.set(1, 0.84, 1); g.add(c);
+  const horn = toon(0xfff3da);
+  const h1 = mesh(new T.ConeGeometry(0.14, 0.55, 6), horn, -0.3, 1.25, 0.05); h1.rotation.z = 0.35;
+  const h2 = mesh(new T.ConeGeometry(0.14, 0.55, 6), horn, 0.3, 1.25, 0.05); h2.rotation.z = -0.35; g.add(h1, h2);
+  const white = basic(0xffffff), pupil = basic(0x2a2f6a);
+  for (const x of [-0.24, 0.24]) {
+    g.add(mesh(new T.SphereGeometry(0.13, 8, 6), white, x, 0.66, 0.6));
+    g.add(mesh(new T.SphereGeometry(0.075, 8, 6), pupil, x, 0.66, 0.7));
+    g.add(mesh(new T.SphereGeometry(0.07, 6, 4), basic(0xff9fb8), x * 1.9, 0.48, 0.55));
+  }
+  const sh = mesh(new T.CircleGeometry(0.75, 16), basic(0x06120f, { transparent: true, opacity: 0.35, depthWrite: false }), 0, 0.03, 0); sh.rotation.x = -Math.PI / 2; g.add(sh);
+  g.scale.setScalar(scale || 1);
+  return g;
+}
+const WOOD = 0xb9824a;
+function makePiece(type, ghost) {
+  const g = new T.Group();
+  const mat = (c) => ghost ? basic(0x58e08a, { transparent: true, opacity: 0.45, depthWrite: false }) : toon(c);
+  const box = (w, h, d, c, x, y, z) => { const m = mesh(new T.BoxGeometry(w, h, d), mat(c), x, y, z); g.add(m); return m; };
+  if (type === 'floor') box(4, 0.25, 4, WOOD, 0, 0.125, 0);
+  else if (type === 'wall') { box(4, 3, 0.25, WOOD, 0, 1.5, 0); if (!ghost) { box(4.06, 0.18, 0.3, 0x6b4530, 0, 2.9, 0); box(4.06, 0.18, 0.3, 0x6b4530, 0, 0.1, 0); } }
+  else if (type === 'swall') box(4, 3, 0.4, 0x8a84a8, 0, 1.5, 0);
+  else if (type === 'door') { box(1.2, 3, 0.25, WOOD, -1.4, 1.5, 0); box(1.2, 3, 0.25, WOOD, 1.4, 1.5, 0); box(1.6, 0.8, 0.25, WOOD, 0, 2.6, 0); }
+  else if (type === 'roof') { const r = box(4.3, 0.22, 4.9, 0x8a4460, 0, 1.38, 0); r.rotation.x = -0.6; }
+  else if (type === 'stair') for (let i = 0; i < 6; i++) box(4, (i + 1) * 0.5, 0.667, WOOD, 0, (i + 1) * 0.25, -2 + 0.333 + i * 0.667);
+  return g;
+}
+
+// ---------- world ----------
+let world = null, objs = [], mons = [], shards = [], portal = null, buildGroup = null;
+const player = makePlayer();
+const pShadow = mesh(new T.CircleGeometry(0.55, 16), basic(0x06120f, { transparent: true, opacity: 0.4, depthWrite: false }));
+pShadow.rotation.x = -Math.PI / 2;
+scene.add(player, pShadow);
+const P = { x: 0, y: 0, z: 14, vy: 0, yaw: Math.PI, walk: 0, atk: 0, hurtT: 9, onGround: true };
+let mate = null;
+const cam = { yaw: 0, pitch: 0.32, dist: 7.5 };
+
+function loadDim(i) {
+  if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  S.dim = i; const D = DIMS[i % DIMS.length]; const R = rng(1000 + i * 77); seedOff = i * 1.7;
+  world = new T.Group(); scene.add(world); objs = []; mons = []; shards = [];
+  scene.fog = new T.Fog(D.fog, 45, 230); renderer.setClearColor(D.fog);
+  hemi.color.set(D.amb); hemi.groundColor.set(D.g2); sunLight.color.set(D.light); sunLight.position.set(-60, 45, -90);
+
+  // sky dome
+  const sg = new T.SphereGeometry(600, 24, 14), sp = sg.attributes.position, sc = new Float32Array(sp.count * 3);
+  const cT = new T.Color(D.skyTop), cM = new T.Color(D.skyMid), cB = new T.Color(D.skyBot), cc = new T.Color();
+  for (let k = 0; k < sp.count; k++) {
+    const t = Math.max(0, sp.getY(k) / 600);
+    if (t < 0.25) cc.copy(cB).lerp(cM, t / 0.25); else cc.copy(cM).lerp(cT, Math.min(1, (t - 0.25) / 0.5));
+    sc[k * 3] = cc.r; sc[k * 3 + 1] = cc.g; sc[k * 3 + 2] = cc.b;
+  }
+  sg.setAttribute('color', new T.BufferAttribute(sc, 3));
+  world.add(new T.Mesh(sg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false })));
+  const sun = mesh(new T.CircleGeometry(34, 24), basic(D.sun, { fog: false }), -330, 70, -480); sun.lookAt(0, 0, 0); world.add(sun);
+  const halo = mesh(new T.CircleGeometry(90, 24), basic(D.sun, { fog: false, transparent: true, opacity: 0.22, depthWrite: false }), -328, 70, -478); halo.lookAt(0, 0, 0); world.add(halo);
+  const stars = new Float32Array(360);
+  for (let k = 0; k < 120; k++) { const a = R() * 6.283, e = 0.35 + R() * 1.1; stars[k * 3] = Math.cos(a) * Math.cos(e) * 560; stars[k * 3 + 1] = Math.sin(e) * 560; stars[k * 3 + 2] = Math.sin(a) * Math.cos(e) * 560; }
+  const stg = new T.BufferGeometry(); stg.setAttribute('position', new T.BufferAttribute(stars, 3));
+  world.add(new T.Points(stg, new T.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false })));
+  for (let k = 0; k < 5; k++) { // floating islands
+    const a = R() * 6.283, r = 190 + R() * 90, y = 50 + R() * 50, s = 12 + R() * 16, isl = new T.Group();
+    const under = mesh(new T.ConeGeometry(s, s * 1.5, 7), toon(D.rock), 0, -s * 0.75, 0); under.rotation.x = Math.PI; isl.add(under);
+    isl.add(mesh(new T.CylinderGeometry(s * 1.02, s, s * 0.18, 7), toon(D.g1), 0, 0.05 * s, 0));
+    isl.position.set(Math.cos(a) * r, y, Math.sin(a) * r); world.add(isl);
+  }
+
+  // ground
+  const gg = new T.PlaneGeometry(520, 520, 90, 90); gg.rotateX(-Math.PI / 2);
+  const gp = gg.attributes.position, gc = new Float32Array(gp.count * 3), c1 = new T.Color(D.g1), c2 = new T.Color(D.g2);
+  for (let k = 0; k < gp.count; k++) {
+    const x = gp.getX(k), z = gp.getZ(k), y = terrain(x, z); gp.setY(k, y);
+    cc.copy(c2).lerp(c1, Math.min(1, Math.max(0, 0.5 + y * 0.16 + (R() - 0.5) * 0.25)));
+    gc[k * 3] = cc.r; gc[k * 3 + 1] = cc.g; gc[k * 3 + 2] = cc.b;
+  }
+  gg.setAttribute('color', new T.BufferAttribute(gc, 3)); gg.computeVertexNormals();
+  world.add(new T.Mesh(gg, toon(0xffffff, { vertexColors: true })));
+
+  const spot = (min, max) => { for (;;) { const a = R() * 6.283, r = min + R() * (max - min), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x, z + 34) > 9) return [x, z]; } };
+  const trunkG = new T.CylinderGeometry(0.28, 0.42, 2.6, 6), leafG = new T.IcosahedronGeometry(1.7, 0), leafG2 = new T.IcosahedronGeometry(1.2, 0), rockG = new T.DodecahedronGeometry(1.1, 0);
+  const mTrunk = toon(D.trunk), mLeaf = toon(D.leaf), mLeaf2 = toon(D.leaf2), mRock = toon(D.rock);
+  for (let k = 0; k < 60; k++) {
+    const [x, z] = spot(12, WORLD_R + 20), s = 0.8 + R() * 0.7, g = new T.Group();
+    g.add(mesh(trunkG, mTrunk, 0, 1.3, 0), mesh(leafG, mLeaf, 0, 3.4, 0), mesh(leafG2, mLeaf2, 0.5, 4.5, 0.2));
+    g.position.set(x, terrain(x, z) - 0.1, z); g.scale.setScalar(s); g.rotation.y = R() * 6; world.add(g);
+    objs.push({ t: 'tree', o: g, x, z, hp: 3, name: '나무' });
+  }
+  for (let k = 0; k < 34; k++) {
+    const [x, z] = spot(12, WORLD_R + 20), s = 0.7 + R() * 0.9, g = mesh(rockG, mRock, x, terrain(x, z) + 0.4 * s, z);
+    g.scale.set(s, s * 0.8, s); g.rotation.set(R(), R() * 6, R()); world.add(g);
+    objs.push({ t: 'rock', o: g, x, z, hp: 3, name: '바위' });
+  }
+  for (let k = 0; k < 5; k++) {
+    const a = k * 1.2566 + R() * 0.7, r = 38 + R() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r, g = new T.Group();
+    g.add(mesh(new T.OctahedronGeometry(0.6, 0), basic(0xefe6ff), 0, 1.4, 0));
+    g.add(mesh(new T.CylinderGeometry(0.25, 0.25, 60, 6, 1, true), basic(0xb9a0ff, { transparent: true, opacity: 0.28, depthWrite: false, fog: false }), 0, 31, 0));
+    g.position.set(x, terrain(x, z), z); g.visible = !S.got.includes(k); world.add(g);
+    shards.push({ o: g, x, z, k });
+  }
+  for (let k = 0; k < 10; k++) {
+    const [x, z] = spot(18, WORLD_R - 10), lv = 3 + Math.floor(R() * 6) + i * 6, g = makeMonster(D.body, D.cap, 0.85 + R() * 0.4);
+    world.add(g); mons.push({ o: g, x, z, y: terrain(x, z), hp: 3, max: 3, lv, dir: R() * 6.283, t: R() * 3, aggro: false, hitT: 0, name: D.mon, body: D.body, cap: D.cap });
+  }
+
+  // portal
+  const pg = new T.Group(), stone = toon(0x3a3160), py = terrain(0, -34);
+  pg.add(mesh(new T.CylinderGeometry(5.2, 5.8, 0.6, 10), toon(0x2a2248), 0, 0.2, 0));
+  pg.add(mesh(new T.BoxGeometry(0.9, 4.2, 0.9), stone, -2.4, 2.5, 0), mesh(new T.BoxGeometry(0.9, 4.2, 0.9), stone, 2.4, 2.5, 0));
+  pg.add(mesh(new T.TorusGeometry(2.4, 0.5, 8, 16, Math.PI), stone, 0, 4.6, 0));
+  const sh = new T.Shape(); sh.moveTo(-2, 0.5); sh.lineTo(-2, 4.6); sh.absarc(0, 4.6, 2, Math.PI, 0, true); sh.lineTo(2, 0.5);
+  const gate = mesh(new T.ShapeGeometry(sh, 16), basic(0xcdbbff, { transparent: true, opacity: 0.85, side: T.DoubleSide, fog: false }));
+  pg.add(gate); const pips = [];
+  for (let k = 0; k < 5; k++) { const a = Math.PI * (0.08 + k * 0.21), m = mesh(new T.OctahedronGeometry(0.32, 0), basic(0x4a4070), Math.cos(a) * 3.6, 4.6 + Math.sin(a) * 3.6, 0); pg.add(m); pips.push(m); }
+  pg.position.set(0, py, -34); world.add(pg); portal = { o: pg, gate, pips, x: 0, z: -34, y: py };
+
+  buildGroup = new T.Group(); world.add(buildGroup);
+  for (const b of S.builds) if (b.d === S.dim) addBuildMesh(b);
+  $('dimname').textContent = (i + 1) + '번째 차원 · ' + D.name;
+  refreshPortal(); refreshMate(); hud();
+}
+function addBuildMesh(b) { const m = makePiece(b.t); m.position.set(b.x, b.y, b.z); m.rotation.y = b.r; buildGroup.add(m); b.o = m; }
+function refreshPortal() {
+  const n = S.got.length; portal.gate.visible = n >= 5;
+  portal.pips.forEach((m, k) => m.material.color.set(k < n ? 0xefe6ff : 0x4a4070));
+  const pips = $('pips'); pips.innerHTML = '';
+  for (let k = 0; k < 5; k++) { const e = document.createElement('i'); if (k < n) e.className = 'on'; pips.appendChild(e); }
+  $('questText').textContent = n >= 5 ? '열린 차원문으로 들어가라' : '차원석 조각 ' + n + ' / 5';
+}
+function refreshMate() {
+  if (mate) { scene.remove(mate.o); mate = null; }
+  const p = S.pals[S.mate]; if (!p) return;
+  const o = makeMonster(p.body, p.cap, 0.55); scene.add(o); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0 };
+}
+
+// ---------- hud ----------
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; toastT = 2.6; }
+function hud() {
+  $('hpFill').style.width = Math.max(0, S.hp) + '%';
+  $('nWood').textContent = S.wood; $('nStone').textContent = S.stone; $('nOrb').textContent = S.orb;
+}
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: play continues without saving */ }
+}
+function snapshot() {
+  return { dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r })), px: P.x, pz: P.z };
+}
+
+// ---------- input ----------
+const joy = { id: null, sx: 0, sy: 0, x: 0, y: 0 }, look = { id: null, x: 0, y: 0 }, keys = {};
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' && e.clientX < window.innerWidth * 0.42 && joy.id === null) { joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; }
+  else if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; }
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId === joy.id) {
+    let dx = (e.clientX - joy.sx) / 46, dy = (e.clientY - joy.sy) / 46; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+    joy.x = dx; joy.y = dy; $('knob').style.transform = 'translate(' + dx * 30 + 'px,' + dy * 30 + 'px)';
+  } else if (e.pointerId === look.id) {
+    cam.yaw -= (e.clientX - look.x) * 0.006; cam.pitch = Math.min(1.25, Math.max(0.05, cam.pitch + (e.clientY - look.y) * 0.004));
+    look.x = e.clientX; look.y = e.clientY;
+  }
+});
+const up = (e) => {
+  if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; $('knob').style.transform = ''; }
+  if (e.pointerId === look.id) look.id = null;
+};
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'Space') jump(); if (e.code === 'KeyJ' || e.code === 'KeyE') action(); if (e.code === 'KeyK' || e.code === 'KeyQ') capture();
+  if (e.code === 'KeyB') toggleBuild(); if (e.code === 'KeyR') rotate(1); if (e.code === 'Enter' && B.on) place();
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
+
+// ---------- actions ----------
+let target = null;
+function findTarget() {
+  let best = null, bd = 4.2;
+  const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
+  for (const m of mons) { const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d < 11 && d - 5 < bd && (dx * fx + dz * fz) / (d || 1) > -0.2) { if (d < bd || !best || best.t) { best = m; bd = Math.min(bd, d); } } }
+  let near = best, nd = best ? Math.hypot(best.x - P.x, best.z - P.z) : 99;
+  for (const o of objs) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < 3.4 && d < nd) { near = o; nd = d; } }
+  return near;
+}
+function jump() { if (P.onGround) { P.vy = 8.5; P.onGround = false; } }
+function action() {
+  if (B.on) { place(); return; }
+  if (P.atk > 0) return; P.atk = 0.35;
+  const t = target; if (!t) return;
+  const d = Math.hypot(t.x - P.x, t.z - P.z); P.yaw = Math.atan2(t.x - P.x, t.z - P.z);
+  if (t.t) {
+    if (d > 3.6) return; t.hp--; t.o.rotation.z = 0.12;
+    if (t.hp <= 0) {
+      world.remove(t.o); objs.splice(objs.indexOf(t), 1);
+      if (t.t === 'tree') { S.wood += 6; toast('나무 +6'); } else { S.stone += 4; S.orb += 1; toast('돌 +4 · 결속석 +1'); }
+      hud(); save();
+    }
+  } else if (d < 3.6) {
+    t.hp = Math.max(1, t.hp - 1); t.aggro = true; t.hitT = 0.2;
+    const k = 1.4 / (d || 1); t.x += (t.x - P.x) * k; t.z += (t.z - P.z) * k;
+    if (t.hp <= 1) toast(t.name + '이(가) 약해졌습니다. 포획해 보세요');
+  }
+}
+const orbs = [];
+function capture() {
+  const t = target; if (!t || t.t) { toast('가까이에 조준된 몬스터가 없습니다'); return; }
+  if (S.orb <= 0) { toast('결속석이 없습니다. 바위를 캐면 얻습니다'); return; }
+  S.orb--; hud();
+  const o = mesh(new T.OctahedronGeometry(0.28, 0), basic(0xcdbbff), P.x, P.y + 1.6, P.z); scene.add(o);
+  orbs.push({ o, t, k: 0, sx: P.x, sy: P.y + 1.6, sz: P.z });
+}
+function captureLand(m) {
+  if (!mons.includes(m)) return;
+  const chance = [0, 0.9, 0.45, 0.15][m.hp];
+  if (Math.random() < chance) {
+    world.remove(m.o); mons.splice(mons.indexOf(m), 1);
+    S.pals.push({ name: m.name, lv: m.lv, body: m.body, cap: m.cap });
+    if (S.mate < 0) { S.mate = S.pals.length - 1; refreshMate(); }
+    toast(m.name + ' Lv.' + m.lv + ' 포획 성공');
+  } else { m.aggro = true; toast('포획 실패. 더 약하게 만든 뒤 다시 던지세요'); }
+  save();
+}
+function capChance() { return target && !target.t ? Math.round([0, 0.9, 0.45, 0.15][target.hp] * 100) : 0; }
+
+// ---------- build ----------
+const B = { on: false, type: 'floor', rot: 0, yoff: 0, snap: false, ghost: null, x: 0, y: 0, z: 0 };
+function setGhost() { if (B.ghost) scene.remove(B.ghost); B.ghost = null; if (B.on) { B.ghost = makePiece(B.type, true); scene.add(B.ghost); } }
+function toggleBuild() {
+  B.on = !B.on; $('bmode').hidden = !B.on; $('act').hidden = B.on; setGhost();
+  if (B.on) drawPieces();
+}
+function drawPieces() {
+  const box = $('pieces'); box.innerHTML = '';
+  for (const k of Object.keys(PIECES)) {
+    const p = PIECES[k], b = document.createElement('button'); b.className = 'glass' + (k === B.type ? ' on' : '');
+    b.innerHTML = p.name + '<br><small>' + (p.wood ? '나무 ' + p.wood : '돌 ' + p.stone) + '</small>';
+    b.addEventListener('click', () => { B.type = k; setGhost(); drawPieces(); });
+    box.appendChild(b);
+  }
+  $('bSnap').classList.toggle('on', B.snap);
+}
+function rotate(dir) { const step = B.snap ? Math.PI / 2 : Math.PI / 12; B.rot = Math.round((B.rot + dir * step) / step) * step; }
+function lift(dir) { B.yoff = Math.max(-2, Math.min(12, B.yoff + dir * (B.snap ? 1.5 : 0.25))); }
+function place() {
+  const p = PIECES[B.type];
+  if (S.wood < p.wood || S.stone < p.stone) { toast('재료가 부족합니다. 나무나 바위를 더 모으세요'); return; }
+  S.wood -= p.wood; S.stone -= p.stone;
+  const b = { d: S.dim, t: B.type, x: B.x, y: B.y, z: B.z, r: B.rot }; S.builds.push(b); addBuildMesh(b); hud(); save();
+}
+function demolish() {
+  let best = null, bd = 5;
+  for (const b of S.builds) { if (b.d !== S.dim) continue; const d = Math.hypot(b.x - B.x, b.z - B.z) + Math.abs(b.y - B.y) * 0.5; if (d < bd) { bd = d; best = b; } }
+  if (!best) { toast('미리보기 조각 가까이에 철거할 조각이 없습니다'); return; }
+  buildGroup.remove(best.o); S.builds.splice(S.builds.indexOf(best), 1);
+  const p = PIECES[best.t]; S.wood += Math.floor(p.wood / 2); S.stone += Math.floor(p.stone / 2); hud(); save(); toast(p.name + ' 철거 · 재료 절반 회수');
+}
+
+// ---------- pals sheet ----------
+function openPals() {
+  const list = $('palList'); list.innerHTML = '';
+  $('palHint').textContent = S.pals.length ? '함께 다닐 동료를 고르세요. 지금까지 ' + S.pals.length + '마리를 포획했습니다.' : '아직 포획한 몬스터가 없습니다. 몬스터를 공격해 약하게 만든 뒤 포획 버튼을 누르세요.';
+  S.pals.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'glass' + (i === S.mate ? ' on' : '');
+    const dot = document.createElement('i'); dot.style.background = '#' + p.body.toString(16).padStart(6, '0');
+    b.appendChild(dot); b.appendChild(document.createTextNode(p.name + ' Lv.' + p.lv));
+    b.addEventListener('click', () => { S.mate = i; refreshMate(); save(); openPals(); });
+    list.appendChild(b);
+  });
+  $('pals').hidden = false;
+}
+
+// ---------- loop ----------
+let travelling = false, running = false, last = 0, saveT = 0;
+const v = new T.Vector3();
+function travel() {
+  travelling = true; $('fade').style.opacity = 1;
+  setTimeout(() => {
+    S.got = []; loadDim(S.dim + 1); P.x = 0; P.z = 14; P.y = terrain(0, 14); P.vy = 0; cam.yaw = 0;
+    $('fade').style.opacity = 0; travelling = false; toast(DIMS[S.dim % DIMS.length].name + '에 도착했습니다'); save();
+  }, 650);
+}
+function step(dt, now) {
+  // player
+  let mx = joy.x, my = joy.y;
+  if (keys.KeyW || keys.ArrowUp) my -= 1; if (keys.KeyS || keys.ArrowDown) my += 1;
+  if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
+  const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
+  const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+  const wx = rx * mx - fx * my, wz = rz * mx - fz * my, sp = Math.min(1, ml);
+  if (sp > 0.08) {
+    P.x += wx * 6.2 * dt; P.z += wz * 6.2 * dt;
+    const want = Math.atan2(wx, wz); let d = want - P.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; P.yaw += d * Math.min(1, dt * 12);
+    P.walk += dt * 10 * sp;
+  }
+  const pr = Math.hypot(P.x, P.z); if (pr > WORLD_R) { P.x *= WORLD_R / pr; P.z *= WORLD_R / pr; }
+  const g = groundAt(P.x, P.z, P.y);
+  P.vy -= 22 * dt; P.y += P.vy * dt;
+  if (P.y <= g) { P.y = g; P.vy = 0; P.onGround = true; } else if (P.y - g > 0.15) P.onGround = false;
+  P.atk = Math.max(0, P.atk - dt); P.hurtT += dt;
+  if (P.hurtT > 5 && S.hp < 100) { S.hp = Math.min(100, S.hp + 4 * dt); $('hpFill').style.width = S.hp + '%'; }
+  player.position.set(P.x, P.y, P.z); player.rotation.y = P.yaw;
+  const u = player.userData, sw = sp > 0.08 ? Math.sin(P.walk) * 0.7 : 0;
+  u.legL.rotation.x = sw; u.legR.rotation.x = -sw; u.armL.rotation.x = -sw * 0.7;
+  u.armR.rotation.x = P.atk > 0 ? -2.2 * Math.sin((P.atk / 0.35) * Math.PI) : sw * 0.7;
+  pShadow.position.set(P.x, g + 0.04, P.z);
+
+  // companion
+  if (mate) {
+    const tx = P.x - Math.sin(P.yaw) * 1.6 - Math.cos(P.yaw) * 1.2, tz = P.z - Math.cos(P.yaw) * 1.6 + Math.sin(P.yaw) * 1.2;
+    const dx = tx - mate.x, dz = tz - mate.z, d = Math.hypot(dx, dz);
+    if (d > 0.3) { const s = Math.min(d, (d > 6 ? 12 : 5.5) * dt); mate.x += dx / d * s; mate.z += dz / d * s; mate.hop += dt * 9; mate.o.rotation.y = Math.atan2(dx, dz); }
+    mate.o.position.set(mate.x, terrain(mate.x, mate.z) + Math.abs(Math.sin(mate.hop)) * 0.25, mate.z);
+  }
+
+  // monsters
+  for (const m of mons) {
+    const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz); let spd = 1.1;
+    m.t -= dt; m.hitT = Math.max(0, m.hitT - dt);
+    if (m.hp <= 1) { if (d < 12) m.dir = Math.atan2(-dx, -dz); spd = 1.6; }
+    else if (m.aggro && d < 28) {
+      m.dir = Math.atan2(dx, dz); spd = d > 1.7 ? 3.2 : 0;
+      if (d < 2 && m.t <= 0) { m.t = 1.3; S.hp -= 9; P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = 100; P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
+    } else if (m.t <= 0) { m.t = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; }
+    m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
+    const r = Math.hypot(m.x, m.z); if (r > WORLD_R) { m.x *= WORLD_R / r; m.z *= WORLD_R / r; m.dir += Math.PI; }
+    m.y = terrain(m.x, m.z);
+    m.o.position.set(m.x, m.y + Math.abs(Math.sin(now * 0.004 + m.lv)) * (spd > 0 ? 0.18 : 0.04), m.z);
+    m.o.rotation.y = m.dir; m.o.rotation.z = m.hitT > 0 ? 0.3 : (m.hp <= 1 ? Math.sin(now * 0.01) * 0.12 : 0);
+  }
+  for (const o of objs) if (o.o.rotation.z && o.t === 'tree') o.o.rotation.z *= 0.85;
+
+  // thrown orbs
+  for (let i = orbs.length - 1; i >= 0; i--) {
+    const q = orbs[i]; q.k += dt * 2.6; const k = Math.min(1, q.k);
+    q.o.position.set(q.sx + (q.t.x - q.sx) * k, q.sy + (q.t.y + 0.8 - q.sy) * k + Math.sin(k * Math.PI) * 2.2, q.sz + (q.t.z - q.sz) * k); q.o.rotation.y += dt * 12;
+    if (k >= 1) { scene.remove(q.o); orbs.splice(i, 1); captureLand(q.t); }
+  }
+
+  // shards and portal
+  let goal = null, gd = 1e9;
+  for (const s of shards) {
+    if (!s.o.visible) continue; s.o.children[0].rotation.y += dt * 2; s.o.children[0].position.y = 1.4 + Math.sin(now * 0.003 + s.k) * 0.25;
+    const d = Math.hypot(s.x - P.x, s.z - P.z);
+    if (d < 2) { s.o.visible = false; S.got.push(s.k); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
+    else if (d < gd) { gd = d; goal = s; }
+  }
+  if (S.got.length >= 5) { goal = portal; gd = Math.hypot(portal.x - P.x, portal.z - P.z); portal.gate.material.opacity = 0.7 + Math.sin(now * 0.004) * 0.2; if (gd < 2.3 && !travelling) travel(); }
+  if (goal) {
+    const dx = goal.x - P.x, dz = goal.z - P.z;
+    $('arrow').style.transform = 'rotate(' + Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz) + 'rad)';
+    $('guideText').textContent = (S.got.length >= 5 ? '차원문 ' : '가까운 조각 ') + Math.round(gd) + 'm';
+  }
+
+  // camera
+  const cp = Math.cos(cam.pitch), tx = P.x, ty = P.y + 1.7, tz = P.z;
+  let cx = tx + Math.sin(cam.yaw) * cp * cam.dist, cy = ty + Math.sin(cam.pitch) * cam.dist, cz = tz + Math.cos(cam.yaw) * cp * cam.dist;
+  cy = Math.max(cy, terrain(cx, cz) + 0.6);
+  camera.position.set(cx, cy, cz); camera.lookAt(tx, ty + 0.4, tz);
+
+  // target tag
+  target = B.on ? null : findTarget(); const tag = $('tag');
+  if (target) {
+    v.set(target.x, (target.t ? terrain(target.x, target.z) + (target.t === 'tree' ? 5.5 : 2) : target.y + 2.2), target.z).project(camera);
+    const hudBox = $('hud').getBoundingClientRect();
+    tag.hidden = v.z > 1; tag.style.left = ((v.x + 1) / 2 * window.innerWidth - hudBox.left) + 'px'; tag.style.top = ((1 - v.y) / 2 * window.innerHeight - hudBox.top) + 'px';
+    $('tagName').textContent = target.t ? target.name : target.name + ' Lv.' + target.lv;
+    $('tagFill').style.width = (target.hp / 3 * 100) + '%';
+    $('tagNote').textContent = target.t ? '' : (target.hp <= 1 ? '약해짐 · 포획 가능' : '');
+  } else tag.hidden = true;
+  $('bCap').innerHTML = '포획<br>' + (target && !target.t ? capChance() + '%' : '-');
+  $('bAtk').textContent = target && target.t ? '채집' : '공격';
+
+  // build ghost
+  if (B.on && B.ghost) {
+    let bx = P.x + fx * 5.5, bz = P.z + fz * 5.5;
+    if (B.snap) { bx = Math.round(bx / 2) * 2; bz = Math.round(bz / 2) * 2; }
+    B.x = bx; B.z = bz; B.y = (B.snap ? Math.round(terrain(bx, bz) * 2) / 2 : terrain(bx, bz)) + B.yoff;
+    B.ghost.position.set(B.x, B.y, B.z); B.ghost.rotation.y = B.rot;
+    const p = PIECES[B.type], ok = S.wood >= p.wood && S.stone >= p.stone;
+    $('bInfo').textContent = p.name + ' · ' + Math.round(((B.rot * 180 / Math.PI) % 360 + 360) % 360) + '° · 높이 ' + B.yoff.toFixed(2) + (ok ? ' · 설치 가능' : ' · 재료 부족');
+  }
+
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').style.opacity = 0; }
+  saveT += dt; if (saveT > 8) { saveT = 0; save(); }
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  if (running) step(dt, now);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// ---------- boot ----------
+function start(data) {
+  let saved = data && data.save;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; } }
+  if (saved && typeof saved.dim === 'number') {
+    Object.assign(S, { dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [] });
+    if (typeof saved.px === 'number') { P.x = saved.px; P.z = saved.pz; }
+  }
+  loadDim(S.dim); P.y = terrain(P.x, P.z);
+  camera.position.set(P.x, P.y + 4, P.z + 8); camera.lookAt(P.x, P.y + 2, P.z);
+  step(0.016, 0); requestAnimationFrame(frame);
+}
+tap('bAtk', action); tap('bJump', jump); tap('bCap', capture); tap('bBuild', toggleBuild); tap('bExit', toggleBuild);
+tap('bRotL', () => rotate(-1)); tap('bRotR', () => rotate(1)); tap('bUp', () => lift(1)); tap('bDown', () => lift(-1));
+tap('bSnap', () => { B.snap = !B.snap; if (B.snap) { rotate(0); B.yoff = Math.round(B.yoff / 1.5) * 1.5; } drawPieces(); });
+tap('bPlace', place); tap('bDemo', demolish);
+$('bPals').addEventListener('click', openPals); $('bPalClose').addEventListener('click', () => { $('pals').hidden = true; });
+$('bStart').addEventListener('click', () => { $('intro').hidden = true; running = true; toast('빛기둥이 서 있는 곳에 차원석 조각이 있습니다'); });
+$('bReset').addEventListener('click', () => {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ }
+  Object.assign(S, { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [] });
+  P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
+});
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
