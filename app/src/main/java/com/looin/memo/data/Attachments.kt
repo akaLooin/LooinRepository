@@ -87,6 +87,11 @@ object Attachments {
     /** 화면에 맞게 줄이고 사진의 회전 정보를 반영해 읽는다. 없거나 깨진 파일이면 null. */
     fun loadImage(ctx: Context, ref: String, maxSide: Int = 1600): ImageBitmap? {
         cache.get(ref)?.let { return it }
+        return loadBitmap(ctx, ref, maxSide)?.asImageBitmap()?.also { cache.put(ref, it) }
+    }
+
+    /** [loadImage]와 같지만 안드로이드 Bitmap으로(PDF·문서 내보내기용). */
+    fun loadBitmap(ctx: Context, ref: String, maxSide: Int): Bitmap? {
         val f = file(ctx, ref)?.takeIf { it.exists() } ?: return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(f.path, bounds)
@@ -96,9 +101,8 @@ object Attachments {
         val bmp = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })
             ?: return null
         val rotation = runCatching { ExifInterface(f).rotationDegrees }.getOrDefault(0)
-        val upright = if (rotation == 0) bmp else
+        return if (rotation == 0) bmp else
             Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(rotation.toFloat()) }, true)
-        return upright.asImageBitmap().also { cache.put(ref, it) }
     }
 
     fun sizeText(ctx: Context, ref: String): String? {

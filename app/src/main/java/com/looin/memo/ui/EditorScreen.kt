@@ -1,6 +1,18 @@
 package com.looin.memo.ui
 
+import android.app.Activity
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import com.looin.memo.export.ExportFormat
+import com.looin.memo.export.ExportRequest
+import kotlinx.coroutines.launch
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -87,7 +99,7 @@ import com.looin.memo.data.folderPath
 import com.looin.memo.data.extractLinks
 import com.looin.memo.data.listNumbers
 
-private enum class Sheet { Folder, Parent, Versions, ConfirmTrash }
+private enum class Sheet { Folder, Parent, Versions, Export, ConfirmTrash }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -128,6 +140,11 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
         }
     }
     val onDeleted = { vm.notice = Notice("지웠어요", undo = true) }
+    val saveExport = rememberLauncherForActivityResult(CreateDocument()) { uri ->
+        val req = vm.pendingExport
+        vm.pendingExport = null
+        if (uri != null && req != null) vm.saveExport(req, uri)
+    }
 
     LaunchedEffect(ed.pendingFocus) {
         val id = ed.pendingFocus ?: return@LaunchedEffect
@@ -158,6 +175,7 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                         DropdownMenuItem(text = { Text("하위 페이지 만들기") }, onClick = { menuOpen = false; vm.newChildPage() })
                         DropdownMenuItem(text = { Text("폴더 이동") }, onClick = { menuOpen = false; sheet = Sheet.Folder })
                         DropdownMenuItem(text = { Text("다른 페이지 아래로 이동") }, onClick = { menuOpen = false; sheet = Sheet.Parent })
+                        DropdownMenuItem(text = { Text("내보내기") }, onClick = { menuOpen = false; sheet = Sheet.Export })
                         DropdownMenuItem(text = { Text("버전 기록") }, onClick = { menuOpen = false; sheet = Sheet.Versions })
                         DropdownMenuItem(text = { Text("휴지통으로 이동") }, onClick = { menuOpen = false; sheet = Sheet.ConfirmTrash })
                     }
@@ -276,6 +294,11 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
         Sheet.Folder -> FolderDialog(vm) { sheet = null }
         Sheet.Parent -> ParentDialog(vm, noteId) { sheet = null }
         Sheet.Versions -> VersionSheet(vm, noteId) { sheet = null }
+        Sheet.Export -> ExportSheet(vm, onSave = { req ->
+            sheet = null
+            vm.pendingExport = req
+            saveExport.launch(req)
+        }) { sheet = null }
         Sheet.ConfirmTrash -> AlertDialog(
             onDismissRequest = { sheet = null },
             title = { Text("휴지통으로 이동할까요?") },
@@ -367,6 +390,66 @@ private fun ParentDialog(vm: MemoViewModel, noteId: String, onDone: () -> Unit) 
 private fun Crumb(label: String, onClick: () -> Unit) {
     TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 6.dp)) {
         Text(label, color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp))
+    }
+}
+
+/** 저장 위치를 고르는 시스템 화면. 형식마다 이름과 종류가 달라서 직접 만든다. */
+private class CreateDocument : ActivityResultContract<ExportRequest, Uri?>() {
+    override fun createIntent(context: Context, input: ExportRequest) =
+        Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(input.mime)
+            .putExtra(Intent.EXTRA_TITLE, input.fileName)
+
+    override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
+        if (resultCode == Activity.RESULT_OK) intent?.data else null
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExportSheet(vm: MemoViewModel, onSave: (ExportRequest) -> Unit, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    ModalBottomSheet(onDismissRequest = onDone, containerColor = Color.White) {
+        Text("내보내기", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(horizontal = 20.dp))
+        Text("지금 보이는 내용 그대로 파일로 만들어요. 원본 메모는 바뀌지 않아요.", color = Muted, fontSize = 13.sp,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+            ExportFormat.entries.forEach { format ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(format.label, color = Ink, fontWeight = FontWeight.Medium)
+                        Text(format.description, color = Muted, fontSize = 13.sp)
+                    }
+                    TextButton(enabled = !busy, onClick = {
+                        onSave(vm.exportRequest(format))
+                    }) { Text("저장", color = AccentText) }
+                    TextButton(enabled = !busy, onClick = {
+                        val req = vm.exportRequest(format)
+                        busy = true
+                        scope.launch {
+                            val file = vm.exportForShare(req)
+                            busy = false
+                            if (file != null) {
+                                val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
+                                val send = Intent(Intent.ACTION_SEND)
+                                    .setType(req.mime)
+                                    .putExtra(Intent.EXTRA_STREAM, uri)
+                                    .putExtra(Intent.EXTRA_SUBJECT, req.fileName)
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                send.clipData = ClipData.newRawUri(req.fileName, uri)
+                                runCatching { ctx.startActivity(Intent.createChooser(send, req.fileName)) }
+                                onDone()
+                            }
+                        }
+                    }) { Text("공유", color = Ink) }
+                }
+                HorizontalDivider(color = Line)
+            }
+            if (busy) Text("파일을 만드는 중…", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            Spacer(Modifier.height(16.dp))
+        }
     }
 }
 

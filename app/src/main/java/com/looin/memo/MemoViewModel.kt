@@ -16,6 +16,10 @@ import com.looin.memo.data.NoteRepository
 import com.looin.memo.data.NoteVersion
 import com.looin.memo.data.displayTitle
 import com.looin.memo.editor.BlockEditor
+import com.looin.memo.export.ExportFormat
+import com.looin.memo.export.ExportRequest
+import com.looin.memo.export.Exporter
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -284,6 +288,40 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
 
     fun restore(note: Note) {
         repo.scope.launch { repo.restore(note.id) }
+    }
+
+    /** 저장 위치를 고르는 동안 기다리는 내보내기. 화면이 다시 만들어져도 남도록 여기에 둔다. */
+    var pendingExport: ExportRequest? = null
+
+    /** 지금 화면에 보이는 그대로(아직 저장 전인 입력까지) 내보낸다. */
+    fun exportRequest(format: ExportFormat): ExportRequest {
+        flush(snapshot = false)
+        return ExportRequest(format, editTitle, editor.body())
+    }
+
+    /** 사용자가 고른 위치(uri)에 저장한다. 파일을 먼저 다 만든 뒤 한 번에 복사한다. */
+    fun saveExport(req: ExportRequest, uri: Uri) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = Exporter.writeToCache(app, req)
+                    val out = runCatching { app.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
+                        ?: app.contentResolver.openOutputStream(uri)
+                        ?: error("저장 위치를 열 수 없음")
+                    out.use { o -> file.inputStream().use { it.copyTo(o) } }
+                }.isSuccess
+            }
+            notice = Notice(if (ok) "${req.fileName} 저장했어요" else "내보내지 못했어요. 다시 시도해 주세요")
+        }
+    }
+
+    /** 공유할 파일을 만들어 돌려준다. 실패하면 null. */
+    suspend fun exportForShare(req: ExportRequest): File? {
+        val app = getApplication<Application>()
+        val file = withContext(Dispatchers.IO) { runCatching { Exporter.writeToCache(app, req) }.getOrNull() }
+        if (file == null) notice = Notice("내보내지 못했어요. 다시 시도해 주세요")
+        return file
     }
 
     fun versions(noteId: String): Flow<List<NoteVersion>> = repo.versions(noteId)
