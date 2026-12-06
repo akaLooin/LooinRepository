@@ -704,7 +704,7 @@ function step(dt, now) {
   if (mate && mate.down > 0) {
     mate.down -= dt; mate.job = null;
     if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
-    else { mate.o.rotation.z = 1.45; mate.o.position.set(mate.x, terrain(mate.x, mate.z) + 0.3, mate.z); }
+    else { mate.o.rotation.z = 1.45; mate.o.position.set(mate.x, (mate.y === undefined ? terrain(mate.x, mate.z) : mate.y) + 0.3, mate.z); }
   } else if (mate) {
     const pal = S.pals[S.mate] || {}, fighter = pal.kind !== 'fluff';
     let job = null, jd = 1e9;
@@ -713,11 +713,25 @@ function step(dt, now) {
     if (mate.job !== job) { mate.job = job; mate.cd = 0.4; }
     if (!job || job.t) mate.hp = Math.min(mate.max, mate.hp + 3 * dt);
     let tx = P.x - Math.sin(P.yaw) * 1.6 - Math.cos(P.yaw) * 1.2, tz = P.z - Math.cos(P.yaw) * 1.6 + Math.sin(P.yaw) * 1.2, reach = 0.3;
-    if (job) { tx = job.x; tz = job.z; reach = 1.7; }
+    if (job) { tx = job.x; tz = job.z; reach = Math.max(1.7, (job.r || 0) + 0.95); }
+    if (mate.y === undefined) mate.y = terrain(mate.x, mate.z);
     const dx = tx - mate.x, dz = tz - mate.z, d = Math.hypot(dx, dz);
     if (d > 0.05) mate.o.rotation.y = Math.atan2(dx, dz);
-    if (d > reach) { const s = Math.min(d - reach + 0.01, (job ? 7.5 : d > 6 ? 12 : 5.5) * dt); mate.x += dx / d * s; mate.z += dz / d * s; mate.hop += dt * 9; }
-    else if (job) {
+    if (d > reach) {
+      const s = Math.min(d - reach + 0.01, (job ? 7.5 : d > 6 ? 12 : 5.5) * dt), ox = mate.x, oz = mate.z;
+      let ux = dx / d, uz = dz / d;
+      // blocked a moment ago: sidestep along the obstacle instead of pushing into it
+      if (mate.dodge > 0) { mate.dodge -= dt; const k = mate.side; ux = ux * 0.25 - dz / d * k; uz = uz * 0.25 + dx / d * k; }
+      const mh = collide(mate.x + ux * s, mate.z + uz * s, mate.y, 0.45); mate.x = mh[0]; mate.z = mh[1];
+      if (Math.hypot(mate.x - ox, mate.z - oz) < s * 0.35) mate.stuck = (mate.stuck || 0) + dt; else mate.stuck = 0;
+      if (mate.stuck > 0.3 && !(mate.dodge > 0)) { mate.dodge = 0.9; mate.tries = (mate.tries || 0) + 1; mate.side = mate.tries % 4 < 2 ? 1 : -1; mate.stuck = 0; }
+      mate.lost = !job && d > 5 ? (mate.lost || 0) + dt : 0;
+      // cannot find a way round: hop back to the player's side
+      if (!job && (d > 18 || mate.lost > 4 || mate.tries >= 4)) { mate.x = tx; mate.z = tz; mate.y = P.y; mate.lost = 0; mate.dodge = 0; mate.tries = 0; }
+      mate.hop += dt * 9;
+    }
+    else { mate.tries = 0; mate.dodge = 0; }
+    if (d <= reach && job) {
       mate.cd -= dt;
       if (mate.cd <= 0) {
         mate.lunge = 0.25;
@@ -729,7 +743,8 @@ function step(dt, now) {
       }
     }
     mate.lunge = Math.max(0, (mate.lunge || 0) - dt);
-    mate.o.position.set(mate.x, terrain(mate.x, mate.z) + Math.abs(Math.sin(mate.hop)) * 0.25 + Math.sin(mate.lunge * 12.6) * 0.5, mate.z);
+    mate.y = groundAt(mate.x, mate.z, mate.y);
+    mate.o.position.set(mate.x, mate.y + Math.abs(Math.sin(mate.hop)) * 0.25 + Math.sin(mate.lunge * 12.6) * 0.5, mate.z);
   }
 
   // monsters
@@ -846,7 +861,7 @@ $('bReset').addEventListener('click', () => {
   Object.assign(S, { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get objs() { return objs; } };
+window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
