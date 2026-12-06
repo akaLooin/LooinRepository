@@ -1,0 +1,266 @@
+{
+  ".claude/hooks/graphify-stop.sh": {
+    "mtime": 1796477407.2560475,
+    "seen": 1796558819.4017768,
+    "ast_hash": "673b496dfe672cdb8e78fedc230fadc3",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1796477407.2560475,
+    "seen": 1796558819.4017823,
+    "ast_hash": "e4566ed31fd6e146ad998dc0bd467e51",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-brand/sweep.py": {
+    "mtime": 1796477407.2564075,
+    "seen": 1796558819.4017847,
+    "ast_hash": "6e72239d135e70b85f5eb029560645e7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-design/contrast.py": {
+    "mtime": 1796477407.2566392,
+    "seen": 1796558819.4017856,
+    "ast_hash": "be1cc9f80abcff530e3047e43cc7418b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-diff/imgdiff.py": {
+    "mtime": 1796477407.2567992,
+    "seen": 1796558819.4017866,
+    "ast_hash": "89423d275a22901d45d1dded2bbf0a89",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-diff/parity.py": {
+    "mtime": 1796477407.2567992,
+    "seen": 1796558819.4017878,
+    "ast_hash": "b038abcd7358f9267f243cf25e337f79",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-entrepreneur/reviews.py": {
+    "mtime": 1796477407.2570095,
+    "seen": 1796558819.4017887,
+    "ast_hash": "30484811d165ea8e8f26ea27b468e258",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-entrepreneur/themes.json": {
+    "mtime": 1796477407.2570095,
+    "seen": 1796558819.4017894,
+    "ast_hash": "2f131b47a08b6f829a3a7b9b310c0d89",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-launch/listing.example.json": {
+    "mtime": 1796477407.2571797,
+    "seen": 1796558819.4017904,
+    "ast_hash": "7f333f8243827641e47a0afaebf858dc",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-launch/listing.py": {
+    "mtime": 1796477407.2571797,
+    "seen": 1796558819.4017913,
+    "ast_hash": "af4d4a7b06701afb767de7ef763ddda8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/e2e.example.spec.ts": {
+    "mtime": 1796477407.2574275,
+    "seen": 1796558819.401792,
+    "ast_hash": "1a6d12fef3cbe97dfa1b0dc42c3a8881",
+    "semantic_hash": ""
+  },
+  "game/package.json": {
+    "mtime": 1796558407.6675167,
+    "seen": 1796558819.401793,
+    "ast_hash": "1042086aba26961f9ba2c670ea202d8b",
+    "semantic_hash": ""
+  },
+  "game/src/game/MineScene.ts": {
+    "mtime": 1796558802.9822853,
+    "seen": 1796558819.4017937,
+    "ast_hash": "c62f82569ddab408f3010dc6c84db2e1",
+    "semantic_hash": ""
+  },
+  "game/src/game/config.ts": {
+    "mtime": 1796558740.2279694,
+    "seen": 1796558819.4017947,
+    "ast_hash": "885aaca996ab47eee38291f7b8b3663d",
+    "semantic_hash": ""
+  },
+  "game/src/game/state.ts": {
+    "mtime": 1796558457.5035183,
+    "seen": 1796558819.4017956,
+    "ast_hash": "3bdc7162e0b6239f92f76530fc155b16",
+    "semantic_hash": ""
+  },
+  "game/src/game/textures.ts": {
+    "mtime": 1796558505.3035202,
+    "seen": 1796558819.4017963,
+    "ast_hash": "5aa700a5d73f4b9e736ca0eb7f4c3dff",
+    "semantic_hash": ""
+  },
+  "game/src/game/world.ts": {
+    "mtime": 1796558439.7195177,
+    "seen": 1796558819.401797,
+    "ast_hash": "6a87b591a98081d67d8d614626c04a7d",
+    "semantic_hash": ""
+  },
+  "game/src/main.ts": {
+    "mtime": 1796558612.103425,
+    "seen": 1796558819.4017978,
+    "ast_hash": "cd0007d1c37f2f2cb2bba1b747d66972",
+    "semantic_hash": ""
+  },
+  "game/src/style.css": {
+    "mtime": 1796558705.6829414,
+    "seen": 1796558819.4017987,
+    "ast_hash": "79b8bdf26d99c9ff8c645e52232a18d2",
+    "semantic_hash": ""
+  },
+  "game/src/ui/ui.ts": {
+    "mtime": 1796558705.683117,
+    "seen": 1796558819.4017997,
+    "ast_hash": "b93cb92db77859c425034fd74aae657f",
+    "semantic_hash": ""
+  },
+  "game/src/vite-env.d.ts": {
+    "mtime": 1796558629.4755247,
+    "seen": 1796558819.4018004,
+    "ast_hash": "0352474ba2918efe13895edbc3780d94",
+    "semantic_hash": ""
+  },
+  "game/tests/core.test.ts": {
+    "mtime": 1796558740.229739,
+    "seen": 1796558819.401801,
+    "ast_hash": "0b92544044a5efcd21c1217b6e50151c",
+    "semantic_hash": ""
+  },
+  "game/tsconfig.json": {
+    "mtime": 1796558398.7915392,
+    "seen": 1796558819.401802,
+    "ast_hash": "95859ad60ab75466e62658d6d29c3c3a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-architect/SKILL.md": {
+    "mtime": 1796477407.2561977,
+    "seen": 1796558819.401803,
+    "ast_hash": "68b9b40ecc837f79cd8a1f9f55bb69e9",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-architect/architecture.md": {
+    "mtime": 1796477407.256252,
+    "seen": 1796558819.4018037,
+    "ast_hash": "0da9e8d3bb2bcfaaca00da1d7652b3f8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-backend/SKILL.md": {
+    "mtime": 1796477407.256252,
+    "seen": 1796558819.4018044,
+    "ast_hash": "6cf582652afdfa7a4d93be9c0b678acc",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-brand/SKILL.md": {
+    "mtime": 1796477407.256252,
+    "seen": 1796558819.4018054,
+    "ast_hash": "52f8859b2bd72803f0f22f6504ceb5d2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-build/SKILL.md": {
+    "mtime": 1796477407.2564075,
+    "seen": 1796558819.401806,
+    "ast_hash": "5ff1211352611a1b0ca4261bbf802914",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-deploy/SKILL.md": {
+    "mtime": 1796477407.2564075,
+    "seen": 1796558819.4018068,
+    "ast_hash": "68ca163f75008916d771db003e9e9d2f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-deploy/preflight.md": {
+    "mtime": 1796477407.256567,
+    "seen": 1796558819.4018075,
+    "ast_hash": "e08376a3e4b2137083d9cac67e5213d8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-design/SKILL.md": {
+    "mtime": 1796477407.256567,
+    "seen": 1796558819.4018085,
+    "ast_hash": "6cb2089c8fef9f8ff7cfdb437beb4335",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-diff/SKILL.md": {
+    "mtime": 1796477407.2566392,
+    "seen": 1796558819.4018092,
+    "ast_hash": "4388136945068abb2403b78f646f1ff4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-entrepreneur/SKILL.md": {
+    "mtime": 1796477407.2567992,
+    "seen": 1796558819.40181,
+    "ast_hash": "f8991e2948128c6b7747c5a54984c763",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-launch/SKILL.md": {
+    "mtime": 1796477407.2570095,
+    "seen": 1796558819.4018106,
+    "ast_hash": "45df2bb5bc5cea98a442026a8ff9f948",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-recon/SKILL.md": {
+    "mtime": 1796477407.2571797,
+    "seen": 1796558819.4018114,
+    "ast_hash": "6d9392e82e61935f37ac1bb95ef909c5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-recon/recon-map.md": {
+    "mtime": 1796477407.2573097,
+    "seen": 1796558819.4018123,
+    "ast_hash": "d23e672474a29ec1ea49ec43ddfff8b5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/SKILL.md": {
+    "mtime": 1796477407.2573097,
+    "seen": 1796558819.401813,
+    "ast_hash": "c9a62a0d332c47e75f43f0b30a4a8af1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/bug-report.md": {
+    "mtime": 1796477407.2574275,
+    "seen": 1796558819.4018137,
+    "ast_hash": "96a2f82bee687b61cdcab4cae30f3b74",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/test-plan.md": {
+    "mtime": 1796477407.2574275,
+    "seen": 1796558819.4018142,
+    "ast_hash": "63d7dea8bd03011a3cd8b62c78e0c762",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1796477407.2574275,
+    "seen": 1796558819.401815,
+    "ast_hash": "0082dfb26d459e9bafa72031729e3693",
+    "semantic_hash": ""
+  },
+  "game/README.md": {
+    "mtime": 1796558793.9293935,
+    "seen": 1796558819.401816,
+    "ast_hash": "9bff6bd65b3af8ceb2eaa0fe517d3c35",
+    "semantic_hash": ""
+  },
+  "game/index.html": {
+    "mtime": 1796558802.9820268,
+    "seen": 1796558819.4018166,
+    "ast_hash": "cf7a0085ffec618ca7e2ca09c4399fe7",
+    "semantic_hash": ""
+  },
+  "Logo/LooinLogo.png": {
+    "mtime": 1796477407.2574275,
+    "seen": 1796558819.4018173,
+    "ast_hash": "cecee7e00251e27ba618aa679eaa3d56",
+    "semantic_hash": ""
+  },
+  "game/package-lock.json": {
+    "mtime": 1796558407.6795168,
+    "seen": 1796558819.401819,
+    "ast_hash": "674042c969b9fb21adb2a77d24a36a0a",
+    "semantic_hash": ""
+  }
+}
