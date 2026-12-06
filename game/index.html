@@ -116,6 +116,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
         <span class="chip glass"><i class="dot" style="background:#b0aacb"></i>돌 <b id="nStone">0</b></span>
         <span class="chip glass"><i class="dot" style="background:#b9a0ff"></i>결속석 <b id="nOrb">0</b></span>
       </div>
+      <div id="mateChip" class="chip glass" hidden><i class="dot" style="background:#ffb347"></i><span id="mateName"></span><span class="bar glass" style="width:56px;height:7px;display:block"><i id="mateFill" style="background:var(--go)"></i></span></div>
       <div id="quest" class="glass"><b>주요 목표</b><span id="questText">차원석 조각을 모아라</span><div id="pips"></div></div>
     </div>
     <div id="top">
@@ -475,7 +476,7 @@ function refreshPortal() {
 function refreshMate() {
   if (mate) { scene.remove(mate.o); mate = null; }
   const p = S.pals[S.mate]; if (!p) return;
-  const o = makeMonster(p.kind || 'moss', p.body, p.cap, 0.55); scene.add(o); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0 };
+  const o = makeMonster(p.kind || 'moss', p.body, p.cap, 0.55); scene.add(o); const max = p.kind === 'fluff' ? 50 : 80; mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0 };
 }
 
 // ---------- hud ----------
@@ -659,12 +660,22 @@ function step(dt, now) {
   pShadow.position.set(P.x, g + 0.04, P.z);
 
   // companion: fights aggressive monsters first, otherwise gathers nearby, otherwise follows
+  $('mateChip').hidden = !mate;
   if (mate) {
+    $('mateName').textContent = (S.pals[S.mate] || {}).name + (mate.down > 0 ? ' 기절 ' + Math.ceil(mate.down) + '초' : '');
+    $('mateFill').style.width = Math.max(0, mate.hp / mate.max * 100) + '%';
+  }
+  if (mate && mate.down > 0) {
+    mate.down -= dt; mate.job = null;
+    if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
+    else { mate.o.rotation.z = 1.45; mate.o.position.set(mate.x, terrain(mate.x, mate.z) + 0.3, mate.z); }
+  } else if (mate) {
     const pal = S.pals[S.mate] || {}, fighter = pal.kind !== 'fluff';
     let job = null, jd = 1e9;
     for (const m of mons) if (m.aggro && m.hp > 1) { const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < 16 && d < jd) { jd = d; job = m; } }
     if (!job && S.work && !B.on) for (const o of objs) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < 13 && d < jd) { jd = d; job = o; } }
     if (mate.job !== job) { mate.job = job; mate.cd = 0.4; }
+    if (!job || job.t) mate.hp = Math.min(mate.max, mate.hp + 3 * dt);
     let tx = P.x - Math.sin(P.yaw) * 1.6 - Math.cos(P.yaw) * 1.2, tz = P.z - Math.cos(P.yaw) * 1.6 + Math.sin(P.yaw) * 1.2, reach = 0.3;
     if (job) { tx = job.x; tz = job.z; reach = 1.7; }
     const dx = tx - mate.x, dz = tz - mate.z, d = Math.hypot(dx, dz);
@@ -691,8 +702,13 @@ function step(dt, now) {
     m.t -= dt; m.hitT = Math.max(0, m.hitT - dt);
     if (m.hp <= 1) { if (d < 12) m.dir = Math.atan2(-dx, -dz); spd = 1.6; }
     else if (m.aggro && d < 28) {
-      m.dir = Math.atan2(dx, dz); spd = d > 1.7 ? 3.2 : 0;
-      if (d < 2 && m.t <= 0) { m.t = 1.3; S.hp -= 9; P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = 100; P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
+      let ax = dx, az = dz, ad = d, onMate = false;
+      if (mate && mate.down <= 0) { const mx2 = mate.x - m.x, mz2 = mate.z - m.z, md = Math.hypot(mx2, mz2); if (mate.job === m || md < d) { ax = mx2; az = mz2; ad = md; onMate = true; } }
+      m.dir = Math.atan2(ax, az); spd = ad > 1.7 ? 3.2 : 0;
+      if (ad < 2 && m.t <= 0 && onMate) {
+        m.t = 1.3; mate.hp -= 8;
+        if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
+      } else if (ad < 2 && m.t <= 0) { m.t = 1.3; S.hp -= 9; P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = 100; P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
     } else if (m.t <= 0) { m.t = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; }
     m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
     const r = Math.hypot(m.x, m.z); if (r > WORLD_R) { m.x *= WORLD_R / r; m.z *= WORLD_R / r; m.dir += Math.PI; }
