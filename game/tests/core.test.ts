@@ -60,13 +60,23 @@ describe('state', () => {
     expect(maxCargo(s.levels)).toBeGreaterThan(cap);
     expect(upgradeCost('cargo', 1)).toBeGreaterThan(upgradeCost('cargo', 0));
   });
-  it('엘리베이터는 도달한 지층까지만 열리고 귀환 비용은 정거장 기준', () => {
+  it('엘리베이터는 도달한 지층까지만 열리고, 올라갈 연료는 정거장 기준으로 잰다', () => {
     const s = new GameState();
     expect(s.checkpoints()).toEqual([0]);
+    expect(s.climbFuel(20, 9)).toBeCloseTo(10 * 0.5);
     s.bestRow = STRATUM_ROWS * 2 + 3;
     expect(s.checkpoints()).toEqual([0, STRATUM_ROWS, STRATUM_ROWS * 2]);
-    expect(s.returnCost(STRATUM_ROWS * 2 + 3)).toBeLessThan(s.returnCost(STRATUM_ROWS - 1));
-    expect(s.returnCost(-1)).toBe(0);
+    expect(s.stationAbove(STRATUM_ROWS * 2 + 3)).toBe(STRATUM_ROWS * 2);
+    expect(s.climbFuel(20, STRATUM_ROWS * 2 + 3)).toBeLessThan(s.climbFuel(20, STRATUM_ROWS - 1));
+    expect(s.climbFuel(20, -1)).toBe(0);
+  });
+  it('아이템은 돈이 있을 때만 산다', () => {
+    const s = new GameState();
+    expect(s.buyItem('bomb')).toBe(false);
+    s.gold = 80;
+    expect(s.buyItem('bomb')).toBe(true);
+    expect(s.items.bomb).toBe(2);
+    expect(s.gold).toBe(0);
   });
   it('저장하고 다시 불러온다', () => {
     const mem = new Map<string, string>();

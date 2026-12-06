@@ -95,3 +95,12 @@ export const oreValue = (oreIndex: number, stratum: number): number => {
   const extra = Math.max(0, stratum - ore.minStratum);
   return Math.round(ore.value * Math.pow(1.12, extra));
 };
+
+export type ItemId = 'bomb' | 'scanner';
+
+export const ITEMS: { id: ItemId; name: string; desc: string; price: number }[] = [
+  { id: 'bomb', name: '폭약', desc: '주변 8칸을 한 번에 부순다', price: 80 },
+  { id: 'scanner', name: '탐지기', desc: '숨은 가스 주머니를 찾아낸다', price: 60 },
+];
+
+export const SCAN_RADIUS = 7; // 탐지기 반경(칸)

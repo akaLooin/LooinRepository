@@ -1,6 +1,6 @@
 import {
-  FREE_FUEL_RATIO, FUEL_PRICE, REPAIR_PRICE, STRATUM_ROWS, UpgradeId, Levels,
-  fuelEfficiency, maxCargo, maxFuel, maxHull, oreValue, stratumOf, upgradeCost,
+  BASE_COL, FREE_FUEL_RATIO, FUEL_PRICE, ITEMS, ItemId, REPAIR_PRICE, STRATUM_ROWS, UpgradeId, Levels,
+  maxCargo, moveFuel, maxFuel, maxHull, oreValue, stratumOf, upgradeCost,
 } from './config';
 
 export interface CargoItem {
@@ -17,6 +17,7 @@ export interface SaveData {
   hull: number;
   cargo: CargoItem[];
   bestRow: number; // 가장 깊이 내려간 줄
+  items?: Record<ItemId, number>;
   dug: number[];
 }
 
@@ -37,6 +38,7 @@ export class GameState {
   hull = 0;
   cargo: CargoItem[] = [];
   bestRow = -1;
+  items: Record<ItemId, number> = { bomb: 1, scanner: 1 }; // 처음에 하나씩 준다
 
   constructor() {
     this.fuel = maxFuel(this.levels);
@@ -58,6 +60,7 @@ export class GameState {
           state.hull = d.hull;
           state.cargo = d.cargo ?? [];
           state.bestRow = d.bestRow ?? -1;
+          state.items = { ...state.items, ...d.items };
           dug = d.dug ?? [];
         }
       }
@@ -71,7 +74,7 @@ export class GameState {
     const all = Array.from(dug);
     const data: SaveData = {
       v: 1, seed: this.seed, gold: this.gold, levels: this.levels, fuel: this.fuel,
-      hull: this.hull, cargo: this.cargo, bestRow: this.bestRow,
+      hull: this.hull, cargo: this.cargo, bestRow: this.bestRow, items: this.items,
       dug: all.length > MAX_DUG_SAVED ? all.slice(all.length - MAX_DUG_SAVED) : all,
     };
     try {
@@ -96,13 +99,26 @@ export class GameState {
     return out;
   }
 
-  // 지금 깊이에서 가장 가까운 위쪽 정거장까지 올라가는 연료
-  returnCost(row: number): number {
-    if (row < 0) return 0;
+  // 지금 줄보다 위에 있는 가장 가까운 엘리베이터 정거장 (없으면 0 = 지상)
+  stationAbove(row: number): number {
     const station = stratumOf(row) * STRATUM_ROWS;
-    const reachable = station <= this.bestRow ? station : 0;
-    const rows = row - reachable + (reachable === 0 ? 1 : 0);
-    return rows * 0.25 * fuelEfficiency(this.levels);
+    return station <= this.bestRow ? station : 0;
+  }
+
+  // 정거장(또는 지상)까지 걸어 올라가는 데 드는 연료 어림값. 연료 경고에 쓴다.
+  climbFuel(col: number, row: number): number {
+    if (row < 0) return 0;
+    const station = this.stationAbove(row);
+    const steps = station === 0 ? row + 1 : row - station + Math.abs(col - BASE_COL);
+    return steps * moveFuel(this.levels);
+  }
+
+  buyItem(id: ItemId): boolean {
+    const price = ITEMS.find((i) => i.id === id)!.price;
+    if (this.gold < price) return false;
+    this.gold -= price;
+    this.items[id] += 1;
+    return true;
   }
 
   // 지상 도착: 화물을 팔고, 살 수 있는 만큼 연료와 수리를 채운다

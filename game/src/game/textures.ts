@@ -40,6 +40,12 @@ const PLAYER = svg(46, 50,
    <circle cx="23" cy="7.5" r="2.5" fill="#f2e6cf" stroke="${INK}" stroke-width="1.5"/>
    <circle cx="20" cy="17.5" r="1.4" fill="${INK}"/><circle cx="26" cy="17.5" r="1.4" fill="${INK}"/>`);
 
+// 엘리베이터 정거장 표지: 위로 가는 화살표가 달린 승강대
+const STATION = svg(TILE, TILE,
+  `<rect x="5" y="3" width="42" height="46" rx="4" fill="none" stroke="#5fd0b0" stroke-width="3" stroke-dasharray="6 5"/>
+   <path d="M26 9 L37 22 H30 V34 H22 V22 H15 Z" fill="#5fd0b0" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+   <rect x="8" y="41" width="36" height="7" rx="2" fill="#f2b632" stroke="${INK}" stroke-width="2"/>`);
+
 // 지상 기지: 정비소 · 광물상 · 주유소
 export const BASE_W = 400;
 export const BASE_H = 110;
@@ -74,5 +80,6 @@ export const loadTextures = (scene: Phaser.Scene, scale: number): Promise<void[]
     addSvg(scene, 'gas', GAS, scale),
     addSvg(scene, 'player', PLAYER, scale),
     addSvg(scene, 'base', BASE, scale),
+    addSvg(scene, 'station', STATION, scale),
     ...ORES.map((o, i) => addSvg(scene, oreKey(i), gem(o.light, o.dark), scale)),
   ]);

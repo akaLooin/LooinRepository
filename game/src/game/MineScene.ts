@@ -1,26 +1,19 @@
 import Phaser from 'phaser';
 import {
-  BASE_COL, SURFACE_ROW, TILE, VIEW_H, WORLD_W, biomeOf, digFuel, digMs, gasDamage,
-  moveFuel, moveMs, oreValue, stratumOf, ORES, UpgradeId,
+  BASE_COL, SCAN_RADIUS, SURFACE_ROW, TILE, VIEW_H, WORLD_W, biomeOf, digFuel, digMs, gasDamage,
+  moveFuel, moveMs, oreValue, stratumOf, ItemId, METERS_PER_ROW, ORES, UpgradeId,
 } from './config';
 import { GameState } from './state';
 import { AIR, GAS, ROCK, World } from './world';
 import { BASE_H, BASE_W, loadTextures, oreKey } from './textures';
+import { Sfx } from './audio';
+import { loadSettings, safeStorage, saveSettings, Settings } from './settings';
 import { Ui } from '../ui/ui';
 
 interface TileView {
   base: Phaser.GameObjects.Image;
   over?: Phaser.GameObjects.Image;
 }
-
-// 저장소 접근 자체가 막힌 환경(일부 내장 브라우저)에서도 게임은 돌아가야 한다
-const safeStorage = (): Storage | null => {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-};
 
 const SKY_H = 3000;
 const cx = (col: number) => col * TILE + TILE / 2;
@@ -30,6 +23,8 @@ export class MineScene extends Phaser.Scene {
   state!: GameState;
   world!: World;
   ui!: Ui;
+  settings!: Settings;
+  sfx = new Sfx();
   px = BASE_COL;
   py = SURFACE_ROW;
   busy = true; // 텍스처가 준비될 때까지 잠근다
@@ -37,6 +32,9 @@ export class MineScene extends Phaser.Scene {
   private digFx!: Phaser.GameObjects.Rectangle;
   private tiles = new Map<number, TileView>();
   private pool: Phaser.GameObjects.Image[] = [];
+  private revealed = new Set<number>(); // 탐지기로 찾아낸 가스 주머니
+  private stations = new Map<number, Phaser.GameObjects.Image>();
+  private lowFuel = false;
 
   constructor() {
     super('mine');
@@ -46,10 +44,18 @@ export class MineScene extends Phaser.Scene {
     const loaded = GameState.load(safeStorage());
     this.state = loaded.state;
     this.world = new World(this.state.seed, loaded.dug);
-    this.ui = new Ui({
-      onReturn: () => this.returnToSurface(),
+    this.settings = loadSettings(safeStorage());
+    this.sfx.enabled = this.settings.sound;
+    this.ui = new Ui(this.settings, {
+      onMain: () => this.mainAction(),
       onStart: (row) => this.startAt(row),
       onUpgrade: (id) => this.buyUpgrade(id),
+      onBuyItem: (id) => this.buyItem(id),
+      onUseItem: (id) => this.useItem(id),
+      onSettings: (s) => this.applySettings(s),
+      onReset: () => this.resetGame(),
+      onTouch: () => this.sfx.unlock(),
+      onClick: () => this.sfx.play('click'),
     });
 
     const worldPx = WORLD_W * TILE;
@@ -79,6 +85,7 @@ export class MineScene extends Phaser.Scene {
     this.player = this.add.image(cx(this.px), cy(this.py), 'player').setDisplaySize(46, 50).setDepth(10);
     this.digFx = this.add.rectangle(0, 0, TILE - 2, TILE - 2, 0x14191c, 0).setDepth(8);
     this.cameras.main.startFollow(this.player, false, 0.18, 0.18);
+    for (const row of this.state.checkpoints()) if (row > 0) this.openStation(row);
     this.busy = false;
     this.arriveAtSurface(false); // 저장된 화물이 있으면 판다
   }
@@ -95,16 +102,16 @@ export class MineScene extends Phaser.Scene {
 
   private take(key: string): Phaser.GameObjects.Image {
     const img = this.pool.pop();
-    if (img) return img.setTexture(key).setVisible(true).clearTint();
+    if (img) return img.setTexture(key).setVisible(true).clearTint().setScale(1);
     return this.add.image(0, 0, key);
   }
 
   private release(v: TileView): void {
-    v.base.setVisible(false);
-    this.pool.push(v.base);
-    if (v.over) {
-      v.over.setVisible(false);
-      this.pool.push(v.over);
+    for (const img of [v.base, v.over]) {
+      if (!img) continue;
+      this.tweens.killTweensOf(img);
+      img.setVisible(false);
+      this.pool.push(img);
     }
   }
 
@@ -131,9 +138,9 @@ export class MineScene extends Phaser.Scene {
         const base = this.take(t === ROCK ? 'rock' : 'soil').setPosition(cx(x), cy(y)).setDisplaySize(TILE, TILE).setDepth(0);
         if (t !== ROCK) base.setTint(biomeOf(stratumOf(y)).soil);
         const v: TileView = { base };
-        if (t >= 0 || t === GAS) {
-          v.over = this.take(t === GAS ? 'gas' : oreKey(t)).setPosition(cx(x), cy(y)).setDisplaySize(TILE, TILE).setDepth(1);
-        }
+        // 가스 주머니는 탐지기로 찾기 전에는 그냥 흙처럼 보인다
+        const overKey = t >= 0 ? oreKey(t) : t === GAS && this.revealed.has(key) ? 'gas' : null;
+        if (overKey) v.over = this.take(overKey).setPosition(cx(x), cy(y)).setDisplaySize(TILE, TILE).setDepth(1);
         this.tiles.set(key, v);
       }
     }
@@ -163,40 +170,49 @@ export class MineScene extends Phaser.Scene {
       this.moveTo(nx, ny);
       return;
     }
-    if (dy < 0) return; // 위로는 팔 수 없다
+    if (dy < 0) return; // 위로는 팔 수 없다. 올라갈 때는 파 놓은 길로.
 
     this.busy = true;
     const stratum = stratumOf(ny);
     const ms = digMs(this.state.levels, stratum, t === ROCK);
+    this.sfx.play('dig');
     this.digFx.setPosition(cx(nx), cy(ny)).setAlpha(0);
     this.tweens.add({ targets: this.digFx, alpha: 0.55, duration: ms });
     this.tweens.add({
       targets: this.player, x: cx(this.px) + dx * 7, y: cy(this.py) + dy * 7,
       duration: 70, yoyo: true, repeat: Math.max(0, Math.floor(ms / 140) - 1),
+      onRepeat: () => this.sfx.play('dig'),
     });
     this.time.delayedCall(ms, () => {
       this.digFx.setAlpha(0);
       this.world.dig(nx, ny);
       this.dropTile(nx, ny);
+      this.burst(nx, ny, t === ROCK ? 0x5f7480 : biomeOf(stratum).soil);
       this.state.fuel -= digFuel(this.state.levels, stratum);
-      this.onDug(t, nx, ny, stratum);
+      this.onDug(t, nx, ny, stratum, true);
       this.moveTo(nx, ny);
     });
   }
 
-  private onDug(t: number, x: number, y: number, stratum: number): void {
+  // 캐낸 타일의 결과. byDrill이 아니면(폭약) 가스는 피해 없이 날아간다.
+  private onDug(t: number, x: number, y: number, stratum: number, byDrill: boolean): void {
     if (t >= 0) {
       if (this.state.cargoFull()) {
         this.floatText(x, y, '화물칸 가득!', '#ff9d8a');
+        this.sfx.play('full');
       } else {
         this.state.cargo.push({ ore: t, stratum });
         this.floatText(x, y, `${ORES[t].name} +${oreValue(t, stratum)}`, '#ffe08a');
+        this.sfx.play('ore');
       }
-    } else if (t === GAS) {
+    } else if (t === GAS && byDrill) {
       const dmg = gasDamage(stratum);
       this.state.hull -= dmg;
       this.floatText(x, y, `가스 폭발 -${dmg}`, '#ff9d8a');
       this.cameras.main.shake(180, 0.008);
+      this.sfx.play('boom');
+    } else if (byDrill) {
+      this.sfx.play('crumble');
     }
   }
 
@@ -216,13 +232,38 @@ export class MineScene extends Phaser.Scene {
   }
 
   private afterStep(fromBelow: boolean): void {
-    if (this.py > this.state.bestRow) this.state.bestRow = this.py;
+    if (this.py > this.state.bestRow) {
+      const before = this.state.checkpoints().length;
+      this.state.bestRow = this.py;
+      const stops = this.state.checkpoints();
+      if (stops.length > before) {
+        const row = stops[stops.length - 1];
+        this.openStation(row);
+        this.floatText(this.px, this.py, `${row * METERS_PER_ROW}m 엘리베이터 개통!`, '#b5f0dc');
+        this.sfx.play('upgrade');
+      }
+    }
     if (this.py >= 0 && (this.state.fuel <= 0 || this.state.hull <= 0)) {
       this.rescue();
       return;
     }
     if (this.py === SURFACE_ROW && fromBelow) this.arriveAtSurface(false);
     this.refreshUi();
+  }
+
+  // ---------- 엘리베이터 ----------
+
+  // 정거장 칸을 비우고 표지를 세운다. 정거장은 기지 바로 아래 줄기에 있다.
+  private openStation(row: number): void {
+    this.world.dig(BASE_COL, row);
+    this.dropTile(BASE_COL, row);
+    if (!this.stations.has(row)) {
+      this.stations.set(row, this.add.image(cx(BASE_COL), cy(row), 'station').setDisplaySize(TILE, TILE).setDepth(2));
+    }
+  }
+
+  private atStation(): boolean {
+    return this.py > 0 && this.px === BASE_COL && this.stations.has(this.py);
   }
 
   private teleport(col: number, row: number): void {
@@ -237,6 +278,8 @@ export class MineScene extends Phaser.Scene {
   private arriveAtSurface(rescued: boolean, lost = 0): void {
     const report = this.state.arrive();
     this.save();
+    if (rescued) this.sfx.play('rescue');
+    else if (report.soldCount > 0) this.sfx.play('sell');
     this.ui.openBase(this.state, report, rescued, lost);
     this.refreshUi();
   }
@@ -249,19 +292,21 @@ export class MineScene extends Phaser.Scene {
 
   // ---------- UI에서 오는 명령 ----------
 
-  private returnToSurface(): void {
-    if (this.busy || this.py < 0) return;
-    const cost = this.state.returnCost(this.py);
-    if (this.state.fuel < cost) return;
-    this.state.fuel -= cost;
-    this.teleport(BASE_COL, SURFACE_ROW);
-    this.arriveAtSurface(false);
+  // 오른쪽 큰 버튼: 지상에서는 기지 열기, 정거장에서는 엘리베이터 타기
+  private mainAction(): void {
+    if (this.busy) return;
+    if (this.py === SURFACE_ROW) {
+      this.ui.openBase(this.state, null, false, 0);
+    } else if (this.atStation()) {
+      this.sfx.play('elevator');
+      this.teleport(BASE_COL, SURFACE_ROW);
+      this.arriveAtSurface(false);
+    }
   }
 
   private startAt(row: number): void {
-    if (row > 0 && this.state.checkpoints().includes(row)) {
-      this.world.dig(BASE_COL, row);
-      this.dropTile(BASE_COL, row);
+    if (row > 0 && this.stations.has(row)) {
+      this.sfx.play('elevator');
       this.teleport(BASE_COL, row);
     }
     this.ui.closeBase();
@@ -269,19 +314,121 @@ export class MineScene extends Phaser.Scene {
   }
 
   private buyUpgrade(id: UpgradeId): void {
-    if (this.state.upgrade(id)) {
-      this.save();
-      this.ui.renderBase(this.state);
-      this.refreshUi();
+    if (!this.state.upgrade(id)) return;
+    this.sfx.play('upgrade');
+    this.save();
+    this.ui.renderBase(this.state);
+    this.refreshUi();
+  }
+
+  private buyItem(id: ItemId): void {
+    if (!this.state.buyItem(id)) return;
+    this.sfx.play('sell');
+    this.save();
+    this.ui.renderBase(this.state);
+    this.refreshUi();
+  }
+
+  private useItem(id: ItemId): void {
+    if (this.busy || this.ui.panelOpen) return;
+    if (this.py < 0 || this.state.items[id] <= 0) {
+      this.sfx.play('deny');
+      return;
+    }
+    this.state.items[id] -= 1;
+    if (id === 'bomb') this.explode();
+    else this.scan();
+    this.refreshUi();
+  }
+
+  // 폭약: 주변 8칸을 부순다. 바위도 부서지고, 광물은 화물칸에 담긴다.
+  private explode(): void {
+    this.sfx.play('boom');
+    this.cameras.main.shake(260, 0.012);
+    const flash = this.add.circle(cx(this.px), cy(this.py), TILE * 1.5, 0xffe08a, 0.8).setDepth(15);
+    this.tweens.add({ targets: flash, alpha: 0, scale: 1.3, duration: 320, onComplete: () => flash.destroy() });
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = this.px + dx;
+        const y = this.py + dy;
+        if ((dx === 0 && dy === 0) || y < 0 || x < 0 || x >= WORLD_W) continue;
+        const t = this.world.dig(x, y);
+        if (t === AIR) continue;
+        this.dropTile(x, y);
+        this.burst(x, y, t === ROCK ? 0x5f7480 : biomeOf(stratumOf(y)).soil);
+        this.onDug(t, x, y, stratumOf(y), false);
+      }
     }
   }
 
+  // 탐지기: 반경 안의 숨은 가스 주머니를 드러내고, 광물을 반짝이게 한다.
+  private scan(): void {
+    this.sfx.play('scan');
+    const ring = this.add.circle(cx(this.px), cy(this.py), TILE * SCAN_RADIUS, 0x5fd0b0, 0).setStrokeStyle(4, 0x5fd0b0).setDepth(15).setScale(0.05);
+    this.tweens.add({ targets: ring, scale: 1, alpha: 0, duration: 700, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+    let found = 0;
+    for (let dy = -SCAN_RADIUS; dy <= SCAN_RADIUS; dy++) {
+      for (let dx = -SCAN_RADIUS; dx <= SCAN_RADIUS; dx++) {
+        if (dx * dx + dy * dy > SCAN_RADIUS * SCAN_RADIUS) continue;
+        const x = this.px + dx;
+        const y = this.py + dy;
+        if (y < 0 || x < 0 || x >= WORLD_W) continue;
+        const t = this.world.get(x, y);
+        const key = World.key(x, y);
+        if (t === GAS && !this.revealed.has(key)) {
+          this.revealed.add(key);
+          this.dropTile(x, y); // 다음 프레임에 가스 표시와 함께 다시 그려진다
+          found++;
+        } else if (t >= 0) {
+          const over = this.tiles.get(key)?.over;
+          if (over) {
+            const s = over.scaleX;
+            this.tweens.add({ targets: over, scale: s * 1.25, duration: 180, yoyo: true, repeat: 2, onComplete: () => over.setScale(s) });
+          }
+        }
+      }
+    }
+    this.floatText(this.px, this.py, found > 0 ? `가스 주머니 ${found}곳 발견` : '근처에 가스 없음', '#b5f0dc');
+  }
+
+  private applySettings(s: Settings): void {
+    this.settings = s;
+    this.sfx.enabled = s.sound;
+    saveSettings(safeStorage(), s);
+  }
+
+  private resetGame(): void {
+    this.state = new GameState();
+    this.world = new World(this.state.seed);
+    this.save();
+    window.location.reload();
+  }
+
   private save(): void {
+    if (!this.state) return;
     this.state.save(safeStorage(), this.world.dug);
   }
 
   private refreshUi(): void {
-    this.ui.update(this.state, this.py);
+    const need = this.state.climbFuel(this.px, this.py);
+    const low = this.py >= 0 && this.state.fuel < need * 1.4 + 3;
+    if (low && !this.lowFuel) this.sfx.play('alarm');
+    this.lowFuel = low;
+    this.ui.update(this.state, this.py, { atStation: this.atStation(), lowFuel: low });
+  }
+
+  // ---------- 연출 ----------
+
+  private burst(col: number, row: number, color: number): void {
+    for (let i = 0; i < 6; i++) {
+      const bit = this.add.rectangle(cx(col), cy(row), 7, 7, color).setDepth(9);
+      const a = Math.random() * Math.PI * 2;
+      const d = 16 + Math.random() * 22;
+      this.tweens.add({
+        targets: bit, x: bit.x + Math.cos(a) * d, y: bit.y + Math.sin(a) * d + 10, alpha: 0, angle: 180,
+        duration: 320, ease: 'Cubic.easeOut', onComplete: () => bit.destroy(),
+      });
+    }
   }
 
   private floatText(col: number, row: number, text: string, color: string): void {
