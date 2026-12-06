@@ -9,13 +9,15 @@ fun extractLinks(body: String): List<String> =
 /** 목록과 링크에서 쓰는 제목. 제목이 비면 본문 첫 줄을 쓴다. */
 val Note.displayTitle: String
     get() = title.trim().ifEmpty {
-        body.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }?.take(60) ?: "제목 없음"
+        plainLines(body).map { it.trim() }.firstOrNull { it.isNotEmpty() }?.take(60) ?: "제목 없음"
     }
 
-fun Note.preview(): String = body.replace('\n', ' ').trim().take(80)
+fun Note.preview(): String =
+    plainLines(body).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ").take(80)
 
 fun Note.matches(query: String): Boolean =
-    query.isBlank() || title.contains(query, ignoreCase = true) || body.contains(query, ignoreCase = true)
+    query.isBlank() || title.contains(query, ignoreCase = true) ||
+        plainLines(body).any { it.contains(query, ignoreCase = true) }
 
 /** [note]를 [[제목]]으로 가리키는 다른 메모들. */
 fun backlinksTo(note: Note, all: List<Note>): List<Note> {

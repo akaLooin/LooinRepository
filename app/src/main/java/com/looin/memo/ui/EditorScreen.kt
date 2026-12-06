@@ -1,7 +1,12 @@
 package com.looin.memo.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,9 +14,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -24,6 +31,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -37,29 +46,39 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.looin.memo.MemoViewModel
-import com.looin.memo.data.Note
+import com.looin.memo.Notice
+import com.looin.memo.data.BlockType
 import com.looin.memo.data.backlinksTo
-import com.looin.memo.data.displayTitle
 import com.looin.memo.data.extractLinks
+import com.looin.memo.data.listNumbers
 
 private enum class Sheet { Folder, Versions, ConfirmTrash }
 
@@ -68,81 +87,146 @@ private enum class Sheet { Folder, Versions, ConfirmTrash }
 fun EditorScreen(vm: MemoViewModel, noteId: String) {
     val notes by vm.notes.collectAsStateWithLifecycle()
     val stored = notes.firstOrNull { it.id == noteId }
+    val ed = vm.editor
     var menuOpen by remember { mutableStateOf(false) }
+    var typeMenu by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
+    val requesters = remember(noteId) { mutableMapOf<Long, FocusRequester>() }
+    val snackbar = remember { SnackbarHostState() }
 
-    val outgoing = remember(vm.editBody.text) { extractLinks(vm.editBody.text) }
+    val body = ed.body()
+    val outgoing = remember(body) { extractLinks(body) }
     val backlinks = remember(stored, notes) { stored?.let { backlinksTo(it, notes) }.orEmpty() }
 
-    Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로", tint = Ink) }
-            SaveStatus(vm.saved, Modifier.weight(1f))
-            if (stored != null) {
-                IconButton(onClick = { vm.togglePin(stored) }) {
-                    Icon(Icons.Filled.Star, contentDescription = if (stored.pinned) "고정 해제" else "고정", tint = if (stored.pinned) AccentDark else Line)
-                }
-            }
-            Box {
-                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "더 보기", tint = Ink) }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(text = { Text("폴더 이동") }, onClick = { menuOpen = false; sheet = Sheet.Folder })
-                    DropdownMenuItem(text = { Text("버전 기록") }, onClick = { menuOpen = false; sheet = Sheet.Versions })
-                    DropdownMenuItem(text = { Text("휴지통으로 이동") }, onClick = { menuOpen = false; sheet = Sheet.ConfirmTrash })
-                }
-            }
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) vm.attach(uri, image = true)
+    }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.attach(uri, image = false)
+    }
+    val choose: (BlockType) -> Unit = { type ->
+        when (type) {
+            BlockType.Image -> pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            BlockType.File -> pickFile.launch(arrayOf("*/*"))
+            else -> ed.setType(type)
         }
+    }
+    val onDeleted = { vm.notice = Notice("지웠어요", undo = true) }
 
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            PlainField(
-                value = vm.editTitle,
-                onChange = vm::onTitleChange,
-                hint = "제목",
-                style = TextStyle(color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp),
-            )
-            BasicTextField(
-                value = vm.editBody,
-                onValueChange = vm::onBodyChange,
-                textStyle = TextStyle(color = Ink, fontSize = 16.sp, lineHeight = 26.sp),
-                cursorBrush = SolidColor(AccentDark),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
-                decorationBox = { inner ->
-                    Box {
-                        if (vm.editBody.text.isEmpty()) Text("내용을 적어보세요", color = Muted, fontSize = 16.sp)
-                        inner()
+    LaunchedEffect(ed.pendingFocus) {
+        val id = ed.pendingFocus ?: return@LaunchedEffect
+        withFrameNanos { } // 새 블록이 화면에 붙은 뒤에 옮긴다
+        runCatching { requesters[id]?.requestFocus() }
+        ed.pendingFocus = null
+    }
+    LaunchedEffect(vm.notice) {
+        val n = vm.notice ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(n.text, actionLabel = if (n.undo) "되돌리기" else null, duration = SnackbarDuration.Short)
+        if (result == SnackbarResult.ActionPerformed) ed.undo()
+        vm.notice = null
+    }
+
+    Box(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로", tint = Ink) }
+                SaveStatus(vm.saved, Modifier.weight(1f))
+                if (stored != null) {
+                    IconButton(onClick = { vm.togglePin(stored) }) {
+                        Icon(Icons.Filled.Star, contentDescription = if (stored.pinned) "고정 해제" else "고정", tint = if (stored.pinned) AccentDark else Line)
                     }
-                },
-            )
+                }
+                Box {
+                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "더 보기", tint = Ink) }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(text = { Text("폴더 이동") }, onClick = { menuOpen = false; sheet = Sheet.Folder })
+                        DropdownMenuItem(text = { Text("버전 기록") }, onClick = { menuOpen = false; sheet = Sheet.Versions })
+                        DropdownMenuItem(text = { Text("휴지통으로 이동") }, onClick = { menuOpen = false; sheet = Sheet.ConfirmTrash })
+                    }
+                }
+            }
 
-            if (outgoing.isNotEmpty()) {
-                SmallLabel("이 메모의 링크")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    outgoing.forEach { title ->
-                        Surface(onClick = { vm.openLink(title) }, shape = RoundedCornerShape(8.dp), color = AccentSoft) {
-                            Box(Modifier.heightIn(min = 40.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                                Text(title, color = Ink, fontSize = 14.sp)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+                val titleStyle = TextStyle(color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
+                BasicTextField(
+                    value = vm.editTitle,
+                    onValueChange = vm::onTitleChange,
+                    textStyle = titleStyle,
+                    singleLine = true,
+                    cursorBrush = SolidColor(AccentDark),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { ed.focusFirst() }),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    decorationBox = { inner ->
+                        Box {
+                            if (vm.editTitle.isEmpty()) Text("제목", style = titleStyle.copy(color = Line))
+                            inner()
+                        }
+                    },
+                )
+
+                val numbers = listNumbers(ed.blocks.map { it.block })
+                ed.blocks.forEachIndexed { i, eb ->
+                    key(eb.id) {
+                        when {
+                            eb.block.type.isText -> TextBlock(eb, numbers[i], ed, requesters.getOrPut(eb.id) { FocusRequester() }, choose)
+                            eb.block.type == BlockType.Table -> TableBlock(eb, ed, onDeleted)
+                            else -> MediaBlock(eb, ed, onDeleted)
+                        }
+                    }
+                }
+
+                // 빈 곳을 누르면 맨 끝에서 이어 쓴다.
+                Spacer(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { ed.focusEnd() },
+                )
+
+                if (outgoing.isNotEmpty()) {
+                    SmallLabel("이 메모의 링크")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        outgoing.forEach { title ->
+                            Surface(onClick = { vm.openLink(title) }, shape = RoundedCornerShape(8.dp), color = AccentSoft) {
+                                Box(Modifier.heightIn(min = 40.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                                    Text(title, color = Ink, fontSize = 14.sp)
+                                }
                             }
                         }
                     }
                 }
+                if (backlinks.isNotEmpty()) {
+                    SmallLabel("이 메모를 링크한 메모")
+                    backlinks.forEach { other -> NoteRow(other) { vm.openNote(other) } }
+                }
+                Spacer(Modifier.height(24.dp))
             }
-            if (backlinks.isNotEmpty()) {
-                SmallLabel("이 메모를 링크한 메모")
-                backlinks.forEach { other -> NoteRow(other) { vm.openNote(other) } }
-            }
-        }
 
-        Column(Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))) {
-            HorizontalDivider(color = Line)
-            Row(Modifier.padding(horizontal = 8.dp)) {
-                TextButton(onClick = { vm.insertAtCursor("- [ ] ") }) { Text("체크", color = Ink) }
-                TextButton(onClick = { vm.insertAtCursor("- ") }) { Text("목록", color = Ink) }
-                TextButton(onClick = { vm.insertAtCursor("[[", "]]") }) { Text("[[링크]]", color = Ink) }
+            Column(Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))) {
+                HorizontalDivider(color = Line)
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
+                    Box {
+                        ToolButton("블록 ▾") { typeMenu = true }
+                        DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
+                            BLOCK_CHOICES.forEach { (label, type) ->
+                                DropdownMenuItem(text = { Text(label) }, onClick = { typeMenu = false; choose(type) })
+                            }
+                        }
+                    }
+                    ToolButton("체크") { choose(BlockType.Todo) }
+                    ToolButton("목록") { choose(BlockType.Bullet) }
+                    ToolButton("번호") { choose(BlockType.Numbered) }
+                    ToolButton("표") { choose(BlockType.Table) }
+                    ToolButton("이미지") { choose(BlockType.Image) }
+                    ToolButton("파일") { choose(BlockType.File) }
+                    ToolButton("[[링크]]") { ed.insertLink() }
+                    ToolButton("들여쓰기") { ed.indent(1) }
+                    ToolButton("내어쓰기") { ed.indent(-1) }
+                }
             }
         }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp))
     }
 
     when (sheet) {
@@ -160,25 +244,13 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
 }
 
 @Composable
-private fun PlainField(value: String, onChange: (String) -> Unit, hint: String, style: TextStyle) {
-    BasicTextField(
-        value = value,
-        onValueChange = onChange,
-        textStyle = style,
-        cursorBrush = SolidColor(AccentDark),
-        modifier = Modifier.fillMaxWidth(),
-        decorationBox = { inner ->
-            Box {
-                if (value.isEmpty()) Text(hint, style = style, color = Line)
-                inner()
-            }
-        },
-    )
+private fun ToolButton(label: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick) { Text(label, color = Ink, fontSize = 14.sp) }
 }
 
 @Composable
 private fun SmallLabel(text: String) {
-    Text(text, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+    Text(text, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
 }
 
 @Composable

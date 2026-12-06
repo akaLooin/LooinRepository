@@ -4,21 +4,27 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.looin.memo.data.Attachments
+import com.looin.memo.data.Block
+import com.looin.memo.data.BlockType
 import com.looin.memo.data.MemoDb
 import com.looin.memo.data.Note
 import com.looin.memo.data.NoteRepository
 import com.looin.memo.data.NoteVersion
 import com.looin.memo.data.displayTitle
+import com.looin.memo.editor.BlockEditor
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 class MemoApp : Application() {
@@ -29,6 +35,8 @@ class MemoApp : Application() {
         repo.scope.launch { repo.purgeOldTrash() }
     }
 }
+
+data class Notice(val text: String, val undo: Boolean = false)
 
 sealed interface Screen {
     data object Home : Screen
@@ -53,32 +61,38 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     // 편집 중인 메모
     var editTitle by mutableStateOf("")
         private set
-    var editBody by mutableStateOf(TextFieldValue(""))
-        private set
+    val editor = BlockEditor { scheduleSave() }
     var editFolderId by mutableStateOf<String?>(null)
         private set
     var saved by mutableStateOf(true)
         private set
+    var notice by mutableStateOf<Notice?>(null)
     private var saveJob: Job? = null
+
+    /** 마지막 즉시 저장 뒤에 바뀐 것이 있는지. 열어보기만 한 메모는 다시 쓰지 않는다. */
+    private var dirty = false
 
     private val editId: String? get() = (screen as? Screen.Editor)?.noteId
 
     fun openNote(note: Note) {
         flush(snapshot = true)
         editTitle = note.title
-        editBody = TextFieldValue(note.body, TextRange(note.body.length))
+        editor.load(note.body)
         editFolderId = note.folderId
         saved = true
+        dirty = false
         screen = Screen.Editor(note.id)
     }
 
     fun newNote(title: String = "") {
         flush(snapshot = true)
         editTitle = title
-        editBody = TextFieldValue("")
+        editor.load("")
         editFolderId = folderFilter
         saved = true
+        dirty = false
         screen = Screen.Editor(UUID.randomUUID().toString())
+        editor.focusFirst()
         if (title.isNotBlank()) scheduleSave()
     }
 
@@ -94,52 +108,60 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         scheduleSave()
     }
 
-    fun onBodyChange(value: TextFieldValue) {
-        val textChanged = value.text != editBody.text
-        editBody = value
-        if (textChanged) scheduleSave()
-    }
-
-    /** 커서 위치에 [before][after]를 넣고 커서를 그 사이에 둔다. */
-    fun insertAtCursor(before: String, after: String = "") {
-        val v = editBody
-        val start = v.selection.min
-        val end = v.selection.max
-        val text = v.text.substring(0, start) + before + after + v.text.substring(end)
-        onBodyChange(TextFieldValue(text, TextRange(start + before.length)))
+    /** 고른 이미지·파일을 앱 저장소로 복사한 뒤, 입력 중인 자리 아래에 넣는다. */
+    fun attach(uri: Uri, image: Boolean) {
+        val noteId = editId ?: return
+        viewModelScope.launch {
+            try {
+                val (name, ref) = Attachments.import(getApplication(), uri)
+                if (editId != noteId) {
+                    notice = Notice("메모가 닫혀서 첨부를 넣지 못했어요")
+                    return@launch
+                }
+                editor.insertBlocks(listOf(Block(if (image) BlockType.Image else BlockType.File, name, ref = ref)))
+                flush(snapshot = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                notice = Notice("파일을 가져오지 못했어요")
+            }
+        }
     }
 
     /** 입력이 잠깐 멈추면 저장한다. */
     private fun scheduleSave() {
         val id = editId ?: return
         val title = editTitle
-        val body = editBody.text
+        val body = editor.body()
         val folder = editFolderId
+        dirty = true
         saved = false
         saveJob?.cancel()
         saveJob = repo.scope.launch {
             delay(SAVE_DELAY_MS)
             repo.save(id, title, body, folder)
-            markSaved(title, body)
+            withContext(Dispatchers.Main) { markSaved(title, body) }
         }
     }
 
     /** 그 사이 더 입력했다면 아직 저장된 것이 아니다. */
     private fun markSaved(title: String, body: String) {
-        if (editTitle == title && editBody.text == body) saved = true
+        if (editTitle == title && editor.body() == body) saved = true
     }
 
     /** 기다리지 않고 지금 저장한다. 화면을 떠나거나 앱이 가려질 때 부른다. */
     fun flush(snapshot: Boolean) {
         val id = editId ?: return
         val title = editTitle
-        val body = editBody.text
+        val body = editor.body()
         val folder = editFolderId
+        val needSave = dirty
+        dirty = false
         saveJob?.cancel() // 대기 중인 지연 저장은 이 저장이 대신한다
         repo.scope.launch {
-            repo.save(id, title, body, folder)
+            if (needSave) repo.save(id, title, body, folder)
             if (snapshot) repo.snapshot(id)
-            markSaved(title, body)
+            withContext(Dispatchers.Main) { markSaved(title, body) }
         }
     }
 
@@ -191,7 +213,8 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     fun restoreVersion(version: NoteVersion) {
         flush(snapshot = true)
         editTitle = version.title
-        editBody = TextFieldValue(version.body, TextRange(version.body.length))
+        editor.load(version.body)
+        dirty = true
         flush(snapshot = true)
     }
 }

@@ -1,0 +1,360 @@
+package com.looin.memo.editor
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import com.looin.memo.data.Block
+import com.looin.memo.data.BlockType
+import com.looin.memo.data.MAX_INDENT
+import com.looin.memo.data.parseBlocks
+import com.looin.memo.data.parseLine
+import com.looin.memo.data.serializeBlocks
+
+/**
+ * 글자 블록의 입력칸 맨 앞에 둔 보이지 않는 글자.
+ * 이게 지워지면 "줄 맨 앞에서 지우기를 눌렀다"는 뜻이다(화면 키보드는 빈 칸에서 지우기를 알려주지 않는다).
+ */
+const val ZWSP = '​'
+private const val Z = ZWSP.toString()
+
+data class EditBlock(val id: Long, val block: Block, val field: TextFieldValue)
+
+/** 편집 중인 메모의 블록 목록과 편집 동작. 내용이 바뀔 때마다 [onChange]를 부른다. */
+class BlockEditor(private val onChange: () -> Unit) {
+    val blocks = mutableStateListOf<EditBlock>()
+
+    /** 마지막으로 입력하던 블록. 도구 모음 동작의 대상이다. */
+    var focusedId by mutableStateOf<Long?>(null)
+
+    /** 화면이 다음에 입력 포커스를 옮길 블록. */
+    var pendingFocus by mutableStateOf<Long?>(null)
+
+    private var nextId = 1L
+    private var undoSnapshot: List<EditBlock>? = null
+
+    fun load(body: String) {
+        blocks.clear()
+        focusedId = null
+        pendingFocus = null
+        undoSnapshot = null
+        parseBlocks(body).forEach { blocks += make(it) }
+        ensureTrailingText()
+    }
+
+    fun body(): String = serializeBlocks(blocks.map { it.block })
+
+    // ── 글자 입력 ──────────────────────────────────────────
+
+    fun onFieldChange(id: Long, value: TextFieldValue) {
+        val i = indexOf(id)
+        if (i < 0) return
+        val cur = blocks[i]
+        if (!cur.block.type.isText) return
+
+        var v = value
+        if (!v.text.startsWith(ZWSP)) {
+            if (v.text == cur.field.text.drop(1)) {
+                backspaceAtStart(i)
+                return
+            }
+            v = TextFieldValue(Z + v.text, shift(v.selection, 1), v.composition?.let { shift(it, 1) })
+        }
+        if (v.selection.min < 1) {
+            v = v.copy(selection = TextRange(maxOf(1, v.selection.start), maxOf(1, v.selection.end)))
+        }
+        val text = v.text.substring(1)
+
+        if ('\n' in text) {
+            splitAtNewlines(i, text)
+            return
+        }
+        if (text == cur.block.text) {
+            blocks[i] = cur.copy(field = v) // 커서나 조합 중인 글자만 바뀜
+            return
+        }
+        if (cur.block.type == BlockType.Paragraph) {
+            val parsed = parseLine(text)
+            if (parsed.type != BlockType.Paragraph) {
+                convertParagraph(i, text, parsed, v.selection.end - 1)
+                return
+            }
+        }
+        blocks[i] = cur.copy(block = cur.block.copy(text = text), field = v)
+        onChange()
+    }
+
+    /** "# ", "- ", "[ ] "처럼 마크다운으로 시작하면 그 블록으로 바꾼다. */
+    private fun convertParagraph(i: Int, text: String, parsed: Block, cursor: Int) {
+        val cur = blocks[i]
+        if (parsed.type.isText) {
+            val c = (cursor - (text.length - parsed.text.length)).coerceIn(0, parsed.text.length)
+            blocks[i] = cur.copy(block = parsed, field = field(parsed.text, c))
+            pendingFocus = cur.id
+        } else {
+            blocks[i] = cur.copy(block = parsed)
+            focusTextAfter(i)
+        }
+        onChange()
+    }
+
+    private fun splitAtNewlines(i: Int, text: String) {
+        val cur = blocks[i]
+        val b = cur.block
+        val segs = text.split('\n')
+
+        // 빈 목록 항목에서 줄바꿈: 항목을 더 만들지 않고 목록에서 빠져나온다.
+        if (segs.size == 2 && segs[0].isEmpty() && segs[1].isEmpty() && b.type != BlockType.Paragraph) {
+            val nb = if (b.type.isList && b.indent > 0) {
+                b.copy(text = "", indent = b.indent - 1)
+            } else {
+                b.copy(type = BlockType.Paragraph, text = "", indent = 0, checked = false)
+            }
+            blocks[i] = cur.copy(block = nb, field = field("", 0))
+            pendingFocus = cur.id
+            onChange()
+            return
+        }
+
+        blocks[i] = cur.copy(block = b.copy(text = segs[0]), field = field(segs[0], segs[0].length))
+        val enter = segs.size == 2
+        val added = if (enter) {
+            listOf(if (b.type.isList) b.copy(text = segs[1], checked = false) else parseLine(segs[1]))
+        } else {
+            parseBlocks(segs.drop(1).joinToString("\n")) // 여러 줄 붙여넣기
+        }
+        val edits = added.map { make(it, cursor = if (enter) 0 else it.text.length) }
+        blocks.addAll(i + 1, edits)
+        val last = i + edits.size
+        if (blocks[last].block.type.isText) {
+            focus(blocks[last].id)
+        } else {
+            focusTextAfter(last)
+        }
+        onChange()
+    }
+
+    private fun backspaceAtStart(i: Int) {
+        val cur = blocks[i]
+        val b = cur.block
+        when {
+            b.type.isList && b.indent > 0 ->
+                blocks[i] = cur.copy(block = b.copy(indent = b.indent - 1), field = field(b.text, 0))
+            b.type != BlockType.Paragraph ->
+                blocks[i] = cur.copy(
+                    block = b.copy(type = BlockType.Paragraph, indent = 0, checked = false),
+                    field = field(b.text, 0),
+                )
+            else -> {
+                val prev = blocks.getOrNull(i - 1)
+                if (prev == null || !prev.block.type.isText) {
+                    // 위가 사진·표 같은 블록이면 실수로 지워지지 않게 아무것도 하지 않는다.
+                    blocks[i] = cur.copy(field = field(b.text, 0))
+                    return
+                }
+                val joined = prev.block.text + b.text
+                blocks[i - 1] = prev.copy(
+                    block = prev.block.copy(text = joined),
+                    field = field(joined, prev.block.text.length),
+                )
+                blocks.removeAt(i)
+                focus(prev.id)
+            }
+        }
+        onChange()
+    }
+
+    // ── 도구 모음 동작 ────────────────────────────────────────
+
+    /** 입력 중인 블록의 종류를 바꾼다. 같은 종류를 다시 고르면 본문으로 돌아간다. */
+    fun setType(type: BlockType) {
+        when (type) {
+            BlockType.Divider -> return insertBlocks(listOf(Block(BlockType.Divider)))
+            BlockType.Table -> return insertBlocks(listOf(newTable()))
+            BlockType.Image, BlockType.File -> return // 파일 고르기가 끝나면 insertBlocks로 넣는다
+            else -> {}
+        }
+        val i = focusedIndex() ?: blocks.lastIndex
+        val cur = blocks.getOrNull(i) ?: return
+        if (!cur.block.type.isText) return insertBlocks(listOf(Block(type)))
+        val b = cur.block
+        val t = if (b.type == type && type != BlockType.Paragraph) BlockType.Paragraph else type
+        blocks[i] = cur.copy(block = b.copy(type = t, checked = false, indent = if (t.isList) b.indent else 0))
+        focus(cur.id)
+        onChange()
+    }
+
+    /** 입력 중인 블록 아래에 넣는다. 입력 중인 블록이 빈 줄이면 그 자리를 대신한다. */
+    fun insertBlocks(new: List<Block>) {
+        if (new.isEmpty()) return
+        val i = focusedIndex() ?: blocks.lastIndex
+        val cur = blocks.getOrNull(i)
+        val at = if (cur != null && cur.block.type == BlockType.Paragraph && cur.block.text.isEmpty()) {
+            blocks.removeAt(i)
+            i
+        } else {
+            i + 1
+        }
+        val edits = new.map { make(it) }
+        blocks.addAll(at, edits)
+        val last = at + edits.size - 1
+        if (blocks[last].block.type.isText) focus(blocks[last].id) else focusTextAfter(last)
+        ensureTrailingText()
+        onChange()
+    }
+
+    /** 선택한 글자를 [[ ]]로 감싸거나, 커서 자리에 [[ ]]를 넣는다. */
+    fun insertLink() {
+        val i = focusedIndex()?.takeIf { blocks[it].block.type.isText } ?: return
+        val cur = blocks[i]
+        val f = cur.field
+        val s = f.selection.min.coerceAtLeast(1)
+        val e = f.selection.max.coerceAtLeast(1)
+        val selected = f.text.substring(s, e)
+        val text = f.text.substring(0, s) + "[[" + selected + "]]" + f.text.substring(e)
+        val cursor = if (selected.isEmpty()) s + 2 else s + 4 + selected.length
+        onFieldChange(cur.id, TextFieldValue(text, TextRange(cursor)))
+        pendingFocus = cur.id
+    }
+
+    fun indent(delta: Int) {
+        val i = focusedIndex() ?: return
+        val b = blocks[i].block
+        if (!b.type.isList) return
+        val n = (b.indent + delta).coerceIn(0, MAX_INDENT)
+        if (n == b.indent) return
+        blocks[i] = blocks[i].copy(block = b.copy(indent = n))
+        pendingFocus = blocks[i].id
+        onChange()
+    }
+
+    fun toggleChecked(id: Long) {
+        val i = indexOf(id)
+        if (i < 0) return
+        blocks[i] = blocks[i].copy(block = blocks[i].block.copy(checked = !blocks[i].block.checked))
+        onChange()
+    }
+
+    /** '/'로 연 메뉴에서 고른 뒤, 입력해 둔 '/…'를 지운다. */
+    fun clearSlash(id: Long) {
+        val i = indexOf(id)
+        if (i < 0) return
+        blocks[i] = blocks[i].copy(block = blocks[i].block.copy(text = ""), field = field("", 0))
+        focusedId = id
+        onChange()
+    }
+
+    fun move(id: Long, delta: Int) {
+        val i = indexOf(id)
+        val j = i + delta
+        if (i < 0 || j !in blocks.indices) return
+        val tmp = blocks[i]
+        blocks[i] = blocks[j]
+        blocks[j] = tmp
+        ensureTrailingText()
+        onChange()
+    }
+
+    fun delete(id: Long) {
+        val i = indexOf(id)
+        if (i < 0) return
+        undoSnapshot = blocks.toList()
+        blocks.removeAt(i)
+        ensureTrailingText()
+        onChange()
+    }
+
+    fun addTextBelow(id: Long) {
+        val i = indexOf(id)
+        if (i < 0) return
+        val eb = make(Block(BlockType.Paragraph))
+        blocks.add(i + 1, eb)
+        focus(eb.id)
+        onChange()
+    }
+
+    /** 마지막 삭제(블록, 표의 행·열)를 되돌린다. */
+    fun undo() {
+        val snap = undoSnapshot ?: return
+        undoSnapshot = null
+        blocks.clear()
+        blocks.addAll(snap)
+        onChange()
+    }
+
+    fun focusEnd() {
+        ensureTrailingText()
+        val last = blocks.last()
+        blocks[blocks.lastIndex] = last.copy(field = field(last.block.text, last.block.text.length))
+        focus(last.id)
+    }
+
+    fun focusFirst() {
+        val i = blocks.indexOfFirst { it.block.type.isText }
+        if (i < 0) return
+        blocks[i] = blocks[i].copy(field = field(blocks[i].block.text, 0))
+        focus(blocks[i].id)
+    }
+
+    // ── 표 ──────────────────────────────────────────────
+
+    fun setCell(id: Long, row: Int, col: Int, text: String) = updateTable(id, saveUndo = false) { rows ->
+        rows.mapIndexed { r, cells -> if (r != row) cells else cells.mapIndexed { c, v -> if (c == col) text else v } }
+    }
+
+    fun addRow(id: Long) = updateTable(id) { it + listOf(List(it.first().size) { "" }) }
+    fun addColumn(id: Long) = updateTable(id) { rows -> rows.map { it + "" } }
+    fun removeRow(id: Long) = updateTable(id, saveUndo = true) { if (it.size > 1) it.dropLast(1) else it }
+    fun removeColumn(id: Long) = updateTable(id, saveUndo = true) { rows ->
+        if (rows.first().size > 1) rows.map { it.dropLast(1) } else rows
+    }
+
+    private fun updateTable(id: Long, saveUndo: Boolean = false, f: (List<List<String>>) -> List<List<String>>) {
+        val i = indexOf(id)
+        if (i < 0) return
+        val b = blocks[i].block
+        if (b.type != BlockType.Table) return
+        val rows = f(b.rows)
+        if (rows == b.rows) return
+        if (saveUndo) undoSnapshot = blocks.toList()
+        blocks[i] = blocks[i].copy(block = b.copy(rows = rows))
+        onChange()
+    }
+
+    // ── 내부 ──────────────────────────────────────────────
+
+    private fun newTable() = Block(BlockType.Table, rows = List(3) { List(3) { "" } })
+
+    private fun make(b: Block, cursor: Int = b.text.length) = EditBlock(nextId++, b, field(b.text, cursor))
+
+    private fun field(text: String, cursor: Int) = TextFieldValue(Z + text, TextRange(cursor + 1))
+
+    private fun shift(r: TextRange, n: Int) = TextRange(r.start + n, r.end + n)
+
+    private fun indexOf(id: Long) = blocks.indexOfFirst { it.id == id }
+
+    private fun focusedIndex(): Int? = focusedId?.let { indexOf(it) }?.takeIf { it >= 0 }
+
+    private fun focus(id: Long) {
+        focusedId = id
+        pendingFocus = id
+    }
+
+    /** [i] 바로 다음의 글자 블록으로 커서를 옮긴다. 없으면 빈 줄을 만든다. */
+    private fun focusTextAfter(i: Int) {
+        val next = i + 1
+        if (next > blocks.lastIndex || !blocks[next].block.type.isText) {
+            blocks.add(next, make(Block(BlockType.Paragraph)))
+        } else {
+            blocks[next] = blocks[next].copy(field = field(blocks[next].block.text, 0))
+        }
+        focus(blocks[next].id)
+    }
+
+    /** 맨 끝은 항상 글자를 쓸 수 있는 줄이어야 사진·표 다음에 이어 쓸 수 있다. */
+    private fun ensureTrailingText() {
+        if (blocks.isEmpty() || !blocks.last().block.type.isText) blocks.add(make(Block(BlockType.Paragraph)))
+    }
+}
