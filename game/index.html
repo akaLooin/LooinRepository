@@ -171,6 +171,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     <h2>동료 몬스터</h2>
     <p id="palHint"></p>
     <div id="palList"></div>
+    <button id="bWork" class="ghost"></button>
     <button id="bPalClose" class="ghost">닫기</button>
   </div>
 </div>
@@ -199,7 +200,7 @@ const PIECES = {
 };
 const SAVE_KEY = 'dusk-portal-save-v1';
 const WORLD_R = 125;
-const S = { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [] };
+const S = { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true };
 
 // ---------- renderer ----------
 const canvas = $('view');
@@ -488,7 +489,7 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: play continues without saving */ }
 }
 function snapshot() {
-  return { dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r })), px: P.x, pz: P.z };
+  return { dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r })), px: P.x, pz: P.z };
 }
 
 // ---------- input ----------
@@ -530,6 +531,14 @@ function findTarget() {
   for (const o of objs) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < 3.4 && d < nd) { near = o; nd = d; } }
   return near;
 }
+function hitObj(t, who) {
+  t.hp--; t.o.rotation.z = 0.12;
+  if (t.hp > 0) return;
+  world.remove(t.o); objs.splice(objs.indexOf(t), 1);
+  const pre = who ? who + '이(가) 모았습니다 · ' : '';
+  if (t.t === 'tree') { S.wood += 6; toast(pre + '나무 +6'); } else { S.stone += 4; S.orb += 1; toast(pre + '돌 +4 · 결속석 +1'); }
+  hud(); save();
+}
 function jump() { if (P.onGround) { P.vy = 8.5; P.onGround = false; } }
 function action() {
   if (B.on) { place(); return; }
@@ -537,12 +546,7 @@ function action() {
   const t = target; if (!t) return;
   const d = Math.hypot(t.x - P.x, t.z - P.z); P.yaw = Math.atan2(t.x - P.x, t.z - P.z);
   if (t.t) {
-    if (d > 3.6) return; t.hp--; t.o.rotation.z = 0.12;
-    if (t.hp <= 0) {
-      world.remove(t.o); objs.splice(objs.indexOf(t), 1);
-      if (t.t === 'tree') { S.wood += 6; toast('나무 +6'); } else { S.stone += 4; S.orb += 1; toast('돌 +4 · 결속석 +1'); }
-      hud(); save();
-    }
+    if (d > 3.6) return; hitObj(t);
   } else if (d < 3.6) {
     t.hp = Math.max(1, t.hp - 1); t.aggro = true; t.hitT = 0.2;
     const k = 1.4 / (d || 1); t.x += (t.x - P.x) * k; t.z += (t.z - P.z) * k;
@@ -606,14 +610,15 @@ function demolish() {
 // ---------- pals sheet ----------
 function openPals() {
   const list = $('palList'); list.innerHTML = '';
-  $('palHint').textContent = S.pals.length ? '함께 다닐 동료를 고르세요. 지금까지 ' + S.pals.length + '마리를 포획했습니다.' : '아직 포획한 몬스터가 없습니다. 몬스터를 공격해 약하게 만든 뒤 포획 버튼을 누르세요.';
+  $('palHint').textContent = S.pals.length ? '함께 다닐 동료를 고르세요. 동료는 덤벼드는 몬스터를 먼저 공격하고, 한가할 때는 주변 나무와 바위를 캡니다. 뿔 계열은 전투가, 솜 계열은 채집이 빠릅니다.' : '아직 포획한 몬스터가 없습니다. 몬스터를 공격해 약하게 만든 뒤 포획 버튼을 누르세요.';
   S.pals.forEach((p, i) => {
     const b = document.createElement('button'); b.className = 'glass' + (i === S.mate ? ' on' : '');
     const dot = document.createElement('i'); dot.style.background = '#' + p.body.toString(16).padStart(6, '0');
-    b.appendChild(dot); b.appendChild(document.createTextNode(p.name + ' Lv.' + p.lv));
+    b.appendChild(dot); b.appendChild(document.createTextNode(p.name + ' Lv.' + p.lv + (p.kind === 'fluff' ? ' · 작업형' : ' · 전투형')));
     b.addEventListener('click', () => { S.mate = i; refreshMate(); save(); openPals(); });
     list.appendChild(b);
   });
+  $('bWork').textContent = '작업 돕기: ' + (S.work ? '켜짐 (누르면 끄기)' : '꺼짐 (누르면 켜기)');
   $('pals').hidden = false;
 }
 
@@ -653,12 +658,31 @@ function step(dt, now) {
   u.pony.rotation.x = sw * 0.3 + Math.sin(now * 0.003) * 0.06; u.scarf.rotation.y = Math.sin(now * 0.004) * 0.35; u.scarf.rotation.x = sp * 0.35; u.head.rotation.x = P.atk > 0 ? 0.12 : 0;
   pShadow.position.set(P.x, g + 0.04, P.z);
 
-  // companion
+  // companion: fights aggressive monsters first, otherwise gathers nearby, otherwise follows
   if (mate) {
-    const tx = P.x - Math.sin(P.yaw) * 1.6 - Math.cos(P.yaw) * 1.2, tz = P.z - Math.cos(P.yaw) * 1.6 + Math.sin(P.yaw) * 1.2;
+    const pal = S.pals[S.mate] || {}, fighter = pal.kind !== 'fluff';
+    let job = null, jd = 1e9;
+    for (const m of mons) if (m.aggro && m.hp > 1) { const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < 16 && d < jd) { jd = d; job = m; } }
+    if (!job && S.work && !B.on) for (const o of objs) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < 13 && d < jd) { jd = d; job = o; } }
+    if (mate.job !== job) { mate.job = job; mate.cd = 0.4; }
+    let tx = P.x - Math.sin(P.yaw) * 1.6 - Math.cos(P.yaw) * 1.2, tz = P.z - Math.cos(P.yaw) * 1.6 + Math.sin(P.yaw) * 1.2, reach = 0.3;
+    if (job) { tx = job.x; tz = job.z; reach = 1.7; }
     const dx = tx - mate.x, dz = tz - mate.z, d = Math.hypot(dx, dz);
-    if (d > 0.3) { const s = Math.min(d, (d > 6 ? 12 : 5.5) * dt); mate.x += dx / d * s; mate.z += dz / d * s; mate.hop += dt * 9; mate.o.rotation.y = Math.atan2(dx, dz); }
-    mate.o.position.set(mate.x, terrain(mate.x, mate.z) + Math.abs(Math.sin(mate.hop)) * 0.25, mate.z);
+    if (d > 0.05) mate.o.rotation.y = Math.atan2(dx, dz);
+    if (d > reach) { const s = Math.min(d - reach + 0.01, (job ? 7.5 : d > 6 ? 12 : 5.5) * dt); mate.x += dx / d * s; mate.z += dz / d * s; mate.hop += dt * 9; }
+    else if (job) {
+      mate.cd -= dt;
+      if (mate.cd <= 0) {
+        mate.lunge = 0.25;
+        if (job.t) { mate.cd = fighter ? 1.1 : 0.65; hitObj(job, pal.name); }
+        else {
+          mate.cd = fighter ? 0.8 : 1.4; job.hp = Math.max(1, job.hp - 1); job.hitT = 0.2;
+          if (job.hp <= 1) toast(pal.name + '이(가) ' + job.name + '을(를) 약하게 만들었습니다. 포획해 보세요');
+        }
+      }
+    }
+    mate.lunge = Math.max(0, (mate.lunge || 0) - dt);
+    mate.o.position.set(mate.x, terrain(mate.x, mate.z) + Math.abs(Math.sin(mate.hop)) * 0.25 + Math.sin(mate.lunge * 12.6) * 0.5, mate.z);
   }
 
   // monsters
@@ -745,7 +769,7 @@ function start(data) {
   let saved = data && data.save;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; } }
   if (saved && typeof saved.dim === 'number') {
-    Object.assign(S, { dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [] });
+    Object.assign(S, { dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false });
     if (typeof saved.px === 'number') { P.x = saved.px; P.z = saved.pz; }
   }
   loadDim(S.dim); P.y = terrain(P.x, P.z);
@@ -756,14 +780,14 @@ tap('bAtk', action); tap('bJump', jump); tap('bCap', capture); tap('bBuild', tog
 tap('bRotL', () => rotate(-1)); tap('bRotR', () => rotate(1)); tap('bUp', () => lift(1)); tap('bDown', () => lift(-1));
 tap('bSnap', () => { B.snap = !B.snap; if (B.snap) { rotate(0); B.yoff = Math.round(B.yoff / 1.5) * 1.5; } drawPieces(); });
 tap('bPlace', place); tap('bDemo', demolish);
-$('bPals').addEventListener('click', openPals); $('bPalClose').addEventListener('click', () => { $('pals').hidden = true; });
+$('bPals').addEventListener('click', openPals); $('bWork').addEventListener('click', () => { S.work = !S.work; save(); openPals(); }); $('bPalClose').addEventListener('click', () => { $('pals').hidden = true; });
 $('bStart').addEventListener('click', () => { $('intro').hidden = true; running = true; toast('빛기둥이 서 있는 곳에 차원석 조각이 있습니다'); });
 $('bReset').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ }
-  Object.assign(S, { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [] });
+  Object.assign(S, { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { P, cam, S, get mons() { return mons; } };
+window.__game = { P, cam, S, refreshMate, get mons() { return mons; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
