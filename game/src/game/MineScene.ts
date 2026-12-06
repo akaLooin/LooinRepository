@@ -13,6 +13,15 @@ interface TileView {
   over?: Phaser.GameObjects.Image;
 }
 
+// 저장소 접근 자체가 막힌 환경(일부 내장 브라우저)에서도 게임은 돌아가야 한다
+const safeStorage = (): Storage | null => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
 const SKY_H = 3000;
 const cx = (col: number) => col * TILE + TILE / 2;
 const cy = (row: number) => row * TILE + TILE / 2;
@@ -34,7 +43,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   create(): void {
-    const loaded = GameState.load(window.localStorage);
+    const loaded = GameState.load(safeStorage());
     this.state = loaded.state;
     this.world = new World(this.state.seed, loaded.dug);
     this.ui = new Ui({
@@ -268,7 +277,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private save(): void {
-    this.state.save(window.localStorage, this.world.dug);
+    this.state.save(safeStorage(), this.world.dug);
   }
 
   private refreshUi(): void {
