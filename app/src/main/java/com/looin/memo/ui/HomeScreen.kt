@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -57,7 +61,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.looin.memo.MemoViewModel
 import com.looin.memo.data.Note
+import com.looin.memo.data.childFolders
+import com.looin.memo.data.descendantIds
 import com.looin.memo.data.displayTitle
+import com.looin.memo.data.folderPath
+import com.looin.memo.data.topLevel
 import com.looin.memo.data.matches
 import com.looin.memo.data.preview
 
@@ -65,20 +73,56 @@ import com.looin.memo.data.preview
 fun HomeScreen(vm: MemoViewModel) {
     val notes by vm.notes.collectAsStateWithLifecycle()
     val folders by vm.folders.collectAsStateWithLifecycle()
-    val shown = remember(notes, vm.query, vm.folderFilter) {
-        notes.filter { (vm.folderFilter == null || it.folderId == vm.folderFilter) && it.matches(vm.query.trim()) }
+    val current = vm.folderFilter?.takeIf { id -> folders.any { it.id == id } }
+    val query = vm.query.trim()
+    val shown = remember(notes, folders, query, current) {
+        val inFolder = if (current == null) notes else {
+            val ids = descendantIds(current, folders.map { it.id to it.parentId })
+            notes.filter { it.folderId in ids }
+        }
+        // 검색할 때는 하위 페이지까지 모두, 아니면 상위 페이지만(하위는 상위 페이지 안에서 연다).
+        if (query.isEmpty()) topLevel(inFolder) else inFolder.filter { it.matches(query) }
     }
+    val childCounts = remember(notes) { notes.groupingBy { it.parentId }.eachCount() }
     val pinned = shown.filter { it.pinned }
     val recent = shown.filter { !it.pinned }
-    var addingFolder by remember { mutableStateOf(false) }
+    val path = folderPath(folders, current)
+    val subfolders = childFolders(folders, current)
+    var dialog by remember { mutableStateOf<FolderDialogKind?>(null) }
+    var folderMenu by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("내 메모", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
+            Text(path.lastOrNull()?.name ?: "내 메모", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            if (current != null) {
+                Box {
+                    TextButton(onClick = { folderMenu = true }) { Text("폴더 메뉴", color = Muted) }
+                    DropdownMenu(expanded = folderMenu, onDismissRequest = { folderMenu = false }) {
+                        DropdownMenuItem(text = { Text("이름 바꾸기") }, onClick = { folderMenu = false; dialog = FolderDialogKind.Rename })
+                        DropdownMenuItem(text = { Text("하위 폴더 만들기") }, onClick = { folderMenu = false; dialog = FolderDialogKind.Create })
+                        DropdownMenuItem(text = { Text("폴더 삭제") }, onClick = { folderMenu = false; dialog = FolderDialogKind.Delete })
+                    }
+                }
+            }
             TextButton(onClick = vm::openTrash) { Text("휴지통", color = Muted) }
+        }
+
+        if (current != null) {
+            // 경로: 전체 › 업무 › 회의록 (누르면 그 폴더로)
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Crumb("전체") { vm.folderFilter = null }
+                path.dropLast(1).forEach { f ->
+                    Text("›", color = Muted, fontSize = 13.sp)
+                    Crumb(f.name) { vm.folderFilter = f.id }
+                }
+            }
         }
 
         SearchField(vm.query, { vm.query = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
@@ -87,40 +131,74 @@ fun HomeScreen(vm: MemoViewModel) {
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { Pill("전체", vm.folderFilter == null) { vm.folderFilter = null } }
-            items(folders, key = { it.id }) { f ->
-                Pill(f.name, vm.folderFilter == f.id) { vm.folderFilter = f.id }
+            if (current == null) {
+                item { Pill("전체", true) { } }
+            } else {
+                item { Pill("‹ 위로", false) { vm.folderFilter = path.dropLast(1).lastOrNull()?.id } }
             }
-            item { Pill("+ 폴더", false) { addingFolder = true } }
+            items(subfolders, key = { it.id }) { f ->
+                Pill(f.name, false) { vm.folderFilter = f.id }
+            }
+            item { Pill("+ 폴더", false) { dialog = FolderDialogKind.Create } }
         }
 
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
             if (shown.isEmpty()) {
                 item {
                     Text(
-                        if (notes.isEmpty()) "아직 메모가 없어요. 아래에 바로 적어보세요." else "조건에 맞는 메모가 없어요.",
+                        when {
+                            notes.isEmpty() -> "아직 메모가 없어요. 아래에 바로 적어보세요."
+                            query.isNotEmpty() -> "검색 결과가 없어요."
+                            else -> "이 폴더에는 메모가 없어요."
+                        },
                         color = Muted, modifier = Modifier.padding(vertical = 32.dp),
                     )
                 }
             }
             if (pinned.isNotEmpty()) {
                 item { SectionLabel("고정") }
-                items(pinned, key = { it.id }) { NoteRow(it) { vm.openNote(it) } }
+                items(pinned, key = { it.id }) { NoteRow(it, childCount = childCounts[it.id] ?: 0) { vm.openNote(it) } }
             }
             if (recent.isNotEmpty()) {
                 item { SectionLabel("최근") }
-                items(recent, key = { it.id }) { NoteRow(it) { vm.openNote(it) } }
+                items(recent, key = { it.id }) { NoteRow(it, childCount = childCounts[it.id] ?: 0) { vm.openNote(it) } }
             }
         }
 
         QuickBar(onSave = vm::quickSave, onNew = { vm.newNote() })
     }
 
-    if (addingFolder) {
-        NameDialog("새 폴더", "폴더 이름", onDismiss = { addingFolder = false }) {
+    val folder = path.lastOrNull()
+    when (dialog) {
+        FolderDialogKind.Create -> NameDialog(
+            if (folder == null) "새 폴더" else "'${folder.name}' 안에 새 폴더", "폴더 이름",
+            onDismiss = { dialog = null },
+        ) {
             vm.addFolder(it)
-            addingFolder = false
+            dialog = null
         }
+        FolderDialogKind.Rename -> if (folder != null) NameDialog("폴더 이름 바꾸기", "폴더 이름", initial = folder.name, confirm = "바꾸기",
+            onDismiss = { dialog = null }) {
+            vm.renameFolder(folder.id, it)
+            dialog = null
+        }
+        FolderDialogKind.Delete -> if (folder != null) AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text("'${folder.name}' 폴더를 지울까요?") },
+            text = { Text("안에 있는 메모와 하위 폴더는 지우지 않고 '${path.dropLast(1).lastOrNull()?.name ?: "전체"}'(으)로 옮겨요.") },
+            confirmButton = { TextButton(onClick = { vm.deleteFolder(folder.id); dialog = null }) { Text("폴더만 지우기") } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("취소") } },
+        )
+        null -> {}
+    }
+}
+
+private enum class FolderDialogKind { Create, Rename, Delete }
+
+@Composable
+private fun Crumb(label: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 8.dp)) {
+        Text(label, color = Muted, fontSize = 13.sp, maxLines = 1)
     }
 }
 
@@ -171,7 +249,7 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-fun NoteRow(note: Note, trailing: @Composable (() -> Unit)? = null, onClick: () -> Unit) {
+fun NoteRow(note: Note, childCount: Int = 0, trailing: @Composable (() -> Unit)? = null, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -181,9 +259,13 @@ fun NoteRow(note: Note, trailing: @Composable (() -> Unit)? = null, onClick: () 
                     }
                     Text(note.displayTitle, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                val preview = note.preview()
+                val meta = listOfNotNull(
+                    formatWhen(note.updatedAt),
+                    "하위 페이지 $childCount".takeIf { childCount > 0 },
+                    note.preview().ifEmpty { null },
+                ).joinToString(" · ")
                 Text(
-                    if (preview.isEmpty()) formatWhen(note.updatedAt) else "${formatWhen(note.updatedAt)} · $preview",
+                    meta,
                     color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -249,13 +331,20 @@ private fun QuickBar(onSave: (String) -> Unit, onNew: () -> Unit) {
 }
 
 @Composable
-fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
-    var name by remember { mutableStateOf("") }
+fun NameDialog(
+    title: String,
+    label: String,
+    initial: String = "",
+    confirm: String = "만들기",
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { OutlinedTextField(name, { name = it }, label = { Text(label) }, singleLine = true) },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onConfirm(name) }) { Text("만들기") } },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onConfirm(name) }) { Text(confirm) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
     )
 }

@@ -11,10 +11,15 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
-/** 메모 한 개. id는 나중에 기기 간 동기화를 위해 UUID를 쓴다. 삭제는 deletedAt만 채우는 소프트 삭제다. */
-@Entity(tableName = "notes", indices = [Index("folderId"), Index("updatedAt")])
+/**
+ * 메모 한 개. id는 나중에 기기 간 동기화를 위해 UUID를 쓴다. 삭제는 deletedAt만 채우는 소프트 삭제다.
+ * parentId가 있으면 그 메모의 하위 페이지다.
+ */
+@Entity(tableName = "notes", indices = [Index("folderId"), Index("updatedAt"), Index("parentId")])
 data class Note(
     @PrimaryKey val id: String,
     val title: String,
@@ -24,7 +29,11 @@ data class Note(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long?,
+    val parentId: String? = null,
 )
+
+/** 메모 사이의 상하 관계만 가볍게 읽을 때. */
+data class NoteLink(val id: String, val parentId: String?, val deletedAt: Long?)
 
 @Entity(tableName = "folders")
 data class Folder(
@@ -73,8 +82,32 @@ interface MemoDao {
     @Query("DELETE FROM notes WHERE deletedAt IS NOT NULL AND deletedAt < :cutoff")
     suspend fun purgeTrashedBefore(cutoff: Long)
 
+    @Query("SELECT id, parentId, deletedAt FROM notes")
+    suspend fun links(): List<NoteLink>
+
+    @Query("UPDATE notes SET deletedAt = :at WHERE id IN (:ids)")
+    suspend fun setDeletedAtMany(ids: List<String>, at: Long?)
+
+    @Query("UPDATE notes SET parentId = :parentId WHERE id = :id")
+    suspend fun setParent(id: String, parentId: String?)
+
     @Query("SELECT * FROM folders ORDER BY name")
     fun observeFolders(): Flow<List<Folder>>
+
+    @Query("SELECT * FROM folders WHERE id = :id")
+    suspend fun getFolder(id: String): Folder?
+
+    @Query("UPDATE folders SET name = :name WHERE id = :id")
+    suspend fun renameFolder(id: String, name: String)
+
+    @Query("UPDATE folders SET parentId = :newParent WHERE parentId = :id")
+    suspend fun reparentChildFolders(id: String, newParent: String?)
+
+    @Query("UPDATE notes SET folderId = :newFolder WHERE folderId = :id")
+    suspend fun moveNotesOutOfFolder(id: String, newFolder: String?)
+
+    @Query("DELETE FROM folders WHERE id = :id")
+    suspend fun deleteFolder(id: String)
 
     @Upsert
     suspend fun upsertFolder(folder: Folder)
@@ -95,13 +128,23 @@ interface MemoDao {
     suspend fun trimVersions(noteId: String, keep: Int)
 }
 
-@Database(entities = [Note::class, Folder::class, NoteVersion::class], version = 1, exportSchema = true)
+/** 1 → 2: 하위 페이지를 위한 parentId 칸. 기존 메모는 모두 최상위(null)가 된다. */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE notes ADD COLUMN parentId TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_notes_parentId ON notes(parentId)")
+    }
+}
+
+@Database(entities = [Note::class, Folder::class, NoteVersion::class], version = 2, exportSchema = true)
 abstract class MemoDb : RoomDatabase() {
     abstract fun dao(): MemoDao
 
     companion object {
-        // 스키마가 바뀌면 반드시 Migration을 추가한다. 파괴적 마이그레이션은 쓰지 않는다(데이터 유실 방지).
+        /** 스키마가 바뀌면 반드시 여기에 Migration을 추가한다. 파괴적 마이그레이션은 쓰지 않는다(데이터 유실 방지). */
+        val MIGRATIONS = arrayOf(MIGRATION_1_2)
+
         fun open(context: Context): MemoDb =
-            Room.databaseBuilder(context, MemoDb::class.java, "memo.db").build()
+            Room.databaseBuilder(context, MemoDb::class.java, "memo.db").addMigrations(*MIGRATIONS).build()
     }
 }

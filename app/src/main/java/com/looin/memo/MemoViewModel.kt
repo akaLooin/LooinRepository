@@ -64,6 +64,8 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     val editor = BlockEditor { scheduleSave() }
     var editFolderId by mutableStateOf<String?>(null)
         private set
+    var editParentId by mutableStateOf<String?>(null)
+        private set
     var saved by mutableStateOf(true)
         private set
     var notice by mutableStateOf<Notice?>(null)
@@ -74,21 +76,33 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
 
     private val editId: String? get() = (screen as? Screen.Editor)?.noteId
 
-    fun openNote(note: Note) {
+    /** 페이지에서 페이지로 옮겨 다닌 기록. 뒤로 가면 직전 페이지로 돌아간다. */
+    private val backStack = ArrayDeque<String>()
+
+    private fun pushCurrent() {
+        editId?.let { if (backStack.lastOrNull() != it) backStack.addLast(it) }
+    }
+
+    fun openNote(note: Note, push: Boolean = true) {
+        if (note.id == editId) return
+        if (push) pushCurrent()
         flush(snapshot = true)
         editTitle = note.title
         editor.load(note.body)
         editFolderId = note.folderId
+        editParentId = note.parentId
         saved = true
         dirty = false
         screen = Screen.Editor(note.id)
     }
 
-    fun newNote(title: String = "") {
+    fun newNote(title: String = "", parentId: String? = null, folderId: String? = folderFilter) {
+        pushCurrent()
         flush(snapshot = true)
         editTitle = title
         editor.load("")
-        editFolderId = folderFilter
+        editFolderId = folderId
+        editParentId = parentId
         saved = true
         dirty = false
         screen = Screen.Editor(UUID.randomUUID().toString())
@@ -134,12 +148,13 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         val title = editTitle
         val body = editor.body()
         val folder = editFolderId
+        val parent = editParentId
         dirty = true
         saved = false
         saveJob?.cancel()
         saveJob = repo.scope.launch {
             delay(SAVE_DELAY_MS)
-            repo.save(id, title, body, folder)
+            repo.save(id, title, body, folder, parent)
             withContext(Dispatchers.Main) { markSaved(title, body) }
         }
     }
@@ -155,19 +170,86 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         val title = editTitle
         val body = editor.body()
         val folder = editFolderId
+        val parent = editParentId
         val needSave = dirty
         dirty = false
         saveJob?.cancel() // 대기 중인 지연 저장은 이 저장이 대신한다
         repo.scope.launch {
-            if (needSave) repo.save(id, title, body, folder)
+            if (needSave) repo.save(id, title, body, folder, parent)
             if (snapshot) repo.snapshot(id)
             withContext(Dispatchers.Main) { markSaved(title, body) }
         }
     }
 
     fun back() {
+        if (screen !is Screen.Editor) {
+            screen = Screen.Home
+            return
+        }
+        val active = notes.value.associateBy { it.id }
+        while (backStack.isNotEmpty()) {
+            val prev = active[backStack.removeLast()] ?: continue
+            openNote(prev, push = false)
+            return
+        }
+        goHome()
+    }
+
+    private fun goHome() {
         flush(snapshot = true)
+        backStack.clear()
         screen = Screen.Home
+    }
+
+    /** 이 페이지 아래에 하위 페이지를 만들고 연다. 상위 페이지가 비어 있어도 먼저 만들어 둔다. */
+    fun newChildPage() {
+        val parentId = editId ?: return
+        val title = editTitle
+        val body = editor.body()
+        val folder = editFolderId
+        val grand = editParentId
+        repo.scope.launch { repo.save(parentId, title, body, folder, grand, force = true) }
+        newNote(parentId = parentId, folderId = folder)
+    }
+
+    /** 다른 페이지 아래로(또는 null이면 최상위로) 옮긴다. */
+    fun moveCurrentUnder(parentId: String?) {
+        val id = editId ?: return
+        flush(snapshot = false)
+        viewModelScope.launch {
+            val title = editTitle
+            val body = editor.body()
+            val folder = editFolderId
+            val oldParent = editParentId
+            val ok = withContext(Dispatchers.IO) {
+                repo.save(id, title, body, folder, oldParent, force = true)
+                repo.setParent(id, parentId)
+            }
+            if (ok) editParentId = parentId else notice = Notice("자기 하위 페이지 아래로는 옮길 수 없어요")
+        }
+    }
+
+    fun openFolder(folderId: String?) {
+        folderFilter = folderId
+        goHome()
+    }
+
+    fun addFolder(name: String) {
+        if (name.isBlank()) return
+        val parent = folderFilter
+        repo.scope.launch { repo.addFolder(name, parent) }
+    }
+
+    fun renameFolder(id: String, name: String) {
+        if (name.isBlank()) return
+        repo.scope.launch { repo.renameFolder(id, name) }
+    }
+
+    /** 폴더만 지우고, 안의 메모와 하위 폴더는 한 단계 위로 옮긴다. */
+    fun deleteFolder(id: String) {
+        val up = folders.value.firstOrNull { it.id == id }?.parentId
+        if (folderFilter == id) folderFilter = up
+        repo.scope.launch { repo.deleteFolder(id) }
     }
 
     fun openTrash() {
@@ -193,18 +275,15 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
 
     fun trashCurrent() {
         val id = editId ?: return
-        flush(snapshot = true)
-        repo.scope.launch { repo.moveToTrash(id) }
-        screen = Screen.Home
+        goHome()
+        repo.scope.launch {
+            val children = repo.moveToTrash(id)
+            if (children > 0) withContext(Dispatchers.Main) { notice = Notice("하위 페이지 ${children}개도 함께 휴지통으로 옮겼어요") }
+        }
     }
 
     fun restore(note: Note) {
         repo.scope.launch { repo.restore(note.id) }
-    }
-
-    fun addFolder(name: String) {
-        if (name.isBlank()) return
-        repo.scope.launch { repo.addFolder(name) }
     }
 
     fun versions(noteId: String): Flow<List<NoteVersion>> = repo.versions(noteId)

@@ -27,15 +27,25 @@ class NoteRepository(private val db: MemoDb) {
     fun folders() = dao.observeFolders()
     fun versions(noteId: String) = dao.observeVersions(noteId)
 
-    /** 내용이 바뀌었을 때만 기록한다. 아직 없는 메모는 내용이 있을 때만 만든다. 한번 시작하면 취소되지 않는다. */
-    suspend fun save(id: String, title: String, body: String, folderId: String?) =
+    /**
+     * 내용이 바뀌었을 때만 기록한다. 아직 없는 메모는 내용이 있을 때만 만든다([force]면 비어 있어도).
+     * [folderId]와 [parentId]는 새로 만들 때만 쓴다. 한번 시작하면 취소되지 않는다.
+     */
+    suspend fun save(
+        id: String,
+        title: String,
+        body: String,
+        folderId: String?,
+        parentId: String? = null,
+        force: Boolean = false,
+    ) =
         withContext(NonCancellable) {
             writeLock.withLock {
                 val now = System.currentTimeMillis()
                 val existing = dao.get(id)
                 if (existing == null) {
-                    if (title.isBlank() && body.isBlank()) return@withLock
-                    dao.upsert(Note(id, title, body, folderId, false, now, now, null))
+                    if (!force && title.isBlank() && body.isBlank()) return@withLock
+                    dao.upsert(Note(id, title, body, folderId, false, now, now, null, parentId))
                 } else if (existing.title != title || existing.body != body) {
                     dao.upsert(existing.copy(title = title, body = body, updatedAt = now))
                 }
@@ -56,11 +66,55 @@ class NoteRepository(private val db: MemoDb) {
 
     suspend fun setPinned(id: String, pinned: Boolean) = dao.setPinned(id, pinned)
     suspend fun setFolder(id: String, folderId: String?) = dao.setFolder(id, folderId)
-    suspend fun moveToTrash(id: String) = dao.setDeletedAt(id, System.currentTimeMillis())
-    suspend fun restore(id: String) = dao.setDeletedAt(id, null)
 
-    suspend fun addFolder(name: String) =
-        dao.upsertFolder(Folder(UUID.randomUUID().toString(), name.trim(), null, System.currentTimeMillis()))
+    /** 하위 페이지까지 같은 시각으로 휴지통에 넣는다. 함께 옮긴 하위 페이지 수를 돌려준다. */
+    suspend fun moveToTrash(id: String): Int = withContext(NonCancellable) {
+        db.withTransaction {
+            val active = dao.links().filter { it.deletedAt == null }.map { it.id to it.parentId }
+            val ids = descendantIds(id, active)
+            dao.setDeletedAtMany(ids.toList(), System.currentTimeMillis())
+            ids.size - 1
+        }
+    }
+
+    /** 함께 지운 하위 페이지와, 휴지통에 있는 상위 페이지까지 되살려 원래 자리로 돌아오게 한다. */
+    suspend fun restore(id: String) = withContext(NonCancellable) {
+        db.withTransaction {
+            val links = dao.links()
+            val at = links.firstOrNull { it.id == id }?.deletedAt ?: return@withTransaction
+            val trashedTogether = links.filter { it.deletedAt == at }.map { it.id to it.parentId }
+            val deleted = links.filter { it.deletedAt != null }.map { it.id }.toSet()
+            val ancestors = ancestorIds(id, links.associate { it.id to it.parentId }).filter { it in deleted }
+            dao.setDeletedAtMany((descendantIds(id, trashedTogether) + ancestors).toList(), null)
+        }
+    }
+
+    /** 다른 페이지 아래로 옮긴다. 자기 자신이나 자기 하위 페이지 아래로는 옮기지 않는다(false). */
+    suspend fun setParent(id: String, parentId: String?): Boolean = withContext(NonCancellable) {
+        db.withTransaction {
+            if (parentId != null && parentId in descendantIds(id, dao.links().map { it.id to it.parentId })) {
+                return@withTransaction false
+            }
+            dao.setParent(id, parentId)
+            true
+        }
+    }
+
+    suspend fun addFolder(name: String, parentId: String?) =
+        dao.upsertFolder(Folder(UUID.randomUUID().toString(), name.trim(), parentId, System.currentTimeMillis()))
+
+    suspend fun renameFolder(id: String, name: String) = dao.renameFolder(id, name.trim())
+
+    /** 폴더만 지운다. 안의 메모와 하위 폴더는 한 단계 위로 옮긴다(메모는 절대 같이 지우지 않는다). */
+    suspend fun deleteFolder(id: String) = withContext(NonCancellable) {
+        db.withTransaction {
+            val folder = dao.getFolder(id) ?: return@withTransaction
+            val up = folder.parentId?.takeIf { it != id }
+            dao.reparentChildFolders(id, up)
+            dao.moveNotesOutOfFolder(id, up)
+            dao.deleteFolder(id)
+        }
+    }
 
     /** 휴지통에서 [TRASH_DAYS]일이 지난 메모만 완전히 지운다. */
     suspend fun purgeOldTrash() {

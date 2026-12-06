@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,6 +47,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -76,11 +78,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.looin.memo.MemoViewModel
 import com.looin.memo.Notice
 import com.looin.memo.data.BlockType
+import com.looin.memo.data.ancestorIds
 import com.looin.memo.data.backlinksTo
+import com.looin.memo.data.descendantIds
+import com.looin.memo.data.displayTitle
+import com.looin.memo.data.flattenFolders
+import com.looin.memo.data.folderPath
 import com.looin.memo.data.extractLinks
 import com.looin.memo.data.listNumbers
 
-private enum class Sheet { Folder, Versions, ConfirmTrash }
+private enum class Sheet { Folder, Parent, Versions, ConfirmTrash }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -97,6 +104,15 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
     val body = ed.body()
     val outgoing = remember(body) { extractLinks(body) }
     val backlinks = remember(stored, notes) { stored?.let { backlinksTo(it, notes) }.orEmpty() }
+    val folders by vm.folders.collectAsStateWithLifecycle()
+    val children = remember(notes, noteId) { notes.filter { it.parentId == noteId }.sortedBy { it.createdAt } }
+    val childCounts = remember(notes) { notes.groupingBy { it.parentId }.eachCount() }
+    val byId = remember(notes) { notes.associateBy { it.id } }
+    val ancestors = remember(notes, vm.editParentId, noteId) {
+        val parentOf = notes.associate { it.id to it.parentId } + (noteId to vm.editParentId)
+        ancestorIds(noteId, parentOf).mapNotNull { byId[it] }.reversed()
+    }
+    val folderTrail = remember(folders, vm.editFolderId) { folderPath(folders, vm.editFolderId) }
 
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) vm.attach(uri, image = true)
@@ -139,7 +155,9 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                 Box {
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "더 보기", tint = Ink) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(text = { Text("하위 페이지 만들기") }, onClick = { menuOpen = false; vm.newChildPage() })
                         DropdownMenuItem(text = { Text("폴더 이동") }, onClick = { menuOpen = false; sheet = Sheet.Folder })
+                        DropdownMenuItem(text = { Text("다른 페이지 아래로 이동") }, onClick = { menuOpen = false; sheet = Sheet.Parent })
                         DropdownMenuItem(text = { Text("버전 기록") }, onClick = { menuOpen = false; sheet = Sheet.Versions })
                         DropdownMenuItem(text = { Text("휴지통으로 이동") }, onClick = { menuOpen = false; sheet = Sheet.ConfirmTrash })
                     }
@@ -147,6 +165,25 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
             }
 
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+                // 경로: 폴더 › 상위 페이지 › … (누르면 그리로)
+                if (folderTrail.isNotEmpty() || ancestors.isNotEmpty()) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        var first = true
+                        folderTrail.forEach { f ->
+                            if (!first) Text("›", color = Muted, fontSize = 13.sp)
+                            first = false
+                            Crumb(f.name) { vm.openFolder(f.id) }
+                        }
+                        ancestors.forEach { n ->
+                            if (!first) Text("›", color = Muted, fontSize = 13.sp)
+                            first = false
+                            Crumb(n.displayTitle) { vm.openNote(n) }
+                        }
+                    }
+                }
                 val titleStyle = TextStyle(color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
                 BasicTextField(
                     value = vm.editTitle,
@@ -183,6 +220,12 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                         .height(160.dp)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { ed.focusEnd() },
                 )
+
+                SmallLabel("하위 페이지")
+                children.forEach { child -> NoteRow(child, childCount = childCounts[child.id] ?: 0) { vm.openNote(child) } }
+                TextButton(onClick = vm::newChildPage, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    Text("+ 하위 페이지 추가", color = AccentText)
+                }
 
                 if (outgoing.isNotEmpty()) {
                     SmallLabel("이 메모의 링크")
@@ -231,11 +274,18 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
 
     when (sheet) {
         Sheet.Folder -> FolderDialog(vm) { sheet = null }
+        Sheet.Parent -> ParentDialog(vm, noteId) { sheet = null }
         Sheet.Versions -> VersionSheet(vm, noteId) { sheet = null }
         Sheet.ConfirmTrash -> AlertDialog(
             onDismissRequest = { sheet = null },
             title = { Text("휴지통으로 이동할까요?") },
-            text = { Text("30일 안에는 휴지통에서 복원할 수 있어요.") },
+            text = {
+                val count = remember(notes) { descendantIds(noteId, notes.map { it.id to it.parentId }).size - 1 }
+                Text(
+                    (if (count > 0) "하위 페이지 ${count}개도 함께 옮겨져요. " else "") +
+                        "30일 안에는 휴지통에서 복원할 수 있어요.",
+                )
+            },
             confirmButton = { TextButton(onClick = { sheet = null; vm.trashCurrent() }) { Text("이동") } },
             dismissButton = { TextButton(onClick = { sheet = null }) { Text("취소") } },
         )
@@ -260,10 +310,10 @@ private fun FolderDialog(vm: MemoViewModel, onDone: () -> Unit) {
         onDismissRequest = onDone,
         title = { Text("폴더 이동") },
         text = {
-            Column {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 FolderChoice("폴더 없음", vm.editFolderId == null) { vm.moveCurrentToFolder(null); onDone() }
-                folders.forEach { f ->
-                    FolderChoice(f.name, vm.editFolderId == f.id) { vm.moveCurrentToFolder(f.id); onDone() }
+                flattenFolders(folders).forEach { (f, depth) ->
+                    FolderChoice(f.name, vm.editFolderId == f.id, depth) { vm.moveCurrentToFolder(f.id); onDone() }
                 }
             }
         },
@@ -272,17 +322,51 @@ private fun FolderDialog(vm: MemoViewModel, onDone: () -> Unit) {
 }
 
 @Composable
-private fun FolderChoice(name: String, selected: Boolean, onClick: () -> Unit) {
+private fun FolderChoice(name: String, selected: Boolean, depth: Int = 0, onClick: () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
             .background(if (selected) AccentSoft else Color.Transparent, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .heightIn(min = 48.dp)
-            .padding(horizontal = 12.dp),
+            .padding(start = 12.dp + 18.dp * depth, end = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(name, color = Ink, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+    }
+}
+
+/** 이 페이지를 어느 페이지 아래로 옮길지 고른다. 자기 자신과 자기 하위 페이지는 목록에서 뺀다. */
+@Composable
+private fun ParentDialog(vm: MemoViewModel, noteId: String, onDone: () -> Unit) {
+    val notes by vm.notes.collectAsStateWithLifecycle()
+    var query by remember { mutableStateOf("") }
+    val blocked = remember(notes, noteId) { descendantIds(noteId, notes.map { it.id to it.parentId }) }
+    val candidates = remember(notes, blocked, query) {
+        notes.filter { it.id !in blocked && it.displayTitle.contains(query.trim(), ignoreCase = true) }
+    }
+    AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text("어느 페이지 아래로 옮길까요?") },
+        text = {
+            Column {
+                OutlinedTextField(query, { query = it }, label = { Text("페이지 찾기") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                LazyColumn(Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
+                    item { FolderChoice("최상위 페이지로 (상위 없음)", vm.editParentId == null) { vm.moveCurrentUnder(null); onDone() } }
+                    items(candidates, key = { it.id }) { n ->
+                        FolderChoice(n.displayTitle, vm.editParentId == n.id) { vm.moveCurrentUnder(n.id); onDone() }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDone) { Text("닫기") } },
+    )
+}
+
+@Composable
+private fun Crumb(label: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 6.dp)) {
+        Text(label, color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp))
     }
 }
 
