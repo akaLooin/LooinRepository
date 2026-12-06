@@ -1,0 +1,97 @@
+// 게임 전체 상수와 밸런스 공식. 수치는 전부 조정 대상(제안값)이다.
+
+export const TILE = 52; // 타일 한 칸의 월드 픽셀
+export const VIEW_H = 390; // 세로 기준 논리 높이 (가로 폭은 기기 비율에 따라 늘어난다)
+export const WORLD_W = 40; // 광산 가로 칸 수
+export const SURFACE_ROW = -1; // 지상(걸어 다니는 줄)
+export const METERS_PER_ROW = 10;
+export const STRATUM_ROWS = 50; // 500m마다 지층이 바뀐다
+export const BASE_COL = Math.floor(WORLD_W / 2); // 기지·엘리베이터 위치
+
+export type UpgradeId = 'drill' | 'fuel' | 'cargo' | 'hull' | 'engine';
+
+export const UPGRADES: { id: UpgradeId; name: string; desc: string; baseCost: number }[] = [
+  { id: 'drill', name: '드릴', desc: '굴착 속도', baseCost: 150 },
+  { id: 'fuel', name: '연료통', desc: '최대 연료', baseCost: 100 },
+  { id: 'cargo', name: '화물칸', desc: '적재 칸 수', baseCost: 120 },
+  { id: 'hull', name: '선체', desc: '최대 내구도', baseCost: 100 },
+  { id: 'engine', name: '엔진', desc: '이동 속도 · 연비', baseCost: 200 },
+];
+
+export type Levels = Record<UpgradeId, number>;
+
+export const upgradeCost = (id: UpgradeId, level: number): number => {
+  const base = UPGRADES.find((u) => u.id === id)!.baseCost;
+  return Math.round((base * Math.pow(1.6, level)) / 10) * 10;
+};
+
+export const maxFuel = (l: Levels) => 60 + 30 * l.fuel;
+export const maxCargo = (l: Levels) => 8 + 4 * l.cargo;
+export const maxHull = (l: Levels) => 50 + 25 * l.hull;
+export const drillPower = (l: Levels) => 1 + 0.5 * l.drill;
+export const fuelEfficiency = (l: Levels) => Math.pow(0.95, l.engine);
+export const moveMs = (l: Levels) => Math.max(60, 140 * Math.pow(0.93, l.engine));
+
+export const stratumOf = (row: number) => Math.max(0, Math.floor(row / STRATUM_ROWS));
+export const depthMeters = (row: number) => Math.max(0, row + 1) * METERS_PER_ROW;
+
+export const soilHardness = (stratum: number) => 1 + 0.6 * stratum;
+export const digMs = (l: Levels, stratum: number, rock: boolean) =>
+  Math.max(50, (220 * soilHardness(stratum) * (rock ? 4 : 1)) / drillPower(l));
+export const digFuel = (l: Levels, stratum: number) => (1.5 + 0.3 * stratum) * fuelEfficiency(l);
+export const moveFuel = (l: Levels) => 0.5 * fuelEfficiency(l);
+export const gasDamage = (stratum: number) => 20 + 8 * stratum;
+
+export const FUEL_PRICE = 1; // 연료 1당 골드
+export const REPAIR_PRICE = 1; // 내구도 1당 골드
+export const FREE_FUEL_RATIO = 0.5; // 돈이 없어도 이만큼은 채워 준다
+
+export interface Biome {
+  name: string;
+  soil: number; // 흙 타일 색 (틴트)
+}
+
+// 8개 지층이 한 바퀴. 그 뒤로는 같은 순서로 다시 나오며 더 단단하고 값지다.
+export const BIOMES: Biome[] = [
+  { name: '겉흙층', soil: 0xcf9150 },
+  { name: '붉은 점토대', soil: 0xb9703f },
+  { name: '사암층', soil: 0xc9a66b },
+  { name: '화산암대', soil: 0x8a4b3c },
+  { name: '수정 동굴', soil: 0x7a6fa8 },
+  { name: '얼음층', soil: 0x7fb4c4 },
+  { name: '심부 암반', soil: 0x6d7a5a },
+  { name: '용암 지대', soil: 0xa8452f },
+];
+
+export const biomeOf = (stratum: number): Biome => BIOMES[stratum % BIOMES.length];
+export const biomeLabel = (stratum: number): string => {
+  const lap = Math.floor(stratum / BIOMES.length);
+  return `${stratum + 1}지층 · ${biomeOf(stratum).name}${lap > 0 ? ` ${lap + 1}회차` : ''}`;
+};
+
+export interface Ore {
+  id: string;
+  name: string;
+  minStratum: number;
+  value: number;
+  light: string;
+  dark: string;
+}
+
+export const ORES: Ore[] = [
+  { id: 'coal', name: '석탄', minStratum: 0, value: 15, light: '#4d5a62', dark: '#232c31' },
+  { id: 'copper', name: '구리', minStratum: 0, value: 30, light: '#f6a67c', dark: '#e5532d' },
+  { id: 'iron', name: '철', minStratum: 1, value: 55, light: '#d5dde2', dark: '#8fa0aa' },
+  { id: 'silver', name: '은', minStratum: 1, value: 90, light: '#ffffff', dark: '#c3ccd6' },
+  { id: 'gold', name: '금', minStratum: 2, value: 150, light: '#ffe08a', dark: '#f2b632' },
+  { id: 'emerald', name: '에메랄드', minStratum: 3, value: 260, light: '#b5f0dc', dark: '#5fd0b0' },
+  { id: 'ruby', name: '루비', minStratum: 4, value: 420, light: '#ff9db0', dark: '#d92f55' },
+  { id: 'diamond', name: '다이아몬드', minStratum: 5, value: 700, light: '#f2fbff', dark: '#9fdcf5' },
+];
+
+// 같은 광물도 깊은 지층에서 캐면 더 비싸다. 끝없이 내려갈 이유.
+export const oreValue = (oreIndex: number, stratum: number): number => {
+  const ore = ORES[oreIndex];
+  const extra = Math.max(0, stratum - ore.minStratum);
+  return Math.round(ore.value * Math.pow(1.12, extra));
+};
