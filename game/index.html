@@ -399,7 +399,8 @@ pShadow.rotation.x = -Math.PI / 2;
 scene.add(player, pShadow);
 const P = { x: 0, y: 0, z: 14, vy: 0, yaw: Math.PI, walk: 0, atk: 0, hurtT: 9, onGround: true };
 let mate = null;
-const cam = { yaw: 0, pitch: 0.32, dist: 7.5 };
+const cam = { yaw: 0, pitch: 0.32, dist: 7.5, cur: 7.5 };
+const camRay = new T.Raycaster(), camFrom = new T.Vector3(), camDir = new T.Vector3();
 
 function loadDim(i) {
   if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
@@ -766,7 +767,13 @@ function step(dt, now) {
 
   // camera
   const cp = Math.cos(cam.pitch), tx = P.x, ty = P.y + 1.7, tz = P.z;
-  let cx = tx + Math.sin(cam.yaw) * cp * cam.dist, cy = ty + Math.sin(cam.pitch) * cam.dist, cz = tz + Math.cos(cam.yaw) * cp * cam.dist;
+  // pull the camera in front of whatever blocks the line from the player to it
+  camFrom.set(tx, ty + 0.4, tz); camDir.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
+  camRay.set(camFrom, camDir); camRay.far = cam.dist;
+  const blockers = objs.map((o) => o.o); blockers.push(buildGroup);
+  const hits = camRay.intersectObjects(blockers, true), want = hits.length ? Math.max(1.4, hits[0].distance - 0.35) : cam.dist;
+  cam.cur = want < cam.cur ? want : Math.min(want, cam.cur + dt * 6);
+  let cx = tx + camDir.x * cam.cur, cy = ty + camDir.y * cam.cur, cz = tz + camDir.z * cam.cur;
   cy = Math.max(cy, terrain(cx, cz) + 0.6);
   camera.position.set(cx, cy, cz); camera.lookAt(tx, ty + 0.4, tz);
 
