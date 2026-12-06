@@ -1,17 +1,17 @@
 # Graph Report - LooinRepository  (2026-12-06)
 
 ## Corpus Check
-- 52 files · ~30,893 words
+- 58 files · ~35,079 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 16 file(s) not represented in the graph (top: .xml 7, (none) 3, .properties 2)
+- Unclassified: 15 file(s) not represented in the graph (top: .xml 7, (none) 3, .properties 2)
 
 ## Summary
-- 717 nodes · 1465 edges · 43 communities (24 shown, 19 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.85)
+- 817 nodes · 1745 edges · 47 communities (28 shown, 19 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3d9eab8f`
+- Built from commit: `383c4fa2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,6 +26,7 @@
 - BlockEditor
 - replica-recon
 - Recon map: {{app}} ({{platform}})
+- Attachments.kt
 - replica-backend
 - replica-build
 - replica-brand
@@ -45,24 +46,31 @@
 - test-plan.md
 - BlockViews.kt
 - BlockType
-- MemoViewModel.kt
-- Attachments
+- EditorScreen.kt
+- Pdf.kt
+- BlockType
 - AttachmentImage
 - FolderDialogKind
+- ExportTest.kt
+- Xlsx
+- Block
+- .write
 
 ## God Nodes (most connected - your core abstractions)
-1. `BlockEditor` - 43 edges
-2. `MemoViewModel` - 38 edges
-3. `EditorScreen()` - 31 edges
-4. `MemoDao` - 26 edges
-5. `BlockType` - 23 edges
-6. `Block` - 23 edges
+1. `MemoViewModel` - 43 edges
+2. `BlockEditor` - 43 edges
+3. `EditorScreen()` - 35 edges
+4. `Block` - 35 edges
+5. `BlockType` - 29 edges
+6. `MemoDao` - 26 edges
 7. `NoteRepository` - 22 edges
-8. `Note` - 21 edges
-9. `HomeScreen()` - 21 edges
-10. `BlockEditorTest` - 18 edges
+8. `parseBlocks()` - 22 edges
+9. `Note` - 21 edges
+10. `HomeScreen()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `AttachmentImage()` --calls--> `Image`  [INFERRED]
+  app/src/main/java/com/looin/memo/ui/BlockViews.kt → app/src/main/java/com/looin/memo/data/Blocks.kt
 - `EditorScreen()` --calls--> `MediaBlock()`  [INFERRED]
   app/src/main/java/com/looin/memo/ui/EditorScreen.kt → app/src/main/java/com/looin/memo/ui/BlockViews.kt
 - `EditorScreen()` --calls--> `TableBlock()`  [INFERRED]
@@ -71,17 +79,15 @@
   app/src/main/java/com/looin/memo/ui/EditorScreen.kt → app/src/main/java/com/looin/memo/ui/BlockViews.kt
 - `EditorScreen()` --calls--> `SaveStatus()`  [INFERRED]
   app/src/main/java/com/looin/memo/ui/EditorScreen.kt → app/src/main/java/com/looin/memo/ui/Theme.kt
-- `AttachmentImage()` --calls--> `Image`  [INFERRED]
-  app/src/main/java/com/looin/memo/ui/BlockViews.kt → app/src/main/java/com/looin/memo/data/Blocks.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (43 total, 19 thin omitted)
+## Communities (47 total, 19 thin omitted)
 
 ### Community 0 - "MemoViewModel"
-Cohesion: 0.07
-Nodes (25): MainActivity, MemoViewModel, Notice, Screen, Editor, Home, Trash, Crumb() (+17 more)
+Cohesion: 0.05
+Nodes (34): Exporter, ExportFormat, Docx, Markdown, Pdf, Text, Xlsx, ExportRequest (+26 more)
 
 ### Community 1 - "reviews.py"
 Cohesion: 0.06
@@ -95,13 +101,17 @@ Nodes (14): Folder, MemoDao, MemoDb, Note, NoteLink, NoteVersion, NoteRepository
 Cohesion: 0.12
 Nodes (17): compare(), edges(), gray(), main(), _over_white(), _paeth(), PngError, read_png() (+9 more)
 
+### Community 6 - "Theme.kt"
+Cohesion: 0.10
+Nodes (3): formatWhen(), MemoTheme(), SaveStatus()
+
 ### Community 7 - "NoteTextTest.kt"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (5): backlinksTo(), extractLinks(), matches(), preview(), NoteTextTest
 
 ### Community 8 - "BlockEditor"
 Cohesion: 0.09
-Nodes (11): Block, parseLine(), BlockEditor, EditBlock, MediaBlock(), MenuItem(), SmallAction(), TableBlock() (+3 more)
+Nodes (11): BlockEditor, EditBlock, AttachmentImage(), MediaBlock(), MenuItem(), placeholderFor(), SmallAction(), TableBlock() (+3 more)
 
 ### Community 9 - "replica-recon"
 Cohesion: 0.15
@@ -160,40 +170,52 @@ Cohesion: 0.33
 Nodes (5): Deploy checklist: {{your app}}, Domain, Preflight (all must pass), Production, Watch
 
 ### Community 24 - "Sheet"
-Cohesion: 0.40
-Nodes (5): Sheet, ConfirmTrash, Folder, Parent, Versions
+Cohesion: 0.33
+Nodes (6): Sheet, ConfirmTrash, Export, Folder, Parent, Versions
 
 ### Community 35 - "BlockType"
-Cohesion: 0.11
-Nodes (23): BlockType, Bullet, Divider, File, H1, H2, H3, Numbered (+15 more)
+Cohesion: 0.23
+Nodes (10): cleanName(), isSeparator(), isTableRow(), parseBlocks(), parseLine(), plainLines(), serializeBlocks(), splitRow() (+2 more)
+
+### Community 39 - "BlockType"
+Cohesion: 0.12
+Nodes (14): BlockType, Bullet, Divider, File, H1, H2, H3, Image (+6 more)
 
 ### Community 40 - "AttachmentImage"
-Cohesion: 0.25
-Nodes (6): Image, AttachmentImage(), ImageLoad, Loading, Missing, Ready
+Cohesion: 0.40
+Nodes (4): ImageLoad, Loading, Missing, Ready
 
 ### Community 41 - "FolderDialogKind"
 Cohesion: 0.50
 Nodes (4): FolderDialogKind, Create, Delete, Rename
 
+### Community 43 - "ExportTest.kt"
+Cohesion: 0.16
+Nodes (3): ExportImage, safeFileName(), ExportTest
+
+### Community 45 - "Block"
+Cohesion: 0.39
+Nodes (5): Block, listNumbers(), hasAttachments(), toMarkdown(), toPlainText()
+
 ## Knowledge Gaps
-- **22 isolated node(s):** `Home`, `Trash`, `Folder`, `Parent`, `Versions` (+17 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 270 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **27 isolated node(s):** `Home`, `Trash`, `Pdf`, `Docx`, `Xlsx` (+22 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 283 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `BlockEditor` connect `BlockEditor` to `MemoViewModel`, `BlockViews.kt`, `BlockEditor.kt`, `MemoViewModel.kt`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
-- **Are the 5 inferred relationships involving `EditorScreen()` (e.g. with `MediaBlock()` and `TableBlock()`) actually correct?**
-  _`EditorScreen()` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Home`, `Trash`, `Folder` to the rest of the system?**
-  _22 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `MemoViewModel` be split into smaller, more focused modules?**
-  _Cohesion score 0.06746031746031746 - nodes in this community are weakly interconnected._
-- **Why does `Note` connect `Note` to `MemoViewModel`, `EditorScreen.kt`, `MemoViewModel.kt`, `NoteTextTest.kt`?**
+- **Why does `BlockType` connect `BlockType` to `MemoViewModel`, `BlockViews.kt`, `BlockType`, `BlockEditor.kt`, `EditorScreen.kt`, `Pdf.kt`, `BlockEditor`, `Attachments.kt`, `Xlsx`, `Block`?**
   _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Are the 6 inferred relationships involving `EditorScreen()` (e.g. with `Text` and `MediaBlock()`) actually correct?**
+  _`EditorScreen()` has 6 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `Home`, `Trash`, `Pdf` to the rest of the system?**
+  _27 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `MemoViewModel` be split into smaller, more focused modules?**
+  _Cohesion score 0.05030643513789581 - nodes in this community are weakly interconnected._
+- **Why does `BlockEditor` connect `BlockEditor` to `MemoViewModel`, `BlockViews.kt`, `BlockEditor.kt`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `reviews.py` be split into smaller, more focused modules?**
   _Cohesion score 0.0642243328810493 - nodes in this community are weakly interconnected._
-- **Why does `MemoViewModel` connect `MemoViewModel` to `BlockEditor`, `EditorScreen.kt`, `MemoViewModel.kt`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Why does `Block` connect `Block` to `MemoViewModel`, `BlockType`, `BlockEditor.kt`, `Pdf.kt`, `BlockType`, `BlockEditor`, `Xlsx`, `.write`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
