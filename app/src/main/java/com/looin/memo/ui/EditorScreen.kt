@@ -1,6 +1,19 @@
 package com.looin.memo.ui
 
 import android.app.Activity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.floor
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -202,9 +215,11 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                         }
                     },
                 )
-                BarIcon(if (read) LineIcons.Pencil else LineIcons.Book, if (read) "쓰기 모드" else "읽기 모드") {
-                    focusManager.clearFocus()
-                    vm.readMode = !read
+                Crossfade(targetState = read, animationSpec = tween(160), label = "mode") { r ->
+                    BarIcon(if (r) LineIcons.Pencil else LineIcons.Book, if (r) "쓰기 모드" else "읽기 모드") {
+                        focusManager.clearFocus()
+                        vm.readMode = !r
+                    }
                 }
                 Box {
                     BarIcon(LineIcons.Plus, "넣기") { insertMenu = true }
@@ -239,7 +254,17 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
             }
             HorizontalDivider(color = Line)
 
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
+            val density = LocalDensity.current
+            var viewportPx by remember { mutableIntStateOf(0) }
+            var blocksPx by remember { mutableIntStateOf(0) }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .onSizeChanged { viewportPx = it.height }
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+            ) {
+              Column(Modifier.fillMaxWidth().onSizeChanged { blocksPx = it.height }) {
                 // 경로: 폴더 › 상위 페이지 › … (누르면 그리로)
                 if (folderTrail.isNotEmpty() || ancestors.isNotEmpty()) {
                     Row(
@@ -262,20 +287,30 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                 val numbers = listNumbers(ed.blocks.map { it.block })
                 ed.blocks.forEachIndexed { i, eb ->
                     key(eb.id) {
-                        when {
-                            eb.block.type.isText -> TextBlock(eb, numbers[i], ed, requesters.getOrPut(eb.id) { FocusRequester() }, choose, allTags, readOnly = read)
-                            eb.block.type == BlockType.Table -> TableBlock(eb, ed, onDeleted, readOnly = read)
-                            else -> MediaBlock(eb, ed, onDeleted, onEditDrawing = { vm.startDrawing(it) })
+                        // 새로 넣은 표·그림·이미지는 펼쳐지며 나타난다. 글 줄은 바로 보여서 입력이 느려 보이지 않게.
+                        AppearOnInsert(fresh = !eb.block.type.isText && eb.id > ed.loadedMaxId) {
+                            when {
+                                eb.block.type.isText -> TextBlock(eb, numbers[i], ed, requesters.getOrPut(eb.id) { FocusRequester() }, choose, allTags, readOnly = read)
+                                eb.block.type == BlockType.Table -> TableBlock(eb, ed, onDeleted, readOnly = read)
+                                else -> MediaBlock(eb, ed, onDeleted, onEditDrawing = { vm.startDrawing(it) })
+                            }
                         }
                     }
                 }
+              }
 
-                // 빈 곳을 누르면 맨 끝에서 이어 쓴다.
-                Spacer(
+                // 빈 곳을 누르면 그 높이의 줄에서 바로 쓴다(엔터를 여러 번 누른 것처럼).
+                // 화면 아래 끝까지 채워서 어디를 눌러도 반응한다.
+                val rowPx = with(density) { 26.sp.toPx() + 4.dp.toPx() }
+                val restPx = viewportPx - blocksPx - with(density) { 48.dp.toPx() }
+                val tapHeight = with(density) { restPx.toDp() }.coerceAtLeast(240.dp)
+                Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(160.dp)
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (!read) ed.focusEnd() },
+                        .height(tapHeight)
+                        .pointerInput(read) {
+                            if (!read) detectTapGestures { pos -> ed.focusRowBelowEnd(floor(pos.y / rowPx).toInt()) }
+                        },
                 )
 
                 if (children.isNotEmpty()) {
@@ -302,9 +337,13 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                 Spacer(Modifier.height(24.dp))
             }
 
-            if (read) {
-                Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
-            } else {
+            if (read) Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+            // 아래 도구 막대: 읽기 모드에서는 아래로 미끄러져 사라진다.
+            AnimatedVisibility(
+                visible = !read,
+                enter = expandVertically(tween(220), expandFrom = Alignment.Top) + fadeIn(tween(220)),
+                exit = shrinkVertically(tween(180), shrinkTowards = Alignment.Top) + fadeOut(tween(140)),
+            ) {
                 // 아래 도구 막대: 자주 쓰는 것만 아이콘으로
                 Column(Modifier.background(Color.White).windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))) {
                     HorizontalDivider(color = Line)

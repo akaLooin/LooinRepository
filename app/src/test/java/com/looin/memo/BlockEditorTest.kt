@@ -74,7 +74,7 @@ class BlockEditorTest {
 
         type(1, "\n", cursor = 1)
         assertEquals(listOf(BlockType.Todo, BlockType.Paragraph), types())
-        assertEquals("- [x] 우유\n", ed.body())
+        assertEquals("- [x] 우유", ed.body())
     }
 
     @Test
@@ -150,5 +150,19 @@ class BlockEditorTest {
         ed.indent(1)
         assertEquals("  - 항목\n본문", ed.body())
         assertEquals(listOf(Block(BlockType.Bullet, "항목", indent = 1), Block(BlockType.Paragraph, "본문")), ed.blocks.map { it.block })
+    }
+
+    @Test
+    fun tapBelowEndAddsRowsAndTrailingBlanksAreNotSaved() {
+        val ed = BlockEditor {}
+        ed.load("첫 줄")
+        val before = ed.blocks.size
+        ed.focusRowBelowEnd(2)
+        assertEquals(before + 3, ed.blocks.size)
+        assertEquals(ed.blocks.last().id, ed.pendingFocus)
+        assertEquals("첫 줄", ed.body()) // 아직 아무것도 안 썼으니 그대로
+        val last = ed.blocks.last()
+        ed.onFieldChange(last.id, last.field.copy(text = last.field.text + "아래", selection = androidx.compose.ui.text.TextRange(last.field.text.length + 2)))
+        assertEquals("첫 줄\n\n\n아래", ed.body()) // 첫 줄 아래 셋째 줄
     }
 }

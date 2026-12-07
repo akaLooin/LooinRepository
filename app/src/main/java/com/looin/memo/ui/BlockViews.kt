@@ -1,5 +1,14 @@
 package com.looin.memo.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -235,14 +244,21 @@ private fun TodoBox(checked: Boolean, onToggle: () -> Unit) {
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
         contentAlignment = Alignment.CenterStart,
     ) {
+        val fill by animateColorAsState(if (checked) Accent else Color.Transparent, tween(160), label = "fill")
+        val edge by animateColorAsState(if (checked) AccentDark else Muted, tween(160), label = "edge")
         Box(
             Modifier
                 .size(18.dp)
-                .background(if (checked) Accent else Color.Transparent, RoundedCornerShape(4.dp))
-                .border(1.5.dp, if (checked) AccentDark else Muted, RoundedCornerShape(4.dp)),
+                .background(fill, RoundedCornerShape(4.dp))
+                .border(1.5.dp, edge, RoundedCornerShape(4.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            if (checked) Icon(Icons.Filled.Check, contentDescription = null, tint = Ink, modifier = Modifier.size(14.dp))
+            // 체크 표시는 톡 튀어나오듯이
+            AnimatedVisibility(
+                visible = checked,
+                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)) + fadeIn(tween(120)),
+                exit = scaleOut(tween(120)) + fadeOut(tween(120)),
+            ) { Icon(Icons.Filled.Check, contentDescription = null, tint = Ink, modifier = Modifier.size(14.dp)) }
         }
     }
 }

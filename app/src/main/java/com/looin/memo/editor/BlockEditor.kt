@@ -20,6 +20,9 @@ import com.looin.memo.data.serializeBlocks
  * 글자 블록의 입력칸 맨 앞에 둔 보이지 않는 글자.
  * 이게 지워지면 "줄 맨 앞에서 지우기를 눌렀다"는 뜻이다(화면 키보드는 빈 칸에서 지우기를 알려주지 않는다).
  */
+/** 빈 곳을 눌러 한 번에 만들 수 있는 빈 줄 수의 한도. */
+private const val MAX_TAP_ROWS = 60
+
 const val ZWSP = '​'
 private const val Z = ZWSP.toString()
 
@@ -38,6 +41,10 @@ class BlockEditor(private val onChange: () -> Unit) {
     private var nextId = 1L
     private var undoSnapshot: List<EditBlock>? = null
 
+    /** 메모를 열 때 있던 블록의 마지막 id. 이보다 큰 id는 편집 중에 새로 생긴 블록(나타나는 효과용). */
+    var loadedMaxId = 0L
+        private set
+
     fun load(body: String) {
         blocks.clear()
         focusedId = null
@@ -45,9 +52,23 @@ class BlockEditor(private val onChange: () -> Unit) {
         undoSnapshot = null
         parseBlocks(body).forEach { blocks += make(it) }
         ensureTrailingText()
+        loadedMaxId = nextId - 1
     }
 
-    fun body(): String = serializeBlocks(blocks.map { it.block })
+    /** 저장할 본문. 맨 끝의 빈 줄들은 빼고 저장한다(빈 곳을 눌러 내려갔다가 아무것도 안 쓴 경우). */
+    fun body(): String = serializeBlocks(
+        blocks.map { it.block }.dropLastWhile { it.type == BlockType.Paragraph && it.text.isEmpty() },
+    )
+
+    /**
+     * 메모 아래 빈 곳을 눌렀을 때(삼성 노트처럼): 누른 높이의 줄까지 빈 줄을 채우고 거기에 커서를 둔다.
+     * [row]는 마지막 블록 바로 아래 줄이 0. 빈 줄은 글을 쓰기 전까지 저장되지 않는다.
+     */
+    fun focusRowBelowEnd(row: Int) {
+        val add = row.coerceIn(0, MAX_TAP_ROWS) + 1
+        repeat(add) { blocks.add(make(Block(BlockType.Paragraph))) }
+        focus(blocks.last().id)
+    }
 
     // ── 글자 입력 ──────────────────────────────────────────
 

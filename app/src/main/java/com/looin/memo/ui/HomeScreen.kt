@@ -1,5 +1,14 @@
 package com.looin.memo.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -160,7 +169,7 @@ fun HomeScreen(vm: MemoViewModel) {
         SearchField(vm.query, { vm.query = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
 
         // 태그로 거를 때는 폴더와 상관없이 전체에서 찾으므로 폴더 줄은 숨긴다
-        if (tag == null) LazyRow(
+        AnimatedVisibility(tag == null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -170,10 +179,10 @@ fun HomeScreen(vm: MemoViewModel) {
                 item { Pill("‹ 위로", false) { vm.folderFilter = path.dropLast(1).lastOrNull()?.id } }
             }
             items(subfolders, key = { it.id }) { f ->
-                Pill(f.name, false) { vm.folderFilter = f.id }
+                Pill(f.name, false, Modifier.animateItem()) { vm.folderFilter = f.id }
             }
             item { Pill("+ 폴더", false) { dialog = FolderDialogKind.Create } }
-        }
+        } }
         if (tags.isNotEmpty()) {
             // 태그: 누르면 그 태그만, 다시 누르면 해제
             LazyRow(
@@ -183,7 +192,7 @@ fun HomeScreen(vm: MemoViewModel) {
                 val selected = tags.firstOrNull { it.first.equals(tag, ignoreCase = true) }
                 val ordered = listOfNotNull(selected) + tags.filter { it !== selected }
                 items(ordered, key = { it.first.lowercase() }) { (name, count) ->
-                    TagPill(name, count, selected = name.equals(tag, ignoreCase = true)) {
+                    TagPill(name, count, selected = name.equals(tag, ignoreCase = true), Modifier.animateItem()) {
                         vm.tagFilter = if (name.equals(tag, ignoreCase = true)) null else name
                     }
                 }
@@ -192,7 +201,7 @@ fun HomeScreen(vm: MemoViewModel) {
 
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
             if (shown.isEmpty()) {
-                item {
+                item(key = "empty") {
                     Text(
                         when {
                             notes.isEmpty() -> "아직 메모가 없어요. 아래에 바로 적어보세요."
@@ -200,17 +209,17 @@ fun HomeScreen(vm: MemoViewModel) {
                             tag != null -> "#$tag 태그가 붙은 메모가 없어요."
                             else -> "이 폴더에는 메모가 없어요."
                         },
-                        color = Muted, modifier = Modifier.padding(vertical = 32.dp),
+                        color = Muted, modifier = Modifier.animateItem().padding(vertical = 32.dp),
                     )
                 }
             }
             if (pinned.isNotEmpty()) {
-                item { SectionLabel("고정") }
-                items(pinned, key = { it.id }) { NoteRow(it, childCount = childCounts[it.id] ?: 0) { vm.openNote(it) } }
+                item(key = "label-pinned") { SectionLabel("고정", Modifier.animateItem()) }
+                items(pinned, key = { it.id }) { NoteRow(it, Modifier.animateItem(), childCount = childCounts[it.id] ?: 0) { vm.openNote(it) } }
             }
             if (recent.isNotEmpty()) {
-                item { SectionLabel("최근") }
-                items(recent, key = { it.id }) { NoteRow(it, childCount = childCounts[it.id] ?: 0) { vm.openNote(it) } }
+                item(key = "label-recent") { SectionLabel("최근", Modifier.animateItem()) }
+                items(recent, key = { it.id }) { NoteRow(it, Modifier.animateItem(), childCount = childCounts[it.id] ?: 0) { vm.openNote(it) } }
             }
         }
 
@@ -285,11 +294,15 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
 }
 
 @Composable
-fun TagPill(name: String, count: Int, selected: Boolean, onClick: () -> Unit) {
+fun TagPill(name: String, count: Int, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    val bg by animateColorAsState(if (selected) Accent else AccentSoft, tween(180), label = "tag")
     Surface(
         onClick = onClick,
+        modifier = modifier.pressScale(press),
         shape = RoundedCornerShape(99.dp),
-        color = if (selected) Accent else AccentSoft,
+        color = bg,
+        interactionSource = press,
     ) {
         Row(Modifier.height(36.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("#$name", color = if (selected) Ink else AccentText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
@@ -300,11 +313,15 @@ fun TagPill(name: String, count: Int, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
+fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    val bg by animateColorAsState(if (selected) Accent else Color.White, tween(180), label = "pill")
     Surface(
         onClick = onClick,
+        modifier = modifier.pressScale(press),
+        interactionSource = press,
         shape = RoundedCornerShape(99.dp),
-        color = if (selected) Accent else Color.White,
+        color = bg,
         border = if (selected) null else BorderStroke(1.dp, Line),
     ) {
         Box(Modifier.height(36.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
@@ -314,13 +331,14 @@ fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(text, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text, color = Muted, fontSize = 12.sp, modifier = modifier.padding(top = 14.dp, bottom = 4.dp))
 }
 
 @Composable
-fun NoteRow(note: Note, childCount: Int = 0, trailing: @Composable (() -> Unit)? = null, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+fun NoteRow(note: Note, modifier: Modifier = Modifier, childCount: Int = 0, trailing: @Composable (() -> Unit)? = null, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    Column(modifier.fillMaxWidth().pressScale(press, 0.98f).clickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick)) {
         Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -428,10 +446,10 @@ fun TrashScreen(vm: MemoViewModel) {
         Text("지운 메모는 30일 동안 여기에 남아 있어요.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
             if (trash.isEmpty()) {
-                item { Text("휴지통이 비어 있어요.", color = Muted, modifier = Modifier.padding(vertical = 32.dp)) }
+                item(key = "empty") { Text("휴지통이 비어 있어요.", color = Muted, modifier = Modifier.animateItem().padding(vertical = 32.dp)) }
             }
             items(trash, key = { it.id }) { note ->
-                NoteRow(note, trailing = { TextButton(onClick = { vm.restore(note) }) { Text("복원", color = AccentText) } }) {}
+                NoteRow(note, modifier = Modifier.animateItem(), trailing = { TextButton(onClick = { vm.restore(note) }) { Text("복원", color = AccentText) } }) {}
             }
         }
     }
