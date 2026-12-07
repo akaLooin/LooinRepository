@@ -7,6 +7,9 @@ import androidx.compose.runtime.setValue
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.looin.memo.backup.AutoBackup
+import com.looin.memo.backup.BackupException
+import com.looin.memo.backup.BackupManager
 import com.looin.memo.data.Attachments
 import com.looin.memo.data.Block
 import com.looin.memo.data.BlockType
@@ -33,10 +36,15 @@ import java.util.UUID
 
 class MemoApp : Application() {
     val repo by lazy { NoteRepository(MemoDb.open(this)) }
+    val backup by lazy { BackupManager(this, repo) }
 
     override fun onCreate() {
         super.onCreate()
-        repo.scope.launch { repo.purgeOldTrash() }
+        repo.scope.launch {
+            // 오래된 휴지통을 비우기 전에, 바뀐 것이 있으면 먼저 백업해 둔다
+            runCatching { backup.autoBackup(force = false) }
+            repo.purgeOldTrash()
+        }
     }
 }
 
@@ -46,12 +54,14 @@ sealed interface Screen {
     data object Home : Screen
     data class Editor(val noteId: String) : Screen
     data object Trash : Screen
+    data object Backup : Screen
 }
 
 private const val SAVE_DELAY_MS = 300L
 
 class MemoViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as MemoApp).repo
+    private val backups = (app as MemoApp).backup
 
     var screen by mutableStateOf<Screen>(Screen.Home)
         private set
@@ -334,4 +344,95 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         dirty = true
         flush(snapshot = true)
     }
+
+    // ── 백업 ──
+
+    /** 진행 중인 작업 안내(예: "백업하는 중…"). null이면 한가함. */
+    var backupBusy by mutableStateOf<String?>(null)
+        private set
+    var backupMessage by mutableStateOf<String?>(null)
+    var autoBackupList by mutableStateOf<List<AutoBackup>>(emptyList())
+        private set
+    var lastBackupAt by mutableStateOf(0L)
+        private set
+    var backupFolderName by mutableStateOf<String?>(null)
+        private set
+    var backupFolderError by mutableStateOf<String?>(null)
+        private set
+
+    fun openBackup() {
+        flush(snapshot = true)
+        screen = Screen.Backup
+        refreshBackups()
+    }
+
+    fun refreshBackups() {
+        viewModelScope.launch {
+            val list = withContext(Dispatchers.IO) { backups.autoBackups() }
+            autoBackupList = list
+            lastBackupAt = backups.lastBackupAt
+            backupFolderName = withContext(Dispatchers.IO) { backups.folderName() }
+            backupFolderError = backups.folderError
+        }
+    }
+
+    /** 앱이 가려질 때: 편집 내용을 저장하고, 바뀐 것이 있으면 자동 백업. */
+    fun onLeaveApp() {
+        flush(snapshot = true)
+        backups.autoBackupSoon()
+    }
+
+    private fun runBackupTask(busy: String, task: suspend () -> String) {
+        if (backupBusy != null) return
+        backupBusy = busy
+        viewModelScope.launch {
+            backupMessage = try {
+                task()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: BackupException) {
+                e.message
+            } catch (e: Exception) {
+                "작업을 끝내지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요"
+            } finally {
+                backupBusy = null
+            }
+            refreshBackups()
+        }
+    }
+
+    fun backupNow() = runBackupTask("백업하는 중…") {
+        backups.autoBackup(force = true)
+        "지금 상태를 백업했어요"
+    }
+
+    fun exportBackup(uri: Uri) = runBackupTask("백업 파일을 만드는 중…") {
+        backups.exportTo(uri)
+        "백업 파일을 저장했어요"
+    }
+
+    fun restoreFromUri(uri: Uri) = restore {
+        getApplication<Application>().contentResolver.openInputStream(uri) ?: throw BackupException("파일을 열 수 없어요")
+    }
+
+    fun restoreFromAuto(item: AutoBackup) = restore { item.file.inputStream() }
+
+    private fun restore(open: () -> java.io.InputStream) = runBackupTask("복원하는 중…") {
+        val r = backups.restore(open)
+        buildList {
+            if (r.added == 0 && r.updated == 0 && r.keptInHistory == 0) add("이미 모두 들어 있어서 바꾼 것이 없어요")
+            if (r.added > 0) add("메모 ${r.added}개를 되살렸어요")
+            if (r.updated > 0) add("${r.updated}개는 백업 쪽이 더 최근이라 바꿨어요")
+            if (r.keptInHistory > 0) add("서로 다른 내용 ${r.keptInHistory}개는 버전 기록에 보관했어요")
+        }.joinToString("\n")
+    }
+
+    fun setBackupFolder(uri: Uri?) {
+        runCatching { backups.setFolder(uri) }
+            .onFailure { backupMessage = "이 폴더는 쓸 수 없어요. 다른 폴더를 골라 주세요" }
+            .onSuccess { if (uri != null) backupNow() }
+        refreshBackups()
+    }
+
+    fun exportBackupName() = BackupManager.exportName()
 }

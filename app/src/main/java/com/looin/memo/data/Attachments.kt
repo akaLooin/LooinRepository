@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
+import com.looin.memo.backup.isSafeRef
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -28,13 +29,34 @@ import java.util.UUID
  * 메모에서 블록을 지워도 파일은 지우지 않는다(버전 기록과 되돌리기가 계속 가리킬 수 있게).
  */
 object Attachments {
-    private val SAFE_REF = Regex("""[A-Za-z0-9._-]+""")
     private val cache = LruCache<String, ImageBitmap>(24)
 
     private fun dir(ctx: Context) = File(ctx.filesDir, "attachments").apply { mkdirs() }
 
     fun file(ctx: Context, ref: String): File? =
-        if (SAFE_REF.matches(ref) && ref != "." && ref != "..") File(dir(ctx), ref) else null
+        if (isSafeRef(ref)) File(dir(ctx), ref) else null
+
+    /** 첨부 폴더 안의 완성된 파일들(쓰는 중인 .part 제외). */
+    fun all(ctx: Context): List<File> =
+        dir(ctx).listFiles().orEmpty().filter { it.isFile && isSafeRef(it.name) && !it.name.endsWith(".part") }
+
+    /** 다른 곳(백업)의 파일을 첨부 폴더로 들인다. 같은 이름이 이미 있으면 그대로 둔다. */
+    fun adopt(ctx: Context, ref: String, source: File) {
+        val target = file(ctx, ref) ?: return
+        if (target.exists()) return
+        val part = File(dir(ctx), "$ref.part")
+        try {
+            source.inputStream().use { src ->
+                FileOutputStream(part).use { out ->
+                    src.copyTo(out)
+                    out.fd.sync()
+                }
+            }
+            if (!part.renameTo(target)) throw IOException("저장 실패")
+        } finally {
+            part.delete()
+        }
+    }
 
     /** [uri]의 내용을 앱 저장소로 복사하고 (표시 이름, 저장 이름)을 돌려준다. */
     suspend fun import(ctx: Context, uri: Uri): Pair<String, String> = withContext(Dispatchers.IO) {

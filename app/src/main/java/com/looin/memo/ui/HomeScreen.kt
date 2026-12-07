@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -39,6 +40,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -108,7 +110,14 @@ fun HomeScreen(vm: MemoViewModel) {
                     }
                 }
             }
-            TextButton(onClick = vm::openTrash) { Text("휴지통", color = Muted) }
+            Box {
+                var more by remember { mutableStateOf(false) }
+                IconButton(onClick = { more = true }) { Icon(Icons.Default.MoreVert, contentDescription = "더보기", tint = Muted) }
+                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    DropdownMenuItem(text = { Text("휴지통") }, onClick = { more = false; vm.openTrash() })
+                    DropdownMenuItem(text = { Text("백업 및 복원") }, onClick = { more = false; vm.openBackup() })
+                }
+            }
         }
 
         if (current != null) {

@@ -32,6 +32,16 @@ data class Note(
     val parentId: String? = null,
 )
 
+/** 백업이 필요한지 가볍게 확인할 때(본문은 읽지 않는다). */
+data class NoteMeta(
+    val id: String,
+    val folderId: String?,
+    val parentId: String?,
+    val pinned: Boolean,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+)
+
 /** 메모 사이의 상하 관계만 가볍게 읽을 때. */
 data class NoteLink(val id: String, val parentId: String?, val deletedAt: Long?)
 
@@ -115,7 +125,31 @@ interface MemoDao {
     @Insert
     suspend fun insertVersion(version: NoteVersion)
 
-    @Query("SELECT * FROM note_versions WHERE noteId = :noteId ORDER BY id DESC")
+    @Query("SELECT * FROM notes")
+    suspend fun allNotes(): List<Note>
+
+    @Query("SELECT id, folderId, parentId, pinned, updatedAt, deletedAt FROM notes ORDER BY id")
+    suspend fun noteMeta(): List<NoteMeta>
+
+    @Query("SELECT * FROM folders")
+    suspend fun allFolders(): List<Folder>
+
+    @Query("SELECT * FROM note_versions")
+    suspend fun allVersions(): List<NoteVersion>
+
+    @Query("SELECT COUNT(*) FROM note_versions")
+    suspend fun versionCount(): Int
+
+    @Upsert
+    suspend fun upsertNotes(notes: List<Note>)
+
+    @Upsert
+    suspend fun upsertFolders(folders: List<Folder>)
+
+    @Insert
+    suspend fun insertVersions(versions: List<NoteVersion>)
+
+    @Query("SELECT * FROM note_versions WHERE noteId = :noteId ORDER BY savedAt DESC, id DESC")
     fun observeVersions(noteId: String): Flow<List<NoteVersion>>
 
     @Query("SELECT * FROM note_versions WHERE noteId = :noteId ORDER BY id DESC LIMIT 1")
@@ -123,7 +157,7 @@ interface MemoDao {
 
     @Query(
         "DELETE FROM note_versions WHERE noteId = :noteId AND id NOT IN " +
-            "(SELECT id FROM note_versions WHERE noteId = :noteId ORDER BY id DESC LIMIT :keep)"
+            "(SELECT id FROM note_versions WHERE noteId = :noteId ORDER BY savedAt DESC, id DESC LIMIT :keep)"
     )
     suspend fun trimVersions(noteId: String, keep: Int)
 }

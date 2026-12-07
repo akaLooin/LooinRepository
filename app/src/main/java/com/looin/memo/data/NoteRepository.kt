@@ -1,6 +1,9 @@
 package com.looin.memo.data
 
 import androidx.room.withTransaction
+import com.looin.memo.backup.BackupData
+import com.looin.memo.backup.MergePlan
+import com.looin.memo.backup.planMerge
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -113,6 +116,34 @@ class NoteRepository(private val db: MemoDb) {
             dao.reparentChildFolders(id, up)
             dao.moveNotesOutOfFolder(id, up)
             dao.deleteFolder(id)
+        }
+    }
+
+    /** 백업용으로 지금 상태 전체(휴지통·버전 포함)를 한 시점 그대로 읽는다. */
+    suspend fun readAll(): Triple<List<Note>, List<Folder>, List<NoteVersion>> = withContext(NonCancellable) {
+        writeLock.withLock {
+            db.withTransaction { Triple(dao.allNotes(), dao.allFolders(), dao.allVersions()) }
+        }
+    }
+
+    /** 마지막 백업 뒤에 바뀐 것이 있는지 비교할 값. 본문은 updatedAt으로 대신한다. */
+    suspend fun fingerprint(): String = db.withTransaction {
+        val meta = dao.noteMeta()
+        val folders = dao.allFolders().sortedBy { it.id }
+        "${meta.size}:${meta.hashCode()}:${folders.hashCode()}:${dao.versionCount()}"
+    }
+
+    /** 백업(또는 다른 기기)의 내용을 합친다. 아무것도 지우지 않는다. 규칙은 [planMerge]. */
+    suspend fun merge(incoming: BackupData): MergePlan = withContext(NonCancellable) {
+        writeLock.withLock {
+            db.withTransaction {
+                val cutoff = System.currentTimeMillis() - TRASH_DAYS * 24L * 60 * 60 * 1000
+                val plan = planMerge(dao.allNotes(), dao.allFolders(), dao.allVersions(), incoming, cutoff)
+                if (plan.folders.isNotEmpty()) dao.upsertFolders(plan.folders)
+                if (plan.notes.isNotEmpty()) dao.upsertNotes(plan.notes)
+                if (plan.versions.isNotEmpty()) dao.insertVersions(plan.versions)
+                plan
+            }
         }
     }
 
