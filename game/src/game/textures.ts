@@ -294,6 +294,68 @@ const drawLight = (ctx: Ctx) => {
   ctx.fillRect(0, 0, 512, 512);
 };
 
+// 굴착 중인 칸에 덧씌우는 금. 단계가 오를수록 금이 길어지고 조각이 떨어져 나간다.
+export const CRACK_STAGES = 4;
+const drawCrack = (stage: number) => (ctx: Ctx) => {
+  let seed = 4242;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const arms = 7;
+  const paths: [number, number][][] = [];
+  for (let a = 0; a < arms; a++) {
+    // 모든 단계가 같은 금에서 자라나게, 길이만 단계에 따라 달라진다
+    let ang = (a / arms) * Math.PI * 2 + rnd() * 0.5;
+    const reach = 7 + rnd() * 5;
+    let x = TILE / 2 + (rnd() - 0.5) * 6;
+    let y = TILE / 2 + (rnd() - 0.5) * 6;
+    const pts: [number, number][] = [[x, y]];
+    for (let k = 0; k < 4; k++) {
+      ang += (rnd() - 0.5) * 0.9;
+      const len = reach * (0.7 + rnd() * 0.6);
+      x += Math.cos(ang) * len;
+      y += Math.sin(ang) * len;
+      pts.push([x, y]);
+    }
+    const use = a % 2 === 0 || stage > 0 ? Math.min(4, stage + 1 + (a % 2 === 0 ? 1 : 0)) : 0;
+    paths.push(pts.slice(0, use + 1));
+  }
+  // 떨어져 나간 조각 자리 (어두운 구멍)
+  const holes = [0, 2, 5, 9][stage];
+  for (let h = 0; h < holes; h++) {
+    const hx = 8 + rnd() * (TILE - 16);
+    const hy = 8 + rnd() * (TILE - 16);
+    const r = 3.5 + rnd() * (3 + stage * 1.6);
+    ctx.fillStyle = 'rgba(8,6,5,.78)';
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const an = (k / 6) * Math.PI * 2;
+      const rr = r * (0.7 + rnd() * 0.5);
+      if (k === 0) ctx.moveTo(hx + Math.cos(an) * rr, hy + Math.sin(an) * rr);
+      else ctx.lineTo(hx + Math.cos(an) * rr, hy + Math.sin(an) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,235,200,.22)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const [color, width, off] of [['rgba(255,235,200,.28)', 1, 1], ['rgba(8,6,5,.9)', 1.6 + stage * 0.35, 0]] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    for (const pts of paths) {
+      if (pts.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0] + off, pts[0][1] + off);
+      for (const [x, y] of pts.slice(1)) ctx.lineTo(x + off, y + off);
+      ctx.stroke();
+    }
+  }
+};
+
 // 발 부스터 불꽃: 두 발에서 아래로 뿜는다
 const drawFlame = (ctx: Ctx) => {
   for (const x of [7.5, 16.5]) {
@@ -470,6 +532,7 @@ const addSvg = (scene: Phaser.Scene, key: string, source: string, scale: number)
 
 export const oreKey = (i: number) => `ore-${ORES[i].id}`;
 export const soilKey = (variant: number) => `soil-${variant}`;
+export const crackKey = (stage: number) => `crack-${stage}`;
 export const rockKey = (variant: number) => `rock-${variant}`;
 
 export const loadTextures = (scene: Phaser.Scene, scale: number): Promise<void[]> => {
@@ -482,6 +545,7 @@ export const loadTextures = (scene: Phaser.Scene, scale: number): Promise<void[]
   canvasTex(scene, 'glint', 16, 16, scale, drawGlint);
   canvasTex(scene, 'light', 512, 512, 1, drawLight);
   canvasTex(scene, 'glow', 256, 256, 1, drawGlow);
+  for (let v = 0; v < CRACK_STAGES; v++) canvasTex(scene, crackKey(v), TILE, TILE, scale, drawCrack(v));
   canvasTex(scene, 'flame', 24, 26, scale, drawFlame);
   canvasTex(scene, 'sky', 8, 256, 1, drawSky);
   canvasTex(scene, 'mtn-far', MOUNTAIN_W, MOUNTAIN_H, scale, drawMountains(5, '#27323f', 150));

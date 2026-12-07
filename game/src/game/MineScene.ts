@@ -1,14 +1,14 @@
 import Phaser from 'phaser';
 import {
   AIR_ACCEL, BASE_COL, BODY_HALF_H as HH, BODY_HALF_W as HW, BOOST_ACCEL, BOOST_SPEED, GRAVITY, MAX_FALL,
-  SCAN_RADIUS, SKY_LIMIT, SURFACE_ROW, TILE, VIEW_H, WALK_ACCEL, WALK_SPEED, WORLD_W, biomeOf, boostFuelPerSec,
-  digFuel, digMs, fallDamage, gasDamage, oreValue, speedScale, stratumOf, ItemId, METERS_PER_ROW, ORES, UpgradeId,
+  SCAN_RADIUS, SKY_LIMIT, SURFACE_ROW, TILE, VIEW_H, WALK_ACCEL, WALK_SPEED, WORLD_W, biomeOf, CHOKE_DAMAGE, OXYGEN_REFILL,
+  digMs, maxOxygen, oxygenPerSec, fallDamage, gasDamage, oreValue, speedScale, stratumOf, ItemId, METERS_PER_ROW, ORES, UpgradeId,
 } from './config';
 import { GameState } from './state';
 import { AIR, GAS, ROCK, World, hash01 } from './world';
 import {
   BASE_H, BASE_W, EDGE_H, EDGE_ORIGIN, GRASS_H, GRASS_ORIGIN, GLOW_SIZE, LIGHT_SIZE, MOUNTAIN_H, MOUNTAIN_W, Pose, ROCK_VARIANTS,
-  SKY_BAND, SOIL_VARIANTS, loadTextures, oreKey, playerKey, rockKey, soilKey,
+  SKY_BAND, SOIL_VARIANTS, loadTextures, oreKey, playerKey, crackKey, CRACK_STAGES, rockKey, soilKey,
 } from './textures';
 import { Sfx } from './audio';
 import { loadSettings, safeStorage, saveSettings, Settings } from './settings';
@@ -47,7 +47,7 @@ export class MineScene extends Phaser.Scene {
   py = SURFACE_ROW;
   busy = true; // 텍스처가 준비될 때까지 잠근다
   private player!: Phaser.GameObjects.Image;
-  private digFx!: Phaser.GameObjects.Rectangle;
+  private crack!: Phaser.GameObjects.Image;
   private light!: Phaser.GameObjects.Image;
   private glow!: Phaser.GameObjects.Image;
   private pose: Pose = 'front';
@@ -67,7 +67,9 @@ export class MineScene extends Phaser.Scene {
   private pool: Phaser.GameObjects.Image[] = [];
   private revealed = new Set<number>(); // 탐지기로 찾아낸 가스 주머니
   private stations = new Map<number, Phaser.GameObjects.Image>();
-  private lowFuel = false;
+  private lowAir = false;
+  private choke = 0; // 산소가 없을 때 쌓이는 피해(소수점)
+  private drill: { col: number; row: number; dx: number; dy: number; tile: number; ms: number; p: number; stage: number; chip: number; soil: number } | null = null;
 
   constructor() {
     super('mine');
@@ -112,7 +114,7 @@ export class MineScene extends Phaser.Scene {
   private onTexturesReady(): void {
     this.buildSurface();
     this.player = this.add.image(cx(this.px), standY(this.py), playerKey('front', 0, 0)).setDisplaySize(46, 50).setDepth(10);
-    this.digFx = this.add.rectangle(0, 0, TILE, TILE, 0x000000, 0).setDepth(8);
+    this.crack = this.add.image(0, 0, crackKey(0)).setDisplaySize(TILE, TILE).setDepth(4).setVisible(false);
     this.flame = this.add.image(0, 0, 'flame').setOrigin(0.5, 0).setDisplaySize(24, 26).setDepth(9).setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
     this.light = this.add.image(0, 0, 'light').setDisplaySize(LIGHT_SIZE, LIGHT_SIZE).setDepth(30).setAlpha(0);
     this.glow = this.add.image(0, 0, 'glow').setDisplaySize(GLOW_SIZE, GLOW_SIZE).setDepth(9).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
@@ -175,10 +177,9 @@ export class MineScene extends Phaser.Scene {
     if (input.x !== 0) this.facing = input.x;
 
     // 위를 누르면 발 부스터로 올라가고, 놓으면 떨어진다
-    this.thrust = input.y < 0 && (this.state.fuel > 0 || !underground);
+    this.thrust = input.y < 0;
     if (this.thrust) {
       this.vy = approach(this.vy, -BOOST_SPEED * sp, BOOST_ACCEL * dt);
-      if (underground) this.state.fuel -= boostFuelPerSec(l) * dt;
     } else {
       this.vy = Math.min(MAX_FALL, this.vy + GRAVITY * dt);
     }
@@ -212,18 +213,27 @@ export class MineScene extends Phaser.Scene {
     p.setPosition(x, y);
     this.enterCell(Math.floor(x / TILE), Math.floor(y / TILE));
 
-    if (this.py >= 0 && (this.state.fuel <= 0 || this.state.hull <= 0)) {
+    // 산소: 땅속에서는 시간이 갈수록 줄고, 지상과 정거장에서는 다시 찬다. 바닥나면 선체가 깎인다.
+    if (underground && !this.atStation()) {
+      this.state.oxygen = Math.max(0, this.state.oxygen - oxygenPerSec(stratumOf(this.py)) * dt);
+      if (this.state.oxygen <= 0) {
+        this.choke += CHOKE_DAMAGE * dt;
+        const dmg = Math.floor(this.choke);
+        this.choke -= dmg;
+        this.state.hull -= dmg;
+      }
+    } else {
+      this.state.oxygen = Math.min(maxOxygen(l), this.state.oxygen + OXYGEN_REFILL * dt);
+      this.choke = 0;
+    }
+    if (this.py >= 0 && this.state.hull <= 0) {
       this.rescue();
       return;
     }
     if (this.py === SURFACE_ROW && this.wentUnder) {
       // 갱도 밖으로 올라오면 도착. 구멍 바로 옆 단단한 땅에 내려 준다(도로 떨어지지 않게).
       this.wentUnder = false;
-      let col = this.px;
-      for (let d = 0; d < WORLD_W; d++) {
-        const c = [this.px + d, this.px - d].find((k) => k >= 0 && k < WORLD_W && this.world.get(k, 0) !== AIR);
-        if (c !== undefined) { col = c; break; }
-      }
+      const col = this.solidSurfaceCol(this.px);
       this.vx = 0;
       this.vy = 0;
       this.grounded = true;
@@ -235,10 +245,10 @@ export class MineScene extends Phaser.Scene {
       return;
     }
     // 굴착은 땅을 딛고 있을 때만: 아래를 누르면 발밑을, 벽에 붙어 밀면 옆을 판다
-    if (this.grounded && !this.thrust) {
-      if (input.y > 0) this.tryDrill(this.px, this.py + 1, 0, 1);
-      else if (blocked !== 0 && input.x === blocked) this.tryDrill(this.px + blocked, this.py, blocked, 0);
-    }
+    // 누르고 있는 동안만 파 들어가고, 떼면 그만둔다
+    if (this.grounded && !this.thrust && input.y > 0) this.drillAt(this.px, this.py + 1, 0, 1, dt);
+    else if (this.grounded && !this.thrust && blocked !== 0 && input.x === blocked) this.drillAt(this.px + blocked, this.py, blocked, 0, dt);
+    else this.stopDrill();
   }
 
   // 바닥에 닿았을 때: 빠르게 떨어졌으면 선체가 상한다
@@ -276,7 +286,10 @@ export class MineScene extends Phaser.Scene {
   }
 
   private applyAnim(time: number): void {
-    if (!this.busy) {
+    if (this.drill) {
+      this.anim = 'drill';
+      this.pose = this.drill.dx !== 0 ? 'side' : 'front';
+    } else if (!this.busy) {
       if (!this.grounded) {
         this.pose = 'front';
         this.anim = 'idle';
@@ -410,12 +423,19 @@ export class MineScene extends Phaser.Scene {
 
   // ---------- 이동과 굴착 ----------
 
-  private tryDrill(col: number, row: number, dx: number, dy: number): void {
-    if (col < 0 || col >= WORLD_W) return;
-    const t = this.world.get(col, row);
-    if (t === AIR) return;
+  private stopDrill(): void {
+    if (!this.drill) return;
+    this.drill = null;
+    this.crack.setVisible(false);
+  }
+
+  // 드릴을 대고 있는 동안 매 프레임 불린다. 칸에 금이 가다가 다 부서지면 길이 열린다.
+  private drillAt(col: number, row: number, dx: number, dy: number, dt: number): void {
+    const t = col < 0 || col >= WORLD_W ? AIR : this.world.get(col, row);
+    if (t === AIR) return this.stopDrill();
     if (t === ROCK) {
       // 바위는 드릴이 들어가지 않는다
+      this.stopDrill();
       if (this.time.now - this.lastDeny > 1200) {
         this.lastDeny = this.time.now;
         this.sfx.play('deny');
@@ -423,44 +443,46 @@ export class MineScene extends Phaser.Scene {
       }
       return;
     }
-    this.busy = true;
-    this.anim = 'drill';
-    this.pose = dx !== 0 ? 'side' : 'front';
-    if (dx !== 0) this.facing = dx;
-    this.vx = 0;
-    this.vy = 0;
-    this.thrust = false;
-    this.sfx.setThrust(false);
     const stratum = stratumOf(row);
-    const ms = digMs(this.state.levels, stratum);
-    const soil = darken(biomeOf(stratum).soil, 0.8);
-    this.sfx.play('dig');
-    this.digFx.setPosition(cx(col), cy(row)).setAlpha(0);
-    this.tweens.add({ targets: this.digFx, alpha: 0.6, duration: ms });
-    // 드릴이 닿는 곳에서 흙이 튄다
-    const chips = this.time.addEvent({
-      delay: 130, loop: true, callback: () => {
-        this.sfx.play('dig');
-        this.dust(this.player.x + dx * 22, this.player.y + (dy ? HH : 4), soil, 2);
-      },
-    });
-    // 파 들어가면서 그 칸으로 서서히 들어간다
-    this.tweens.add({
-      targets: this.player, x: cx(col), y: standY(row), duration: ms, ease: 'Sine.easeIn',
-      onComplete: () => {
-        chips.remove();
-        this.digFx.setAlpha(0);
-        this.world.dig(col, row);
-        this.dropAround(col, row);
-        this.burst(col, row, soil);
-        this.state.fuel -= digFuel(this.state.levels, stratum);
-        this.onDug(t, col, row, stratum, true);
-        this.busy = false;
-        this.anim = 'idle';
-        this.grounded = true;
-        this.enterCell(col, row);
-      },
-    });
+    let d = this.drill;
+    if (!d || d.col !== col || d.row !== row) {
+      d = this.drill = {
+        col, row, dx, dy, tile: t, ms: digMs(this.state.levels, stratum, t), p: 0, stage: -1, chip: 0,
+        soil: darken(biomeOf(stratum).soil, 0.8),
+      };
+    }
+    if (dx !== 0) this.facing = dx;
+    // 아래로 팔 때는 칸 가운데로 자리를 잡는다 (옆 칸에 걸쳐 서 있으면 못 내려가니까)
+    if (dy !== 0) {
+      const nx = this.player.x + (cx(this.px) - this.player.x) * Math.min(1, 12 * dt);
+      if (!this.hits(nx, this.player.y)) this.player.x = nx;
+      this.vx = 0;
+    }
+    d.p += (dt * 1000) / d.ms;
+    const stage = Math.min(CRACK_STAGES - 1, Math.floor(d.p * CRACK_STAGES));
+    if (stage !== d.stage) {
+      // 단계가 넘어갈 때마다 조각이 떨어져 나간다
+      d.stage = stage;
+      this.crack.setTexture(crackKey(stage)).setVisible(true);
+      if (stage > 0) {
+        this.dust(cx(col) - dx * 14, cy(row) - dy * 14, d.soil, 3 + stage);
+        this.sfx.play('crumble');
+      }
+    }
+    // 드릴이 떠는 만큼 금도 떤다
+    this.crack.setPosition(cx(col) + (Math.random() - 0.5) * 1.6, cy(row) + (Math.random() - 0.5) * 1.6);
+    d.chip -= dt;
+    if (d.chip <= 0) {
+      d.chip = 0.13;
+      this.sfx.play('dig');
+      this.dust(this.player.x + dx * 22, this.player.y + (dy ? HH : 4), d.soil, 2);
+    }
+    if (d.p < 1) return;
+    this.stopDrill();
+    this.world.dig(col, row);
+    this.dropAround(col, row);
+    this.burst(col, row, d.soil);
+    this.onDug(t, col, row, stratum, true);
   }
 
   // 캐낸 타일의 결과. byDrill이 아니면(폭약) 가스는 피해 없이 날아간다.
@@ -500,7 +522,18 @@ export class MineScene extends Phaser.Scene {
     return this.py > 0 && this.px === BASE_COL && this.stations.has(this.py);
   }
 
+  // 지상에서 발 디딜 수 있는 가장 가까운 칸 (갱도 입구 위에 내려놓으면 도로 떨어지니까)
+  private solidSurfaceCol(from: number): number {
+    for (let d = 0; d < WORLD_W; d++) {
+      const c = [from + d, from - d].find((k) => k >= 0 && k < WORLD_W && this.world.get(k, 0) !== AIR);
+      if (c !== undefined) return c;
+    }
+    return from;
+  }
+
   private teleport(col: number, row: number): void {
+    this.stopDrill();
+    if (row === SURFACE_ROW) col = this.solidSurfaceCol(col);
     this.tweens.killTweensOf(this.player);
     this.px = col;
     this.py = row;
@@ -648,11 +681,11 @@ export class MineScene extends Phaser.Scene {
   }
 
   private refreshUi(): void {
-    const need = this.state.climbFuel(this.px, this.py);
-    const low = this.py >= 0 && this.state.fuel < need * 1.4 + 3;
-    if (low && !this.lowFuel) this.sfx.play('alarm');
-    this.lowFuel = low;
-    this.ui.update(this.state, this.py, { atStation: this.atStation(), lowFuel: low });
+    const need = this.state.climbOxygen(this.px, this.py);
+    const low = this.py >= 0 && !this.atStation() && this.state.oxygen < need * 1.5 + 8;
+    if (low && !this.lowAir) this.sfx.play('alarm');
+    this.lowAir = low;
+    this.ui.update(this.state, this.py, { atStation: this.atStation(), lowAir: low });
   }
 
   // ---------- 연출 ----------

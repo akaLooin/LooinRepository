@@ -1,6 +1,6 @@
 import {
-  BASE_COL, FREE_FUEL_RATIO, FUEL_PRICE, ITEMS, ItemId, REPAIR_PRICE, STRATUM_ROWS, UpgradeId, Levels,
-  maxCargo, moveFuel, maxFuel, maxHull, oreValue, stratumOf, upgradeCost,
+  BASE_COL, BOOST_SPEED, FREE_REPAIR_RATIO, ITEMS, ItemId, REPAIR_PRICE, STRATUM_ROWS, TILE, UpgradeId, Levels,
+  maxCargo, maxOxygen, maxHull, oreValue, oxygenPerSec, speedScale, stratumOf, upgradeCost,
 } from './config';
 
 export interface CargoItem {
@@ -12,8 +12,8 @@ export interface SaveData {
   v: 1;
   seed: number;
   gold: number;
-  levels: Levels;
-  fuel: number;
+  levels: Partial<Levels> & { fuel?: number }; // fuel은 예전 저장(연료통)
+  oxygen?: number;
   hull: number;
   cargo: CargoItem[];
   bestRow: number; // 가장 깊이 내려간 줄
@@ -27,21 +27,21 @@ const MAX_DUG_SAVED = 80000;
 export interface ArrivalReport {
   sold: number; // 판매 수익
   soldCount: number;
-  service: number; // 연료·수리 비용
+  service: number; // 수리 비용
 }
 
 export class GameState {
   seed = (Math.random() * 0x7fffffff) | 0;
   gold = 0;
-  levels: Levels = { drill: 0, fuel: 0, cargo: 0, hull: 0, engine: 0 };
-  fuel = 0;
+  levels: Levels = { drill: 0, oxygen: 0, cargo: 0, hull: 0, engine: 0 };
+  oxygen = 0;
   hull = 0;
   cargo: CargoItem[] = [];
   bestRow = -1;
   items: Record<ItemId, number> = { bomb: 1, scanner: 1 }; // 처음에 하나씩 준다
 
   constructor() {
-    this.fuel = maxFuel(this.levels);
+    this.oxygen = maxOxygen(this.levels);
     this.hull = maxHull(this.levels);
   }
 
@@ -55,8 +55,10 @@ export class GameState {
         if (d.v === 1) {
           state.seed = d.seed;
           state.gold = d.gold;
-          state.levels = { ...state.levels, ...d.levels };
-          state.fuel = d.fuel;
+          const { fuel: oldTank, ...levels } = d.levels;
+          state.levels = { ...state.levels, ...levels };
+          if (d.levels.oxygen === undefined && oldTank) state.levels.oxygen = oldTank;
+          state.oxygen = d.oxygen ?? maxOxygen(state.levels);
           state.hull = d.hull;
           state.cargo = d.cargo ?? [];
           state.bestRow = d.bestRow ?? -1;
@@ -73,7 +75,7 @@ export class GameState {
   save(storage: Pick<Storage, 'setItem'> | null, dug: Iterable<number>): void {
     const all = Array.from(dug);
     const data: SaveData = {
-      v: 1, seed: this.seed, gold: this.gold, levels: this.levels, fuel: this.fuel,
+      v: 1, seed: this.seed, gold: this.gold, levels: this.levels, oxygen: this.oxygen,
       hull: this.hull, cargo: this.cargo, bestRow: this.bestRow, items: this.items,
       dug: all.length > MAX_DUG_SAVED ? all.slice(all.length - MAX_DUG_SAVED) : all,
     };
@@ -105,12 +107,13 @@ export class GameState {
     return station <= this.bestRow ? station : 0;
   }
 
-  // 정거장(또는 지상)까지 걸어 올라가는 데 드는 연료 어림값. 연료 경고에 쓴다.
-  climbFuel(col: number, row: number): number {
+  // 정거장(또는 지상)까지 올라가는 동안 쓸 산소 어림값. 산소 경고에 쓴다.
+  climbOxygen(col: number, row: number): number {
     if (row < 0) return 0;
     const station = this.stationAbove(row);
     const steps = station === 0 ? row + 1 : row - station + Math.abs(col - BASE_COL);
-    return steps * moveFuel(this.levels);
+    const seconds = (steps * TILE) / (BOOST_SPEED * speedScale(this.levels));
+    return seconds * oxygenPerSec(stratumOf(row));
   }
 
   buyItem(id: ItemId): boolean {
@@ -121,37 +124,28 @@ export class GameState {
     return true;
   }
 
-  // 지상 도착: 화물을 팔고, 살 수 있는 만큼 연료와 수리를 채운다
+  // 지상 도착: 화물을 팔고, 산소를 채우고, 살 수 있는 만큼 수리한다
   arrive(): ArrivalReport {
     const sold = this.cargoValue();
     const soldCount = this.cargo.length;
     this.gold += sold;
     this.cargo = [];
+    this.oxygen = maxOxygen(this.levels);
 
-    let service = 0;
-    const needHull = maxHull(this.levels) - this.hull;
-    const hullBuy = Math.min(needHull, Math.floor(this.gold / REPAIR_PRICE));
-    this.hull += hullBuy;
+    const needHull = Math.ceil(maxHull(this.levels) - this.hull);
+    const hullBuy = Math.max(0, Math.min(needHull, Math.floor(this.gold / REPAIR_PRICE)));
+    this.hull = Math.min(maxHull(this.levels), this.hull + hullBuy);
     this.gold -= hullBuy * REPAIR_PRICE;
-    service += hullBuy * REPAIR_PRICE;
-    if (this.hull <= 0) this.hull = Math.ceil(maxHull(this.levels) * FREE_FUEL_RATIO);
+    const floor = Math.ceil(maxHull(this.levels) * FREE_REPAIR_RATIO);
+    if (this.hull < floor) this.hull = floor;
 
-    const needFuel = Math.ceil(maxFuel(this.levels) - this.fuel);
-    const fuelBuy = Math.max(0, Math.min(needFuel, Math.floor(this.gold / FUEL_PRICE)));
-    this.fuel = Math.min(maxFuel(this.levels), this.fuel + fuelBuy);
-    this.gold -= fuelBuy * FUEL_PRICE;
-    service += fuelBuy * FUEL_PRICE;
-    const floor = maxFuel(this.levels) * FREE_FUEL_RATIO;
-    if (this.fuel < floor) this.fuel = floor;
-
-    return { sold, soldCount, service };
+    return { sold, soldCount, service: hullBuy * REPAIR_PRICE };
   }
 
   // 구조: 화물의 절반을 잃는다
   rescue(): number {
     const lost = Math.ceil(this.cargo.length / 2);
     this.cargo = this.cargo.slice(0, this.cargo.length - lost);
-    this.fuel = Math.max(0, this.fuel);
     return lost;
   }
 
@@ -162,11 +156,11 @@ export class GameState {
   upgrade(id: UpgradeId): boolean {
     if (!this.canUpgrade(id)) return false;
     this.gold -= upgradeCost(id, this.levels[id]);
-    const beforeFuel = maxFuel(this.levels);
+    const beforeOxygen = maxOxygen(this.levels);
     const beforeHull = maxHull(this.levels);
     this.levels[id] += 1;
     // 늘어난 만큼은 채워서 준다
-    this.fuel += maxFuel(this.levels) - beforeFuel;
+    this.oxygen += maxOxygen(this.levels) - beforeOxygen;
     this.hull += maxHull(this.levels) - beforeHull;
     return true;
   }

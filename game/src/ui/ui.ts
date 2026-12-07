@@ -1,6 +1,6 @@
 import {
   ITEMS, ItemId, METERS_PER_ROW, SURFACE_ROW, UPGRADES, UpgradeId, VIEW_H, biomeLabel, depthMeters,
-  maxCargo, maxFuel, maxHull, stratumOf, upgradeCost,
+  maxCargo, maxOxygen, maxHull, stratumOf, upgradeCost,
 } from '../game/config';
 import { ControlMode, Settings } from '../game/settings';
 import { ArrivalReport, GameState } from '../game/state';
@@ -19,7 +19,7 @@ export interface UiHandlers {
 
 export interface HudFlags {
   atStation: boolean;
-  lowFuel: boolean;
+  lowAir: boolean;
 }
 
 interface Dir { x: number; y: number }
@@ -68,7 +68,7 @@ export class Ui {
       <div class="top">
         <div class="pn depth"><span class="h" id="depth">0m</span><span id="biome"></span></div>
         <div class="pn meters" id="meters">
-          <label>연료<i class="bar"><b id="fuelBar" class="fuel"></b></i><span class="h" id="fuelTxt"></span></label>
+          <label>산소<i class="bar"><b id="airBar" class="air"></b></i><span class="h" id="airTxt"></span></label>
           <label>화물<i class="bar"><b id="cargoBar" class="cargo"></b></i><span class="h" id="cargoTxt"></span></label>
           <label>선체<i class="bar short"><b id="hullBar" class="hull"></b></i></label>
         </div>
@@ -85,7 +85,7 @@ export class Ui {
         <button class="boost" data-dir="up" aria-label="부스터로 상승"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L22 13 H16.5 V17 H9.5 V13 H4 Z" fill="currentColor"/><path d="M10 19.5 H16 L13 25 Z" fill="currentColor" opacity=".6"/></svg><small>부스터</small></button>
         <button id="main" class="ret h"><span id="mainLabel">기지</span><small id="mainSub"></small></button>
       </div>
-      <div id="warn" class="warn h" hidden>연료 부족 · 올라가세요!</div>
+      <div id="warn" class="warn h" hidden>산소 부족 · 올라가세요!</div>
       <div id="base" class="base" hidden></div>
       <div id="settings" class="base" hidden></div>
       <div id="rotate" class="rotate" hidden><span class="h">화면을 가로로 돌려 주세요</span></div>`;
@@ -244,14 +244,14 @@ export class Ui {
     const l = state.levels;
     $(this.root, '#depth').textContent = `${fmt(depthMeters(row))}m`;
     $(this.root, '#biome').textContent = atSurface ? '지상 기지' : biomeLabel(stratumOf(row));
-    const fuelPct = Math.max(0, state.fuel / maxFuel(l));
-    $(this.root, '#fuelBar').style.width = `${fuelPct * 100}%`;
-    $(this.root, '#fuelTxt').textContent = `${Math.round(fuelPct * 100)}%`;
+    const airPct = Math.max(0, state.oxygen / maxOxygen(l));
+    $(this.root, '#airBar').style.width = `${airPct * 100}%`;
+    $(this.root, '#airTxt').textContent = `${Math.round(airPct * 100)}%`;
     $(this.root, '#cargoBar').style.width = `${(state.cargo.length / maxCargo(l)) * 100}%`;
     $(this.root, '#cargoTxt').textContent = `${state.cargo.length}/${maxCargo(l)}`;
     $(this.root, '#hullBar').style.width = `${Math.max(0, state.hull / maxHull(l)) * 100}%`;
     $(this.root, '#gold').textContent = fmt(state.gold);
-    $(this.root, '#warn').hidden = !flags.lowFuel;
+    $(this.root, '#warn').hidden = !flags.lowAir;
     for (const i of ITEMS) {
       $(this.root, `#n-${i.id}`).textContent = String(state.items[i.id]);
       $<HTMLButtonElement>(this.root, `[data-use="${i.id}"]`).disabled = atSurface || state.items[i.id] <= 0;
@@ -269,7 +269,7 @@ export class Ui {
     const lines: string[] = [];
     if (rescued) lines.push(`<p class="bad">구조되었습니다. 화물 ${lost}개를 잃었습니다.</p>`);
     if (report && report.soldCount > 0) lines.push(`<p>광물 ${report.soldCount}개 판매 <b class="h plus">+${fmt(report.sold)}</b></p>`);
-    if (report && report.service > 0) lines.push(`<p>연료 · 수리 <b class="h minus">-${fmt(report.service)}</b></p>`);
+    if (report && report.service > 0) lines.push(`<p>수리 <b class="h minus">-${fmt(report.service)}</b></p>`);
     if (lines.length === 0) lines.push('<p>아래를 눌러 땅을 파고, 부스터로 날아올라 돌아오세요. 높은 곳에서 떨어지면 선체가 상합니다.</p>');
     this.report = lines.join('');
     if (!state.checkpoints().includes(this.startRow)) this.startRow = 0;

@@ -22,7 +22,7 @@ body { font-family: 'IBM Plex Sans KR', sans-serif; font-weight: 500; color: var
 .bar { display: block; width: 96px; height: 9px; background: #06090b; border: 1px solid #323d45; border-radius: 2px; overflow: hidden; }
 .bar.short { width: 56px; }
 .bar b { display: block; height: 100%; background-image: repeating-linear-gradient(90deg, transparent 0 7px, rgba(0, 0, 0, .45) 7px 8px); }
-.fuel { background-color: var(--amber); box-shadow: 0 0 8px rgba(255, 184, 74, .6); }
+.air { background-color: #6fd3ee; box-shadow: 0 0 8px rgba(111, 211, 238, .6); }
 .cargo { background-color: var(--mint); } .hull { background-color: var(--red); }
 .tr { display: flex; gap: 8px; align-items: center; }
 .gold { padding: 7px 12px; display: flex; align-items: center; gap: 8px; font-size: 16px; }

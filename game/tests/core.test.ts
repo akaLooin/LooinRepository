@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_FUEL_RATIO, ORES, STRATUM_ROWS, WORLD_W, SAFE_LANDING, fallDamage, maxCargo, maxFuel, moveFuel, oreValue, upgradeCost } from '../src/game/config';
+import { FREE_REPAIR_RATIO, ORES, STRATUM_ROWS, WORLD_W, SAFE_LANDING, digMs, fallDamage, maxCargo, maxHull, maxOxygen, oreValue, upgradeCost } from '../src/game/config';
 import { GameState } from '../src/game/state';
 import { AIR, ROCK, SOIL, World, generate, pickOre } from '../src/game/world';
 
@@ -28,21 +28,34 @@ describe('world', () => {
 });
 
 describe('state', () => {
-  it('도착하면 화물을 팔고 연료를 채운다', () => {
+  it('도착하면 화물을 팔고 산소를 가득 채운다', () => {
     const s = new GameState();
     s.cargo = [{ ore: 0, stratum: 0 }, { ore: 1, stratum: 0 }];
-    s.fuel = 10;
+    s.oxygen = 10;
     const r = s.arrive();
     expect(r.sold).toBe(oreValue(0, 0) + oreValue(1, 0));
     expect(s.cargo.length).toBe(0);
     expect(s.gold).toBe(r.sold - r.service);
-    expect(s.fuel).toBeGreaterThan(10);
+    expect(s.oxygen).toBe(maxOxygen(s.levels));
   });
-  it('돈이 없어도 최소 연료는 받는다', () => {
+  it('돈이 없어도 선체는 최소한 고쳐 준다', () => {
     const s = new GameState();
-    s.fuel = 0;
+    s.hull = 0;
     s.arrive();
-    expect(s.fuel).toBeCloseTo(maxFuel(s.levels) * FREE_FUEL_RATIO);
+    expect(s.hull).toBe(Math.ceil(maxHull(s.levels) * FREE_REPAIR_RATIO));
+  });
+  it('광물이 박힌 땅은 맨흙보다 오래 걸리고, 드릴을 올리면 빨라진다', () => {
+    const s = new GameState();
+    const soil = digMs(s.levels, 0);
+    expect(digMs(s.levels, 0, 0)).toBeGreaterThan(soil);
+    expect(digMs(s.levels, 0, ORES.length - 1)).toBeGreaterThan(digMs(s.levels, 0, 0));
+    expect(digMs({ ...s.levels, drill: 3 }, 0, 0)).toBeLessThan(digMs(s.levels, 0, 0));
+  });
+  it('예전 저장의 연료통 레벨은 산소통으로 넘어온다', () => {
+    const raw = JSON.stringify({ v: 1, seed: 1, gold: 0, levels: { drill: 0, fuel: 2, cargo: 0, hull: 0, engine: 0 }, fuel: 5, hull: 50, cargo: [], dug: [] });
+    const { state } = GameState.load({ getItem: () => raw });
+    expect(state.levels.oxygen).toBe(2);
+    expect(state.oxygen).toBe(maxOxygen(state.levels));
   });
   it('구조되면 화물 절반을 잃는다', () => {
     const s = new GameState();
@@ -60,15 +73,15 @@ describe('state', () => {
     expect(maxCargo(s.levels)).toBeGreaterThan(cap);
     expect(upgradeCost('cargo', 1)).toBeGreaterThan(upgradeCost('cargo', 0));
   });
-  it('엘리베이터는 도달한 지층까지만 열리고, 올라갈 연료는 정거장 기준으로 잰다', () => {
+  it('엘리베이터는 도달한 지층까지만 열리고, 올라갈 산소는 정거장 기준으로 잰다', () => {
     const s = new GameState();
     expect(s.checkpoints()).toEqual([0]);
-    expect(s.climbFuel(20, 9)).toBeCloseTo(10 * moveFuel(s.levels));
+    expect(s.climbOxygen(20, 9)).toBeGreaterThan(0);
     s.bestRow = STRATUM_ROWS * 2 + 3;
     expect(s.checkpoints()).toEqual([0, STRATUM_ROWS, STRATUM_ROWS * 2]);
     expect(s.stationAbove(STRATUM_ROWS * 2 + 3)).toBe(STRATUM_ROWS * 2);
-    expect(s.climbFuel(20, STRATUM_ROWS * 2 + 3)).toBeLessThan(s.climbFuel(20, STRATUM_ROWS - 1));
-    expect(s.climbFuel(20, -1)).toBe(0);
+    expect(s.climbOxygen(20, STRATUM_ROWS * 2 + 3)).toBeLessThan(s.climbOxygen(20, STRATUM_ROWS - 1));
+    expect(s.climbOxygen(20, -1)).toBe(0);
   });
   it('살살 내려앉으면 안 다치고, 빠르게 떨어질수록 더 다친다', () => {
     expect(fallDamage(SAFE_LANDING)).toBe(0);
