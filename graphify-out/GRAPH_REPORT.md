@@ -1,17 +1,17 @@
 # Graph Report - LooinRepository  (2026-12-07)
 
 ## Corpus Check
-- 50 files · ~36,847 words
+- 79 files · ~55,699 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .csv 1, .properties 1)
+- Unclassified: 18 file(s) not represented in the graph (top: .xml 6, (none) 5, .properties 3)
 
 ## Summary
-- 507 nodes · 1134 edges · 30 communities (25 shown, 5 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 34 edges (avg confidence: 0.85)
+- 982 nodes · 2377 edges · 84 communities (40 shown, 44 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 167 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6114c4db`
+- Built from commit: `9d4333b6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,15 +21,14 @@
 - Game
 - App
 - imgdiff.py
-- Tile
+- types.ts
 - package.json
-- sprites.ts
+- Game
 - replica-recon
 - compilerOptions
 - Recon map: {{app}} ({{platform}})
 - replica-backend
 - replica-build
-- save.ts
 - replica-brand
 - replica-deploy
 - replica-entrepreneur
@@ -45,39 +44,59 @@
 - graphify-stop.sh
 - bug-report.md
 - test-plan.md
+- Sprites.kt
+- ItemKind
+- map.ts
+- Common.kt
+- GameScreen.kt
+- Txt
+- ScreenshotTest.kt
+- MapView.kt
+- AppState
+- AppState.kt
+- LobbyScreen
+- ItemUse
+- Meta
+- play
+- MapGen.kt
+- MainActivity.kt
+- Rng
+- Screen
+- 차원의 던전 (안드로이드 앱)
+- SpriteData
 
 ## God Nodes (most connected - your core abstractions)
-1. `Game` - 56 edges
-2. `App` - 38 edges
-3. `idx()` - 24 edges
-4. `tileAt()` - 21 edges
-5. `play()` - 20 edges
-6. `generateLevel()` - 18 edges
-7. `Tile` - 18 edges
-8. `Pos` - 16 edges
-9. `MapView` - 16 edges
-10. `Monster` - 15 edges
+1. `Game` - 63 edges
+2. `AppState` - 56 edges
+3. `Game` - 56 edges
+4. `App` - 38 edges
+5. `Txt()` - 36 edges
+6. `ItemKind` - 26 edges
+7. `idx()` - 24 edges
+8. `Press()` - 23 edges
+9. `tileAt()` - 21 edges
+10. `play()` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `play()` --calls--> `newGame()`  [EXTRACTED]
-  game/sim/bot.ts → game/src/core/game.ts
-- `play()` --calls--> `idx()`  [EXTRACTED]
-  game/sim/bot.ts → game/src/core/map.ts
-- `Game` --references--> `Rng`  [EXTRACTED]
-  game/src/core/game.ts → game/src/core/rng.ts
-- `App` --references--> `Game`  [EXTRACTED]
-  game/src/ui/app.ts → game/src/core/game.ts
-- `MapView` --references--> `Game`  [EXTRACTED]
-  game/src/ui/render.ts → game/src/core/game.ts
+- `canStep()` --calls--> `walkable()`  [INFERRED]
+  android/app/src/main/java/com/looin/dungeon/core/Path.kt → android/app/src/main/java/com/looin/dungeon/core/MapGen.kt
+- `AppRoot()` --calls--> `DeathScreen()`  [INFERRED]
+  android/app/src/main/java/com/looin/dungeon/ui/AppRoot.kt → android/app/src/main/java/com/looin/dungeon/ui/DeathScreen.kt
+- `AppRoot()` --calls--> `GameScreen()`  [INFERRED]
+  android/app/src/main/java/com/looin/dungeon/ui/AppRoot.kt → android/app/src/main/java/com/looin/dungeon/ui/GameScreen.kt
+- `AppRoot()` --calls--> `Txt()`  [INFERRED]
+  android/app/src/main/java/com/looin/dungeon/ui/AppRoot.kt → android/app/src/main/java/com/looin/dungeon/ui/Theme.kt
+- `DeathScreen()` --calls--> `Press()`  [INFERRED]
+  android/app/src/main/java/com/looin/dungeon/ui/DeathScreen.kt → android/app/src/main/java/com/looin/dungeon/ui/Common.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (30 total, 5 thin omitted)
+## Communities (84 total, 44 thin omitted)
 
 ### Community 0 - "app.ts"
-Cohesion: 0.06
-Nodes (70): frontier(), stepTo(), ItemDef, ITEMS, ItemUse, MonsterDef, MONSTERS, SCROLL_FAKE_NAMES (+62 more)
+Cohesion: 0.11
+Nodes (32): ItemDef, ITEMS, ItemUse, MonsterDef, MONSTERS, SCROLL_FAKE_NAMES, SCROLLS, SKILL_ORDER (+24 more)
 
 ### Community 1 - "reviews.py"
 Cohesion: 0.06
@@ -85,27 +104,27 @@ Nodes (40): build_patterns(), is_binary(), main(), norm_hex(), render(), sweep()
 
 ### Community 2 - "Game"
 Cohesion: 0.13
-Nodes (7): nearestTile(), play(), dist(), Game, GameState, Item, Monster
+Nodes (6): Game, GameState, Item, ItemKind, Monster, SkillId
 
 ### Community 3 - "App"
-Cohesion: 0.15
-Nodes (9): saveRun(), App, plan(), step(), esc(), fmt(), icon(), use() (+1 more)
+Cohesion: 0.07
+Nodes (23): saveRun(), boot(), ago(), App, plan(), step(), causeText(), esc() (+15 more)
 
 ### Community 4 - "imgdiff.py"
 Cohesion: 0.12
 Nodes (17): compare(), edges(), gray(), main(), _over_white(), _paeth(), PngError, read_png() (+9 more)
 
-### Community 5 - "Tile"
-Cohesion: 0.13
-Nodes (11): Tile, Corridor, Door, Floor, Rock, Stairs, Trap, Wall (+3 more)
+### Community 5 - "types.ts"
+Cohesion: 0.10
+Nodes (21): FloorItem, LogKind, MonsterKind, Player, Pos, RunStats, Tile, Corridor (+13 more)
 
 ### Community 6 - "package.json"
 Cohesion: 0.13
 Nodes (16): devDependencies, typescript@^5.6.3, vite@^6.0.3, vitest@^2.1.8, name, private, scripts, build (+8 more)
 
-### Community 7 - "sprites.ts"
-Cohesion: 0.17
-Nodes (10): boot(), ICON_SVG, PIXEL_SVG, cache, GRIDS, loadSprites(), SOURCES, sprite() (+2 more)
+### Community 7 - "Game"
+Cohesion: 0.06
+Nodes (40): castLine(), computeFov(), dist(), Fx, Game, Hero, LevelStats, newGame() (+32 more)
 
 ### Community 8 - "replica-recon"
 Cohesion: 0.15
@@ -126,10 +145,6 @@ Nodes (9): Auth, Database, Email and jobs, Integrations, Output, Payments, repli
 ### Community 12 - "replica-build"
 Cohesion: 0.20
 Nodes (9): Definition of done, per screen, Output, replica-build, Step 1: the shell, Step 2: the vertical slice, Step 3: screen by screen, Step 4: the build log, The rules (+1 more)
-
-### Community 13 - "save.ts"
-Cohesion: 0.33
-Nodes (9): Hero, defaultMeta(), loadMeta(), loadRun(), Meta, RunRecord, saveMeta(), storage() (+1 more)
 
 ### Community 14 - "replica-brand"
 Cohesion: 0.22
@@ -175,25 +190,89 @@ Nodes (5): Deploy checklist: {{your app}}, Domain, Preflight (all must pass), Pr
 Cohesion: 0.33
 Nodes (5): 구조, 실행, 조작(키보드), 지금 되는 것, 차원의 도서관 · 던전 원정 (게임 v0.1)
 
+### Community 30 - "Sprites.kt"
+Cohesion: 0.09
+Nodes (11): LibraryScene(), shelf(), drawBook(), drawSprite(), grayDim(), hueRotate(), Ico, LineIcon() (+3 more)
+
+### Community 31 - "ItemKind"
+Cohesion: 0.07
+Nodes (26): ItemKind, AXE, BREAD, CHAIN, DAGGER, GOLD, LEATHER, LONGSWORD (+18 more)
+
+### Community 32 - "map.ts"
+Cohesion: 0.16
+Nodes (27): castLine(), computeFov(), center(), fixDoors(), Generated, generateLevel(), connect(), stepX() (+19 more)
+
+### Community 33 - "Common.kt"
+Cohesion: 0.14
+Nodes (6): Avatar(), Bar(), CloseButton(), panel(), Press(), MenuItem()
+
+### Community 34 - "GameScreen.kt"
+Cohesion: 0.20
+Nodes (14): BagSheet(), Chips(), desaturate(), GameScreen(), GoldButton(), HudTop(), LogSheet(), MapBox() (+6 more)
+
+### Community 35 - "Txt"
+Cohesion: 0.14
+Nodes (10): causeText(), DeathScreen(), KeepLose(), LastLog(), Stat(), LogLine(), C, logColor() (+2 more)
+
+### Community 37 - "MapView.kt"
+Cohesion: 0.13
+Nodes (3): Glyphs, MapView(), pixelTile()
+
+### Community 38 - "AppState"
+Cohesion: 0.32
+Nodes (4): AppState, ActCluster(), Dpad(), SkillPanel()
+
+### Community 39 - "AppState.kt"
+Cohesion: 0.12
+Nodes (4): Pos, Tile, inBoundsSafe(), LiveFx
+
+### Community 40 - "LobbyScreen"
+Cohesion: 0.21
+Nodes (12): xpForLevel(), AppRoot(), Tag(), LobbyScreen(), ModeCard(), NavBar(), StartButton(), ago() (+4 more)
+
+### Community 41 - "ItemUse"
+Cohesion: 0.15
+Nodes (11): ItemDef, ItemUse, DRINK, EAT, LIGHT, NONE, READ, WEAR (+3 more)
+
+### Community 42 - "Meta"
+Cohesion: 0.27
+Nodes (5): Best, Meta, RunRecord, settleRun(), Store
+
+### Community 43 - "play"
+Cohesion: 0.38
+Nodes (6): frontier(), nearestTile(), play(), stepTo(), dist(), findPath()
+
+### Community 44 - "MapGen.kt"
+Cohesion: 0.36
+Nodes (8): Generated, idx(), inBounds(), overlaps(), Room, set(), tileAt(), walkable()
+
+### Community 48 - "Screen"
+Cohesion: 0.40
+Nodes (5): Screen, DEATH, GAME, LOBBY, RECORDS
+
+### Community 50 - "차원의 던전 (안드로이드 앱)"
+Cohesion: 0.50
+Nodes (3): 빌드, 차원의 던전 (안드로이드 앱), 화면 확인(에뮬레이터 없이)
+
 ## Knowledge Gaps
-- **8 isolated node(s):** `Rock`, `Floor`, `Wall`, `Corridor`, `Door` (+3 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 213 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **54 isolated node(s):** `DRINK`, `EAT`, `LIGHT`, `READ`, `WIELD` (+49 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 362 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **44 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Game` connect `Game` to `app.ts`, `App`, `Tile`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
-- **Are the 11 inferred relationships involving `play()` (e.g. with `.descend()` and `.drink()`) actually correct?**
-  _`play()` has 11 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Rock`, `Floor`, `Wall` to the rest of the system?**
-  _8 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `Game` connect `Game` to `GameScreen.kt`, `Txt`, `MapView.kt`, `AppState`, `AppState.kt`, `LobbyScreen.kt`, `.afterAction`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Are the 28 inferred relationships involving `Txt()` (e.g. with `AppRoot()` and `Avatar()`) actually correct?**
+  _`Txt()` has 28 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `DRINK`, `EAT`, `LIGHT` to the rest of the system?**
+  _54 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06129426129426129 - nodes in this community are weakly interconnected._
-- **Why does `App` connect `App` to `app.ts`, `Game`, `Tile`, `sprites.ts`, `save.ts`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _Cohesion score 0.10853658536585366 - nodes in this community are weakly interconnected._
+- **Why does `AppState` connect `AppState` to `GameScreen.kt`, `Txt`, `ScreenshotTest.kt`, `MapView.kt`, `Game`, `LobbyScreen`, `AppState.kt`, `Meta`, `MainActivity.kt`, `.afterAction`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `reviews.py` be split into smaller, more focused modules?**
   _Cohesion score 0.0642243328810493 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `package.json` to `app.ts`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `RunRecord` connect `Meta` to `Txt`, `AppState`, `AppState.kt`, `LobbyScreen`, `LobbyScreen.kt`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
