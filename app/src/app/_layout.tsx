@@ -18,7 +18,7 @@ import { loadPrefs, usePrefs } from "../data/prefs";
 import { KeyboardRoot } from "../components/KeyboardSpacer";
 import { PhotoViewerHost } from "../components/PhotoViewer";
 import { PortalHost } from "../components/Portal";
-import { NotesDrawerHost } from "../features/notes/NotesDrawer";
+import { NotesDrawerHost, NotesPushed } from "../features/notes/NotesDrawer";
 import { UpdateCurtain } from "../components/UpdateCurtain";
 import { AuthGate } from "../features/auth/AuthGate";
 import { AdminApp } from "../features/admin/AdminApp";
@@ -72,6 +72,8 @@ function Shell() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <ScaledRoot>
+        {/* 메모장 pushes the whole app to the right as it comes in (main app) */}
+        <NotesPushed>
         <AuthGate>
           {/* the admin app (APP_VARIANT=admin) is only the admin screens */}
           {ADMIN_APP ? <AdminApp /> : maintenance.on && DESIGN_TRIAL ? <Maintenance message={maintenance.message} /> : (
@@ -81,6 +83,7 @@ function Shell() {
           </Stack>
           )}
         </AuthGate>
+        </NotesPushed>
         {/* the main app's sheets, drawn above every screen in the app's own window */}
         {/* 메모장: the side panel pulled in from 홈/달력 (main app) */}
         {DESIGN_TRIAL && !ADMIN_APP ? <NotesDrawerHost /> : null}

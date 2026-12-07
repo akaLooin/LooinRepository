@@ -12,7 +12,10 @@ let openNow = false;
 const listeners = new Set<() => void>();
 const setShown = (v: boolean) => { if (shown === v) return; shown = v; listeners.forEach((l) => l()); };
 export const useNotesShown = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => shown, () => shown);
-export const setNotesWidth = (w: number) => { if (w > 0) width = w; };
+const widthListeners = new Set<() => void>();
+export const setNotesWidth = (w: number) => { if (w > 0 && w !== width) { width = w; widthListeners.forEach((l) => l()); } };
+/** The app's width: the panel is as wide as the screen and pushes the app this far to the right. */
+export const useNotesWidth = () => useSyncExternalStore((l) => { widthListeners.add(l); return () => widthListeners.delete(l); }, () => width, () => width);
 export const notesWidth = () => width;
 export const notesOpen = () => openNow;
 
