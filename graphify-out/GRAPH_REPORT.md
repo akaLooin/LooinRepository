@@ -1,17 +1,17 @@
-# Graph Report - LooinRepository  (2026-12-06)
+# Graph Report - LooinRepository  (2026-12-07)
 
 ## Corpus Check
-- 43 files · ~24,957 words
+- 43 files · ~27,622 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .csv 1)
 
 ## Summary
-- 434 nodes · 835 edges · 29 communities (22 shown, 7 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.85)
+- 465 nodes · 907 edges · 29 communities (23 shown, 6 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 46 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `297a9d59`
+- Built from commit: `9f516142`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,57 +45,61 @@
 - test-plan.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `MineScene` - 37 edges
+1. `MineScene` - 40 edges
 2. `GameState` - 25 edges
-3. `Ui` - 18 edges
-4. `cx()` - 12 edges
-5. `replica-recon` - 12 edges
-6. `cy()` - 11 edges
-7. `stratumOf()` - 11 edges
-8. `ItemId` - 10 edges
-9. `World` - 10 edges
-10. `compare()` - 10 edges
+3. `loadTextures()` - 18 edges
+4. `Ui` - 18 edges
+5. `cx()` - 13 edges
+6. `cy()` - 12 edges
+7. `replica-recon` - 12 edges
+8. `stratumOf()` - 11 edges
+9. `ItemId` - 10 edges
+10. `World` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `MineScene` --references--> `GameState`  [EXTRACTED]
   game/src/game/MineScene.ts → game/src/game/state.ts
 - `MineScene` --references--> `Ui`  [EXTRACTED]
   game/src/game/MineScene.ts → game/src/ui/ui.ts
-- `UiHandlers` --references--> `Settings`  [EXTRACTED]
-  game/src/ui/ui.ts → game/src/game/settings.ts
+- `generate()` --calls--> `stratumOf()`  [EXTRACTED]
+  game/src/game/world.ts → game/src/game/config.ts
 - `Ui` --references--> `GameState`  [EXTRACTED]
   game/src/ui/ui.ts → game/src/game/state.ts
-- `MineScene` --references--> `Settings`  [EXTRACTED]
-  game/src/game/MineScene.ts → game/src/game/settings.ts
+- `UiHandlers` --references--> `Settings`  [EXTRACTED]
+  game/src/ui/ui.ts → game/src/game/settings.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (29 total, 7 thin omitted)
+## Communities (29 total, 6 thin omitted)
 
 ### Community 0 - "config.ts"
 Cohesion: 0.07
-Nodes (51): BASE_COL, Biome, biomeLabel(), BIOMES, depthMeters(), digFuel(), digMs(), drillPower() (+43 more)
+Nodes (49): BASE_COL, Biome, biomeLabel(), BIOMES, depthMeters(), digFuel(), digMs(), drillPower() (+41 more)
 
 ### Community 1 - "reviews.py"
 Cohesion: 0.06
 Nodes (40): build_patterns(), is_binary(), main(), norm_hex(), render(), sweep(), check(), colours() (+32 more)
 
 ### Community 2 - "MineScene"
-Cohesion: 0.14
-Nodes (8): Sfx, biomeOf(), cx(), cy(), MineScene, safeStorage(), Settings, World
+Cohesion: 0.12
+Nodes (11): Sfx, biomeOf(), stratumOf(), cx(), cy(), darken(), MineScene, put() (+3 more)
 
 ### Community 3 - "imgdiff.py"
 Cohesion: 0.12
 Nodes (17): compare(), edges(), gray(), main(), _over_white(), _paeth(), PngError, read_png() (+9 more)
 
 ### Community 4 - "package.json"
-Cohesion: 0.12
-Nodes (18): dependencies, phaser@^3.90.0, devDependencies, typescript@^7.0.2, vite@^8.4.1, vitest@^5.1.2, name, private (+10 more)
+Cohesion: 0.09
+Nodes (23): dependencies, phaser@^3.90.0, devDependencies, typescript@^7.0.2, vite@^8.4.1, vitest@^5.1.2, name, private (+15 more)
 
 ### Community 5 - "MineScene.ts"
-Cohesion: 0.09
-Nodes (28): SfxName, gasDamage(), moveMs(), ORES, SCAN_RADIUS, TILE, TileView, ControlMode (+20 more)
+Cohesion: 0.07
+Nodes (46): SfxName, gasDamage(), moveMs(), SCAN_RADIUS, TILE, SIDES, TileView, ControlMode (+38 more)
+
+### Community 6 - "Ui"
+Cohesion: 0.22
+Nodes (3): ArrivalReport, fmt(), Ui
 
 ### Community 7 - "replica-recon"
 Cohesion: 0.15
@@ -162,22 +166,22 @@ Cohesion: 0.40
 Nodes (4): 구조, 굴착 게임 (가제) — 1단계 코어, 들어 있는 것 (1단계), 실행
 
 ## Knowledge Gaps
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MineScene` connect `MineScene` to `config.ts`, `MineScene.ts`, `Ui`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `MineScene` connect `MineScene` to `config.ts`, `package.json`, `MineScene.ts`, `Ui`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Are the 8 inferred relationships involving `loadTextures()` (e.g. with `drawEdge()` and `drawGas()`) actually correct?**
+  _`loadTextures()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Should `config.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06533646322378717 - nodes in this community are weakly interconnected._
-- **Why does `phaser` connect `MineScene.ts` to `package.json`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+  _Cohesion score 0.06693803708729082 - nodes in this community are weakly interconnected._
+- **Why does `phaser` connect `package.json` to `MineScene.ts`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Should `reviews.py` be split into smaller, more focused modules?**
   _Cohesion score 0.0642243328810493 - nodes in this community are weakly interconnected._
 - **Why does `GameState` connect `config.ts` to `MineScene`, `MineScene.ts`, `Ui`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `MineScene` be split into smaller, more focused modules?**
-  _Cohesion score 0.1396854764107308 - nodes in this community are weakly interconnected._
-- **Should `imgdiff.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12119013062409288 - nodes in this community are weakly interconnected._

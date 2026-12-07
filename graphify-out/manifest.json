@@ -72,15 +72,15 @@
     "semantic_hash": ""
   },
   "game/src/game/MineScene.ts": {
-    "mtime": 1796560187.323238,
-    "seen": 1796560352.1506143,
-    "ast_hash": "b60092ff32a40f744a1fb0e6aab983b2",
+    "mtime": 1796613395.0767434,
+    "seen": 1796613460.225915,
+    "ast_hash": "33d767011c31046e7895cd1d309ef251",
     "semantic_hash": ""
   },
   "game/src/game/config.ts": {
-    "mtime": 1796560129.9592776,
-    "seen": 1796560352.1506171,
-    "ast_hash": "1dcc7907a3d7af27f2163f3aa16467ba",
+    "mtime": 1796613299.575729,
+    "seen": 1796613460.2259176,
+    "ast_hash": "261c219191aea5f8909fcabdf5629051",
     "semantic_hash": ""
   },
   "game/src/game/state.ts": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "game/src/game/textures.ts": {
-    "mtime": 1796560242.8560073,
-    "seen": 1796560352.1506205,
-    "ast_hash": "9f10ff3d470d3c932cdd388686f8597c",
+    "mtime": 1796613395.0764813,
+    "seen": 1796613460.2259207,
+    "ast_hash": "d189a603440ebc1073f232e8b09d50bc",
     "semantic_hash": ""
   },
   "game/src/game/world.ts": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "game/src/style.css": {
-    "mtime": 1796560259.014854,
-    "seen": 1796560352.1506238,
-    "ast_hash": "0ce5efe0263f05e50509779667036303",
+    "mtime": 1796613395.0772471,
+    "seen": 1796613460.225924,
+    "ast_hash": "f23cc1c1e42b3ed618c1ffaecb15ca03",
     "semantic_hash": ""
   },
   "game/src/ui/ui.ts": {
@@ -240,15 +240,15 @@
     "semantic_hash": ""
   },
   "game/README.md": {
-    "mtime": 1796560325.3428285,
-    "seen": 1796560352.1506672,
-    "ast_hash": "c64d7e20c6709fa1494830bd6aba49ec",
+    "mtime": 1796613395.0775073,
+    "seen": 1796613460.2259488,
+    "ast_hash": "77da8f298aea18e9cfca5d6c9140dd14",
     "semantic_hash": ""
   },
   "game/index.html": {
-    "mtime": 1796558802.9820268,
-    "seen": 1796558819.4018166,
-    "ast_hash": "cf7a0085ffec618ca7e2ca09c4399fe7",
+    "mtime": 1796613299.576427,
+    "seen": 1796613460.22595,
+    "ast_hash": "ce65c5481ac3dce67ed761a06ff15674",
     "semantic_hash": ""
   },
   "Logo/LooinLogo.png": {
