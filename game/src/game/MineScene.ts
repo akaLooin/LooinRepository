@@ -6,8 +6,8 @@ import {
 import { GameState } from './state';
 import { AIR, GAS, ROCK, World, hash01 } from './world';
 import {
-  BASE_H, BASE_W, EDGE_H, EDGE_ORIGIN, GRASS_H, GRASS_ORIGIN, LIGHT_SIZE, MOUNTAIN_H, MOUNTAIN_W, SKY_BAND,
-  SOIL_VARIANTS, loadTextures, oreKey, soilKey,
+  BASE_H, BASE_W, EDGE_H, EDGE_ORIGIN, GRASS_H, GRASS_ORIGIN, GLOW_SIZE, LIGHT_SIZE, MOUNTAIN_H, MOUNTAIN_W, Pose, ROCK_VARIANTS,
+  SKY_BAND, SOIL_VARIANTS, loadTextures, oreKey, playerKey, rockKey, soilKey,
 } from './textures';
 import { Sfx } from './audio';
 import { loadSettings, safeStorage, saveSettings, Settings } from './settings';
@@ -45,6 +45,10 @@ export class MineScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Image;
   private digFx!: Phaser.GameObjects.Rectangle;
   private light!: Phaser.GameObjects.Image;
+  private glow!: Phaser.GameObjects.Image;
+  private pose: Pose = 'front';
+  private anim: 'idle' | 'walk' | 'drill' = 'idle';
+  private frameKey = '';
   private tiles = new Map<number, TileView>();
   private pool: Phaser.GameObjects.Image[] = [];
   private revealed = new Set<number>(); // 탐지기로 찾아낸 가스 주머니
@@ -93,9 +97,12 @@ export class MineScene extends Phaser.Scene {
 
   private onTexturesReady(): void {
     this.buildSurface();
-    this.player = this.add.image(cx(this.px), cy(this.py), 'player-front').setDisplaySize(46, 50).setDepth(10);
+    this.player = this.add.image(cx(this.px), cy(this.py), playerKey('front', 0, 0)).setDisplaySize(46, 50).setDepth(10);
     this.digFx = this.add.rectangle(0, 0, TILE, TILE, 0x000000, 0).setDepth(8);
     this.light = this.add.image(0, 0, 'light').setDisplaySize(LIGHT_SIZE, LIGHT_SIZE).setDepth(30).setAlpha(0);
+    this.glow = this.add.image(0, 0, 'glow').setDisplaySize(GLOW_SIZE, GLOW_SIZE).setDepth(9).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+    // 램프 불빛이 살짝 일렁인다
+    this.tweens.add({ targets: this.light, scale: this.light.scale * 1.035, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.cameras.main.startFollow(this.player, false, 0.18, 0.18);
     for (const row of this.state.checkpoints()) if (row > 0) this.openStation(row);
     this.busy = false;
@@ -115,15 +122,29 @@ export class MineScene extends Phaser.Scene {
     this.add.image(cx(BASE_COL), 0, 'base').setOrigin(0.5, 1).setDisplaySize(BASE_W, BASE_H).setDepth(-5);
   }
 
-  update(): void {
+  update(time: number): void {
     if (!this.player) return;
     this.syncTiles();
-    // 헤드램프: 땅속으로 들어갈수록 주변이 어두워진다
-    this.light.setPosition(this.player.x, this.player.y);
-    this.light.setAlpha(Phaser.Math.Clamp((this.player.y / TILE + 0.6) / 3.5, 0, 1));
-    if (this.busy || this.ui.panelOpen) return;
-    const d = this.ui.direction();
-    if (d) this.tryStep(d.x, d.y);
+    // 헤드램프: 땅속으로 들어갈수록 주변이 어두워지고 램프 빛만 남는다
+    const under = Phaser.Math.Clamp((this.player.y / TILE + 0.6) / 3, 0, 1);
+    this.light.setPosition(this.player.x, this.player.y).setAlpha(under);
+    this.glow.setPosition(this.player.x, this.player.y - 6).setAlpha(under);
+    if (!this.busy && !this.ui.panelOpen) {
+      const d = this.ui.direction();
+      if (d) this.tryStep(d.x, d.y);
+    }
+    this.applyAnim(time);
+  }
+
+  // 걷는 두 박자, 드릴이 도는 두 박자를 번갈아 보여 준다
+  private applyAnim(time: number): void {
+    const legs = this.anim === 'walk' ? 1 + (Math.floor(time / 105) % 2) : 0;
+    const spin = this.anim === 'drill' ? Math.floor(time / 45) % 2 : 0;
+    const key = playerKey(this.pose, legs, spin);
+    if (key !== this.frameKey) {
+      this.frameKey = key;
+      this.player.setTexture(key);
+    }
   }
 
   // ---------- 타일 그리기 ----------
@@ -180,8 +201,11 @@ export class MineScene extends Phaser.Scene {
       put('wall', 0).setTint(darken(soil, 0.4));
       return v;
     }
-    if (t === ROCK) put('rock', 0);
-    else {
+    if (t === ROCK) {
+      const h = hash01(this.state.seed, x, y, 9);
+      put(soilKey(Math.floor(h * SOIL_VARIANTS)), 0).setTint(soil);
+      put(rockKey(Math.floor(h * 97) % ROCK_VARIANTS), 1).setFlip(((h * 64) | 0) % 2 === 1, false);
+    } else {
       // 무늬 8종을 좌우·상하로 뒤집어 섞어서 같은 타일이 반복돼 보이지 않게 한다
       const h = hash01(this.state.seed, x, y, 7);
       put(soilKey(Math.floor(h * SOIL_VARIANTS)), 0).setTint(soil).setFlip(((h * 64) | 0) % 2 === 1, ((h * 128) | 0) % 2 === 1);
@@ -232,7 +256,8 @@ export class MineScene extends Phaser.Scene {
     const ny = this.py + dy;
     if (ny < SURFACE_ROW || nx < 0 || nx >= WORLD_W) return;
     const t = this.world.get(nx, ny);
-    this.player.setTexture(dx !== 0 ? 'player-side' : 'player-front').setFlipX(dx < 0);
+    this.pose = dx !== 0 ? 'side' : 'front';
+    this.player.setFlipX(dx < 0);
 
     if (t === AIR) {
       const onSurface = this.py === SURFACE_ROW && ny === SURFACE_ROW;
@@ -243,6 +268,7 @@ export class MineScene extends Phaser.Scene {
     if (dy < 0) return; // 위로는 팔 수 없다. 올라갈 때는 파 놓은 길로.
 
     this.busy = true;
+    this.anim = 'drill';
     const stratum = stratumOf(ny);
     const ms = digMs(this.state.levels, stratum, t === ROCK);
     this.sfx.play('dig');
@@ -289,6 +315,7 @@ export class MineScene extends Phaser.Scene {
 
   private moveTo(nx: number, ny: number): void {
     this.busy = true;
+    this.anim = 'walk';
     const fromBelow = this.py >= 0;
     this.tweens.killTweensOf(this.player);
     this.tweens.add({
@@ -297,6 +324,7 @@ export class MineScene extends Phaser.Scene {
         this.px = nx;
         this.py = ny;
         this.busy = false;
+        this.anim = 'idle';
         this.afterStep(fromBelow);
       },
     });

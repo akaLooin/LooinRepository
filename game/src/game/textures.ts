@@ -92,47 +92,73 @@ const drawWall = (ctx: Ctx) => {
   }
 };
 
-// 바위: 깎인 면과 균열이 있는 단단한 암석
-const drawRock = (ctx: Ctx) => {
-  const r = rng(1234);
-  ctx.fillStyle = '#4b565f';
-  ctx.fillRect(0, 0, TILE, TILE);
-  const shades = ['#59666f', '#404a52', '#525e67', '#3a444b', '#616e78'];
-  for (let i = 0; i < 9; i++) {
-    const x = r() * TILE;
-    const y = r() * TILE;
+// 바위: 흙에 박힌 불규칙한 돌덩이. 바탕은 투명하고 흙 타일 위에 얹는다.
+export const ROCK_VARIANTS = 3;
+const drawRock = (seed: number) => (ctx: Ctx) => {
+  const r = rng(seed);
+  const c = TILE / 2;
+  const pts: [number, number][] = [];
+  const n = 11;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + (r() - 0.5) * 0.25;
+    const d = 19 + r() * 6.5;
+    pts.push([c + Math.cos(a) * d, c + 1 + Math.sin(a) * d * 0.94]);
+  }
+  const outline = (dx = 0, dy = 0) => {
+    ctx.beginPath();
+    pts.forEach(([x, y]) => ctx.lineTo(x + dx, y + dy));
+    ctx.closePath();
+  };
+  // 돌이 흙에 박힌 자리의 그늘
+  outline(1.5, 2.5);
+  ctx.fillStyle = 'rgba(0,0,0,.4)';
+  ctx.fill();
+  outline();
+  ctx.fillStyle = '#4d5861';
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  const shades = ['#5b6871', '#414b53', '#56626b', '#39434a', '#64717b'];
+  for (let i = 0; i < 8; i++) {
+    const x = 6 + r() * 40;
+    const y = 6 + r() * 40;
     ctx.fillStyle = shades[i % shades.length];
     ctx.beginPath();
     for (let k = 0; k < 5; k++) {
       const a = (k / 5) * Math.PI * 2 + r() * 0.5;
-      const d = 7 + r() * 11;
+      const d = 6 + r() * 11;
       ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
     }
     ctx.closePath();
     ctx.fill();
   }
-  ctx.strokeStyle = '#262d32';
+  // 위쪽은 빛을 받고 아래쪽은 어둡다
+  const g = ctx.createLinearGradient(0, 4, 0, TILE);
+  g.addColorStop(0, 'rgba(255,255,255,.16)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(0,0,0,.34)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, TILE, TILE);
+  ctx.strokeStyle = '#242b30';
   ctx.lineWidth = 1.3;
   ctx.lineJoin = 'round';
   for (let i = 0; i < 3; i++) {
-    let x = 6 + r() * 40;
-    let y = r() * 14;
+    let x = 12 + r() * 28;
+    let y = 6 + r() * 12;
     ctx.beginPath();
     ctx.moveTo(x, y);
     for (let k = 0; k < 4; k++) {
-      x += (r() - 0.5) * 16;
-      y += 5 + r() * 9;
+      x += (r() - 0.5) * 15;
+      y += 4 + r() * 8;
       ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
-  // 테두리 입체감
-  ctx.fillStyle = 'rgba(255,255,255,.13)';
-  ctx.fillRect(0, 0, TILE, 2);
-  ctx.fillRect(0, 0, 2, TILE);
-  ctx.fillStyle = 'rgba(0,0,0,.32)';
-  ctx.fillRect(0, TILE - 2.5, TILE, 2.5);
-  ctx.fillRect(TILE - 2.5, 0, 2.5, TILE);
+  ctx.restore();
+  outline();
+  ctx.strokeStyle = '#1b2126';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
 };
 
 // 파낸 면의 가장자리: 바깥쪽으로는 그림자, 안쪽으로는 밝은 테
@@ -259,12 +285,24 @@ const drawGas = (ctx: Ctx) => {
 export const LIGHT_SIZE = 2800;
 const drawLight = (ctx: Ctx) => {
   const g = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
-  g.addColorStop(0, 'rgba(4,7,10,0)');
-  g.addColorStop(0.07, 'rgba(4,7,10,0)');
-  g.addColorStop(0.2, 'rgba(4,7,10,.62)');
-  g.addColorStop(1, 'rgba(4,7,10,.74)');
+  g.addColorStop(0, 'rgba(3,5,8,0)');
+  g.addColorStop(0.055, 'rgba(3,5,8,0)');
+  g.addColorStop(0.11, 'rgba(3,5,8,.42)');
+  g.addColorStop(0.19, 'rgba(3,5,8,.8)');
+  g.addColorStop(1, 'rgba(3,5,8,.9)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 512);
+};
+
+// 램프의 따뜻한 빛 번짐
+export const GLOW_SIZE = 380;
+const drawGlow = (ctx: Ctx) => {
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, 'rgba(255,196,110,.34)');
+  g.addColorStop(0.5, 'rgba(255,170,80,.1)');
+  g.addColorStop(1, 'rgba(255,170,80,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
 };
 
 export const SKY_BAND = 620;
@@ -304,16 +342,23 @@ const svg = (w: number, h: number, body: string) =>
 const S = `stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"`;
 
 // 정면: 드릴을 아래로 쥐고 있다 (아래로 팔 때, 오르내릴 때)
-const PLAYER_FRONT = svg(46, 50,
-  `<path d="M16.5 33 H21.5 V44 H16.5 Z M24.5 33 H29.5 V44 H24.5 Z" fill="#27424d" ${S}/>
-   <path d="M15 43.5 H22 V47 H15 Z M24 43.5 H31 V47 H24 Z" fill="#1b2227" ${S}/>
+// legs: 0 서 있음, 1·2 걷는 두 박자 / spin: 드릴 홈이 돌아가는 두 박자
+const playerFront = (legs: number, spin: number) => {
+  const a = legs === 1 ? 2.6 : 0; // 왼발 들기
+  const b = legs === 2 ? 2.6 : 0; // 오른발 들기
+  const grooves = spin === 0
+    ? 'M19.8 41 L26.4 40 M21 44 L25.4 43 M22.2 47 L24.2 46.4'
+    : 'M19.3 39.5 L27 38.6 M20.4 42.5 L25.9 41.5 M21.6 45.5 L24.8 44.8';
+  return svg(46, 50,
+  `<path d="M16.5 33 H21.5 V${44 - a} H16.5 Z M24.5 33 H29.5 V${44 - b} H24.5 Z" fill="#27424d" ${S}/>
+   <path d="M15 ${43.5 - a} H22 V${47 - a} H15 Z M24 ${43.5 - b} H31 V${47 - b} H24 Z" fill="#1b2227" ${S}/>
    <path d="M14.5 19.5 Q23 17 31.5 19.5 L30 34.5 H16 Z" fill="#33606f" ${S}/>
    <path d="M18 19 L19.5 34.5 H26.5 L28 19 Q23 18 18 19 Z" fill="#d9772b" ${S}/>
    <path d="M19 26 H27" stroke="#ffd98a" stroke-width="1.6"/>
    <rect x="20" y="27" width="6" height="11" rx="1" fill="#6d7a84" ${S}/>
    <path d="M20 30 H26 M20 33 H26" stroke="${OUT}" stroke-width="1"/>
    <path d="M18.5 38 H27.5 L23 49.5 Z" fill="#aab6bf" ${S}/>
-   <path d="M19.8 41 L26.4 40 M21 44 L25.4 43 M22.2 47 L24.2 46.4" stroke="#56626b" stroke-width="1.1"/>
+   <path d="${grooves}" stroke="#56626b" stroke-width="1.1"/>
    <path d="M15 21 L13 28 L19.5 30 M31 21 L33 28 L26.5 30" fill="none" stroke="${OUT}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
    <path d="M15 21 L13 28 L19.5 30 M31 21 L33 28 L26.5 30" fill="none" stroke="#3f7686" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
    <circle cx="19.8" cy="30" r="2.1" fill="#2a3238" ${S}/><circle cx="26.2" cy="30" r="2.1" fill="#2a3238" ${S}/>
@@ -323,19 +368,26 @@ const PLAYER_FRONT = svg(46, 50,
    <path d="M14.8 12 H31.2" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>
    <path d="M17.5 9 Q20 6 23 6" fill="none" stroke="#ffe08a" stroke-width="1.2" stroke-linecap="round"/>
    <rect x="20.6" y="6.6" width="4.8" height="3.6" rx="1" fill="#fff6d6" ${S}/>`);
+};
 
 // 옆모습: 드릴을 앞으로 내민다 (좌우로 팔 때). 오른쪽을 보는 그림이고 왼쪽은 뒤집어 쓴다.
-const PLAYER_SIDE = svg(46, 50,
-  `<path d="M13 33 H18.5 V44 H13 Z" fill="#1f3640" ${S}/>
-   <path d="M18.5 33 H24 V44 H18.5 Z" fill="#27424d" ${S}/>
-   <path d="M12 43.5 H20 V47 H12 Z M18 43.5 H26.5 V47 H18 Z" fill="#1b2227" ${S}/>
+const playerSide = (legs: number, spin: number) => {
+  // 뒷다리와 앞다리를 서로 엇갈려 내딛는다
+  const back = legs === 1 ? [-3, 0] : legs === 2 ? [2.6, -1.6] : [0, 0];
+  const front = legs === 1 ? [2.6, -1.6] : legs === 2 ? [-3, 0] : [0, 0];
+  const grooves = spin === 0
+    ? 'M38.4 22.2 L39.6 30.6 M41 23.8 L41.8 29 M43.4 25.2 L43.8 27.6'
+    : 'M37.2 21.4 L38.2 31.4 M39.8 23 L40.8 29.8 M42.3 24.5 L42.9 28.3';
+  return svg(46, 50,
+  `<g transform="translate(${back[0]} ${back[1]})"><path d="M13 33 H18.5 V44 H13 Z" fill="#1f3640" ${S}/><path d="M12 43.5 H20 V47 H12 Z" fill="#1b2227" ${S}/></g>
+   <g transform="translate(${front[0]} ${front[1]})"><path d="M18.5 33 H24 V44 H18.5 Z" fill="#27424d" ${S}/><path d="M18 43.5 H26.5 V47 H18 Z" fill="#1b2227" ${S}/></g>
    <path d="M12.5 20 Q18 17.5 24.5 20 L24 34.5 H12.5 Z" fill="#33606f" ${S}/>
    <path d="M18 19 H24.5 L24 34.5 H19 Z" fill="#d9772b" ${S}/>
    <rect x="8.5" y="20.5" width="5" height="10" rx="1.5" fill="#6d7a84" ${S}/>
    <rect x="26" y="22" width="10" height="9" rx="1" fill="#6d7a84" ${S}/>
    <path d="M29 22 V31 M32.5 22 V31" stroke="${OUT}" stroke-width="1"/>
    <path d="M36 20.5 V32.5 L46 26.5 Z" fill="#aab6bf" ${S}/>
-   <path d="M38.4 22.2 L39.6 30.6 M41 23.8 L41.8 29 M43.4 25.2 L43.8 27.6" stroke="#56626b" stroke-width="1.1"/>
+   <path d="${grooves}" stroke="#56626b" stroke-width="1.1"/>
    <path d="M18.5 22 L24 28 L29 27" fill="none" stroke="${OUT}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
    <path d="M18.5 22 L24 28 L29 27" fill="none" stroke="#3f7686" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
    <circle cx="29" cy="27" r="2.1" fill="#2a3238" ${S}/>
@@ -344,6 +396,10 @@ const PLAYER_SIDE = svg(46, 50,
    <path d="M12.5 12 Q12.5 4.5 19.5 4.5 Q26.5 4.5 26.5 12 Z" fill="#edb021" ${S}/>
    <path d="M11.5 12 H29" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>
    <rect x="24.4" y="6.8" width="4" height="3.6" rx="1" fill="#fff6d6" ${S}/>`);
+};
+
+export type Pose = 'front' | 'side';
+export const playerKey = (pose: Pose, legs: number, spin: number) => `player-${pose}-${legs}-${spin}`;
 
 // 엘리베이터 정거장: 철제 승강대와 위쪽 표시등
 const STATION = svg(TILE, TILE,
@@ -397,23 +453,27 @@ const addSvg = (scene: Phaser.Scene, key: string, source: string, scale: number)
 
 export const oreKey = (i: number) => `ore-${ORES[i].id}`;
 export const soilKey = (variant: number) => `soil-${variant}`;
+export const rockKey = (variant: number) => `rock-${variant}`;
 
 export const loadTextures = (scene: Phaser.Scene, scale: number): Promise<void[]> => {
   for (let v = 0; v < SOIL_VARIANTS; v++) canvasTex(scene, soilKey(v), TILE, TILE, scale, drawSoil(100 + v * 17));
   canvasTex(scene, 'wall', TILE, TILE, scale, drawWall);
-  canvasTex(scene, 'rock', TILE, TILE, scale, drawRock);
+  for (let v = 0; v < ROCK_VARIANTS; v++) canvasTex(scene, rockKey(v), TILE, TILE, scale, drawRock(500 + v * 31));
   canvasTex(scene, 'edge', TILE, EDGE_H, scale, drawEdge);
   canvasTex(scene, 'grass', TILE, GRASS_H, scale, drawGrass);
   canvasTex(scene, 'gas', TILE, TILE, scale, drawGas);
   canvasTex(scene, 'glint', 16, 16, scale, drawGlint);
   canvasTex(scene, 'light', 512, 512, 1, drawLight);
+  canvasTex(scene, 'glow', 256, 256, 1, drawGlow);
   canvasTex(scene, 'sky', 8, 256, 1, drawSky);
   canvasTex(scene, 'mtn-far', MOUNTAIN_W, MOUNTAIN_H, scale, drawMountains(5, '#27323f', 150));
   canvasTex(scene, 'mtn-near', MOUNTAIN_W, MOUNTAIN_H, scale, drawMountains(11, '#18212a', 95));
   ORES.forEach((o, i) => canvasTex(scene, oreKey(i), TILE, TILE, scale, drawOre(o.id, o.light, o.dark)));
   return Promise.all([
-    addSvg(scene, 'player-front', PLAYER_FRONT, scale),
-    addSvg(scene, 'player-side', PLAYER_SIDE, scale),
+    ...[0, 1, 2].flatMap((legs) => [0, 1].flatMap((spin) => [
+      addSvg(scene, playerKey('front', legs, spin), playerFront(legs, spin), scale),
+      addSvg(scene, playerKey('side', legs, spin), playerSide(legs, spin), scale),
+    ])),
     addSvg(scene, 'base', BASE, scale),
     addSvg(scene, 'station', STATION, scale),
   ]);
