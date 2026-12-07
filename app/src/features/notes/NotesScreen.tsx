@@ -23,18 +23,30 @@ const when = (iso: string) => {
 export function NotesScreen() {
   const { c } = useTheme();
   const insets = useInsets();
-  const notes = useDB(selectNotes);
-  const G = tokens.layout.gutter;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <ScreenHeader title="메모장" onBack={() => goBack("/")} />
+      <NotesList onOpen={(id) => router.push(`/notes/${id}` as never)} />
+    </View>
+  );
+}
+
+/** The notes, a tap opens one (`onOpen("new")` starts one). Used by the side panel and the /notes page. */
+export function NotesList({ onOpen }: { onOpen: (id: string) => void }) {
+  const { c } = useTheme();
+  const insets = useInsets();
+  const notes = useDB(selectNotes);
+  const G = tokens.layout.gutter;
+  return (
+    <View style={{ flex: 1 }}>
       <FlatList
         data={notes}
         keyExtractor={(n) => n.id}
         contentContainerStyle={{ paddingHorizontal: G, paddingBottom: insets.bottom + 90, gap: 10 }}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={<AppText variant="body" color="textMuted" center style={{ paddingVertical: 60 }}>아직 메모가 없어요. 오른쪽 아래 + 를 눌러 적어 보세요.</AppText>}
         renderItem={({ item: n }) => (
-          <Pressable onPress={() => router.push(`/notes/${n.id}` as never)} accessibilityRole="button" accessibilityLabel={`메모 ${noteTitle(n)}`}
+          <Pressable onPress={() => onOpen(n.id)} accessibilityRole="button" accessibilityLabel={`메모 ${noteTitle(n)}`}
             style={({ pressed }) => ({ padding: 14, borderRadius: tokens.radius.lg, backgroundColor: pressed ? c.surfaceRow : c.surface, borderLeftWidth: n.color ? 4 : 0, borderLeftColor: n.color ?? "transparent", gap: 4 })}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               {n.pinned ? <AppText variant="small">📌</AppText> : null}
@@ -45,7 +57,7 @@ export function NotesScreen() {
           </Pressable>
         )}
       />
-      <Pressable onPress={() => router.push("/notes/new" as never)} accessibilityRole="button" accessibilityLabel="새 메모"
+      <Pressable onPress={() => onOpen("new")} accessibilityRole="button" accessibilityLabel="새 메모"
         style={{ position: "absolute", right: G, bottom: insets.bottom + 24, width: 56, height: 56, borderRadius: 28, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
         <Plus size={26} color={c.bg} strokeWidth={2.6} />
       </Pressable>

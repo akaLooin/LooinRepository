@@ -13,9 +13,14 @@ const COLORS = [null, "#FF6B81", "#FFB347", "#FFE066", "#00C896", "#3DA5F4", "#B
  * note that stays empty is never kept. 📌 keeps it at the top of the list.
  */
 export function NoteEditScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <NoteEditor noteId={id} onDone={() => goBack("/notes")} />;
+}
+
+/** One note's editor; `noteId` "new" starts one. Used by the side panel and the /notes/[id] page. */
+export function NoteEditor({ noteId: param, onDone, inPanel }: { noteId: string; onDone: () => void; inPanel?: boolean }) {
   const { c } = useTheme();
   const insets = useInsets();
-  const { id: param } = useLocalSearchParams<{ id: string }>();
   const existing = useDB((d) => (param && param !== "new" ? d.notes.find((n) => n.id === param) : undefined));
   // the inputs keep their own text (like the other fields of the main app: values sent back mixed up Korean letters)
   const text = useRef({ title: existing?.title ?? "", body: existing?.body ?? "" });
@@ -38,8 +43,8 @@ export function NoteEditScreen() {
 
   const G = tokens.layout.gutter;
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
-      <ScreenHeader title="메모" onBack={() => goBack("/notes")} right={{ label: "완료", onPress: () => goBack("/notes") }} />
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: inPanel ? 0 : insets.top }}>
+      <ScreenHeader title="메모" onBack={onDone} right={{ label: "완료", onPress: onDone }} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: G, paddingBottom: insets.bottom + 40 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
           <Pressable onPress={() => { setPinned(!pinned); keep({ pinned: !pinned }); }} accessibilityRole="switch" accessibilityState={{ checked: pinned }} accessibilityLabel="맨 위에 고정"
@@ -68,7 +73,7 @@ export function NoteEditScreen() {
         ) : null}
       </ScrollView>
       <ConfirmDialog visible={asking} message="이 메모를 지울까요?" cancel="취소" ok="지우기" danger onCancel={() => setAsking(false)}
-        onOk={() => { setAsking(false); gone.current = true; if (timer.current) clearTimeout(timer.current); if (id.current) deleteNote(id.current); goBack("/notes"); }} />
+        onOk={() => { setAsking(false); gone.current = true; if (timer.current) clearTimeout(timer.current); if (id.current) deleteNote(id.current); onDone(); }} />
     </View>
   );
 }
