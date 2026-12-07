@@ -128,6 +128,15 @@ interface MemoDao {
     @Query("SELECT * FROM notes")
     suspend fun allNotes(): List<Note>
 
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun deleteNote(id: String)
+
+    @Query("SELECT COUNT(*) FROM notes WHERE parentId = :id AND deletedAt IS NULL")
+    suspend fun activeChildCount(id: String): Int
+
+    @Query("SELECT COUNT(*) FROM note_versions WHERE noteId = :id")
+    suspend fun versionCountOf(id: String): Int
+
     @Query("SELECT id, folderId, parentId, pinned, updatedAt, deletedAt FROM notes ORDER BY id")
     suspend fun noteMeta(): List<NoteMeta>
 

@@ -16,6 +16,7 @@ import com.looin.memo.data.BlockType
 import com.looin.memo.data.MemoDb
 import com.looin.memo.data.Note
 import com.looin.memo.data.NoteRepository
+import com.looin.memo.data.Discard
 import com.looin.memo.data.NoteVersion
 import com.looin.memo.data.displayTitle
 import com.looin.memo.data.normalizeTag
@@ -54,11 +55,13 @@ class MemoApp : Application() {
             // 오래된 휴지통을 비우기 전에, 바뀐 것이 있으면 먼저 백업해 둔다
             runCatching { backup.autoBackup(force = false) }
             repo.purgeOldTrash()
+            repo.cleanBlankNotes()
         }
     }
 }
 
-data class Notice(val text: String, val undo: Boolean = false)
+/** 화면 아래 잠깐 뜨는 안내. [undo]면 편집 되돌리기, [restoreId]가 있으면 그 메모를 휴지통에서 되살리는 버튼. */
+data class Notice(val text: String, val undo: Boolean = false, val restoreId: String? = null)
 
 sealed interface Screen {
     data object Home : Screen
@@ -116,7 +119,7 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     fun openNote(note: Note, push: Boolean = true) {
         if (note.id == editId) return
         if (push) pushCurrent()
-        flush(snapshot = true)
+        flush(snapshot = true, discardBlank = true)
         editTitle = note.title
         editor.load(note.body)
         editFolderId = note.folderId
@@ -127,9 +130,14 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.Editor(note.id)
     }
 
-    fun newNote(title: String = "", parentId: String? = null, folderId: String? = folderFilter) {
+    fun newNote(
+        title: String = "",
+        parentId: String? = null,
+        folderId: String? = folderFilter,
+        discardCurrent: Boolean = true,
+    ) {
         pushCurrent()
-        flush(snapshot = true)
+        flush(snapshot = true, discardBlank = discardCurrent)
         editTitle = title
         editor.load("")
         editFolderId = folderId
@@ -196,8 +204,11 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         if (editTitle == title && editor.body() == body) saved = true
     }
 
-    /** 기다리지 않고 지금 저장한다. 화면을 떠나거나 앱이 가려질 때 부른다. */
-    fun flush(snapshot: Boolean) {
+    /**
+     * 기다리지 않고 지금 저장한다. 화면을 떠나거나 앱이 가려질 때 부른다.
+     * [discardBlank]: 이 메모를 닫는 중이면, 내용이 없을 때 남기지 않는다(앱이 잠깐 가려질 때는 그대로 둔다).
+     */
+    fun flush(snapshot: Boolean, discardBlank: Boolean = false) {
         val id = editId ?: return
         val title = editTitle
         val body = editor.body()
@@ -209,7 +220,12 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         repo.scope.launch {
             if (needSave) repo.save(id, title, body, folder, parent)
             if (snapshot) repo.snapshot(id)
-            withContext(Dispatchers.Main) { markSaved(title, body) }
+            // 같은 흐름에서 저장이 끝난 뒤에 확인한다(순서가 뒤바뀌지 않게)
+            val discarded = if (discardBlank) repo.discardIfBlank(id) else Discard.Kept
+            withContext(Dispatchers.Main) {
+                markSaved(title, body)
+                if (discarded == Discard.Trashed) notice = Notice("내용이 없어 휴지통으로 옮겼어요", restoreId = id)
+            }
         }
     }
 
@@ -232,7 +248,7 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun goHome() {
-        flush(snapshot = true)
+        flush(snapshot = true, discardBlank = true)
         backStack.clear()
         screen = Screen.Home
     }
@@ -245,7 +261,8 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         val folder = editFolderId
         val grand = editParentId
         repo.scope.launch { repo.save(parentId, title, body, folder, grand, force = true) }
-        newNote(parentId = parentId, folderId = folder)
+        // 상위 페이지는 비어 있어도 하위 페이지를 담으려고 남겨 둔다. 하위 페이지도 비면 닫을 때 함께 정리된다.
+        newNote(parentId = parentId, folderId = folder, discardCurrent = false)
     }
 
     /** 다른 페이지 아래로(또는 null이면 최상위로) 옮긴다. */
@@ -337,6 +354,10 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
             val children = repo.moveToTrash(id)
             if (children > 0) withContext(Dispatchers.Main) { notice = Notice("하위 페이지 ${children}개도 함께 휴지통으로 옮겼어요") }
         }
+    }
+
+    fun restoreById(id: String) {
+        repo.scope.launch { repo.restore(id) }
     }
 
     fun restore(note: Note) {

@@ -9,6 +9,7 @@ import com.looin.memo.MemoViewModel
 import com.looin.memo.draw.InkStroke
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,5 +101,28 @@ class ScreenshotTest {
 
         rule.runOnUiThread { vm.openTrash() }
         shot("8-trash")
+    }
+
+    /** 앱 흐름 그대로: 새 메모에 썼다가 모두 지우고 나가면 메모가 남지 않는다. */
+    @Test
+    fun clearedNewNoteLeavesNothing() {
+        rule.runOnUiThread { vm.newNote() }
+        rule.runOnUiThread { vm.onTitleChange("잠깐") }
+        Thread.sleep(800) // 입력이 멈추면 저장된다
+        assertEquals(1, runBlocking { repo.activeNotes().first().size })
+        rule.runOnUiThread { vm.onTitleChange("") }
+        rule.runOnUiThread { vm.back() }
+        var left = -1
+        repeat(50) {
+            Thread.sleep(40)
+            left = runBlocking { repo.activeNotes().first().size + repo.trashedNotes().first().size }
+            if (left == 0) return@repeat
+        }
+        assertEquals(0, left)
+        // 아무것도 안 쓰고 나가도 남지 않는다
+        rule.runOnUiThread { vm.newNote() }
+        rule.runOnUiThread { vm.back() }
+        Thread.sleep(300)
+        assertEquals(0, runBlocking { repo.activeNotes().first().size })
     }
 }

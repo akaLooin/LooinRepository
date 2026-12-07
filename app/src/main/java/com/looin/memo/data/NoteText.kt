@@ -6,6 +6,19 @@ private val LINK = Regex("""\[\[([^\[\]\n]+)]]""")
 fun extractLinks(body: String): List<String> =
     LINK.findAll(body).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.distinct().toList()
 
+/**
+ * 남길 내용이 하나도 없는 메모인지. 제목이 비었고, 본문에 글자·첨부·그림·채운 표 칸이 없으면 비었다고 본다.
+ * 빈 체크칸("- [ ]"), 빈 목록 기호, 구분선만 있는 것도 빈 메모다.
+ */
+fun isBlankNote(title: String, body: String): Boolean =
+    title.isBlank() && parseBlocks(body).all { b ->
+        when (b.type) {
+            BlockType.Image, BlockType.File -> false
+            BlockType.Table -> b.rows.all { row -> row.all { it.isBlank() } }
+            else -> b.text.isBlank()
+        }
+    }
+
 /** 목록과 링크에서 쓰는 제목. 제목이 비면 본문 첫 줄을 쓴다. */
 val Note.displayTitle: String
     get() = title.trim().ifEmpty {

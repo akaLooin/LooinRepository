@@ -16,6 +16,8 @@ import java.util.UUID
 private const val KEEP_VERSIONS = 50
 const val TRASH_DAYS = 30
 
+enum class Discard { Kept, Trashed, Deleted }
+
 class NoteRepository(private val db: MemoDb) {
     private val dao = db.dao()
 
@@ -32,6 +34,7 @@ class NoteRepository(private val db: MemoDb) {
 
     /**
      * 내용이 바뀌었을 때만 기록한다. 아직 없는 메모는 내용이 있을 때만 만든다([force]면 비어 있어도).
+     * 빈 체크칸이나 목록 기호만 있는 것은 내용이 아니다([isBlankNote]).
      * [folderId]와 [parentId]는 새로 만들 때만 쓴다. 한번 시작하면 취소되지 않는다.
      */
     suspend fun save(
@@ -47,7 +50,7 @@ class NoteRepository(private val db: MemoDb) {
                 val now = System.currentTimeMillis()
                 val existing = dao.get(id)
                 if (existing == null) {
-                    if (!force && title.isBlank() && body.isBlank()) return@withLock
+                    if (!force && isBlankNote(title, body)) return@withLock
                     dao.upsert(Note(id, title, body, folderId, false, now, now, null, parentId))
                 } else if (existing.title != title || existing.body != body) {
                     dao.upsert(existing.copy(title = title, body = body, updatedAt = now))
@@ -59,10 +62,50 @@ class NoteRepository(private val db: MemoDb) {
     suspend fun snapshot(id: String) = withContext(NonCancellable) {
         writeLock.withLock {
             val note = dao.get(id) ?: return@withLock
+            if (isBlankNote(note.title, note.body)) return@withLock // 빈 내용은 기록할 것이 없다
             val last = dao.latestVersion(id)
             if (last == null || last.title != note.title || last.body != note.body) {
                 dao.insertVersion(NoteVersion(noteId = id, title = note.title, body = note.body, savedAt = note.updatedAt))
                 dao.trimVersions(id, KEEP_VERSIONS)
+            }
+        }
+    }
+
+    /**
+     * 메모를 닫을 때 내용이 하나도 없으면 남기지 않는다. 하위 페이지가 있으면 그대로 둔다(묶음 페이지).
+     * 예전에 내용이 있었던 메모(버전 기록이 있음)는 실수로 지웠을 수 있으니 휴지통으로 보내고,
+     * 처음부터 비어 있던 메모는 바로 없앤다. 무엇을 했는지 돌려준다.
+     */
+    suspend fun discardIfBlank(id: String): Discard = withContext(NonCancellable) {
+        writeLock.withLock {
+            db.withTransaction {
+                val note = dao.get(id) ?: return@withTransaction Discard.Kept
+                if (note.deletedAt != null || !isBlankNote(note.title, note.body)) return@withTransaction Discard.Kept
+                if (dao.activeChildCount(id) > 0) return@withTransaction Discard.Kept
+                if (dao.versionCountOf(id) > 0) {
+                    dao.setDeletedAt(id, System.currentTimeMillis())
+                    Discard.Trashed
+                } else {
+                    dao.deleteNote(id)
+                    Discard.Deleted
+                }
+            }
+        }
+    }
+
+    /** 앱을 열 때: 예전 버전에서 남은, 처음부터 비어 있던 메모(버전 기록·하위 페이지 없음)를 정리한다. */
+    suspend fun cleanBlankNotes(): Int = withContext(NonCancellable) {
+        writeLock.withLock {
+            db.withTransaction {
+                val blank = dao.allNotes().filter { it.deletedAt == null && isBlankNote(it.title, it.body) }
+                var removed = 0
+                blank.forEach { n ->
+                    if (dao.activeChildCount(n.id) == 0 && dao.versionCountOf(n.id) == 0) {
+                        dao.deleteNote(n.id)
+                        removed++
+                    }
+                }
+                removed
             }
         }
     }

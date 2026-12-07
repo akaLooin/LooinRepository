@@ -44,6 +44,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -100,6 +105,15 @@ fun HomeScreen(vm: MemoViewModel) {
     var dialog by remember { mutableStateOf<FolderDialogKind?>(null) }
     var folderMenu by remember { mutableStateOf(false) }
 
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(vm.notice) {
+        val n = vm.notice ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(n.text, actionLabel = if (n.restoreId != null) "되살리기" else null, duration = SnackbarDuration.Short)
+        if (result == SnackbarResult.ActionPerformed) n.restoreId?.let(vm::restoreById)
+        vm.notice = null
+    }
+
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 20.dp),
@@ -201,6 +215,8 @@ fun HomeScreen(vm: MemoViewModel) {
         }
 
         QuickBar(onSave = vm::quickSave, onNew = { vm.newNote() })
+    }
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
     }
 
     val folder = path.lastOrNull()
