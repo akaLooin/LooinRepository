@@ -4,8 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +38,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -54,9 +51,13 @@ import com.looin.memo.draw.INK_COLORS
 import com.looin.memo.draw.InkStroke
 import com.looin.memo.draw.InkTool
 import com.looin.memo.draw.shouldAddPoint
-import com.looin.memo.draw.strokePaint
-import com.looin.memo.draw.strokePath
-import java.util.IdentityHashMap
+import android.graphics.Bitmap
+import android.view.MotionEvent
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.ui.text.style.TextAlign
+import com.looin.memo.draw.PressureModel
+import com.looin.memo.draw.drawStroke
 
 /** 그리는 중인 획의 점들. 매번 새 배열을 만들지 않게 늘려 가며 쓴다. */
 private class PointBuffer {
@@ -72,16 +73,135 @@ private class PointBuffer {
     fun points() = data.copyOf(count)
 }
 
+/** 긋고 있는 획. 점과 함께 점마다 굵기 배율(필압)을 모은다. 형광펜은 필압 없음. */
+private class LiveStroke(val color: Int, val width: Float, val highlighter: Boolean, val model: PressureModel?) {
+    val pts = PointBuffer()
+    private var factors = FloatArray(128)
+    private var n = 0
+
+    fun add(x: Float, y: Float, time: Long, pressure: Float) {
+        if (pts.count > 0 && !shouldAddPoint(pts.lastX(), pts.lastY(), x, y)) return
+        pts.add(x, y)
+        val m = model ?: return
+        if (n == factors.size) factors = factors.copyOf(n * 2)
+        factors[n++] = m.next(x, y, time, pressure)
+    }
+
+    fun toStroke(final: Boolean): InkStroke {
+        val pr = model?.let { m -> factors.copyOf(n).let { if (final) m.finish(it) else it } }
+        return InkStroke(color, width, highlighter, pts.points(), pr)
+    }
+}
+
+/**
+ * 다 그은 획들을 그려 둔 이미지. 획이 하나 늘면 그 획만 더 그리고,
+ * 지우거나 되돌리면 처음부터 다시 그린다. 화면에는 이 이미지 + 긋고 있는 획만 그린다.
+ */
+private class StrokeLayer {
+    var bitmap: Bitmap? = null
+    private var drawn: List<InkStroke> = emptyList()
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    fun sync(width: Int, height: Int, strokes: List<InkStroke>): Bitmap? {
+        if (width <= 0 || height <= 0) return null
+        var b = bitmap
+        if (b == null || b.width != width || b.height != height) {
+            b?.recycle()
+            b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            bitmap = b
+            drawn = emptyList()
+        }
+        if (strokes === drawn) return b
+        val canvas = android.graphics.Canvas(b)
+        val extends = strokes.size >= drawn.size && drawn.indices.all { strokes[it] === drawn[it] }
+        if (!extends) {
+            b.eraseColor(android.graphics.Color.TRANSPARENT)
+            strokes.forEach { drawStroke(canvas, it, paint) }
+        } else {
+            for (i in drawn.size until strokes.size) drawStroke(canvas, strokes[i], paint)
+        }
+        drawn = strokes
+        return b
+    }
+
+    fun release() {
+        bitmap?.recycle()
+        bitmap = null
+    }
+}
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DrawingScreen(vm: MemoViewModel, s: DrawingSession) {
     val density = LocalDensity.current.density
-    // 다 그린 획은 곡선을 한 번만 계산해 둔다
-    val cache = remember { IdentityHashMap<InkStroke, Pair<android.graphics.Path, android.graphics.Paint>>() }
-    var current by remember { mutableStateOf<PointBuffer?>(null) }
-    var currentStyle by remember { mutableStateOf<Triple<Int, Float, Boolean>?>(null) }
+    val layer = remember { StrokeLayer() }
+    DisposableEffect(layer) { onDispose { layer.release() } }
+    val livePaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
+    var live by remember { mutableStateOf<LiveStroke?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     var confirmClear by remember { mutableStateOf(false) }
+
+    // 지금 따라가는 손가락·펜 하나. 다른 손가락은 무시한다.
+    val touch = remember {
+        object {
+            var pointerId = -1
+            var erasing = false
+            var eraseRadius = 0f
+        }
+    }
+
+    fun feed(x: Float, y: Float, time: Long, pressure: Float) {
+        if (touch.erasing) s.eraseAt(x, y, touch.eraseRadius) else live?.add(x, y, time, pressure)
+    }
+
+    fun endTouch() {
+        if (touch.erasing) s.endErase() else live?.let { s.add(it.toStroke(final = true)) }
+        live = null
+        touch.erasing = false
+        touch.pointerId = -1
+        tick++
+    }
+
+    fun onTouch(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val type = e.getToolType(0)
+                val stylus = type == MotionEvent.TOOL_TYPE_STYLUS || type == MotionEvent.TOOL_TYPE_ERASER
+                if (stylus) s.noteStylus()
+                if (!stylus && s.stylusSeen && !s.fingerDraws) return true // 펜을 쓰는 중: 손바닥·손가락은 무시
+                touch.pointerId = e.getPointerId(0)
+                // 펜 뒤쪽 지우개, 또는 S펜 버튼을 누른 채 그으면 지우개
+                val penButton = stylus && (e.buttonState and MotionEvent.BUTTON_STYLUS_PRIMARY) != 0
+                touch.erasing = s.tool == InkTool.Eraser || type == MotionEvent.TOOL_TYPE_ERASER || penButton
+                if (touch.erasing) {
+                    touch.eraseRadius = s.eraserPx(density)
+                    s.beginErase()
+                } else {
+                    val highlighter = s.tool == InkTool.Highlighter
+                    live = LiveStroke(s.strokeColor(), s.widthPx(density), highlighter,
+                        if (highlighter) null else PressureModel(stylus, density))
+                }
+                feed(e.x, e.y, e.eventTime, e.pressure)
+                tick++
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val i = e.findPointerIndex(touch.pointerId)
+                if (i < 0) return true
+                for (h in 0 until e.historySize) {
+                    feed(e.getHistoricalX(i, h), e.getHistoricalY(i, h), e.getHistoricalEventTime(h), e.getHistoricalPressure(i, h))
+                }
+                feed(e.getX(i), e.getY(i), e.eventTime, e.getPressure(i))
+                tick++
+            }
+            MotionEvent.ACTION_POINTER_UP -> if (e.getPointerId(e.actionIndex) == touch.pointerId) endTouch()
+            MotionEvent.ACTION_UP -> if (touch.pointerId != -1) {
+                feed(e.x, e.y, e.eventTime, e.pressure)
+                endTouch()
+            }
+            MotionEvent.ACTION_CANCEL -> if (touch.pointerId != -1) endTouch() // 그린 데까지는 남긴다
+        }
+        return true
+    }
 
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -105,61 +225,37 @@ fun DrawingScreen(vm: MemoViewModel, s: DrawingSession) {
                 .clipToBounds()
                 .semantics { contentDescription = "그림 그리는 곳" }
                 .onSizeChanged { s.prepare(it.width, it.height) }
-                .pointerInput(s) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        val tool = s.tool
-                        val width = s.widthPx(density)
-                        val p = down.position
-                        if (tool == InkTool.Eraser) {
-                            s.beginErase()
-                            s.eraseAt(p.x, p.y, width)
-                        } else {
-                            currentStyle = Triple(s.strokeColor(), width, tool == InkTool.Highlighter)
-                            current = PointBuffer().apply { add(p.x, p.y) }
-                        }
-                        down.consume()
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val ch = event.changes.firstOrNull { it.id == down.id } ?: break
-                            val moves = ch.historical.map { it.position } + ch.position
-                            moves.forEach { m ->
-                                if (tool == InkTool.Eraser) s.eraseAt(m.x, m.y, width)
-                                else current?.let { b -> if (shouldAddPoint(b.lastX(), b.lastY(), m.x, m.y)) b.add(m.x, m.y) }
-                            }
-                            ch.consume()
-                            tick++
-                            if (!ch.pressed) break
-                        }
-                        if (tool == InkTool.Eraser) {
-                            s.endErase()
-                        } else {
-                            val b = current
-                            val st = currentStyle
-                            if (b != null && st != null) s.add(InkStroke(st.first, st.second, st.third, b.points()))
-                            current = null
-                        }
-                    }
-                }
+                .pointerInteropFilter { onTouch(it) }
                 .drawBehind {
                     tick // 그리는 중에 다시 그리게
+                    val done = layer.sync(size.width.toInt(), size.height.toInt(), s.strokes)
                     drawIntoCanvas { c ->
                         val nc = c.nativeCanvas
-                        s.strokes.forEach { st ->
-                            val (path, paint) = cache.getOrPut(st) { strokePath(st) to strokePaint(st) }
-                            nc.drawPath(path, paint)
-                        }
-                        val b = current
-                        val style = currentStyle
-                        if (b != null && style != null && b.count >= 2) {
-                            val live = InkStroke(style.first, style.second, style.third, b.points())
-                            nc.drawPath(strokePath(live), strokePaint(live))
-                        }
+                        if (done != null) nc.drawBitmap(done, 0f, 0f, null)
+                        live?.takeIf { it.pts.count >= 2 }?.let { drawStroke(nc, it.toStroke(final = false), livePaint) }
                     }
                 },
         ) {
-            if (s.strokes.isEmpty() && current == null) {
-                Text("손가락이나 펜으로 그려 보세요", color = Line, fontSize = 15.sp, modifier = Modifier.align(Alignment.Center))
+            if (s.strokes.isEmpty() && live == null) {
+                Text(
+                    "손가락이나 펜으로 그려 보세요\n세게 누르거나 천천히 그으면 굵어져요",
+                    color = Line, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center),
+                )
+            }
+        }
+
+        if (s.stylusSeen) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (s.fingerDraws) "펜과 손가락 모두 그려요" else "펜으로만 그려요 · 손바닥이 닿아도 괜찮아요",
+                    color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { s.fingerDraws = !s.fingerDraws }) {
+                    Text(if (s.fingerDraws) "펜으로만" else "손가락도 쓰기", color = AccentText, fontSize = 13.sp)
+                }
             }
         }
 

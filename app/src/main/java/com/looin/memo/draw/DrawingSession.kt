@@ -28,6 +28,20 @@ class DrawingSession(val noteId: String, var blockId: Long?, private val source:
         private set
     var canRedo by mutableStateOf(false)
         private set
+    /**
+     * 펜(S펜 등)을 쓰기 시작하면 손바닥이 닿아 선이 그어지지 않게 손가락 그리기를 끈다.
+     * 화면의 '손가락' 버튼으로 다시 켤 수 있다.
+     */
+    var stylusSeen by mutableStateOf(false)
+        private set
+    var fingerDraws by mutableStateOf(true)
+
+    fun noteStylus() {
+        if (stylusSeen) return
+        stylusSeen = true
+        fingerDraws = false
+    }
+
     /** 저장에 실패했을 때 보여줄 안내. */
     var message by mutableStateOf<String?>(null)
 
@@ -57,6 +71,9 @@ class DrawingSession(val noteId: String, var blockId: Long?, private val source:
         InkTool.Highlighter -> HIGHLIGHT_DP[level]
         InkTool.Eraser -> ERASER_DP[level]
     }
+
+    /** 지우개 반경(펜 버튼으로 잠깐 지울 때도 같은 굵기 단계를 쓴다). */
+    fun eraserPx(density: Float): Float = density * ERASER_DP[level]
 
     /** 지금 도구로 그을 획의 색. 형광펜은 반투명. */
     fun strokeColor(): Int = if (tool == InkTool.Highlighter) (color and 0x00FFFFFF) or 0x59000000 else color
