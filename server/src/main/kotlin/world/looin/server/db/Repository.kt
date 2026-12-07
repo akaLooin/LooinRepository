@@ -157,6 +157,18 @@ class Repository(val db: Db) : world.looin.server.ai.UsageLedger {
     fun assignOrphanPosts(spaceId: String, boardId: String) =
         db.exec("UPDATE posts SET board_id = ? WHERE space_id = ? AND board_id IS NULL", boardId, spaceId)
 
+    // ---------- 외부(Claude 커넥터) 동기화 기록 ----------
+    fun logSync(worldId: String, source: String, saved: Int, skipped: Int) =
+        db.exec("INSERT INTO sync_log VALUES (?,?,?,?,?)", worldId, source, saved, skipped, now())
+
+    /** (마지막 동기화 시각, 그때 저장한 수) */
+    fun lastSync(worldId: String, source: String): Pair<Long, Int>? = db.one(
+        "SELECT created_at, saved FROM sync_log WHERE world_id = ? AND source = ? ORDER BY created_at DESC LIMIT 1", worldId, source,
+    ) { it.getLong(1) to it.getInt(2) }
+
+    fun memoryCountBySource(worldId: String, source: String): Int =
+        db.count("SELECT COUNT(*) FROM memories WHERE world_id = ? AND source = ?", worldId, source)
+
     // ---------- notifications ----------
     fun addNotice(worldId: String, kind: String, title: String, body: String, postId: String?, style: String, spaceId: String?): Notice {
         val n = Notice(newId(), kind, title.take(120), body.take(300), postId, style, spaceId, now(), false)

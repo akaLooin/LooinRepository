@@ -188,6 +188,10 @@ class LooinApi(baseUrl: String, private val token: String) {
     suspend fun importStatus(): ImportJob? =
         http.get(url("/import/status")) { auth() }.let { if (it.status.value == 204) null else it.ok<ImportJob>() }
 
+    // --- Claude 커넥터 ---
+    suspend fun connector(): ConnectorInfo = http.get(url("/connector")) { auth() }.ok()
+    suspend fun rotateConnector(): ConnectorInfo = http.post(url("/connector/rotate")) { auth() }.ok()
+
     // --- 두뇌 설정 ---
     suspend fun brainSettings(): BrainSettingsView = http.get(url("/settings/brain")) { auth() }.ok()
     suspend fun updateBrainSettings(u: BrainSettingsUpdate): BrainSettingsView =

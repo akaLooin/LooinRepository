@@ -87,6 +87,7 @@ fun MeScreen(c: AppController) {
             }
         }
 
+        item { ClaudeLinkCard(c) }
         item { ImportCard(c) }
 
         item { SectionTitle("🌱 성장 — AI 들이 이해한 나") }

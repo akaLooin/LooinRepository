@@ -337,6 +337,19 @@ data class ImportJob(
 @Serializable
 data class ImportTextRequest(val text: String, val source: String = "chatgpt-memory")
 
+// ---------- Claude 커넥터 (Claude 가 아카엘에 기억을 넘겨준다) ----------
+
+@Serializable
+data class ConnectorInfo(
+    /** Claude 의 "커스텀 커넥터 추가"에 넣을 주소 (비밀 키 포함 — 남에게 보여주지 말 것) */
+    val url: String,
+    val lastSyncAt: Long? = null,
+    val lastSaved: Int = 0,
+    val totalFromClaude: Int = 0,
+    /** Claude 예약 작업에 넣을 지시문 */
+    val weeklyPrompt: String,
+)
+
 // ---------- 요청 ----------
 
 @Serializable

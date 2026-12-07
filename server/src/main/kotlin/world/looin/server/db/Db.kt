@@ -143,6 +143,9 @@ class Db(file: File) {
               due_at INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS activity_log (
               space_id TEXT NOT NULL, created_at INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS sync_log (
+              world_id TEXT NOT NULL, source TEXT NOT NULL, saved INTEGER NOT NULL, skipped INTEGER NOT NULL,
+              created_at INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS folders (
               id TEXT PRIMARY KEY, world_id TEXT NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
               name TEXT NOT NULL, created_at INTEGER NOT NULL)

@@ -13,6 +13,7 @@ import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.request.path
 import io.ktor.server.response.respond
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
@@ -56,6 +57,7 @@ class App(
     val growth = GrowthService(repo, brain, sim, config.autoWorldHours, memory)
     val story = StoryService(repo, brain, config.zone, config.proactive)
     val pulse = CommunityPulse(repo, brain, sim, config.zone, config.communityDailyCap)
+    val connector = Connector(this, File(config.dataDir, "connector_key.txt"))
     val imports = ImportService(repo, brain, growth, File(config.dataDir, "imports"), background, config.zone)
 
     init {
@@ -97,7 +99,10 @@ fun decodeToken(header: String): String? =
 
 fun Application.module(app: App) {
     install(ContentNegotiation) { json(LooinJson) }
-    install(CallLogging)
+    install(CallLogging) {
+        // 커넥터 주소에는 비밀 키가 들어 있으므로 로그에 남기지 않는다
+        filter { call -> !call.request.path().startsWith("/mcp/") }
+    }
     install(Authentication) {
         bearer("owner") {
             authenticate { cred -> decodeToken(cred.token)?.let { app.repo.userIdForToken(it) }?.let { UserIdPrincipal(it) } }
@@ -115,5 +120,6 @@ fun Application.module(app: App) {
     routing {
         get("/health") { call.respond(mapOf("status" to "ok", "brain" to app.brain.info.provider)) }
         apiRoutes(app)
+        mcpRoutes(app)
     }
 }

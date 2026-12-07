@@ -29,6 +29,7 @@ import world.looin.shared.BrainSettingsUpdate
 import world.looin.shared.BrainSettingsView
 import world.looin.shared.ChatStreamEvent
 import world.looin.shared.CreateAgentRequest
+import world.looin.shared.ConnectorInfo
 import world.looin.shared.CreateBoardRequest
 import world.looin.shared.ImportTextRequest
 import world.looin.shared.CreateCommentRequest
@@ -50,6 +51,21 @@ import world.looin.shared.WorldOverview
 /** 내가 커뮤니티에 쓴 글·댓글도 아카엘의 기억이 된다 (백그라운드). */
 private fun learnFrom(app: App, world: World, text: String) {
     app.background.launch { runCatching { app.memory.extractFromExchange(world, text, "") } }
+}
+
+private fun connectorInfo(app: App, call: ApplicationCall): ConnectorInfo {
+    val userId = call.principal<UserIdPrincipal>()!!.name
+    val w = app.repo.worldForUser(userId) ?: throw NotFound("world not found")
+    // Caddy 뒤에 있으므로 바깥에서 본 주소(https)를 헤더에서 읽는다
+    val scheme = call.request.headers["X-Forwarded-Proto"] ?: "http"
+    val host = call.request.headers["X-Forwarded-Host"] ?: call.request.headers["Host"] ?: "localhost"
+    val last = app.repo.lastSync(w.id, Connector.SOURCE)
+    return ConnectorInfo(
+        url = "$scheme://$host/mcp/${app.connector.currentKey()}",
+        lastSyncAt = last?.first, lastSaved = last?.second ?: 0,
+        totalFromClaude = app.repo.memoryCountBySource(w.id, Connector.SOURCE),
+        weeklyPrompt = Connector.WEEKLY_PROMPT,
+    )
 }
 
 fun Route.apiRoutes(app: App) {
@@ -192,6 +208,10 @@ fun Route.apiRoutes(app: App) {
             get("/import/status") {
                 app.imports.status(call.world())?.let { call.respond(it) } ?: call.respond(HttpStatusCode.NoContent)
             }
+
+            // ---- Claude 커넥터 ----
+            get("/connector") { call.respond(connectorInfo(app, call)) }
+            post("/connector/rotate") { call.world(); app.connector.rotate(); call.respond(connectorInfo(app, call)) }
 
             // ---- 두뇌 설정 (앱에서 API 키 입력) ----
             get("/settings/brain") {
