@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "game/src/game/MineScene.ts": {
-    "mtime": 1796613395.0767434,
-    "seen": 1796613460.225915,
-    "ast_hash": "33d767011c31046e7895cd1d309ef251",
+    "mtime": 1796630071.1901903,
+    "seen": 1796630079.1552975,
+    "ast_hash": "6e8e3099a5a8b2411653e042c1908c9d",
     "semantic_hash": ""
   },
   "game/src/game/config.ts": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "game/src/game/textures.ts": {
-    "mtime": 1796613395.0764813,
-    "seen": 1796613460.2259207,
-    "ast_hash": "d189a603440ebc1073f232e8b09d50bc",
+    "mtime": 1796630002.0879483,
+    "seen": 1796630079.155304,
+    "ast_hash": "bfea18c1c2010e3aa69dd3706a2f1c9d",
     "semantic_hash": ""
   },
   "game/src/game/world.ts": {
