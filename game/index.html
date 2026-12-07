@@ -100,6 +100,11 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .card b { color: var(--text); }
 .cta { height: 50px; border-radius: 25px; background: var(--gold); color: var(--gold-ink); font-size: 16px; font-weight: 900; }
 .ghost { height: 44px; border-radius: 22px; background: transparent; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+#warpList { display: flex; flex-direction: column; gap: 6px; }
+#warpList button { min-height: 48px; padding: 6px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: left; }
+#warpList button.on { border: 2px solid var(--gold); }
+#warpList button:disabled { opacity: .55; }
+#warpList small { color: #ffcf9a; font-size: 11px; }
 #gearList { display: flex; flex-direction: column; gap: 6px; }
 #gearList .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); }
 #gearList .row div { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
@@ -186,6 +191,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     <button id="bGearClose" class="ghost">닫기</button>
   </div>
 </div>
+<div id="warp" class="sheet" hidden>
+  <div class="card">
+    <h2>차원문</h2>
+    <p>열어 둔 차원은 언제든 다시 갈 수 있습니다. 각 차원에 지은 건물은 그대로 남습니다.</p>
+    <div id="warpList"></div>
+    <button id="bWarpClose" class="ghost">닫기</button>
+  </div>
+</div>
 <div id="pals" class="sheet" hidden>
   <div class="card">
     <h2>동료 몬스터</h2>
@@ -237,7 +250,7 @@ const ARMOR = [
 ];
 const SAVE_KEY = 'dusk-portal-save-v1';
 const WORLD_R = 125;
-const S = { lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
+const S = { max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
 
 // ---------- renderer ----------
 const canvas = $('view');
@@ -560,11 +573,11 @@ function loadDim(i) {
 }
 function addBuildMesh(b) { const m = makePiece(b.t); m.position.set(b.x, b.y, b.z); m.rotation.y = b.r; buildGroup.add(m); b.o = m; }
 function refreshPortal() {
-  const n = S.got.length; portal.gate.visible = n >= 5;
+  const n = S.got.length; portal.gate.visible = n >= 5 || S.max > 0;
   portal.pips.forEach((m, k) => m.material.color.set(k < n ? 0xefe6ff : 0x4a4070));
   const pips = $('pips'); pips.innerHTML = '';
   for (let k = 0; k < 5; k++) { const e = document.createElement('i'); if (k < n) e.className = 'on'; pips.appendChild(e); }
-  $('questText').textContent = n >= 5 ? '열린 차원문으로 들어가라' : '차원석 조각 ' + n + ' / 5';
+  $('questText').textContent = S.dim < S.max ? '차원문으로 다른 차원에 갈 수 있다' : n >= 5 ? '열린 차원문으로 들어가라' : '차원석 조각 ' + n + ' / 5';
 }
 // Raising: companions earn experience by fighting and gathering. Levels add health, speed and a little size.
 function palMax(p) { return (p.kind === 'fluff' ? 50 : 80) + p.lv * 3; }
@@ -632,7 +645,7 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: play continues without saving */ }
 }
 function snapshot() {
-  return { lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r })), px: P.x, pz: P.z };
+  return { max: S.max, front: S.front, lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r })), px: P.x, pz: P.z };
 }
 
 // ---------- input ----------
@@ -771,12 +784,27 @@ function openPals() {
 // ---------- loop ----------
 let travelling = false, running = false, last = 0, saveT = 0;
 const v = new T.Vector3();
-function travel() {
-  travelling = true; $('fade').style.opacity = 1;
+function travel(to) {
+  travelling = true; $('fade').style.opacity = 1; $('warp').hidden = true;
   setTimeout(() => {
-    S.got = []; loadDim(S.dim + 1); P.x = 0; P.z = 14; P.y = terrain(0, 14); P.vy = 0; cam.yaw = 0;
+    // shard progress only matters in the newest dimension; older ones stay open
+    if (S.dim === S.max) S.front = S.got.slice();
+    if (to > S.max) { S.max = to; S.front = []; }
+    S.got = to < S.max ? [0, 1, 2, 3, 4] : S.front.slice();
+    loadDim(to); P.x = 0; P.z = 14; P.y = terrain(0, 14); P.vy = 0; cam.yaw = 0; warpSeen = false;
     $('fade').style.opacity = 0; travelling = false; toast(DIMS[S.dim % DIMS.length].name + '에 도착했습니다'); save();
   }, 650);
+}
+let warpSeen = false;
+function openWarp() {
+  const list = $('warpList'); list.innerHTML = '';
+  const add = (html, on, fn) => { const b = document.createElement('button'); b.className = 'glass' + (on ? ' on' : ''); b.innerHTML = html; if (fn) b.addEventListener('click', fn); else b.disabled = true; list.appendChild(b); };
+  const label = (i) => (i + 1) + '번째 차원 · ' + DIMS[i % DIMS.length].name + '<br><small>' + DIMS[i % DIMS.length].gem + '이 납니다';
+  for (let i = 0; i <= S.max; i++) add(label(i) + (i === S.dim ? ' · 지금 있는 곳' : '') + '</small>', i === S.dim, i === S.dim ? null : () => travel(i));
+  const n = S.dim === S.max ? S.got.length : S.front.length;
+  if (n >= 5) add('새 차원 열기<br><small>' + (S.max + 2) + '번째 차원 · ' + DIMS[(S.max + 1) % DIMS.length].name + '</small>', false, () => travel(S.max + 1));
+  else add('새 차원 열기<br><small>' + (S.max + 1) + '번째 차원에서 차원석 조각 ' + n + ' / 5</small>', false, null);
+  $('warp').hidden = false;
 }
 function step(dt, now) {
   // player
@@ -897,7 +925,10 @@ function step(dt, now) {
     if (d < 2) { s.o.visible = false; S.got.push(s.k); gainXp(5); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
     else if (d < gd) { gd = d; goal = s; }
   }
-  if (S.got.length >= 5) { goal = portal; gd = Math.hypot(portal.x - P.x, portal.z - P.z); portal.gate.material.opacity = 0.7 + Math.sin(now * 0.004) * 0.2; if (gd < 2.3 && !travelling) travel(); }
+  if (S.got.length >= 5) { goal = portal; gd = Math.hypot(portal.x - P.x, portal.z - P.z); portal.gate.material.opacity = 0.7 + Math.sin(now * 0.004) * 0.2; }
+  const pd = Math.hypot(portal.x - P.x, portal.z - P.z);
+  if (pd > 4.5) warpSeen = false;
+  else if (pd < 2.3 && !travelling && !warpSeen && (S.got.length >= 5 || S.max > 0)) { warpSeen = true; if (S.max === 0) travel(1); else openWarp(); }
   if (goal) {
     const dx = goal.x - P.x, dz = goal.z - P.z;
     $('arrow').style.transform = 'rotate(' + Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz) + 'rad)';
@@ -954,7 +985,7 @@ function start(data) {
   let saved = data && data.save;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; } }
   if (saved && typeof saved.dim === 'number') {
-    Object.assign(S, { lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
+    Object.assign(S, { max: Math.max(saved.dim, saved.max | 0), front: Array.isArray(saved.front) ? saved.front : (saved.got || []), lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
     if (typeof saved.px === 'number') { P.x = saved.px; P.z = saved.pz; }
   }
   loadDim(S.dim); P.y = terrain(P.x, P.z); applyGear();
@@ -965,12 +996,13 @@ tap('bAtk', action); tap('bJump', jump); tap('bCap', capture); tap('bBuild', tog
 tap('bRotL', () => rotate(-1)); tap('bRotR', () => rotate(1)); tap('bUp', () => lift(1)); tap('bDown', () => lift(-1));
 tap('bSnap', () => { B.snap = !B.snap; if (B.snap) { rotate(0); B.yoff = Math.round(B.yoff / 1.5) * 1.5; } drawPieces(); });
 tap('bPlace', place); tap('bDemo', demolish);
+$('bWarpClose').addEventListener('click', () => { $('warp').hidden = true; });
 $('bGear').addEventListener('click', openGear); $('bGearClose').addEventListener('click', () => { $('gear').hidden = true; });
 $('bPals').addEventListener('click', openPals); $('bWork').addEventListener('click', () => { S.work = !S.work; save(); openPals(); }); $('bPalClose').addEventListener('click', () => { $('pals').hidden = true; });
 $('bStart').addEventListener('click', () => { $('intro').hidden = true; running = true; toast('빛기둥이 서 있는 곳에 차원석 조각이 있습니다'); });
 $('bReset').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ }
-  Object.assign(S, { lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
+  Object.assign(S, { max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
 window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; } };
