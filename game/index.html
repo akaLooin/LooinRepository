@@ -101,9 +101,11 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .cta { height: 50px; border-radius: 25px; background: var(--gold); color: var(--gold-ink); font-size: 16px; font-weight: 900; }
 .ghost { height: 44px; border-radius: 22px; background: transparent; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
 #palList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-#palList button { height: 64px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#palList button { height: 72px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 #palList button.on { border: 2px solid var(--gold); }
 #palList i { width: 22px; height: 22px; border-radius: 50%; }
+#palList .xp { width: 70%; height: 4px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
+#palList .xp b { display: block; height: 100%; background: var(--gold); }
 </style>
 
 <canvas id="view"></canvas>
@@ -481,7 +483,7 @@ function loadDim(i) {
     const [x, z] = spot(18, WORLD_R - 10), lv = 3 + Math.floor(R() * 6) + i * 6, F = FLUFF[i % FLUFF.length];
     const sp = k % 2 ? { kind: 'fluff', name: F.name, body: F.body, cap: F.cap } : { kind: 'moss', name: D.mon, body: D.body, cap: D.cap };
     const g = makeMonster(sp.kind, sp.body, sp.cap, 0.85 + R() * 0.4);
-    world.add(g); mons.push({ o: g, x, z, y: terrain(x, z), hp: 3, max: 3, lv, dir: R() * 6.283, t: R() * 3, aggro: false, hitT: 0, name: sp.name, kind: sp.kind, body: sp.body, cap: sp.cap });
+    world.add(g); mons.push({ o: g, x, z, y: terrain(x, z), hp: 3, max: 3, lv, dir: R() * 6.283, tm: R() * 3, aggro: false, hitT: 0, name: sp.name, kind: sp.kind, body: sp.body, cap: sp.cap });
   }
 
   // portal
@@ -508,10 +510,22 @@ function refreshPortal() {
   for (let k = 0; k < 5; k++) { const e = document.createElement('i'); if (k < n) e.className = 'on'; pips.appendChild(e); }
   $('questText').textContent = n >= 5 ? '열린 차원문으로 들어가라' : '차원석 조각 ' + n + ' / 5';
 }
+// Raising: companions earn experience by fighting and gathering. Levels add health, speed and a little size.
+function palMax(p) { return (p.kind === 'fluff' ? 50 : 80) + p.lv * 3; }
+function palScale(p) { return 0.5 + Math.min(p.lv, 60) * 0.004; }
+function palNeed(p) { return 3 + p.lv; }
+function palXp(p, n) {
+  p.xp = (p.xp || 0) + n; let up = false;
+  while (p.lv < 99 && p.xp >= palNeed(p)) { p.xp -= palNeed(p); p.lv++; up = true; }
+  if (!up) return;
+  toast(p.name + ' Lv.' + p.lv + ' 달성 · 체력과 행동 속도가 올랐습니다');
+  if (mate && S.pals[S.mate] === p) { mate.max = palMax(p); mate.hp = Math.min(mate.max, mate.hp + 15); mate.o.scale.setScalar(palScale(p)); }
+  save();
+}
 function refreshMate() {
   if (mate) { scene.remove(mate.o); mate = null; }
   const p = S.pals[S.mate]; if (!p) return;
-  const o = makeMonster(p.kind || 'moss', p.body, p.cap, 0.55); scene.add(o); const max = p.kind === 'fluff' ? 50 : 80; mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0 };
+  const o = makeMonster(p.kind || 'moss', p.body, p.cap, palScale(p)); scene.add(o); const max = palMax(p); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0 };
 }
 
 // ---------- hud ----------
@@ -646,11 +660,12 @@ function demolish() {
 // ---------- pals sheet ----------
 function openPals() {
   const list = $('palList'); list.innerHTML = '';
-  $('palHint').textContent = S.pals.length ? '함께 다닐 동료를 고르세요. 동료는 덤벼드는 몬스터를 먼저 공격하고, 한가할 때는 주변 나무와 바위를 캡니다. 뿔 계열은 전투가, 솜 계열은 채집이 빠릅니다.' : '아직 포획한 몬스터가 없습니다. 몬스터를 공격해 약하게 만든 뒤 포획 버튼을 누르세요.';
+  $('palHint').textContent = S.pals.length ? '함께 다닐 동료를 고르세요. 동료는 덤벼드는 몬스터를 먼저 공격하고, 한가할 때는 주변 나무와 바위를 캡니다. 뿔 계열은 전투가, 솜 계열은 채집이 빠릅니다. 함께 싸우고 일할수록 경험치가 쌓여 레벨이 오릅니다.' : '아직 포획한 몬스터가 없습니다. 몬스터를 공격해 약하게 만든 뒤 포획 버튼을 누르세요.';
   S.pals.forEach((p, i) => {
     const b = document.createElement('button'); b.className = 'glass' + (i === S.mate ? ' on' : '');
     const dot = document.createElement('i'); dot.style.background = '#' + p.body.toString(16).padStart(6, '0');
     b.appendChild(dot); b.appendChild(document.createTextNode(p.name + ' Lv.' + p.lv + (p.kind === 'fluff' ? ' · 작업형' : ' · 전투형')));
+    const xp = document.createElement('span'); xp.className = 'xp'; const f = document.createElement('b'); f.style.width = Math.min(100, (p.xp || 0) / palNeed(p) * 100) + '%'; xp.appendChild(f); b.appendChild(xp);
     b.addEventListener('click', () => { S.mate = i; refreshMate(); save(); openPals(); });
     list.appendChild(b);
   });
@@ -698,7 +713,7 @@ function step(dt, now) {
   // companion: fights aggressive monsters first, otherwise gathers nearby, otherwise follows
   $('mateChip').hidden = !mate;
   if (mate) {
-    $('mateName').textContent = (S.pals[S.mate] || {}).name + (mate.down > 0 ? ' 기절 ' + Math.ceil(mate.down) + '초' : '');
+    $('mateName').textContent = (S.pals[S.mate] || {}).name + ' Lv.' + (S.pals[S.mate] || {}).lv + (mate.down > 0 ? ' 기절 ' + Math.ceil(mate.down) + '초' : '');
     $('mateFill').style.width = Math.max(0, mate.hp / mate.max * 100) + '%';
   }
   if (mate && mate.down > 0) {
@@ -706,7 +721,7 @@ function step(dt, now) {
     if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
     else { mate.o.rotation.z = 1.45; mate.o.position.set(mate.x, (mate.y === undefined ? terrain(mate.x, mate.z) : mate.y) + 0.3, mate.z); }
   } else if (mate) {
-    const pal = S.pals[S.mate] || {}, fighter = pal.kind !== 'fluff';
+    const pal = S.pals[S.mate] || {}, fighter = pal.kind !== 'fluff', haste = 1 / (1 + (pal.lv || 1) * 0.015);
     let job = null, jd = 1e9;
     for (const m of mons) if (m.aggro && m.hp > 1) { const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < 16 && d < jd) { jd = d; job = m; } }
     if (!job && S.work && !B.on) for (const o of objs) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < 13 && d < jd) { jd = d; job = o; } }
@@ -735,10 +750,11 @@ function step(dt, now) {
       mate.cd -= dt;
       if (mate.cd <= 0) {
         mate.lunge = 0.25;
-        if (job.t) { mate.cd = fighter ? 1.1 : 0.65; hitObj(job, pal.name); }
+        if (job.t) { mate.cd = (fighter ? 1.1 : 0.65) * haste; hitObj(job, pal.name); palXp(pal, 1); }
         else {
-          mate.cd = fighter ? 0.8 : 1.4; job.hp = Math.max(1, job.hp - 1); job.hitT = 0.2;
+          mate.cd = (fighter ? 0.8 : 1.4) * haste; job.hp = Math.max(1, job.hp - 1); job.hitT = 0.2;
           if (job.hp <= 1) toast(pal.name + '이(가) ' + job.name + '을(를) 약하게 만들었습니다. 포획해 보세요');
+          palXp(pal, 2);
         }
       }
     }
@@ -750,17 +766,17 @@ function step(dt, now) {
   // monsters
   for (const m of mons) {
     const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz); let spd = 1.1;
-    m.t -= dt; m.hitT = Math.max(0, m.hitT - dt);
+    m.tm -= dt; m.hitT = Math.max(0, m.hitT - dt);
     if (m.hp <= 1) { if (d < 12) m.dir = Math.atan2(-dx, -dz); spd = 1.6; }
     else if (m.aggro && d < 28) {
       let ax = dx, az = dz, ad = d, onMate = false;
       if (mate && mate.down <= 0) { const mx2 = mate.x - m.x, mz2 = mate.z - m.z, md = Math.hypot(mx2, mz2); if (mate.job === m || md < d) { ax = mx2; az = mz2; ad = md; onMate = true; } }
       m.dir = Math.atan2(ax, az); spd = ad > 1.7 ? 3.2 : 0;
-      if (ad < 2 && m.t <= 0 && onMate) {
-        m.t = 1.3; mate.hp -= 8;
+      if (ad < 2 && m.tm <= 0 && onMate) {
+        m.tm = 1.3; mate.hp -= 8;
         if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
-      } else if (ad < 2 && m.t <= 0) { m.t = 1.3; S.hp -= 9; P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = 100; P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
-    } else if (m.t <= 0) { m.t = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; }
+      } else if (ad < 2 && m.tm <= 0) { m.tm = 1.3; S.hp -= 9; P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = 100; P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
+    } else if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; }
     m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
     const mh = collide(m.x, m.z, m.y, 0.6); m.x = mh[0]; m.z = mh[1];
     const r = Math.hypot(m.x, m.z); if (r > WORLD_R) { m.x *= WORLD_R / r; m.z *= WORLD_R / r; m.dir += Math.PI; }
