@@ -33,7 +33,7 @@ npm run build    # dist/ 에 빌드
 - `src/game/world.ts` — 절차 생성과 캐낸 칸 기록
 - `src/game/state.ts` — 골드, 강화, 화물, 저장, 도착·구조 처리
 - `src/game/MineScene.ts` — Phaser 장면: 타일 그리기, 이동·굴착
-- `src/game/textures.ts` — 코드 안 SVG 그림
+- `src/game/textures.ts` — 그림 (지형·광물은 캔버스 절차 생성, 캐릭터·건물은 SVG)
 - `src/game/audio.ts` — 효과음 합성
 - `src/game/settings.ts` — 조작 방식 · 소리 설정
 - `src/ui/ui.ts`, `src/style.css` — HUD, 방향 패드, 기지 패널 (DOM)

@@ -4,16 +4,30 @@ import {
   moveFuel, moveMs, oreValue, stratumOf, ItemId, METERS_PER_ROW, ORES, UpgradeId,
 } from './config';
 import { GameState } from './state';
-import { AIR, GAS, ROCK, World } from './world';
-import { BASE_H, BASE_W, loadTextures, oreKey } from './textures';
+import { AIR, GAS, ROCK, World, hash01 } from './world';
+import {
+  BASE_H, BASE_W, EDGE_H, EDGE_ORIGIN, GRASS_H, GRASS_ORIGIN, LIGHT_SIZE, MOUNTAIN_H, MOUNTAIN_W, SKY_BAND,
+  SOIL_VARIANTS, loadTextures, oreKey, soilKey,
+} from './textures';
 import { Sfx } from './audio';
 import { loadSettings, safeStorage, saveSettings, Settings } from './settings';
 import { Ui } from '../ui/ui';
 
 interface TileView {
-  base: Phaser.GameObjects.Image;
-  over?: Phaser.GameObjects.Image;
+  imgs: Phaser.GameObjects.Image[];
+  over?: Phaser.GameObjects.Image; // 광물 그림 (탐지기 반짝임용)
 }
+
+// 타일의 네 변: [dx, dy, 가장자리 그림 회전각]
+const SIDES: [number, number, number][] = [[0, -1, 0], [1, 0, 90], [0, 1, 180], [-1, 0, 270]];
+const GLINT_FROM = 3; // 은부터는 어둠 속에서도 반짝인다
+
+const darken = (color: number, k: number): number => {
+  const r = Math.round(((color >> 16) & 255) * k);
+  const g = Math.round(((color >> 8) & 255) * k);
+  const b = Math.round((color & 255) * k);
+  return (r << 16) | (g << 8) | b;
+};
 
 const SKY_H = 3000;
 const cx = (col: number) => col * TILE + TILE / 2;
@@ -30,6 +44,7 @@ export class MineScene extends Phaser.Scene {
   busy = true; // 텍스처가 준비될 때까지 잠근다
   private player!: Phaser.GameObjects.Image;
   private digFx!: Phaser.GameObjects.Rectangle;
+  private light!: Phaser.GameObjects.Image;
   private tiles = new Map<number, TileView>();
   private pool: Phaser.GameObjects.Image[] = [];
   private revealed = new Set<number>(); // 탐지기로 찾아낸 가스 주머니
@@ -58,12 +73,8 @@ export class MineScene extends Phaser.Scene {
       onClick: () => this.sfx.play('click'),
     });
 
-    const worldPx = WORLD_W * TILE;
-    this.cameras.main.setBackgroundColor(0x162025);
-    this.add.rectangle(0, -SKY_H, worldPx, SKY_H, 0xe9dcc0).setOrigin(0).setDepth(-10);
-    this.add.circle(cx(BASE_COL) + 330, -210, 34, 0xf2b632).setStrokeStyle(3, 0x14191c).setDepth(-9);
-    this.add.rectangle(0, -3, worldPx, 3, 0x14191c).setOrigin(0).setDepth(5);
-    this.cameras.main.setBounds(0, -SKY_H, worldPx, SKY_H + 1e7);
+    this.cameras.main.setBackgroundColor(0x0b0f12);
+    this.cameras.main.setBounds(0, -SKY_H, WORLD_W * TILE, SKY_H + 1e7);
 
     // 앱이 가려지거나 닫힐 때도 저장한다
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
@@ -81,18 +92,35 @@ export class MineScene extends Phaser.Scene {
   }
 
   private onTexturesReady(): void {
-    this.add.image(cx(BASE_COL), 0, 'base').setOrigin(0.5, 1).setDisplaySize(BASE_W, BASE_H).setDepth(-5);
-    this.player = this.add.image(cx(this.px), cy(this.py), 'player').setDisplaySize(46, 50).setDepth(10);
-    this.digFx = this.add.rectangle(0, 0, TILE - 2, TILE - 2, 0x14191c, 0).setDepth(8);
+    this.buildSurface();
+    this.player = this.add.image(cx(this.px), cy(this.py), 'player-front').setDisplaySize(46, 50).setDepth(10);
+    this.digFx = this.add.rectangle(0, 0, TILE, TILE, 0x000000, 0).setDepth(8);
+    this.light = this.add.image(0, 0, 'light').setDisplaySize(LIGHT_SIZE, LIGHT_SIZE).setDepth(30).setAlpha(0);
     this.cameras.main.startFollow(this.player, false, 0.18, 0.18);
     for (const row of this.state.checkpoints()) if (row > 0) this.openStation(row);
     this.busy = false;
     this.arriveAtSurface(false); // 저장된 화물이 있으면 판다
   }
 
+  // 지상 풍경: 해 질 녘 하늘, 멀리 겹쳐 보이는 산, 기지
+  private buildSurface(): void {
+    const worldPx = WORLD_W * TILE;
+    this.add.rectangle(0, -SKY_H, worldPx, SKY_H - SKY_BAND + 2, 0x111a26).setOrigin(0).setDepth(-12);
+    this.add.image(0, -SKY_BAND, 'sky').setOrigin(0).setDisplaySize(worldPx, SKY_BAND).setDepth(-11);
+    this.add.circle(cx(BASE_COL) + 250, -250, 20, 0xf3ead2).setDepth(-10);
+    this.add.circle(cx(BASE_COL) + 250, -250, 44, 0xf3ead2, 0.08).setDepth(-10);
+    const texScale = this.textures.get('mtn-far').getSourceImage().width / MOUNTAIN_W;
+    this.add.tileSprite(0, 0, worldPx, MOUNTAIN_H, 'mtn-far').setOrigin(0, 1).setTileScale(1 / texScale).setScrollFactor(0.35, 1).setDepth(-9);
+    this.add.tileSprite(0, 0, worldPx, MOUNTAIN_H, 'mtn-near').setOrigin(0, 1).setTileScale(1 / texScale).setScrollFactor(0.65, 1).setDepth(-8).setTilePosition(300, 0);
+    this.add.image(cx(BASE_COL), 0, 'base').setOrigin(0.5, 1).setDisplaySize(BASE_W, BASE_H).setDepth(-5);
+  }
+
   update(): void {
     if (!this.player) return;
     this.syncTiles();
+    // 헤드램프: 땅속으로 들어갈수록 주변이 어두워진다
+    this.light.setPosition(this.player.x, this.player.y);
+    this.light.setAlpha(Phaser.Math.Clamp((this.player.y / TILE + 0.6) / 3.5, 0, 1));
     if (this.busy || this.ui.panelOpen) return;
     const d = this.ui.direction();
     if (d) this.tryStep(d.x, d.y);
@@ -102,13 +130,14 @@ export class MineScene extends Phaser.Scene {
 
   private take(key: string): Phaser.GameObjects.Image {
     const img = this.pool.pop();
-    if (img) return img.setTexture(key).setVisible(true).clearTint().setScale(1);
+    if (img) {
+      return img.setTexture(key).setVisible(true).clearTint().setAlpha(1).setAngle(0).setOrigin(0.5).setFlip(false, false).setBlendMode(Phaser.BlendModes.NORMAL);
+    }
     return this.add.image(0, 0, key);
   }
 
   private release(v: TileView): void {
-    for (const img of [v.base, v.over]) {
-      if (!img) continue;
+    for (const img of v.imgs) {
       this.tweens.killTweensOf(img);
       img.setVisible(false);
       this.pool.push(img);
@@ -132,18 +161,59 @@ export class MineScene extends Phaser.Scene {
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const key = World.key(x, y);
-        if (this.tiles.has(key)) continue;
-        const t = this.world.get(x, y);
-        if (t === AIR) continue;
-        const base = this.take(t === ROCK ? 'rock' : 'soil').setPosition(cx(x), cy(y)).setDisplaySize(TILE, TILE).setDepth(0);
-        if (t !== ROCK) base.setTint(biomeOf(stratumOf(y)).soil);
-        const v: TileView = { base };
-        // 가스 주머니는 탐지기로 찾기 전에는 그냥 흙처럼 보인다
-        const overKey = t >= 0 ? oreKey(t) : t === GAS && this.revealed.has(key) ? 'gas' : null;
-        if (overKey) v.over = this.take(overKey).setPosition(cx(x), cy(y)).setDisplaySize(TILE, TILE).setDepth(1);
-        this.tiles.set(key, v);
+        if (!this.tiles.has(key)) this.tiles.set(key, this.buildCell(x, y, key));
       }
     }
+  }
+
+  // 한 칸을 그린다: 바탕(흙·바위·파낸 벽) + 광물 + 파낸 면 가장자리
+  private buildCell(x: number, y: number, key: number): TileView {
+    const t = this.world.get(x, y);
+    const soil = biomeOf(stratumOf(y)).soil;
+    const put = (tex: string, depth: number) => {
+      const img = this.take(tex).setPosition(cx(x), cy(y)).setDisplaySize(TILE, TILE).setDepth(depth);
+      v.imgs.push(img);
+      return img;
+    };
+    const v: TileView = { imgs: [] };
+    if (t === AIR) {
+      put('wall', 0).setTint(darken(soil, 0.4));
+      return v;
+    }
+    if (t === ROCK) put('rock', 0);
+    else {
+      // 무늬 8종을 좌우·상하로 뒤집어 섞어서 같은 타일이 반복돼 보이지 않게 한다
+      const h = hash01(this.state.seed, x, y, 7);
+      put(soilKey(Math.floor(h * SOIL_VARIANTS)), 0).setTint(soil).setFlip(((h * 64) | 0) % 2 === 1, ((h * 128) | 0) % 2 === 1);
+    }
+
+    if (t >= 0) {
+      v.over = put(oreKey(t), 1);
+      if (t >= GLINT_FROM) {
+        const glint = put('glint', 31).setDisplaySize(12, 12).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.15);
+        glint.setPosition(cx(x) + (hash01(1, x, y) - 0.5) * 18, cy(y) - 6 + (hash01(2, x, y) - 0.5) * 14);
+        this.tweens.add({ targets: glint, alpha: 0.95, duration: 500 + hash01(3, x, y) * 900, yoyo: true, repeat: -1, repeatDelay: 600 + hash01(4, x, y) * 1800 });
+      }
+    } else if (t === GAS && this.revealed.has(key)) {
+      // 가스 주머니는 탐지기로 찾기 전에는 그냥 흙처럼 보인다
+      v.over = put('gas', 1);
+    }
+
+    for (const [dx, dy, angle] of SIDES) {
+      if (this.world.get(x + dx, y + dy) !== AIR) continue;
+      if (dy === -1 && y === 0) {
+        put('grass', 3).setOrigin(0.5, GRASS_ORIGIN).setPosition(cx(x), 0).setDisplaySize(TILE, GRASS_H);
+      } else {
+        put('edge', 3).setOrigin(0.5, EDGE_ORIGIN).setAngle(angle)
+          .setPosition(cx(x) + (dx * TILE) / 2, cy(y) + (dy * TILE) / 2).setDisplaySize(TILE, EDGE_H);
+      }
+    }
+    return v;
+  }
+
+  // 지형이 바뀐 칸과 그 둘레를 다시 그리게 한다 (가장자리 그림이 이웃에 달려 있어서)
+  private dropAround(x: number, y: number, reach = 1): void {
+    for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) this.dropTile(x + dx, y + dy);
   }
 
   private dropTile(x: number, y: number): void {
@@ -162,7 +232,7 @@ export class MineScene extends Phaser.Scene {
     const ny = this.py + dy;
     if (ny < SURFACE_ROW || nx < 0 || nx >= WORLD_W) return;
     const t = this.world.get(nx, ny);
-    if (dx !== 0) this.player.setFlipX(dx < 0);
+    this.player.setTexture(dx !== 0 ? 'player-side' : 'player-front').setFlipX(dx < 0);
 
     if (t === AIR) {
       const onSurface = this.py === SURFACE_ROW && ny === SURFACE_ROW;
@@ -177,7 +247,7 @@ export class MineScene extends Phaser.Scene {
     const ms = digMs(this.state.levels, stratum, t === ROCK);
     this.sfx.play('dig');
     this.digFx.setPosition(cx(nx), cy(ny)).setAlpha(0);
-    this.tweens.add({ targets: this.digFx, alpha: 0.55, duration: ms });
+    this.tweens.add({ targets: this.digFx, alpha: 0.6, duration: ms });
     this.tweens.add({
       targets: this.player, x: cx(this.px) + dx * 7, y: cy(this.py) + dy * 7,
       duration: 70, yoyo: true, repeat: Math.max(0, Math.floor(ms / 140) - 1),
@@ -186,8 +256,9 @@ export class MineScene extends Phaser.Scene {
     this.time.delayedCall(ms, () => {
       this.digFx.setAlpha(0);
       this.world.dig(nx, ny);
-      this.dropTile(nx, ny);
-      this.burst(nx, ny, t === ROCK ? 0x5f7480 : biomeOf(stratum).soil);
+      this.dropAround(nx, ny);
+      this.burst(nx, ny, t === ROCK ? 0x7d8b95 : darken(biomeOf(stratum).soil, 0.8));
+      if (t === ROCK) this.cameras.main.shake(90, 0.004);
       this.state.fuel -= digFuel(this.state.levels, stratum);
       this.onDug(t, nx, ny, stratum, true);
       this.moveTo(nx, ny);
@@ -256,7 +327,7 @@ export class MineScene extends Phaser.Scene {
   // 정거장 칸을 비우고 표지를 세운다. 정거장은 기지 바로 아래 줄기에 있다.
   private openStation(row: number): void {
     this.world.dig(BASE_COL, row);
-    this.dropTile(BASE_COL, row);
+    this.dropAround(BASE_COL, row);
     if (!this.stations.has(row)) {
       this.stations.set(row, this.add.image(cx(BASE_COL), cy(row), 'station').setDisplaySize(TILE, TILE).setDepth(2));
     }
@@ -345,7 +416,7 @@ export class MineScene extends Phaser.Scene {
   private explode(): void {
     this.sfx.play('boom');
     this.cameras.main.shake(260, 0.012);
-    const flash = this.add.circle(cx(this.px), cy(this.py), TILE * 1.5, 0xffe08a, 0.8).setDepth(15);
+    const flash = this.add.circle(cx(this.px), cy(this.py), TILE * 1.5, 0xffe08a, 0.85).setDepth(32);
     this.tweens.add({ targets: flash, alpha: 0, scale: 1.3, duration: 320, onComplete: () => flash.destroy() });
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
@@ -354,17 +425,17 @@ export class MineScene extends Phaser.Scene {
         if ((dx === 0 && dy === 0) || y < 0 || x < 0 || x >= WORLD_W) continue;
         const t = this.world.dig(x, y);
         if (t === AIR) continue;
-        this.dropTile(x, y);
-        this.burst(x, y, t === ROCK ? 0x5f7480 : biomeOf(stratumOf(y)).soil);
+        this.burst(x, y, t === ROCK ? 0x7d8b95 : darken(biomeOf(stratumOf(y)).soil, 0.8));
         this.onDug(t, x, y, stratumOf(y), false);
       }
     }
+    this.dropAround(this.px, this.py, 2);
   }
 
   // 탐지기: 반경 안의 숨은 가스 주머니를 드러내고, 광물을 반짝이게 한다.
   private scan(): void {
     this.sfx.play('scan');
-    const ring = this.add.circle(cx(this.px), cy(this.py), TILE * SCAN_RADIUS, 0x5fd0b0, 0).setStrokeStyle(4, 0x5fd0b0).setDepth(15).setScale(0.05);
+    const ring = this.add.circle(cx(this.px), cy(this.py), TILE * SCAN_RADIUS, 0x5fd0b0, 0).setStrokeStyle(4, 0x5fd0b0).setDepth(32).setScale(0.05);
     this.tweens.add({ targets: ring, scale: 1, alpha: 0, duration: 700, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
     let found = 0;
     for (let dy = -SCAN_RADIUS; dy <= SCAN_RADIUS; dy++) {
@@ -420,22 +491,23 @@ export class MineScene extends Phaser.Scene {
   // ---------- 연출 ----------
 
   private burst(col: number, row: number, color: number): void {
-    for (let i = 0; i < 6; i++) {
-      const bit = this.add.rectangle(cx(col), cy(row), 7, 7, color).setDepth(9);
+    for (let i = 0; i < 9; i++) {
+      const size = 3 + Math.random() * 6;
+      const bit = this.add.rectangle(cx(col) + (Math.random() - 0.5) * 24, cy(row) + (Math.random() - 0.5) * 24, size, size, i % 3 === 0 ? darken(color, 0.6) : color).setDepth(9).setAngle(Math.random() * 90);
       const a = Math.random() * Math.PI * 2;
-      const d = 16 + Math.random() * 22;
+      const d = 14 + Math.random() * 26;
       this.tweens.add({
-        targets: bit, x: bit.x + Math.cos(a) * d, y: bit.y + Math.sin(a) * d + 10, alpha: 0, angle: 180,
-        duration: 320, ease: 'Cubic.easeOut', onComplete: () => bit.destroy(),
+        targets: bit, x: bit.x + Math.cos(a) * d, y: bit.y + Math.sin(a) * d + 16, alpha: 0, angle: bit.angle + 200,
+        duration: 300 + Math.random() * 220, ease: 'Cubic.easeOut', onComplete: () => bit.destroy(),
       });
     }
   }
 
   private floatText(col: number, row: number, text: string, color: string): void {
     const t = this.add.text(cx(col), cy(row) - 18, text, {
-      fontFamily: "'Black Han Sans', 'Noto Sans KR', sans-serif", fontSize: '15px', color,
-      stroke: '#14191c', strokeThickness: 4,
-    }).setOrigin(0.5).setDepth(20).setResolution(Math.max(1, this.cameras.main.zoom));
+      fontFamily: "'Chakra Petch', 'IBM Plex Sans KR', sans-serif", fontStyle: 'bold', fontSize: '15px', color,
+      stroke: '#0b0f12', strokeThickness: 4,
+    }).setOrigin(0.5).setDepth(40).setResolution(Math.max(1, this.cameras.main.zoom));
     this.tweens.add({ targets: t, y: t.y - 34, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
   }
 }

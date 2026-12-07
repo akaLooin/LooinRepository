@@ -1,62 +1,386 @@
 import Phaser from 'phaser';
 import { ORES, TILE } from './config';
 
-// 그림은 전부 코드 안의 SVG로 그린다. 기기 해상도에 맞춰 크게 래스터화해서 흐려지지 않게 한다.
-const INK = '#14191c';
+// 그림은 전부 코드로 그린다. 지형·광물은 캔버스에 절차적으로, 캐릭터·건물은 SVG로.
+// 기기 해상도(scale)에 맞춰 크게 그려서 확대해도 흐려지지 않게 한다.
+
+type Ctx = CanvasRenderingContext2D;
+const OUT = '#0e1215';
+
+// 시드 고정 난수: 같은 그림이 매번 똑같이 나온다
+const rng = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const canvasTex = (scene: Phaser.Scene, key: string, w: number, h: number, scale: number, draw: (ctx: Ctx) => void): void => {
+  if (scene.textures.exists(key)) scene.textures.remove(key);
+  const tex = scene.textures.createCanvas(key, Math.round(w * scale), Math.round(h * scale))!;
+  const ctx = tex.getContext();
+  ctx.scale(scale, scale);
+  draw(ctx);
+  tex.refresh();
+};
+
+export const SOIL_VARIANTS = 8;
+export const EDGE_H = 22;
+export const EDGE_ORIGIN = 16 / EDGE_H; // 이 지점이 타일 경계에 놓인다
+export const GRASS_H = 16;
+export const GRASS_ORIGIN = 11 / GRASS_H;
+
+// 흙: 회색조로 그려 두고 지층 색으로 틴트한다. 알갱이, 자갈, 지층 결.
+const drawSoil = (seed: number) => (ctx: Ctx) => {
+  const r = rng(seed);
+  ctx.fillStyle = '#c6c6c6';
+  ctx.fillRect(0, 0, TILE, TILE);
+  for (let i = 0; i < 110; i++) {
+    const a = 0.03 + r() * 0.09;
+    ctx.fillStyle = r() < 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`;
+    const s = 1 + r() * 4.5;
+    ctx.fillRect(r() * TILE, r() * TILE, s, s * (0.5 + r() * 0.6));
+  }
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 2; i++) {
+    const y0 = 8 + r() * 36;
+    ctx.strokeStyle = `rgba(0,0,0,${0.07 + r() * 0.06})`;
+    ctx.beginPath();
+    ctx.moveTo(0, y0);
+    ctx.bezierCurveTo(14, y0 + (r() - 0.5) * 9, 36, y0 + (r() - 0.5) * 9, TILE, y0 + (r() - 0.5) * 5);
+    ctx.stroke();
+  }
+  const pebbles = 2 + Math.floor(r() * 4);
+  for (let i = 0; i < pebbles; i++) {
+    const x = 6 + r() * 40;
+    const y = 6 + r() * 40;
+    const rx = 2 + r() * 3.2;
+    const ry = rx * (0.6 + r() * 0.3);
+    const rot = r() * Math.PI;
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.ellipse(x + 0.7, y + 1, rx, ry, rot, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dcdcdc';
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.ellipse(x - rx * 0.3, y - ry * 0.35, rx * 0.35, ry * 0.3, rot, 0, Math.PI * 2); ctx.fill();
+  }
+};
+
+// 파낸 자리 뒤로 보이는 안쪽 벽: 어둡고 거친 암벽
+const drawWall = (ctx: Ctx) => {
+  const r = rng(77);
+  ctx.fillStyle = '#8a8a8a';
+  ctx.fillRect(0, 0, TILE, TILE);
+  for (let i = 0; i < 70; i++) {
+    ctx.fillStyle = `rgba(0,0,0,${0.05 + r() * 0.14})`;
+    const s = 3 + r() * 9;
+    ctx.fillRect(r() * TILE - 3, r() * TILE - 3, s, s * (0.4 + r() * 0.7));
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,.3)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    let x = r() * TILE;
+    let y = r() * TILE;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let k = 0; k < 3; k++) {
+      x += (r() - 0.5) * 16;
+      y += (r() - 0.3) * 12;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+};
+
+// 바위: 깎인 면과 균열이 있는 단단한 암석
+const drawRock = (ctx: Ctx) => {
+  const r = rng(1234);
+  ctx.fillStyle = '#4b565f';
+  ctx.fillRect(0, 0, TILE, TILE);
+  const shades = ['#59666f', '#404a52', '#525e67', '#3a444b', '#616e78'];
+  for (let i = 0; i < 9; i++) {
+    const x = r() * TILE;
+    const y = r() * TILE;
+    ctx.fillStyle = shades[i % shades.length];
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 + r() * 0.5;
+      const d = 7 + r() * 11;
+      ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#262d32';
+  ctx.lineWidth = 1.3;
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < 3; i++) {
+    let x = 6 + r() * 40;
+    let y = r() * 14;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let k = 0; k < 4; k++) {
+      x += (r() - 0.5) * 16;
+      y += 5 + r() * 9;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // 테두리 입체감
+  ctx.fillStyle = 'rgba(255,255,255,.13)';
+  ctx.fillRect(0, 0, TILE, 2);
+  ctx.fillRect(0, 0, 2, TILE);
+  ctx.fillStyle = 'rgba(0,0,0,.32)';
+  ctx.fillRect(0, TILE - 2.5, TILE, 2.5);
+  ctx.fillRect(TILE - 2.5, 0, 2.5, TILE);
+};
+
+// 파낸 면의 가장자리: 바깥쪽으로는 그림자, 안쪽으로는 밝은 테
+const drawEdge = (ctx: Ctx) => {
+  const g = ctx.createLinearGradient(0, 0, 0, 16);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,.5)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, TILE, 16);
+  ctx.fillStyle = 'rgba(0,0,0,.6)';
+  ctx.fillRect(0, 16, TILE, 1.6);
+  const rim = ctx.createLinearGradient(0, 17.6, 0, EDGE_H);
+  rim.addColorStop(0, 'rgba(255,255,255,.26)');
+  rim.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = rim;
+  ctx.fillRect(0, 17.6, TILE, EDGE_H - 17.6);
+};
+
+// 지표면의 풀
+const drawGrass = (ctx: Ctx) => {
+  const r = rng(9);
+  ctx.fillStyle = '#2f4a2c';
+  ctx.fillRect(0, 9, TILE, GRASS_H - 9);
+  ctx.fillStyle = '#48703a';
+  ctx.fillRect(0, 9, TILE, 3);
+  for (let x = 0; x < TILE; x += 2.6) {
+    const h = 3 + r() * 7;
+    ctx.fillStyle = r() < 0.5 ? '#48703a' : '#5d8a45';
+    ctx.beginPath();
+    ctx.moveTo(x, 11);
+    ctx.lineTo(x + 1.3 + (r() - 0.5) * 2, 11 - h);
+    ctx.lineTo(x + 2.6, 11);
+    ctx.fill();
+  }
+};
+
+const GEMS = new Set(['emerald', 'ruby', 'diamond']);
+
+const shard = (ctx: Ctx, x: number, y: number, ang: number, len: number, wid: number, light: string, dark: string) => {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  ctx.beginPath();
+  ctx.moveTo(0, -len); ctx.lineTo(wid / 2, -len * 0.4); ctx.lineTo(wid * 0.38, 0); ctx.lineTo(-wid * 0.38, 0); ctx.lineTo(-wid / 2, -len * 0.4);
+  ctx.closePath();
+  ctx.fillStyle = dark;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.55)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -len); ctx.lineTo(-wid / 2, -len * 0.4); ctx.lineTo(-wid * 0.38, 0); ctx.lineTo(0, 0);
+  ctx.closePath();
+  ctx.fillStyle = light;
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.fillRect(-wid * 0.3, -len * 0.62, 1.4, len * 0.22);
+  ctx.restore();
+};
+
+const nugget = (ctx: Ctx, r: () => number, x: number, y: number, rad: number, light: string, dark: string) => {
+  const pts: [number, number][] = [];
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2;
+    const d = rad * (0.75 + r() * 0.4);
+    pts.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 0.85]);
+  }
+  const path = (scale: number, ox: number, oy: number) => {
+    ctx.beginPath();
+    pts.forEach(([px, py]) => ctx.lineTo(x + (px - x) * scale + ox, y + (py - y) * scale + oy));
+    ctx.closePath();
+  };
+  path(1, 0, 0);
+  ctx.fillStyle = dark;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.55)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  path(0.6, -rad * 0.2, -rad * 0.22);
+  ctx.fillStyle = light;
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  ctx.fillRect(x - rad * 0.45, y - rad * 0.5, 1.5, 1.5);
+};
+
+// 광물: 보석은 뾰족한 결정 무리, 금속·석탄은 박혀 있는 덩어리
+const drawOre = (id: string, light: string, dark: string) => (ctx: Ctx) => {
+  const r = rng(id.length * 131 + id.charCodeAt(0));
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.beginPath(); ctx.ellipse(26, 37, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+  if (GEMS.has(id)) {
+    shard(ctx, 17, 38, -0.75, 15, 9, light, dark);
+    shard(ctx, 35, 38, 0.7, 16, 9, light, dark);
+    shard(ctx, 22, 39, -0.2, 24, 11, light, dark);
+    shard(ctx, 30, 39, 0.3, 19, 10, light, dark);
+  } else {
+    const spots: [number, number, number][] = [[17, 20, 6.5], [33, 17, 5.5], [27, 30, 8], [39, 31, 5], [14, 34, 4.5]];
+    for (const [x, y, rad] of spots) nugget(ctx, r, x, y, rad, light, dark);
+  }
+};
+
+const drawGlint = (ctx: Ctx) => {
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(8, 0); ctx.lineTo(9.3, 6.7); ctx.lineTo(16, 8); ctx.lineTo(9.3, 9.3); ctx.lineTo(8, 16); ctx.lineTo(6.7, 9.3); ctx.lineTo(0, 8); ctx.lineTo(6.7, 6.7);
+  ctx.fill();
+};
+
+const drawGas = (ctx: Ctx) => {
+  for (const [x, y, rad] of [[19, 21, 11], [33, 29, 13], [22, 36, 8]] as const) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, 'rgba(190,235,70,.85)');
+    g.addColorStop(0.6, 'rgba(150,200,50,.4)');
+    g.addColorStop(1, 'rgba(150,200,50,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(220,255,120,.7)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, rad * 0.45, 0.3, 2.4); ctx.stroke();
+  }
+};
+
+// 헤드램프 불빛: 가운데는 뚫려 있고 바깥은 어둡다
+export const LIGHT_SIZE = 2800;
+const drawLight = (ctx: Ctx) => {
+  const g = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+  g.addColorStop(0, 'rgba(4,7,10,0)');
+  g.addColorStop(0.07, 'rgba(4,7,10,0)');
+  g.addColorStop(0.2, 'rgba(4,7,10,.62)');
+  g.addColorStop(1, 'rgba(4,7,10,.74)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+};
+
+export const SKY_BAND = 620;
+const drawSky = (ctx: Ctx) => {
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#111a26');
+  g.addColorStop(0.55, '#2b3a4d');
+  g.addColorStop(0.82, '#8a5f52');
+  g.addColorStop(1, '#e09a55');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 8, 256);
+};
+
+export const MOUNTAIN_W = 1040;
+export const MOUNTAIN_H = 200;
+const drawMountains = (seed: number, color: string, peak: number) => (ctx: Ctx) => {
+  const r = rng(seed);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, MOUNTAIN_H);
+  const steps = 26;
+  const first = MOUNTAIN_H - peak * (0.4 + r() * 0.3);
+  ctx.lineTo(0, first);
+  for (let i = 1; i < steps; i++) {
+    ctx.lineTo((i / steps) * MOUNTAIN_W, MOUNTAIN_H - peak * (0.25 + r() * 0.75));
+  }
+  ctx.lineTo(MOUNTAIN_W, first); // 양 끝 높이를 맞춰 이어 붙여도 티가 나지 않게
+  ctx.lineTo(MOUNTAIN_W, MOUNTAIN_H);
+  ctx.fill();
+};
+
+// ---------- SVG: 캐릭터와 건물 ----------
 
 const svg = (w: number, h: number, body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 
-// 흙: 흰색으로 그려 두고 지층 색으로 틴트한다
-const SOIL = svg(TILE, TILE,
-  `<rect x="1" y="1" width="50" height="50" rx="5" fill="#ffffff"/>
-   <path d="M1 44 H51 V46 Q51 51 46 51 H6 Q1 51 1 46 Z" fill="#d4d4d4"/>
-   <circle cx="14" cy="16" r="2.2" fill="#e4e4e4"/><circle cx="36" cy="28" r="1.8" fill="#e4e4e4"/><circle cx="22" cy="36" r="1.5" fill="#e4e4e4"/>`);
+const S = `stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"`;
 
-const ROCK = svg(TILE, TILE,
-  `<rect x="1" y="1" width="50" height="50" rx="5" fill="#5f7480"/>
-   <path d="M1 44 H51 V46 Q51 51 46 51 H6 Q1 51 1 46 Z" fill="#4a5c66"/>
-   <path d="M10 14 L20 22 L16 32 M34 10 L30 20 L40 28 M26 34 L34 42" fill="none" stroke="#3f4f58" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+// 정면: 드릴을 아래로 쥐고 있다 (아래로 팔 때, 오르내릴 때)
+const PLAYER_FRONT = svg(46, 50,
+  `<path d="M16.5 33 H21.5 V44 H16.5 Z M24.5 33 H29.5 V44 H24.5 Z" fill="#27424d" ${S}/>
+   <path d="M15 43.5 H22 V47 H15 Z M24 43.5 H31 V47 H24 Z" fill="#1b2227" ${S}/>
+   <path d="M14.5 19.5 Q23 17 31.5 19.5 L30 34.5 H16 Z" fill="#33606f" ${S}/>
+   <path d="M18 19 L19.5 34.5 H26.5 L28 19 Q23 18 18 19 Z" fill="#d9772b" ${S}/>
+   <path d="M19 26 H27" stroke="#ffd98a" stroke-width="1.6"/>
+   <rect x="20" y="27" width="6" height="11" rx="1" fill="#6d7a84" ${S}/>
+   <path d="M20 30 H26 M20 33 H26" stroke="${OUT}" stroke-width="1"/>
+   <path d="M18.5 38 H27.5 L23 49.5 Z" fill="#aab6bf" ${S}/>
+   <path d="M19.8 41 L26.4 40 M21 44 L25.4 43 M22.2 47 L24.2 46.4" stroke="#56626b" stroke-width="1.1"/>
+   <path d="M15 21 L13 28 L19.5 30 M31 21 L33 28 L26.5 30" fill="none" stroke="${OUT}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M15 21 L13 28 L19.5 30 M31 21 L33 28 L26.5 30" fill="none" stroke="#3f7686" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cx="19.8" cy="30" r="2.1" fill="#2a3238" ${S}/><circle cx="26.2" cy="30" r="2.1" fill="#2a3238" ${S}/>
+   <path d="M17.5 12 Q17.5 19 23 19 Q28.5 19 28.5 12 Z" fill="#e6bf9a" ${S}/>
+   <path d="M20.3 14.2 H21.7 M24.3 14.2 H25.7" stroke="${OUT}" stroke-width="1.5" stroke-linecap="round"/>
+   <path d="M16 12 Q16 4.5 23 4.5 Q30 4.5 30 12 Z" fill="#edb021" ${S}/>
+   <path d="M14.8 12 H31.2" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>
+   <path d="M17.5 9 Q20 6 23 6" fill="none" stroke="#ffe08a" stroke-width="1.2" stroke-linecap="round"/>
+   <rect x="20.6" y="6.6" width="4.8" height="3.6" rx="1" fill="#fff6d6" ${S}/>`);
 
-const GAS = svg(TILE, TILE,
-  `<circle cx="18" cy="20" r="5" fill="#b8e04a" stroke="${INK}" stroke-width="2"/>
-   <circle cx="33" cy="30" r="7" fill="#b8e04a" stroke="${INK}" stroke-width="2"/>
-   <circle cx="20" cy="36" r="3" fill="#b8e04a" stroke="${INK}" stroke-width="2"/>`);
+// 옆모습: 드릴을 앞으로 내민다 (좌우로 팔 때). 오른쪽을 보는 그림이고 왼쪽은 뒤집어 쓴다.
+const PLAYER_SIDE = svg(46, 50,
+  `<path d="M13 33 H18.5 V44 H13 Z" fill="#1f3640" ${S}/>
+   <path d="M18.5 33 H24 V44 H18.5 Z" fill="#27424d" ${S}/>
+   <path d="M12 43.5 H20 V47 H12 Z M18 43.5 H26.5 V47 H18 Z" fill="#1b2227" ${S}/>
+   <path d="M12.5 20 Q18 17.5 24.5 20 L24 34.5 H12.5 Z" fill="#33606f" ${S}/>
+   <path d="M18 19 H24.5 L24 34.5 H19 Z" fill="#d9772b" ${S}/>
+   <rect x="8.5" y="20.5" width="5" height="10" rx="1.5" fill="#6d7a84" ${S}/>
+   <rect x="26" y="22" width="10" height="9" rx="1" fill="#6d7a84" ${S}/>
+   <path d="M29 22 V31 M32.5 22 V31" stroke="${OUT}" stroke-width="1"/>
+   <path d="M36 20.5 V32.5 L46 26.5 Z" fill="#aab6bf" ${S}/>
+   <path d="M38.4 22.2 L39.6 30.6 M41 23.8 L41.8 29 M43.4 25.2 L43.8 27.6" stroke="#56626b" stroke-width="1.1"/>
+   <path d="M18.5 22 L24 28 L29 27" fill="none" stroke="${OUT}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M18.5 22 L24 28 L29 27" fill="none" stroke="#3f7686" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cx="29" cy="27" r="2.1" fill="#2a3238" ${S}/>
+   <path d="M14 12 Q14 19 19.5 19 Q25.5 19 25.5 13 L25.5 12 Z" fill="#e6bf9a" ${S}/>
+   <path d="M22.4 14.2 H23.8" stroke="${OUT}" stroke-width="1.5" stroke-linecap="round"/>
+   <path d="M12.5 12 Q12.5 4.5 19.5 4.5 Q26.5 4.5 26.5 12 Z" fill="#edb021" ${S}/>
+   <path d="M11.5 12 H29" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>
+   <rect x="24.4" y="6.8" width="4" height="3.6" rx="1" fill="#fff6d6" ${S}/>`);
 
-const gem = (light: string, dark: string) => svg(TILE, TILE,
-  `<path d="M26 11 L41 22 L35 41 H17 L11 22 Z" fill="${dark}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-   <path d="M26 13 L14 22.5 L18.5 37 Z" fill="${light}"/>`);
-
-const PLAYER = svg(46, 50,
-  `<path d="M14 35 V45 H20 V35 Z M26 35 V45 H32 V35 Z" fill="#2c373d" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-   <path d="M13 23 H33 L34 37 H12 Z" fill="#f2b632" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-   <rect x="20" y="30" width="6" height="11" fill="#5f7480" stroke="${INK}" stroke-width="2"/>
-   <path d="M18 40 H28 L23 49 Z" fill="#9fb0ba" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-   <path d="M14 25 L17 32 L23 32 M32 25 L29 32 L23 32" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M14 25 L17 32 L23 32 M32 25 L29 32 L23 32" fill="none" stroke="#f2b632" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-   <circle cx="23" cy="14" r="8.5" fill="#f2e6cf" stroke="${INK}" stroke-width="2.5"/>
-   <path d="M13.5 13 A9.5 9.5 0 0 1 32.5 13 Z" fill="#e5532d" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-   <path d="M11 13 H35" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
-   <circle cx="23" cy="7.5" r="2.5" fill="#f2e6cf" stroke="${INK}" stroke-width="1.5"/>
-   <circle cx="20" cy="17.5" r="1.4" fill="${INK}"/><circle cx="26" cy="17.5" r="1.4" fill="${INK}"/>`);
-
-// 엘리베이터 정거장 표지: 위로 가는 화살표가 달린 승강대
+// 엘리베이터 정거장: 철제 승강대와 위쪽 표시등
 const STATION = svg(TILE, TILE,
-  `<rect x="5" y="3" width="42" height="46" rx="4" fill="none" stroke="#5fd0b0" stroke-width="3" stroke-dasharray="6 5"/>
-   <path d="M26 9 L37 22 H30 V34 H22 V22 H15 Z" fill="#5fd0b0" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-   <rect x="8" y="41" width="36" height="7" rx="2" fill="#f2b632" stroke="${INK}" stroke-width="2"/>`);
+  `<path d="M6 2 V50 M46 2 V50" stroke="#59666f" stroke-width="3"/>
+   <path d="M6 10 L46 22 M46 10 L6 22 M6 26 L46 38 M46 26 L6 38" stroke="#3a444b" stroke-width="1.6"/>
+   <rect x="4" y="43" width="44" height="6" rx="1" fill="#6d7a84" ${S}/>
+   <path d="M8 43 V49 M16 43 V49 M24 43 V49 M32 43 V49 M40 43 V49" stroke="${OUT}" stroke-width="1"/>
+   <circle cx="26" cy="17" r="11" fill="#ffb84a" opacity=".22"/>
+   <path d="M26 8 L34 18 H29.5 V27 H22.5 V18 H18 Z" fill="#ffb84a" ${S}/>`);
 
-// 지상 기지: 정비소 · 광물상 · 주유소
-export const BASE_W = 400;
-export const BASE_H = 110;
+// 지상 기지: 창고, 권양탑(갱도 위의 철탑과 도르래), 연료 탱크
+export const BASE_W = 420;
+export const BASE_H = 170;
 const BASE = svg(BASE_W, BASE_H,
-  `<path d="M10 108 V52 L62 34 L114 52 V108 Z" fill="#e5532d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-   <rect x="48" y="74" width="28" height="34" fill="#f2e6cf" stroke="${INK}" stroke-width="3"/>
-   <path d="M146 108 V18 L250 36 V108 Z" fill="#5fd0b0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-   <rect x="166" y="56" width="26" height="22" fill="#f2e6cf" stroke="${INK}" stroke-width="3"/><rect x="206" y="56" width="26" height="22" fill="#f2e6cf" stroke="${INK}" stroke-width="3"/>
-   <rect x="284" y="50" width="104" height="58" fill="#f2b632" stroke="${INK}" stroke-width="3"/>
-   <rect x="300" y="24" width="14" height="26" fill="#5f7480" stroke="${INK}" stroke-width="3"/>
-   <circle cx="352" cy="78" r="13" fill="#f2e6cf" stroke="${INK}" stroke-width="3"/>`);
+  `<g ${S}>
+   <rect x="18" y="104" width="118" height="66" fill="#3b4650"/>
+   <path d="M10 106 L24 84 H130 L144 106 Z" fill="#7a4230"/>
+   <path d="M38 84 L28 106 M56 84 L50 106 M76 84 V106 M96 84 L102 106 M114 84 L124 106" stroke-width="1"/>
+   <rect x="32" y="120" width="26" height="20" fill="#ffc35a"/><path d="M45 120 V140 M32 130 H58"/>
+   <rect x="84" y="126" width="34" height="44" fill="#262e35"/><path d="M84 137 H118 M84 148 H118 M84 159 H118" stroke-width="1"/>
+   <path d="M176 170 L198 34 H222 L244 170" fill="none" stroke="#59666f" stroke-width="5"/>
+   <path d="M176 170 L198 34 H222 L244 170" fill="none" stroke-width="1"/>
+   <path d="M194 60 H226 M189 92 H231 M183 128 H237 M194 60 L231 92 M226 60 L189 92 M189 92 L237 128 M231 92 L183 128 M183 128 L244 170 M237 128 L176 170" fill="none" stroke="#59666f" stroke-width="2.4"/>
+   <circle cx="210" cy="30" r="15" fill="#262e35"/><circle cx="210" cy="30" r="10.5" fill="none" stroke="#8b99a3" stroke-width="2.4"/>
+   <path d="M210 19.5 V40.5 M199.5 30 H220.5 M202.6 22.6 L217.4 37.4 M217.4 22.6 L202.6 37.4" stroke="#8b99a3" stroke-width="1.4"/>
+   <circle cx="210" cy="30" r="3" fill="#ffb84a"/>
+   <path d="M210 45 V170" stroke="#1b2227" stroke-width="2"/>
+   <rect x="190" y="150" width="40" height="20" fill="#3b4650"/><path d="M190 158 H230" stroke-width="1"/>
+   <rect x="292" y="100" width="92" height="56" rx="26" fill="#566570"/>
+   <path d="M318 100 V156 M358 100 V156" stroke-width="1"/>
+   <rect x="326" y="118" width="24" height="16" rx="2" fill="#ffb84a"/>
+   <path d="M304 156 V170 M372 156 V170" stroke="#3b4650" stroke-width="5"/>
+   <path d="M292 128 H270 V170" fill="none" stroke="#7a4230" stroke-width="4"/>
+   <path d="M404 170 V92" stroke="#3b4650" stroke-width="3"/><circle cx="404" cy="88" r="5" fill="#ffe2a0"/>
+   </g>
+   <circle cx="404" cy="88" r="18" fill="#ffd98a" opacity=".25"/>
+   <circle cx="45" cy="130" r="26" fill="#ffc35a" opacity=".14"/>`);
 
 const addSvg = (scene: Phaser.Scene, key: string, source: string, scale: number): Promise<void> =>
   new Promise((resolve, reject) => {
@@ -72,14 +396,25 @@ const addSvg = (scene: Phaser.Scene, key: string, source: string, scale: number)
   });
 
 export const oreKey = (i: number) => `ore-${ORES[i].id}`;
+export const soilKey = (variant: number) => `soil-${variant}`;
 
-export const loadTextures = (scene: Phaser.Scene, scale: number): Promise<void[]> =>
-  Promise.all([
-    addSvg(scene, 'soil', SOIL, scale),
-    addSvg(scene, 'rock', ROCK, scale),
-    addSvg(scene, 'gas', GAS, scale),
-    addSvg(scene, 'player', PLAYER, scale),
+export const loadTextures = (scene: Phaser.Scene, scale: number): Promise<void[]> => {
+  for (let v = 0; v < SOIL_VARIANTS; v++) canvasTex(scene, soilKey(v), TILE, TILE, scale, drawSoil(100 + v * 17));
+  canvasTex(scene, 'wall', TILE, TILE, scale, drawWall);
+  canvasTex(scene, 'rock', TILE, TILE, scale, drawRock);
+  canvasTex(scene, 'edge', TILE, EDGE_H, scale, drawEdge);
+  canvasTex(scene, 'grass', TILE, GRASS_H, scale, drawGrass);
+  canvasTex(scene, 'gas', TILE, TILE, scale, drawGas);
+  canvasTex(scene, 'glint', 16, 16, scale, drawGlint);
+  canvasTex(scene, 'light', 512, 512, 1, drawLight);
+  canvasTex(scene, 'sky', 8, 256, 1, drawSky);
+  canvasTex(scene, 'mtn-far', MOUNTAIN_W, MOUNTAIN_H, scale, drawMountains(5, '#27323f', 150));
+  canvasTex(scene, 'mtn-near', MOUNTAIN_W, MOUNTAIN_H, scale, drawMountains(11, '#18212a', 95));
+  ORES.forEach((o, i) => canvasTex(scene, oreKey(i), TILE, TILE, scale, drawOre(o.id, o.light, o.dark)));
+  return Promise.all([
+    addSvg(scene, 'player-front', PLAYER_FRONT, scale),
+    addSvg(scene, 'player-side', PLAYER_SIDE, scale),
     addSvg(scene, 'base', BASE, scale),
     addSvg(scene, 'station', STATION, scale),
-    ...ORES.map((o, i) => addSvg(scene, oreKey(i), gem(o.light, o.dark), scale)),
   ]);
+};

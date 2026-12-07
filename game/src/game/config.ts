@@ -53,14 +53,14 @@ export interface Biome {
 
 // 8개 지층이 한 바퀴. 그 뒤로는 같은 순서로 다시 나오며 더 단단하고 값지다.
 export const BIOMES: Biome[] = [
-  { name: '겉흙층', soil: 0xcf9150 },
-  { name: '붉은 점토대', soil: 0xb9703f },
-  { name: '사암층', soil: 0xc9a66b },
-  { name: '화산암대', soil: 0x8a4b3c },
-  { name: '수정 동굴', soil: 0x7a6fa8 },
-  { name: '얼음층', soil: 0x7fb4c4 },
-  { name: '심부 암반', soil: 0x6d7a5a },
-  { name: '용암 지대', soil: 0xa8452f },
+  { name: '겉흙층', soil: 0xb88a5a },
+  { name: '붉은 점토대', soil: 0xa8623f },
+  { name: '사암층', soil: 0xbfa070 },
+  { name: '화산암대', soil: 0x6e4a45 },
+  { name: '수정 동굴', soil: 0x6c5f96 },
+  { name: '얼음층', soil: 0x7aa7b8 },
+  { name: '심부 암반', soil: 0x5f6b58 },
+  { name: '용암 지대', soil: 0x8f3b2a },
 ];
 
 export const biomeOf = (stratum: number): Biome => BIOMES[stratum % BIOMES.length];
