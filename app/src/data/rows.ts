@@ -1,8 +1,8 @@
 // Local objects (camelCase) <-> Supabase rows (snake_case). Field lists follow supabase/migrations.
-import type { CalEvent, Category, EventCategory, DDay, Diary, Profile, Reminder, Routine, Todo } from "./types";
+import type { CalEvent, Category, EventCategory, DDay, Diary, Note, Profile, Reminder, Routine, Todo } from "./types";
 
-export type Table = "categories" | "routines" | "todos" | "ddays" | "diaries" | "reminders" | "event_categories" | "events";
-export const TABLES: Table[] = ["categories", "routines", "todos", "ddays", "diaries", "reminders", "event_categories", "events"]; // push order (parents first)
+export type Table = "categories" | "routines" | "todos" | "ddays" | "diaries" | "reminders" | "event_categories" | "events" | "notes";
+export const TABLES: Table[] = ["categories", "routines", "todos", "ddays", "diaries", "reminders", "event_categories", "events", "notes"]; // push order (parents first)
 
 type Row = Record<string, unknown>;
 const n = (v: unknown) => (v === undefined ? null : v);
@@ -66,6 +66,8 @@ export const toRow = {
   event_categories: (k: EventCategory, user_id: string): Row => ({ id: k.id, user_id, title: k.title, color: k.color, sort_order: k.sortOrder,
     // 공개 범위 (SQL 20261129000000): sent once set
     ...(k.visibility ? { visibility: k.visibility } : {}) }),
+  // 메모장 (SQL 20261130000000); the server keeps its own updated_at
+  notes: (n: Note, user_id: string): Row => ({ id: n.id, user_id, title: n.title.slice(0, 100), body: n.body.slice(0, 20000), pinned: !!n.pinned, color: n.color ?? null }),
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -115,4 +117,5 @@ export const fromRow = {
   }),
   event_categories: (r: R): EventCategory => ({ id: r.id, title: r.title, color: r.color ?? "#4A90E2", sortOrder: Number(r.sort_order ?? 0),
     ...(r.visibility === "public" || r.visibility === "followers" || r.visibility === "friends" || r.visibility === "private" ? { visibility: r.visibility } : {}) }),
+  notes: (r: R): Note => ({ id: r.id, title: r.title ?? "", body: r.body ?? "", pinned: !!r.pinned, color: r.color ?? null, updatedAt: r.updated_at ?? new Date().toISOString(), createdAt: r.created_at ?? undefined }),
 };

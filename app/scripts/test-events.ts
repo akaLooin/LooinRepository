@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { alarmAt, alarmsOf, alarmTimes, clock, dayBlocks, eventProblem, eventsOn, eventTimeLabel, inBand, liftSpans, slotAt, type CalEvent } from "../src/lib/events";
 import { shownOnCalendar } from "../src/lib/events";
+import { sortNotes } from "../src/lib/notes";
 import { planNotifications } from "../src/lib/notificationPlan";
 import { missingTable } from "../src/data/sync";
 import { fromRow, toRow } from "../src/data/rows";
@@ -222,4 +223,17 @@ t("공개 범위: an event category's visibility round-trips, missing = not sent
   assert.equal(toRow.event_categories({ ...k, visibility: "friends" }, "u").visibility, "friends");
   assert.equal(fromRow.event_categories({ id: "k", title: "회사", visibility: "public" }).visibility, "public");
   assert.equal(fromRow.event_categories({ id: "k", title: "회사", visibility: "odd" }).visibility, undefined);
+});
+
+t("메모장: a note round-trips through its row; the list is pinned first, then the latest", () => {
+  const n = { id: "n1", title: "장보기", body: "우유\n계란", pinned: true, color: "#FF6B81", updatedAt: "2026-12-07T01:00:00Z" };
+  const row = toRow.notes(n, "u");
+  assert.deepEqual(row, { id: "n1", user_id: "u", title: "장보기", body: "우유\n계란", pinned: true, color: "#FF6B81" });
+  const back = fromRow.notes({ ...row, updated_at: "2026-12-07T01:00:00Z" });
+  assert.equal(back.body, "우유\n계란"); assert.equal(back.pinned, true);
+  const db = { notes: [
+    { id: "a", title: "", body: "", updatedAt: "2026-12-01" }, { id: "b", title: "", body: "", updatedAt: "2026-12-05" },
+    { id: "c", title: "", body: "", pinned: true, updatedAt: "2026-11-01" },
+  ] } as never;
+  assert.deepEqual(sortNotes((db as { notes: never[] }).notes).map((x: { id: string }) => x.id), ["c", "b", "a"]);
 });

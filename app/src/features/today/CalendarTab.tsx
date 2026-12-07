@@ -13,6 +13,7 @@ import { CalendarPager, calendarJustSwiped } from "../home/CalendarPager";
 import { CalendarFilterSheet } from "../home/HomeSheets";
 import { dayState } from "../home/dayState";
 import { HomeMenu, MenuButton } from "../home/HomeMenu";
+import { useNotesSwipe } from "../notes/useNotesSwipe";
 import { useCalendarEvents } from "../../lib/calendarView";
 import { AgendaList, type AgendaDrop } from "./AgendaList";
 import { SelectionBar } from "../home/SelectionBar";
@@ -33,6 +34,7 @@ export function CalendarTab() {
   const categories = useDB(selectCategories);
   const active = useDB(selectActiveCategories);
   const ddays = useDB(selectDDays);
+  const notesSwipe = useNotesSwipe();
   const events = useCalendarEvents(); // 보기 설정: hidden Google calendars left out
   const now = today();
   const [selected, setSelected] = useState<Day>(now);
@@ -164,12 +166,15 @@ export function CalendarTab() {
           );
         }} />
         <View style={{ height: 1, backgroundColor: c.sectionLine, marginTop: 14 }} />
+        {/* below the calendar: a swipe to the right opens the 메모장 */}
+        <View {...notesSwipe} style={{ minHeight: 360 }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 14, gap: 14 }}>
           <AppText variant="bodyLg" weight={700} style={{ flex: 1 }}>{dayTitle(selected)}</AppText>
           {todos.length ? <AppText variant="helper" color="textMuted">{`할 일 ${doneCount}/${todos.length}`}</AppText> : null}
           {icon("이날 시간표", () => router.push(`/events/${selected}` as never), <Clock size={21} color={c.text} />)}
         </View>
         <AgendaList day={selected} notice={notice} drop={drop} selecting={selecting} onSelecting={setSelecting} />
+        </View>
       </DragScrollView>
       {selecting ? (
         <SelectionBar

@@ -78,4 +78,7 @@ export type Diary = {
 
 export type Reminder = { id: string; timeOfDay: string }; // "HH:MM", every day
 
-export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[] };
+/** 메모장 (메인 앱, 2026-12-07): notes of one's own, many of them; pinned ones first, then the latest changed. */
+export type Note = { id: string; title: string; body: string; pinned?: boolean; color?: string | null; updatedAt: string; createdAt?: string };
+
+export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[] };

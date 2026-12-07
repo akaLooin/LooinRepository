@@ -22,8 +22,8 @@ export interface Remote {
 }
 
 export const emptyOutbox = (): Outbox => ({
-  upsert: { categories: {}, routines: {}, todos: {}, ddays: {}, diaries: {}, reminders: {}, event_categories: {}, events: {} },
-  remove: { categories: {}, routines: {}, todos: {}, ddays: {}, diaries: {}, reminders: {}, event_categories: {}, events: {} },
+  upsert: { categories: {}, routines: {}, todos: {}, ddays: {}, diaries: {}, reminders: {}, event_categories: {}, events: {}, notes: {} },
+  remove: { categories: {}, routines: {}, todos: {}, ddays: {}, diaries: {}, reminders: {}, event_categories: {}, events: {}, notes: {} },
   profile: 0,
 });
 

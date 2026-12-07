@@ -17,8 +17,9 @@ import { applyRemoteSettings, getPrefs, settingsDirty, settingsSent } from "./pr
 import { fromSettingsRow, toSettingsRow } from "./prefsRow";
 import { seed } from "./seed";
 import { applyPull, emptyOutbox, pendingCount, push, settle, sinceFor, track, upgradeOutbox, type Outbox, type Remote } from "./sync";
-import type { CalEvent, Category, DB, DDay, Diary, Profile, Reminder, Routine, Todo, Visibility } from "./types";
+import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility } from "./types";
 import { deleteEventIn, expandEvents, liftSpans, saveEventIn, seriesOf, shiftStart, type EventCategory, type EventScope } from "../lib/events";
+import { sortNotes } from "../lib/notes";
 
 // ── session: demo (sample data, this device only) or cloud (signed in, synced) ──
 type Session = { mode: "demo" } | { mode: "cloud"; userId: string; remote: Remote };
@@ -54,7 +55,7 @@ function persistSoon() {
   }, 300);
 }
 
-const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", bio: "" }, categories: [], todos: [], routines: [], ddays: [], diaries: [], reminders: [], event_categories: [], events: [] });
+const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", bio: "" }, categories: [], todos: [], routines: [], ddays: [], diaries: [], reminders: [], event_categories: [], events: [], notes: [] });
 
 /** Loads this device's copy for the session, then (cloud) syncs. */
 export async function startSession(next: Session) {
@@ -63,7 +64,7 @@ export async function startSession(next: Session) {
   const saved = await AsyncStorage.getItem(storageKey()).catch(() => null);
   const parsed = saved ? JSON.parse(saved) : null;
   db = parsed?.db ?? (next.mode === "demo" ? seed() : emptyDB(next.userId));
-  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [] }; // copies saved by older versions
+  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [] }; // copies saved by older versions
   outbox = upgradeOutbox(parsed?.outbox);
   liftOldSpans();
   lastPulled = parsed?.lastPulled ?? null;
@@ -662,3 +663,25 @@ export const sessionUserId = () => (session.mode === "cloud" ? session.userId : 
 
 /** This device's data right now (outside React). */
 export const getDB = () => db;
+
+// ───────── 메모장 (메인 앱, 2026-12-07) ─────────
+/** Pinned first, then the latest changed. */
+let notesFrom: Note[] | null = null;
+let notesSorted: Note[] = [];
+export const selectNotes = (d: DB): Note[] => {
+  if (d.notes !== notesFrom) { notesFrom = d.notes; notesSorted = sortNotes(d.notes ?? []); }
+  return notesSorted;
+};
+export function saveNote(input: Partial<Note> & { id?: string }): string {
+  const at = now();
+  if (input.id && db.notes.some((n) => n.id === input.id)) {
+    set({ ...db, notes: db.notes.map((n) => (n.id === input.id ? { ...n, ...input, id: n.id, updatedAt: at } : n)) });
+    return input.id;
+  }
+  const id = input.id ?? newId();
+  set({ ...db, notes: [...db.notes, { title: "", body: "", pinned: false, color: null, ...input, id, updatedAt: at, createdAt: at }] });
+  return id;
+}
+export function deleteNote(id: string) {
+  set({ ...db, notes: db.notes.filter((n) => n.id !== id) });
+}

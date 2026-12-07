@@ -16,6 +16,7 @@ import { HomeMenu, MenuButton } from "../home/HomeMenu";
 import { dayTitle, DDayNotice, QuickAdd, WeekStrip } from "./parts";
 import { ShortcutEditSheet, ShortcutGrid } from "./Shortcuts";
 import { agendaSort } from "./AgendaList";
+import { useNotesSwipe } from "../notes/useNotesSwipe";
 
 const G = tokens.layout.gutter;
 const greetingKey = (h: number): TextKey => (h < 5 ? "home.greeting.night" : h < 12 ? "home.greeting.morning" : h < 18 ? "home.greeting.afternoon" : "home.greeting.evening");
@@ -31,6 +32,7 @@ export function HomeDash() {
   const insets = useInsets();
   const prefs = usePrefs();
   const db = useDB((d) => d);
+  const notesSwipe = useNotesSwipe();
   const shownEvents = useDB(selectEvents);
   const glowOf = useGlowOf();
   const cats = useDB(selectActiveCategories);
@@ -186,7 +188,9 @@ export function HomeDash() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: G, paddingBottom: 24 }}>
+      {/* a swipe to the right anywhere here (the week strip keeps its own swipe) opens the 메모장 */}
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: G, paddingBottom: 24, flexGrow: 1 }}>
+        <View {...notesSwipe} style={{ flexGrow: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 18, height: 52, justifyContent: "flex-end" }}>
           {/* the D-days moved up here, where 달력 has them too (user, 2026-11-23; the 디데이 card is gone) */}
           <DDayNotice />
@@ -206,6 +210,7 @@ export function HomeDash() {
         ) : null}
         {/* cards in the order set in the admin app (home_order) */}
         {config.homeOrder.map((k) => <Fragment key={k}>{cards[k]()}</Fragment>)}
+        </View>
       </ScrollView>
       {on("home.quickAdd") ? <QuickAdd day={now} cats={cats} lastId={prefs.quickAddCategory} notice={notice} /> : null}
       <HomeMenu open={menu} onClose={() => setMenu(false)} />
