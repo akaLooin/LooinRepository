@@ -100,6 +100,12 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .card b { color: var(--text); }
 .cta { height: 50px; border-radius: 25px; background: var(--gold); color: var(--gold-ink); font-size: 16px; font-weight: 900; }
 .ghost { height: 44px; border-radius: 22px; background: transparent; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+#gearList { display: flex; flex-direction: column; gap: 6px; }
+#gearList .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); }
+#gearList .row div { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+#gearList .row div b { font-size: 14px; }
+#gearList button { flex: 0 0 auto; min-width: 118px; height: 44px; padding: 0 10px; border-radius: 12px; font-size: 11px; font-weight: 700; line-height: 1.35; }
+#gearList button:disabled { opacity: .45; }
 #palList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 #palList button { height: 72px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 #palList button.on { border: 2px solid var(--gold); }
@@ -112,7 +118,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 <div id="ui">
   <div id="hud">
     <div id="stat">
-      <div class="bar glass" role="img" aria-label="체력"><i id="hpFill"></i></div>
+      <div style="display:flex;align-items:center;gap:6px"><b id="pLv" style="font-size:12px;text-shadow:0 1px 4px #0a0820"></b><div class="bar glass" role="img" aria-label="체력"><i id="hpFill"></i></div></div>
       <div class="chips">
         <span class="chip glass"><i class="dot" style="background:#d9935a"></i>나무 <b id="nWood">0</b></span>
         <span class="chip glass"><i class="dot" style="background:#b0aacb"></i>돌 <b id="nStone">0</b></span>
@@ -127,6 +133,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       <div id="guide"><svg id="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5 12-5-3-5 3z" fill="#efe6ff"/></svg><span id="guideText"></span></div>
     </div>
     <div id="menu">
+      <button id="bGear" class="round glass" aria-label="장비와 성장">장비</button>
       <button id="bPals" class="round glass" aria-label="동료 몬스터 목록">동료</button>
       <button id="bBuild" class="round glass" aria-label="건축 모드">건축</button>
     </div>
@@ -170,6 +177,15 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     <button id="bReset" class="ghost">처음부터 다시 시작</button>
   </div>
 </div>
+<div id="gear" class="sheet" hidden>
+  <div class="card">
+    <h2>장비와 성장</h2>
+    <p id="gearStat"></p>
+    <div id="gearList"></div>
+    <p>나무와 바위를 캐고, 몬스터를 약하게 만들고, 포획하고, 차원석 조각을 모으면 경험치가 쌓입니다. 장비는 각 차원의 수정으로 강화합니다.</p>
+    <button id="bGearClose" class="ghost">닫기</button>
+  </div>
+</div>
 <div id="pals" class="sheet" hidden>
   <div class="card">
     <h2>동료 몬스터</h2>
@@ -206,9 +222,22 @@ const PIECES = {
   glass: { name: '별빛 창', wood: 2, stone: 0, gem: [1, 3] },
   forge: { name: '불씨 화로', wood: 0, stone: 4, gem: [2, 3] }
 };
+// Gear tiers. Each upgrade needs the crystal of one dimension: gem = [dimension index, amount].
+const SWORD = [
+  { name: '낡은 검', c: 0xeef3fa },
+  { name: '황혼 검', c: 0xffb0d8, wood: 6, stone: 6, gem: [0, 4] },
+  { name: '별빛 검', c: 0x8af0ff, stone: 10, gem: [1, 6] },
+  { name: '불씨 검', c: 0xff8a4a, stone: 14, gem: [2, 8] }
+];
+const ARMOR = [
+  { name: '여행자 망토', c: 0x2f8f9c },
+  { name: '황혼 망토', c: 0x9a4a9a, wood: 8, gem: [0, 4] },
+  { name: '별빛 망토', c: 0x2f6fc0, stone: 8, gem: [1, 6] },
+  { name: '불씨 망토', c: 0xb0402a, stone: 12, gem: [2, 8] }
+];
 const SAVE_KEY = 'dusk-portal-save-v1';
 const WORLD_R = 125;
-const S = { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
+const S = { lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
 
 // ---------- renderer ----------
 const canvas = $('view');
@@ -294,7 +323,7 @@ const tint = (c, k) => new T.Color(c).lerp(new T.Color(k > 0 ? 0xffffff : 0x0000
 const sph = (r, m, x, y, z, sx, sy, sz) => { const o = mesh(new T.SphereGeometry(r, 12, 9), m, x, y, z); if (sx) o.scale.set(sx, sy, sz); return o; };
 function makePlayer() {
   const g = new T.Group(), u = g.userData;
-  const cloth = toon(0x2f8f9c, { side: T.DoubleSide }), sleeve = toon(0x2a7f8c), dark = toon(0x34304a), skin = toon(0xf6cfa8), hair = toon(0x5a3524);
+  const cloth = toon(0x2f8f9c, { side: T.DoubleSide }), blade = toon(0xeef3fa), sleeve = toon(0x2a7f8c), dark = toon(0x34304a), skin = toon(0xf6cfa8), hair = toon(0x5a3524);
   const leather = toon(0x8a5a34), leatherL = toon(0xb07a45), red = toon(0xe0554f), gold = toon(0xf0c04a), boot = toon(0x4a2f24), cream = toon(0xe6d6ae), ink = basic(0x2a1f3a);
   const leg = (x) => {
     const p = new T.Group(); p.position.set(x, 0.8, 0);
@@ -350,8 +379,9 @@ function makePlayer() {
   bp.add(mesh(new T.BoxGeometry(0.04, 0.22, 0.22), leather, -0.14, 0.34, 0), mesh(new T.BoxGeometry(0.04, 0.22, 0.22), leather, 0.14, 0.34, 0));
   // sword
   const sw = new T.Group(); sw.position.set(0, -0.5, 0); u.armR.add(sw);
-  sw.add(mesh(new T.BoxGeometry(0.085, 0.028, 0.86), toon(0xeef3fa), 0, 0, 0.6), mesh(new T.BoxGeometry(0.02, 0.032, 0.8), toon(0xb7c7df), 0, 0, 0.58));
-  const tip = mesh(new T.ConeGeometry(0.06, 0.16, 4), toon(0xeef3fa), 0, 0, 1.1); tip.rotation.x = Math.PI / 2; tip.scale.z = 0.33; sw.add(tip);
+  sw.add(mesh(new T.BoxGeometry(0.085, 0.028, 0.86), blade, 0, 0, 0.6), mesh(new T.BoxGeometry(0.02, 0.032, 0.8), toon(0xb7c7df), 0, 0, 0.58));
+  u.blade = blade; u.cloth = cloth;
+  const tip = mesh(new T.ConeGeometry(0.06, 0.16, 4), blade, 0, 0, 1.1); tip.rotation.x = Math.PI / 2; tip.scale.z = 0.33; sw.add(tip);
   sw.add(mesh(new T.BoxGeometry(0.3, 0.06, 0.06), gold, 0, 0, 0.15), mesh(new T.BoxGeometry(0.05, 0.05, 0.2), leather, 0, 0, 0.03), sph(0.045, gold, 0, 0, -0.09));
   return g;
 }
@@ -557,8 +587,44 @@ function refreshMate() {
 // ---------- hud ----------
 let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; toastT = 2.6; }
+// ---------- player growth and gear ----------
+function maxHp() { return 100 + (S.lv - 1) * 10 + S.armor * 15; }
+function xpNeed() { return 5 + S.lv * 3; }
+function gainXp(n) {
+  S.xp += n; let up = false;
+  while (S.lv < 60 && S.xp >= xpNeed()) { S.xp -= xpNeed(); S.lv++; up = true; }
+  if (up) { S.hp = maxHp(); toast('레벨 ' + S.lv + ' 달성 · 최대 체력이 ' + maxHp() + '(으)로 올랐습니다'); hud(); save(); }
+}
+function applyGear() {
+  const u = player.userData; u.blade.color.set(SWORD[S.sword].c); u.cloth.color.set(ARMOR[S.armor].c);
+  u.blade.emissive.set(S.sword ? SWORD[S.sword].c : 0x000000); u.blade.emissiveIntensity = S.sword ? 0.35 : 0;
+}
+function costText(c) { const a = []; if (c.wood) a.push('나무 ' + c.wood); if (c.stone) a.push('돌 ' + c.stone); if (c.gem) a.push(DIMS[c.gem[0]].gem + ' ' + c.gem[1]); return a.join(' · '); }
+function upgrade(key, list) {
+  const c = list[S[key] + 1]; if (!c) return;
+  if (S.wood < (c.wood || 0) || S.stone < (c.stone || 0) || (c.gem && S.gems[c.gem[0]] < c.gem[1])) {
+    toast('재료가 부족합니다: ' + costText(c) + (c.gem ? ' (' + DIMS[c.gem[0]].name + '에서 수정을 캡니다)' : '')); return;
+  }
+  S.wood -= c.wood || 0; S.stone -= c.stone || 0; if (c.gem) S.gems[c.gem[0]] -= c.gem[1];
+  S[key]++; if (key === 'armor') S.hp = Math.min(maxHp(), S.hp + 15);
+  applyGear(); hud(); save(); toast(c.name + ' 완성'); openGear();
+}
+function openGear() {
+  $('gearStat').innerHTML = '<b>Lv.' + S.lv + '</b> · 경험치 ' + S.xp + ' / ' + xpNeed() + ' · 최대 체력 ' + maxHp();
+  const list = $('gearList'); list.innerHTML = '';
+  const row = (key, arr, effect) => {
+    const r = document.createElement('div'); r.className = 'row'; const d = document.createElement('div'), b = document.createElement('button'), nx = arr[S[key] + 1];
+    d.innerHTML = '<b>' + arr[S[key]].name + '</b><br>' + effect; b.className = 'glass';
+    if (nx) { b.innerHTML = '강화 → ' + nx.name + '<br><small style="color:#ffcf9a">' + costText(nx) + '</small>'; b.addEventListener('click', () => upgrade(key, arr)); } else { b.textContent = '최고 단계'; b.disabled = true; }
+    r.appendChild(d); r.appendChild(b); list.appendChild(r);
+  };
+  row('sword', SWORD, '한 번 휘두를 때 힘 ' + (1 + S.sword) + ' · 나무와 바위를 더 빨리 캡니다');
+  row('armor', ARMOR, '받는 피해 ' + hurt() + ' · 최대 체력 +' + S.armor * 15);
+  $('gear').hidden = false;
+}
+function hurt() { return Math.round(9 * (1 - 0.2 * S.armor)); }
 function hud() {
-  $('hpFill').style.width = Math.max(0, S.hp) + '%';
+  $('hpFill').style.width = Math.max(0, S.hp / maxHp() * 100) + '%'; $('pLv').textContent = 'Lv.' + S.lv;
   $('nWood').textContent = S.wood; $('nStone').textContent = S.stone; $('nOrb').textContent = S.orb;
   const D = DIMS[S.dim % 3]; $('gemName').textContent = D.gem; $('nGem').textContent = S.gems[S.dim % 3]; $('gemDot').style.background = '#' + D.gemC.toString(16).padStart(6, '0');
 }
@@ -566,7 +632,7 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: play continues without saving */ }
 }
 function snapshot() {
-  return { dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r })), px: P.x, pz: P.z };
+  return { lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r })), px: P.x, pz: P.z };
 }
 
 // ---------- input ----------
@@ -623,9 +689,10 @@ function action() {
   const t = target; if (!t) return;
   const d = Math.hypot(t.x - P.x, t.z - P.z); P.yaw = Math.atan2(t.x - P.x, t.z - P.z);
   if (t.t) {
-    if (d > 3.6) return; hitObj(t);
+    if (d > 3.6) return; for (let i = 0; i <= S.sword && objs.includes(t); i++) hitObj(t); gainXp(1);
   } else if (d < 3.6) {
-    t.hp = Math.max(1, t.hp - 1); t.aggro = true; t.hitT = 0.2;
+    if (t.hp > 1) gainXp(2);
+    t.hp = Math.max(1, t.hp - 1 - S.sword); t.aggro = true; t.hitT = 0.2;
     const k = 1.4 / (d || 1); t.x += (t.x - P.x) * k; t.z += (t.z - P.z) * k;
     if (t.hp <= 1) toast(t.name + '이(가) 약해졌습니다. 포획해 보세요');
   }
@@ -645,7 +712,7 @@ function captureLand(m) {
     world.remove(m.o); mons.splice(mons.indexOf(m), 1);
     S.pals.push({ name: m.name, lv: m.lv, kind: m.kind, body: m.body, cap: m.cap });
     if (S.mate < 0) { S.mate = S.pals.length - 1; refreshMate(); }
-    toast(m.name + ' Lv.' + m.lv + ' 포획 성공');
+    toast(m.name + ' Lv.' + m.lv + ' 포획 성공'); gainXp(6);
   } else { m.aggro = true; toast('포획 실패. 더 약하게 만든 뒤 다시 던지세요'); }
   save();
 }
@@ -730,7 +797,7 @@ function step(dt, now) {
   P.vy -= 22 * dt; P.y += P.vy * dt;
   if (P.y <= g) { P.y = g; P.vy = 0; P.onGround = true; } else if (P.y - g > 0.15) P.onGround = false;
   P.atk = Math.max(0, P.atk - dt); P.hurtT += dt;
-  if (P.hurtT > 5 && S.hp < 100) { S.hp = Math.min(100, S.hp + 4 * dt); $('hpFill').style.width = S.hp + '%'; }
+  if (P.hurtT > 5 && S.hp < maxHp()) { S.hp = Math.min(maxHp(), S.hp + 4 * dt); $('hpFill').style.width = S.hp / maxHp() * 100 + '%'; }
   player.position.set(P.x, P.y, P.z); player.rotation.y = P.yaw;
   const u = player.userData, sw = sp > 0.08 ? Math.sin(P.walk) * 0.7 : 0;
   u.legL.rotation.x = sw; u.legR.rotation.x = -sw; u.armL.rotation.x = -sw * 0.7;
@@ -803,7 +870,7 @@ function step(dt, now) {
       if (ad < 2 && m.tm <= 0 && onMate) {
         m.tm = 1.3; mate.hp -= 8;
         if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
-      } else if (ad < 2 && m.tm <= 0) { m.tm = 1.3; S.hp -= 9; P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = 100; P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
+      } else if (ad < 2 && m.tm <= 0) { m.tm = 1.3; S.hp -= hurt(); P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = maxHp(); P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
     } else if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; }
     m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
     const mh = collide(m.x, m.z, m.y, 0.6); m.x = mh[0]; m.z = mh[1];
@@ -827,7 +894,7 @@ function step(dt, now) {
   for (const s of shards) {
     if (!s.o.visible) continue; s.o.children[0].rotation.y += dt * 2; s.o.children[0].position.y = 1.4 + Math.sin(now * 0.003 + s.k) * 0.25;
     const d = Math.hypot(s.x - P.x, s.z - P.z);
-    if (d < 2) { s.o.visible = false; S.got.push(s.k); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
+    if (d < 2) { s.o.visible = false; S.got.push(s.k); gainXp(5); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
     else if (d < gd) { gd = d; goal = s; }
   }
   if (S.got.length >= 5) { goal = portal; gd = Math.hypot(portal.x - P.x, portal.z - P.z); portal.gate.material.opacity = 0.7 + Math.sin(now * 0.004) * 0.2; if (gd < 2.3 && !travelling) travel(); }
@@ -887,10 +954,10 @@ function start(data) {
   let saved = data && data.save;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; } }
   if (saved && typeof saved.dim === 'number') {
-    Object.assign(S, { dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
+    Object.assign(S, { lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
     if (typeof saved.px === 'number') { P.x = saved.px; P.z = saved.pz; }
   }
-  loadDim(S.dim); P.y = terrain(P.x, P.z);
+  loadDim(S.dim); P.y = terrain(P.x, P.z); applyGear();
   camera.position.set(P.x, P.y + 4, P.z + 8); camera.lookAt(P.x, P.y + 2, P.z);
   step(0.016, 0); requestAnimationFrame(frame);
 }
@@ -898,11 +965,12 @@ tap('bAtk', action); tap('bJump', jump); tap('bCap', capture); tap('bBuild', tog
 tap('bRotL', () => rotate(-1)); tap('bRotR', () => rotate(1)); tap('bUp', () => lift(1)); tap('bDown', () => lift(-1));
 tap('bSnap', () => { B.snap = !B.snap; if (B.snap) { rotate(0); B.yoff = Math.round(B.yoff / 1.5) * 1.5; } drawPieces(); });
 tap('bPlace', place); tap('bDemo', demolish);
+$('bGear').addEventListener('click', openGear); $('bGearClose').addEventListener('click', () => { $('gear').hidden = true; });
 $('bPals').addEventListener('click', openPals); $('bWork').addEventListener('click', () => { S.work = !S.work; save(); openPals(); }); $('bPalClose').addEventListener('click', () => { $('pals').hidden = true; });
 $('bStart').addEventListener('click', () => { $('intro').hidden = true; running = true; toast('빛기둥이 서 있는 곳에 차원석 조각이 있습니다'); });
 $('bReset').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ }
-  Object.assign(S, { dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
+  Object.assign(S, { lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
 window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; } };
