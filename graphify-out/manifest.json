@@ -1,0 +1,320 @@
+{
+  ".claude/hooks/graphify-stop.sh": {
+    "mtime": 1796477407.133163,
+    "seen": 1796633638.4132526,
+    "ast_hash": "673b496dfe672cdb8e78fedc230fadc3",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1796477407.133163,
+    "seen": 1796633638.4132597,
+    "ast_hash": "e4566ed31fd6e146ad998dc0bd467e51",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-brand/sweep.py": {
+    "mtime": 1796477407.1336074,
+    "seen": 1796633638.4132626,
+    "ast_hash": "6e72239d135e70b85f5eb029560645e7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-design/contrast.py": {
+    "mtime": 1796477407.134296,
+    "seen": 1796633638.413264,
+    "ast_hash": "be1cc9f80abcff530e3047e43cc7418b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-diff/imgdiff.py": {
+    "mtime": 1796477407.1344638,
+    "seen": 1796633638.4132652,
+    "ast_hash": "89423d275a22901d45d1dded2bbf0a89",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-diff/parity.py": {
+    "mtime": 1796477407.1344638,
+    "seen": 1796633638.4132664,
+    "ast_hash": "b038abcd7358f9267f243cf25e337f79",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-entrepreneur/reviews.py": {
+    "mtime": 1796477407.1347346,
+    "seen": 1796633638.4132674,
+    "ast_hash": "30484811d165ea8e8f26ea27b468e258",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-entrepreneur/themes.json": {
+    "mtime": 1796477407.1347346,
+    "seen": 1796633638.4132686,
+    "ast_hash": "2f131b47a08b6f829a3a7b9b310c0d89",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-launch/listing.example.json": {
+    "mtime": 1796477407.1349115,
+    "seen": 1796633638.4132698,
+    "ast_hash": "7f333f8243827641e47a0afaebf858dc",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-launch/listing.py": {
+    "mtime": 1796477407.1349115,
+    "seen": 1796633638.413271,
+    "ast_hash": "af4d4a7b06701afb767de7ef763ddda8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/e2e.example.spec.ts": {
+    "mtime": 1796477407.135199,
+    "seen": 1796633638.4132721,
+    "ast_hash": "1a6d12fef3cbe97dfa1b0dc42c3a8881",
+    "semantic_hash": ""
+  },
+  "game/package.json": {
+    "mtime": 1796632602.887116,
+    "seen": 1796633638.4132738,
+    "ast_hash": "cabcea41d9f9aed930e37de21d1d0261",
+    "semantic_hash": ""
+  },
+  "game/sim/bot.ts": {
+    "mtime": 1796633538.1511116,
+    "seen": 1796633638.4132748,
+    "ast_hash": "170c4d91074127f09294802f22b9e46d",
+    "semantic_hash": ""
+  },
+  "game/src/core/data.ts": {
+    "mtime": 1796632648.1530645,
+    "seen": 1796633638.4132764,
+    "ast_hash": "21e2d714a7fc295f19cb25031e5293ea",
+    "semantic_hash": ""
+  },
+  "game/src/core/fov.ts": {
+    "mtime": 1796632689.9875379,
+    "seen": 1796633638.4132774,
+    "ast_hash": "3db7368e7ce62345bc04930a0a194823",
+    "semantic_hash": ""
+  },
+  "game/src/core/game.test.ts": {
+    "mtime": 1796633584.7639134,
+    "seen": 1796633638.413278,
+    "ast_hash": "cbf8cc6818955af00effb2637b602455",
+    "semantic_hash": ""
+  },
+  "game/src/core/game.ts": {
+    "mtime": 1796633584.761737,
+    "seen": 1796633638.4132793,
+    "ast_hash": "9983452a31a190729b4f8360bab12fa1",
+    "semantic_hash": ""
+  },
+  "game/src/core/josa.ts": {
+    "mtime": 1796633584.7619078,
+    "seen": 1796633638.4132802,
+    "ast_hash": "9045dca0bc3d354430d586660d1deace",
+    "semantic_hash": ""
+  },
+  "game/src/core/map.ts": {
+    "mtime": 1796633537.4447668,
+    "seen": 1796633638.413281,
+    "ast_hash": "ec3d9e3f41c6b86de79456eaa551887c",
+    "semantic_hash": ""
+  },
+  "game/src/core/path.ts": {
+    "mtime": 1796632689.989385,
+    "seen": 1796633638.4132817,
+    "ast_hash": "f91edbe0bcf4d13aa31f9f5e32f0d1b9",
+    "semantic_hash": ""
+  },
+  "game/src/core/rng.ts": {
+    "mtime": 1796632625.8198564,
+    "seen": 1796633638.4132829,
+    "ast_hash": "670bd5575de1c485c1f64bf6646b0e7f",
+    "semantic_hash": ""
+  },
+  "game/src/core/save.ts": {
+    "mtime": 1796632807.8304806,
+    "seen": 1796633638.4132836,
+    "ast_hash": "ad2ebb9ff44c02a2b95d00c0910e3295",
+    "semantic_hash": ""
+  },
+  "game/src/core/types.ts": {
+    "mtime": 1796632793.160988,
+    "seen": 1796633638.4132848,
+    "ast_hash": "383646788c14aef1eb8e491d650a132b",
+    "semantic_hash": ""
+  },
+  "game/src/main.ts": {
+    "mtime": 1796633117.1518855,
+    "seen": 1796633638.4132857,
+    "ast_hash": "bbbf556fb59350e190f3a571a65837bb",
+    "semantic_hash": ""
+  },
+  "game/src/style.css": {
+    "mtime": 1796633537.4461138,
+    "seen": 1796633638.4132864,
+    "ast_hash": "df7984282fcf8bef1aecae413023c3ec",
+    "semantic_hash": ""
+  },
+  "game/src/ui/app.ts": {
+    "mtime": 1796633577.4616895,
+    "seen": 1796633638.4132874,
+    "ast_hash": "01f1711eb99aa6c5494514afb07b87bd",
+    "semantic_hash": ""
+  },
+  "game/src/ui/lobbyScene.ts": {
+    "mtime": 1796632983.6326032,
+    "seen": 1796633638.4132884,
+    "ast_hash": "2bbe47e40486b423ab22cdb46730cd0b",
+    "semantic_hash": ""
+  },
+  "game/src/ui/render.ts": {
+    "mtime": 1796632936.2458088,
+    "seen": 1796633638.4132893,
+    "ast_hash": "62a7bee1acc88e957a2de696e997e91c",
+    "semantic_hash": ""
+  },
+  "game/src/ui/spriteData.ts": {
+    "mtime": 1796632595.6963742,
+    "seen": 1796633638.4132903,
+    "ast_hash": "c0535cbdac98150da39063c687eb91fb",
+    "semantic_hash": ""
+  },
+  "game/src/ui/sprites.ts": {
+    "mtime": 1796632983.6038775,
+    "seen": 1796633638.413291,
+    "ast_hash": "92179a68dd45d1069d962ac0532789f9",
+    "semantic_hash": ""
+  },
+  "game/tsconfig.json": {
+    "mtime": 1796632602.887855,
+    "seen": 1796633638.413292,
+    "ast_hash": "ebefeed71399c4acc718e2f33d774fc5",
+    "semantic_hash": ""
+  },
+  "game/vite.config.ts": {
+    "mtime": 1796632602.8899078,
+    "seen": 1796633638.413293,
+    "ast_hash": "0bd8b252ed6346f7385a71d06c38a99f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-architect/SKILL.md": {
+    "mtime": 1796477407.133348,
+    "seen": 1796633638.4132938,
+    "ast_hash": "68b9b40ecc837f79cd8a1f9f55bb69e9",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-architect/architecture.md": {
+    "mtime": 1796477407.1334345,
+    "seen": 1796633638.4132946,
+    "ast_hash": "0da9e8d3bb2bcfaaca00da1d7652b3f8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-backend/SKILL.md": {
+    "mtime": 1796477407.1334345,
+    "seen": 1796633638.4132955,
+    "ast_hash": "6cf582652afdfa7a4d93be9c0b678acc",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-brand/SKILL.md": {
+    "mtime": 1796477407.1334345,
+    "seen": 1796633638.4132967,
+    "ast_hash": "52f8859b2bd72803f0f22f6504ceb5d2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-build/SKILL.md": {
+    "mtime": 1796477407.1336074,
+    "seen": 1796633638.4132974,
+    "ast_hash": "5ff1211352611a1b0ca4261bbf802914",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-deploy/SKILL.md": {
+    "mtime": 1796477407.1336074,
+    "seen": 1796633638.4132984,
+    "ast_hash": "68ca163f75008916d771db003e9e9d2f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-deploy/preflight.md": {
+    "mtime": 1796477407.134197,
+    "seen": 1796633638.413299,
+    "ast_hash": "e08376a3e4b2137083d9cac67e5213d8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-design/SKILL.md": {
+    "mtime": 1796477407.134197,
+    "seen": 1796633638.4133003,
+    "ast_hash": "6cb2089c8fef9f8ff7cfdb437beb4335",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-diff/SKILL.md": {
+    "mtime": 1796477407.134296,
+    "seen": 1796633638.413301,
+    "ast_hash": "4388136945068abb2403b78f646f1ff4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-entrepreneur/SKILL.md": {
+    "mtime": 1796477407.1344638,
+    "seen": 1796633638.4133017,
+    "ast_hash": "f8991e2948128c6b7747c5a54984c763",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-launch/SKILL.md": {
+    "mtime": 1796477407.1347346,
+    "seen": 1796633638.413303,
+    "ast_hash": "45df2bb5bc5cea98a442026a8ff9f948",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-recon/SKILL.md": {
+    "mtime": 1796477407.1349115,
+    "seen": 1796633638.413305,
+    "ast_hash": "6d9392e82e61935f37ac1bb95ef909c5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-recon/recon-map.md": {
+    "mtime": 1796477407.1350527,
+    "seen": 1796633638.4133058,
+    "ast_hash": "d23e672474a29ec1ea49ec43ddfff8b5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/SKILL.md": {
+    "mtime": 1796477407.1350527,
+    "seen": 1796633638.4133117,
+    "ast_hash": "c9a62a0d332c47e75f43f0b30a4a8af1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/bug-report.md": {
+    "mtime": 1796477407.135199,
+    "seen": 1796633638.4133127,
+    "ast_hash": "96a2f82bee687b61cdcab4cae30f3b74",
+    "semantic_hash": ""
+  },
+  ".claude/skills/replica-test/test-plan.md": {
+    "mtime": 1796477407.135199,
+    "seen": 1796633638.4133136,
+    "ast_hash": "63d7dea8bd03011a3cd8b62c78e0c762",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1796477407.135199,
+    "seen": 1796633638.4133143,
+    "ast_hash": "0082dfb26d459e9bafa72031729e3693",
+    "semantic_hash": ""
+  },
+  "game/README.md": {
+    "mtime": 1796633626.1345885,
+    "seen": 1796633638.4133153,
+    "ast_hash": "aeeed81105519ebad7b34806b088a798",
+    "semantic_hash": ""
+  },
+  "game/index.html": {
+    "mtime": 1796633117.1540966,
+    "seen": 1796633638.413316,
+    "ast_hash": "ff5682cff44f97249ccb1a3b3bb3fa4c",
+    "semantic_hash": ""
+  },
+  "Logo/LooinLogo.png": {
+    "mtime": 1796477407.1365802,
+    "seen": 1796633638.413317,
+    "ast_hash": "cecee7e00251e27ba618aa679eaa3d56",
+    "semantic_hash": ""
+  },
+  "game/package-lock.json": {
+    "mtime": 1796632610.7678554,
+    "seen": 1796633638.4133177,
+    "ast_hash": "230edeab99f371c5836e30531ad97e0e",
+    "semantic_hash": ""
+  }
+}
