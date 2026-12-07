@@ -181,6 +181,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       <li><b>건축</b>: 조각을 고르고 회전과 높이를 맞춰 자유롭게 설치합니다</li>
     </ul>
     <button id="bStart" class="cta">시작하기</button>
+    <button id="bSound" class="ghost"></button>
     <button id="bReset" class="ghost">처음부터 다시 시작</button>
   </div>
 </div>
@@ -190,6 +191,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     <p id="gearStat"></p>
     <div id="gearList"></div>
     <p>나무와 바위를 캐고, 몬스터를 약하게 만들고, 포획하고, 차원석 조각을 모으면 경험치가 쌓입니다. 장비는 각 차원의 수정으로 강화합니다.</p>
+    <button id="bSound2" class="ghost"></button>
     <button id="bGearClose" class="ghost">닫기</button>
   </div>
 </div>
@@ -265,7 +267,7 @@ const SHELL = [{ name: '이끼등', body: 0xd9c9a0, cap: 0x4f9a6a }, { name: '�
 const kindOf = (p) => KIND[p && p.kind] || KIND.moss;
 const SAVE_KEY = 'dusk-portal-save-v1';
 const WORLD_R = 125;
-const S = { max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
+const S = { mute: false, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
 
 // ---------- renderer ----------
 const canvas = $('view');
@@ -625,7 +627,7 @@ function palNeed(p) { return 3 + p.lv; }
 function palXp(p, n) {
   p.xp = (p.xp || 0) + n; let up = false;
   while (p.lv < 99 && p.xp >= palNeed(p)) { p.xp -= palNeed(p); p.lv++; up = true; }
-  if (!up) return;
+  if (!up) return; sfx('palup');
   toast(p.name + ' Lv.' + p.lv + ' 달성 · 체력과 행동 속도가 올랐습니다');
   if (mate && S.pals[S.mate] === p) { mate.max = palMax(p); mate.hp = Math.min(mate.max, mate.hp + 15); mate.o.scale.setScalar(palScale(p)); }
   save();
@@ -643,7 +645,7 @@ function postYield(b) {
 function yieldText(b, y) { const a = []; if (y.wood) a.push('나무 ' + y.wood); if (y.stone) a.push('돌 ' + y.stone); if (y.gem) a.push(DIMS[b.d % 3].gem + ' ' + y.gem); return a.join(' · '); }
 function collectPost(b) {
   const y = postYield(b); if (!y || !y.wood) return;
-  S.wood += y.wood; S.stone += y.stone; S.gems[b.d % 3] += y.gem; b.t0 = Date.now();
+  S.wood += y.wood; S.stone += y.stone; S.gems[b.d % 3] += y.gem; b.t0 = Date.now(); sfx('coins');
   const pal = S.pals[b.pal]; palXp(pal, Math.floor(y.mins / 2)); toast(pal.name + '이(가) 모아 둔 자원: ' + yieldText(b, y)); hud(); save();
 }
 function refreshWorkers() {
@@ -662,13 +664,70 @@ function refreshMate() {
 // ---------- hud ----------
 let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; toastT = 2.6; }
+// ---------- sound: every effect is synthesised, so there are no audio files to load ----------
+let AC = null, master = null; const sfxCount = {};
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur, type, vol, to, at) {
+  const t = AC.currentTime + (at || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+let noiseBuf = null;
+function noise(dur, vol, freq, at, to) {
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = AC.currentTime + (at || 0), n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur); f.Q.value = 0.9;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + dur + 0.02);
+}
+const chime = (notes, type, vol, gap, len) => notes.forEach((f, i) => tone(f, len || 0.22, type || 'triangle', vol || 0.25, 0, i * (gap || 0.08)));
+const SFX = {
+  swing: () => noise(0.14, 0.18, 900, 0, 2600),
+  wood: (v) => { noise(0.07, 0.5 * v, 700); tone(170, 0.1, 'triangle', 0.4 * v, 90); },
+  rock: (v) => { noise(0.05, 0.5 * v, 2400); tone(320, 0.06, 'square', 0.12 * v, 180); },
+  gem: (v) => { tone(1320, 0.18, 'sine', 0.22 * v); tone(1980, 0.22, 'sine', 0.12 * v, 0, 0.03); },
+  fell: () => { noise(0.3, 0.4, 500, 0, 140); tone(110, 0.3, 'triangle', 0.35, 55); },
+  crumble: () => { noise(0.28, 0.45, 1200, 0, 300); tone(90, 0.22, 'triangle', 0.3, 50); },
+  shatter: () => chime([1568, 2093, 2637], 'sine', 0.18, 0.05, 0.25),
+  thump: () => { tone(260, 0.09, 'square', 0.16, 120); noise(0.06, 0.25, 1000); },
+  hurt: () => tone(300, 0.22, 'sawtooth', 0.2, 110),
+  jump: () => tone(300, 0.16, 'sine', 0.16, 620),
+  toss: () => noise(0.3, 0.16, 500, 0, 2400),
+  caught: () => chime([523, 659, 784, 1047], 'triangle', 0.26, 0.09, 0.3),
+  missed: () => chime([392, 311], 'square', 0.1, 0.13, 0.2),
+  level: () => chime([523, 659, 784, 1047, 1319], 'triangle', 0.24, 0.07, 0.35),
+  palup: () => chime([659, 880, 1175], 'sine', 0.22, 0.08, 0.3),
+  shard: () => chime([988, 1319, 1976], 'sine', 0.22, 0.1, 0.5),
+  place: () => { tone(200, 0.09, 'triangle', 0.35, 130); noise(0.05, 0.3, 900); },
+  wreck: () => { noise(0.2, 0.35, 800, 0, 250); tone(140, 0.14, 'triangle', 0.25, 70); },
+  portal: () => { tone(160, 0.9, 'sine', 0.25, 880); tone(240, 0.9, 'triangle', 0.1, 1320); noise(0.9, 0.12, 400, 0, 3000); },
+  faint: () => chime([440, 349, 262], 'triangle', 0.18, 0.12, 0.25),
+  wake: () => chime([392, 523], 'triangle', 0.18, 0.1, 0.22),
+  coins: () => chime([784, 988, 1175], 'triangle', 0.2, 0.06, 0.16),
+  forge: () => { noise(0.05, 0.4, 3000); tone(880, 0.3, 'triangle', 0.2, 0, 0.02); tone(1320, 0.4, 'sine', 0.14, 0, 0.12); },
+  tap: () => tone(660, 0.05, 'sine', 0.1),
+  deny: () => tone(180, 0.12, 'square', 0.08)
+};
+function sfx(name, v) {
+  sfxCount[name] = (sfxCount[name] || 0) + 1;
+  if (S.mute || !audio()) return;
+  try { SFX[name](v === undefined ? 1 : v); } catch (e) { /* sound is optional: a failed effect must never stop the game */ }
+}
+function soundLabel() { for (const id of ['bSound', 'bSound2']) $(id).textContent = '효과음: ' + (S.mute ? '꺼짐 (누르면 켜기)' : '켜짐 (누르면 끄기)'); }
+function toggleSound() { S.mute = !S.mute; soundLabel(); save(); sfx('tap'); }
+
 // ---------- player growth and gear ----------
 function maxHp() { return 100 + (S.lv - 1) * 10 + S.armor * 15; }
 function xpNeed() { return 5 + S.lv * 3; }
 function gainXp(n) {
   S.xp += n; let up = false;
   while (S.lv < 60 && S.xp >= xpNeed()) { S.xp -= xpNeed(); S.lv++; up = true; }
-  if (up) { S.hp = maxHp(); toast('레벨 ' + S.lv + ' 달성 · 최대 체력이 ' + maxHp() + '(으)로 올랐습니다'); hud(); save(); }
+  if (up) { sfx('level'); S.hp = maxHp(); toast('레벨 ' + S.lv + ' 달성 · 최대 체력이 ' + maxHp() + '(으)로 올랐습니다'); hud(); save(); }
 }
 function applyGear() {
   const u = player.userData; u.blade.color.set(SWORD[S.sword].c); u.cloth.color.set(ARMOR[S.armor].c);
@@ -682,7 +741,7 @@ function upgrade(key, list) {
   }
   S.wood -= c.wood || 0; S.stone -= c.stone || 0; if (c.gem) S.gems[c.gem[0]] -= c.gem[1];
   S[key]++; if (key === 'armor') S.hp = Math.min(maxHp(), S.hp + 15);
-  applyGear(); hud(); save(); toast(c.name + ' 완성'); openGear();
+  applyGear(); hud(); save(); sfx('forge'); toast(c.name + ' 완성'); openGear();
 }
 function openGear() {
   $('gearStat').innerHTML = '<b>Lv.' + S.lv + '</b> · 경험치 ' + S.xp + ' / ' + xpNeed() + ' · 최대 체력 ' + maxHp();
@@ -707,7 +766,7 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: play continues without saving */ }
 }
 function snapshot() {
-  return { max: S.max, front: S.front, lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r, pal: b.pal, t0: b.t0 })), px: P.x, pz: P.z };
+  return { mute: S.mute, max: S.max, front: S.front, lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r, pal: b.pal, t0: b.t0 })), px: P.x, pz: P.z };
 }
 
 // ---------- input ----------
@@ -750,23 +809,25 @@ function findTarget() {
   return near;
 }
 function hitObj(t, who) {
-  t.hp--; t.o.rotation.z = 0.12;
+  t.hp--; t.o.rotation.z = 0.12; const vol = who ? 0.4 : 1;
+  sfx(t.t === 'tree' ? 'wood' : t.t === 'gem' ? 'gem' : 'rock', vol);
   if (t.hp > 0) return;
+  sfx(t.t === 'tree' ? 'fell' : t.t === 'gem' ? 'shatter' : 'crumble');
   world.remove(t.o); objs.splice(objs.indexOf(t), 1);
   const pre = who ? who + '이(가) 모았습니다 · ' : '';
   if (t.t === 'tree') { S.wood += 6; toast(pre + '나무 +6'); } else if (t.t === 'gem') { S.gems[S.dim % 3] += 2; toast(pre + t.name + ' +2'); } else { S.stone += 4; S.orb += 1; toast(pre + '돌 +4 · 결속석 +1'); }
   hud(); save();
 }
-function jump() { if (P.onGround) { P.vy = 8.5; P.onGround = false; } }
+function jump() { if (P.onGround) { P.vy = 8.5; P.onGround = false; sfx('jump'); } }
 function action() {
   if (B.on) { place(); return; }
-  if (P.atk > 0) return; P.atk = 0.35;
+  if (P.atk > 0) return; P.atk = 0.35; sfx('swing');
   const t = target; if (!t) return;
   const d = Math.hypot(t.x - P.x, t.z - P.z); P.yaw = Math.atan2(t.x - P.x, t.z - P.z);
   if (t.t) {
     if (d > 3.6) return; for (let i = 0; i <= S.sword && objs.includes(t); i++) hitObj(t); gainXp(1);
   } else if (d < 3.6) {
-    if (t.hp > 1) gainXp(2);
+    if (t.hp > 1) gainXp(2); sfx('thump');
     t.hp = Math.max(1, t.hp - 1 - S.sword); t.aggro = true; t.hitT = 0.2;
     const k = 1.4 / (d || 1); t.x += (t.x - P.x) * k; t.z += (t.z - P.z) * k;
     if (t.hp <= 1) toast(t.name + '이(가) 약해졌습니다. 포획해 보세요');
@@ -778,7 +839,7 @@ function capture() {
   if (S.orb <= 0) { toast('결속석이 없습니다. 바위를 캐면 얻습니다'); return; }
   S.orb--; hud();
   const o = mesh(new T.OctahedronGeometry(0.28, 0), basic(0xcdbbff), P.x, P.y + 1.6, P.z); scene.add(o);
-  orbs.push({ o, t, k: 0, sx: P.x, sy: P.y + 1.6, sz: P.z });
+  sfx('toss'); orbs.push({ o, t, k: 0, sx: P.x, sy: P.y + 1.6, sz: P.z });
 }
 function captureLand(m) {
   if (!mons.includes(m)) return;
@@ -787,8 +848,8 @@ function captureLand(m) {
     world.remove(m.o); mons.splice(mons.indexOf(m), 1);
     S.pals.push({ name: m.name, lv: m.lv, kind: m.kind, body: m.body, cap: m.cap });
     if (S.mate < 0) { S.mate = S.pals.length - 1; refreshMate(); }
-    toast(m.name + ' Lv.' + m.lv + ' 포획 성공'); gainXp(6);
-  } else { m.aggro = true; toast('포획 실패. 더 약하게 만든 뒤 다시 던지세요'); }
+    toast(m.name + ' Lv.' + m.lv + ' 포획 성공'); sfx('caught'); gainXp(6);
+  } else { m.aggro = true; sfx('missed'); toast('포획 실패. 더 약하게 만든 뒤 다시 던지세요'); }
   save();
 }
 // a winged companion that is still standing makes captures easier
@@ -816,16 +877,16 @@ function rotate(dir) { const step = B.snap ? Math.PI / 2 : Math.PI / 12; B.rot =
 function lift(dir) { B.yoff = Math.max(-2, Math.min(12, B.yoff + dir * (B.snap ? 1.5 : 0.25))); }
 function place() {
   const p = PIECES[B.type];
-  if (S.wood < p.wood || S.stone < p.stone) { toast('재료가 부족합니다. 나무나 바위를 더 모으세요'); return; }
+  if (S.wood < p.wood || S.stone < p.stone) { sfx('deny'); toast('재료가 부족합니다. 나무나 바위를 더 모으세요'); return; }
   if (p.gem && S.gems[p.gem[0]] < p.gem[1]) { toast(DIMS[p.gem[0]].gem + '이(가) ' + p.gem[1] + '개 필요합니다. ' + DIMS[p.gem[0]].name + '에서 캘 수 있습니다'); return; }
   S.wood -= p.wood; S.stone -= p.stone; if (p.gem) S.gems[p.gem[0]] -= p.gem[1];
-  const b = { d: S.dim, t: B.type, x: B.x, y: B.y, z: B.z, r: B.rot }; S.builds.push(b); addBuildMesh(b); hud(); save();
+  const b = { d: S.dim, t: B.type, x: B.x, y: B.y, z: B.z, r: B.rot }; S.builds.push(b); addBuildMesh(b); hud(); save(); sfx('place');
 }
 function demolish() {
   let best = null, bd = 5;
   for (const b of S.builds) { if (b.d !== S.dim) continue; const d = Math.hypot(b.x - B.x, b.z - B.z) + Math.abs(b.y - B.y) * 0.5; if (d < bd) { bd = d; best = b; } }
   if (!best) { toast('미리보기 조각 가까이에 철거할 조각이 없습니다'); return; }
-  buildGroup.remove(best.o); S.builds.splice(S.builds.indexOf(best), 1); if (isPost(best)) refreshWorkers();
+  sfx('wreck'); buildGroup.remove(best.o); S.builds.splice(S.builds.indexOf(best), 1); if (isPost(best)) refreshWorkers();
   const p = PIECES[best.t]; S.wood += Math.floor(p.wood / 2); S.stone += Math.floor(p.stone / 2); if (p.gem) S.gems[p.gem[0]] += Math.floor(p.gem[1] / 2); hud(); save(); toast(p.name + ' 철거 · 재료 절반 회수');
 }
 
@@ -865,7 +926,7 @@ function openPals() {
 let travelling = false, running = false, last = 0, saveT = 0;
 const v = new T.Vector3();
 function travel(to) {
-  travelling = true; $('fade').style.opacity = 1; $('warp').hidden = true;
+  travelling = true; $('fade').style.opacity = 1; $('warp').hidden = true; sfx('portal');
   setTimeout(() => {
     // shard progress only matters in the newest dimension; older ones stay open
     if (S.dim === S.max) S.front = S.got.slice();
@@ -921,7 +982,7 @@ function step(dt, now) {
   }
   if (mate && mate.down > 0) {
     mate.down -= dt; mate.job = null;
-    if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
+    if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; sfx('wake'); toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
     else { mate.o.rotation.z = 1.45; mate.o.position.set(mate.x, (mate.y === undefined ? terrain(mate.x, mate.z) : mate.y) + 0.3, mate.z); }
   } else if (mate) {
     const pal = S.pals[S.mate] || {}, K = kindOf(pal), haste = 1 / (1 + (pal.lv || 1) * 0.015);
@@ -985,9 +1046,9 @@ function step(dt, now) {
       if (mate && mate.down <= 0) { const mx2 = mate.x - m.x, mz2 = mate.z - m.z, md = Math.hypot(mx2, mz2); if (mate.job === m || md < d || (mate.taunt && md < 14)) { ax = mx2; az = mz2; ad = md; onMate = true; } }
       m.dir = Math.atan2(ax, az); spd = ad > 1.7 ? 3.2 : 0;
       if (ad < 2 && m.tm <= 0 && onMate) {
-        m.tm = 1.3; mate.hp -= mate.taunt ? 5 : 8;
-        if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
-      } else if (ad < 2 && m.tm <= 0) { m.tm = 1.3; S.hp -= hurt(); P.hurtT = 0; hud(); if (S.hp <= 0) { S.hp = maxHp(); P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
+        m.tm = 1.3; mate.hp -= mate.taunt ? 5 : 8; sfx('thump', 0.5);
+        if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
+      } else if (ad < 2 && m.tm <= 0) { m.tm = 1.3; S.hp -= hurt(); P.hurtT = 0; sfx('hurt'); hud(); if (S.hp <= 0) { S.hp = maxHp(); P.x = 0; P.z = 14; P.y = terrain(0, 14); for (const q of mons) q.aggro = false; toast('쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
     } else if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; }
     spd *= mv; m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
     if (m.o.userData.wings) for (const w of m.o.userData.wings) w.rotation.z = w.userData.sx * (0.15 + Math.sin(now * 0.025 + m.lv) * 0.55);
@@ -1012,7 +1073,7 @@ function step(dt, now) {
   for (const s of shards) {
     if (!s.o.visible) continue; s.o.children[0].rotation.y += dt * 2; s.o.children[0].position.y = 1.4 + Math.sin(now * 0.003 + s.k) * 0.25;
     const d = Math.hypot(s.x - P.x, s.z - P.z);
-    if (d < 2) { s.o.visible = false; S.got.push(s.k); gainXp(5); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
+    if (d < 2) { s.o.visible = false; S.got.push(s.k); sfx('shard'); gainXp(5); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
     else if (d < gd) { gd = d; goal = s; }
   }
   if (S.got.length >= 5) { goal = portal; gd = Math.hypot(portal.x - P.x, portal.z - P.z); portal.gate.material.opacity = 0.7 + Math.sin(now * 0.004) * 0.2; }
@@ -1075,10 +1136,10 @@ function start(data) {
   let saved = data && data.save;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; } }
   if (saved && typeof saved.dim === 'number') {
-    Object.assign(S, { max: Math.max(saved.dim, saved.max | 0), front: Array.isArray(saved.front) ? saved.front : (saved.got || []), lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
+    Object.assign(S, { mute: !!saved.mute, max: Math.max(saved.dim, saved.max | 0), front: Array.isArray(saved.front) ? saved.front : (saved.got || []), lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
     if (typeof saved.px === 'number') { P.x = saved.px; P.z = saved.pz; }
   }
-  loadDim(S.dim); P.y = terrain(P.x, P.z); applyGear();
+  loadDim(S.dim); P.y = terrain(P.x, P.z); applyGear(); soundLabel();
   camera.position.set(P.x, P.y + 4, P.z + 8); camera.lookAt(P.x, P.y + 2, P.z);
   step(0.016, 0); requestAnimationFrame(frame);
 }
@@ -1087,15 +1148,17 @@ tap('bRotL', () => rotate(-1)); tap('bRotR', () => rotate(1)); tap('bUp', () => 
 tap('bSnap', () => { B.snap = !B.snap; if (B.snap) { rotate(0); B.yoff = Math.round(B.yoff / 1.5) * 1.5; } drawPieces(); });
 tap('bPlace', place); tap('bDemo', demolish);
 $('bWarpClose').addEventListener('click', () => { $('warp').hidden = true; });
+$('bSound').addEventListener('click', toggleSound); $('bSound2').addEventListener('click', toggleSound); soundLabel();
+window.addEventListener('pointerdown', audio, { passive: true }); window.addEventListener('keydown', audio);
 $('bGear').addEventListener('click', openGear); $('bGearClose').addEventListener('click', () => { $('gear').hidden = true; });
 $('bPals').addEventListener('click', openPals); $('bWork').addEventListener('click', () => { S.work = !S.work; save(); openPals(); }); $('bPalClose').addEventListener('click', () => { $('pals').hidden = true; });
 $('bStart').addEventListener('click', () => { $('intro').hidden = true; running = true; toast('빛기둥이 서 있는 곳에 차원석 조각이 있습니다'); });
 $('bReset').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ }
-  Object.assign(S, { max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
+  Object.assign(S, { mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; } };
+window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
