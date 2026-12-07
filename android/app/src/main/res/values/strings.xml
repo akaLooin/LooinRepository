@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">황혼의 차원문</string>
+    <string name="exit_hint">한 번 더 누르면 게임을 종료합니다</string>
+</resources>

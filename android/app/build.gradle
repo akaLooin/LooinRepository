@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The game itself lives in ../../game/index.html (also published as a web page).
+// This task turns that page into the app's bundled assets: a full HTML document
+// that loads three.js from inside the app, so the game runs without a network.
+def gameDir = rootProject.file('../game')
+def webAssets = layout.buildDirectory.dir('generated/webAssets')
+
+def prepareWebAssets = tasks.register('prepareWebAssets') {
+    inputs.dir(gameDir)
+    outputs.dir(webAssets)
+    doLast {
+        def out = webAssets.get().asFile
+        out.deleteDir(); out.mkdirs()
+        def page = new File(gameDir, 'index.html').getText('UTF-8')
+        def cdn = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+        if (!page.contains(cdn)) throw new GradleException('three.js script tag not found in game/index.html')
+        page = page.replace(cdn, 'three.min.js')
+        // web fonts need a network; the system Korean font is used instead
+        page = page.replaceAll('<link rel="stylesheet" href="https://fonts\\.googleapis\\.com[^>]*>\\s*', '')
+        new File(out, 'index.html').setText('<!doctype html>\n<html lang="ko">\n' + page + '\n</html>\n', 'UTF-8')
+        new File(out, 'three.min.js').bytes = new File(gameDir, 'vendor/three.min.js').bytes
+    }
+}
+
+android {
+    namespace 'com.looin.duskportal'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.looin.duskportal'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    signingConfigs {
+        // Shared development key so every build can be installed over the previous one
+        // (keeping the save data). Not a release key: a store release needs its own.
+        dev {
+            storeFile rootProject.file('dev.keystore')
+            storePassword 'duskportal'
+            keyAlias 'dev'
+            keyPassword 'duskportal'
+        }
+    }
+
+    buildTypes {
+        debug { signingConfig signingConfigs.dev }
+        release { signingConfig signingConfigs.dev; minifyEnabled false }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main.assets.srcDir(webAssets)
+}
+
+tasks.named('preBuild') { dependsOn prepareWebAssets }

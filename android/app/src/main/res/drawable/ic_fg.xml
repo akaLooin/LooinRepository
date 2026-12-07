@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A dimensional gate on a hill: dark arch, glowing opening, one shard above. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#2F5E48" android:pathData="M18,82 Q54,66 90,82 L90,108 L18,108 Z" />
+    <path android:fillColor="#2A1F4A" android:pathData="M36,80 L36,52 A18,18 0 0 1 72,52 L72,80 L64,80 L64,52 A10,10 0 0 0 44,52 L44,80 Z" />
+    <path android:fillColor="#E6D8FF" android:pathData="M44,80 L44,52 A10,10 0 0 1 64,52 L64,80 Z" />
+    <path android:fillColor="#B9A0FF" android:pathData="M48,80 L48,54 A6,6 0 0 1 60,54 L60,80 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M54,22 L58,29 L54,36 L50,29 Z" />
+</vector>

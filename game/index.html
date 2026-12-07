@@ -1161,6 +1161,9 @@ $('bReset').addEventListener('click', () => {
 window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
+// leaving the page or sending the app to the background: save right away
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) save(); });
+window.addEventListener('pagehide', () => { if (running) save(); });
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();
 </script>
