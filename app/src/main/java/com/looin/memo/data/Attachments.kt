@@ -40,6 +40,23 @@ object Attachments {
     fun all(ctx: Context): List<File> =
         dir(ctx).listFiles().orEmpty().filter { it.isFile && isSafeRef(it.name) && !it.name.endsWith(".part") }
 
+    /** 앱이 만든 첨부(그림 등)를 쓴다. 다 쓰고 디스크에 기록한 뒤에야 제 이름을 붙인다. */
+    fun write(ctx: Context, ref: String, writer: (java.io.OutputStream) -> Unit) {
+        val target = file(ctx, ref) ?: throw IOException("잘못된 이름")
+        val part = File(dir(ctx), "$ref.part")
+        try {
+            FileOutputStream(part).use { out ->
+                val buffered = java.io.BufferedOutputStream(out)
+                writer(buffered)
+                buffered.flush()
+                out.fd.sync()
+            }
+            if (!part.renameTo(target)) throw IOException("저장 실패")
+        } finally {
+            part.delete()
+        }
+    }
+
     /** 다른 곳(백업)의 파일을 첨부 폴더로 들인다. 같은 이름이 이미 있으면 그대로 둔다. */
     fun adopt(ctx: Context, ref: String, source: File) {
         val target = file(ctx, ref) ?: return

@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.PopupProperties
 import com.looin.memo.data.Attachments
 import com.looin.memo.data.BlockType
+import com.looin.memo.data.tagQueryAt
+import com.looin.memo.draw.inkRefFor
 import com.looin.memo.editor.BlockEditor
 import com.looin.memo.editor.EditBlock
 import kotlinx.coroutines.Dispatchers
@@ -109,15 +111,18 @@ private fun placeholderFor(type: BlockType): String = when (type) {
     else -> "'/'를 눌러 표·이미지·체크리스트 넣기"
 }
 
-/** [[메모 링크]]를 연한 초록 배경으로 보여준다. 글자 위치는 그대로라 커서와 어긋나지 않는다. */
+/** [[메모 링크]]는 연한 초록 배경, #태그는 초록 글자로 보여준다. 글자 위치는 그대로라 커서와 어긋나지 않는다. */
 private object LinkHighlight : VisualTransformation {
     private val LINK = Regex("""\[\[[^\[\]\n]+]]""")
+    private val TAG = Regex("""(?<![^\s\u200B])#[\p{L}\p{N}_\-/]*[\p{L}_][\p{L}\p{N}_\-/]*""")
     override fun filter(text: AnnotatedString): TransformedText {
-        val matches = LINK.findAll(text.text).toList()
-        if (matches.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
+        val links = LINK.findAll(text.text).toList()
+        val tags = TAG.findAll(text.text).toList()
+        if (links.isEmpty() && tags.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
         val styled = buildAnnotatedString {
             append(text)
-            matches.forEach { addStyle(SpanStyle(background = AccentSoft), it.range.first, it.range.last + 1) }
+            links.forEach { addStyle(SpanStyle(background = AccentSoft), it.range.first, it.range.last + 1) }
+            tags.forEach { addStyle(SpanStyle(color = AccentText, fontWeight = FontWeight.Medium), it.range.first, it.range.last + 1) }
         }
         return TransformedText(styled, OffsetMapping.Identity)
     }
@@ -130,10 +135,12 @@ fun TextBlock(
     ed: BlockEditor,
     requester: FocusRequester,
     onChoose: (BlockType) -> Unit,
+    allTags: List<String> = emptyList(),
 ) {
     val b = eb.block
     var focused by remember { mutableStateOf(false) }
     var slashDismissed by remember { mutableStateOf<String?>(null) }
+    var tagDismissed by remember { mutableStateOf<String?>(null) }
     val style = styleFor(b.type, b.checked)
     val top = when (b.type) {
         BlockType.H1 -> 18.dp
@@ -191,6 +198,20 @@ fun TextBlock(
                         ed.clearSlash(eb.id)
                         onChoose(type)
                     })
+                }
+            }
+            // "#"을 치면 쓰던 태그를 보여준다
+            val tagQuery = if (focused && eb.field.selection.collapsed) tagQueryAt(eb.field.text, eb.field.selection.end) else null
+            val tagChoices = tagQuery?.let { (_, typed) ->
+                allTags.filter { it.startsWith(typed, ignoreCase = true) && !it.equals(typed, ignoreCase = true) }.take(6)
+            }.orEmpty()
+            DropdownMenu(
+                expanded = !slash && tagChoices.isNotEmpty() && eb.field.text != tagDismissed,
+                onDismissRequest = { tagDismissed = eb.field.text },
+                properties = PopupProperties(focusable = false),
+            ) {
+                tagChoices.forEach { t ->
+                    DropdownMenuItem(text = { Text("#$t", color = AccentText) }, onClick = { ed.completeTag(eb.id, t) })
                 }
             }
         }
@@ -273,7 +294,7 @@ fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit) {
 
 /** 구분선, 이미지, 파일. 누르면 메뉴가 열린다. */
 @Composable
-fun MediaBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit) {
+fun MediaBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit, onEditDrawing: (Long) -> Unit = {}) {
     val ctx = LocalContext.current
     val b = eb.block
     var menu by remember { mutableStateOf(false) }
@@ -296,6 +317,8 @@ fun MediaBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit) {
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            val isDrawing = b.type == BlockType.Image && inkRefFor(b.ref) != null
+            if (isDrawing) MenuItem("그림 고치기") { menu = false; onEditDrawing(eb.id) }
             if (b.type != BlockType.Divider) MenuItem("열기") { menu = false; Attachments.open(ctx, b.ref) }
             MenuItem("위로 이동") { menu = false; ed.move(eb.id, -1) }
             MenuItem("아래로 이동") { menu = false; ed.move(eb.id, 1) }

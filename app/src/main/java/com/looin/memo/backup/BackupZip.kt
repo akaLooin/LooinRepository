@@ -71,7 +71,7 @@ object BackupZip {
         } catch (e: IOException) {
             throw BackupException("백업 파일이 손상됐거나 끝까지 읽을 수 없어요")
         }
-        val text = json ?: throw BackupException("LooinMemo 백업 파일이 아니에요")
+        val text = json ?: throw BackupException("페네노트 백업 파일이 아니에요")
         return BackupContents(BackupJson.decode(text), refs, staged)
     }
 }

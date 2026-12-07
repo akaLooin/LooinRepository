@@ -219,8 +219,9 @@ class BackupManager(private val ctx: Context, private val repo: NoteRepository) 
         private const val KEY_FOLDER_ERROR = "folderError"
         private const val MIN_INTERVAL_MS = 10 * 60 * 1000L
         private const val DAY_MS = 24 * 60 * 60 * 1000L
-        private const val PREFIX = "LooinMemo-auto-"
-        private val NAME = Regex("""LooinMemo-auto-(\d{8}-\d{6})\.zip""")
+        private const val PREFIX = "PeneNote-auto-"
+        /** 이름을 바꾸기 전의 자동 백업(LooinMemo-auto-…)도 목록·정리에 포함한다. */
+        private val NAME = Regex("""(?:PeneNote|LooinMemo)-auto-(\d{8}-\d{6})\.zip""")
 
         private fun format() = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US)
 
@@ -231,6 +232,6 @@ class BackupManager(private val ctx: Context, private val repo: NoteRepository) 
 
         /** 직접 저장할 때 제안하는 파일 이름. */
         fun exportName(time: Long = System.currentTimeMillis()) =
-            "LooinMemo-백업-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date(time)) + ".zip"
+            "페네노트-백업-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date(time)) + ".zip"
     }
 }

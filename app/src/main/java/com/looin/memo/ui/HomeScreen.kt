@@ -70,6 +70,8 @@ import com.looin.memo.data.folderPath
 import com.looin.memo.data.topLevel
 import com.looin.memo.data.matches
 import com.looin.memo.data.preview
+import com.looin.memo.data.hasTag
+import com.looin.memo.data.tagCounts
 
 @Composable
 fun HomeScreen(vm: MemoViewModel) {
@@ -77,7 +79,11 @@ fun HomeScreen(vm: MemoViewModel) {
     val folders by vm.folders.collectAsStateWithLifecycle()
     val current = vm.folderFilter?.takeIf { id -> folders.any { it.id == id } }
     val query = vm.query.trim()
-    val shown = remember(notes, folders, query, current) {
+    val tag = vm.tagFilter
+    val tags = remember(notes) { tagCounts(notes) }
+    val shown = remember(notes, folders, query, current, tag) {
+        // 태그로 거를 때는 폴더와 상관없이 전체에서, 하위 페이지까지
+        if (tag != null) return@remember notes.filter { it.hasTag(tag) && it.matches(query) }
         val inFolder = if (current == null) notes else {
             val ids = descendantIds(current, folders.map { it.id to it.parentId })
             notes.filter { it.folderId in ids }
@@ -98,9 +104,11 @@ fun HomeScreen(vm: MemoViewModel) {
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(path.lastOrNull()?.name ?: "내 메모", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink,
+            Text(tag?.let { "#$it" } ?: path.lastOrNull()?.name ?: "내 메모", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (current != null) {
+            if (tag != null) {
+                TextButton(onClick = { dialog = FolderDialogKind.RenameTag }) { Text("태그 이름 바꾸기", color = Muted) }
+            } else if (current != null) {
                 Box {
                     TextButton(onClick = { folderMenu = true }) { Text("폴더 메뉴", color = Muted) }
                     DropdownMenu(expanded = folderMenu, onDismissRequest = { folderMenu = false }) {
@@ -120,7 +128,7 @@ fun HomeScreen(vm: MemoViewModel) {
             }
         }
 
-        if (current != null) {
+        if (current != null && tag == null) {
             // 경로: 전체 › 업무 › 회의록 (누르면 그 폴더로)
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
@@ -150,6 +158,21 @@ fun HomeScreen(vm: MemoViewModel) {
             }
             item { Pill("+ 폴더", false) { dialog = FolderDialogKind.Create } }
         }
+        if (tags.isNotEmpty()) {
+            // 태그: 누르면 그 태그만, 다시 누르면 해제
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val selected = tags.firstOrNull { it.first.equals(tag, ignoreCase = true) }
+                val ordered = listOfNotNull(selected) + tags.filter { it !== selected }
+                items(ordered, key = { it.first.lowercase() }) { (name, count) ->
+                    TagPill(name, count, selected = name.equals(tag, ignoreCase = true)) {
+                        vm.tagFilter = if (name.equals(tag, ignoreCase = true)) null else name
+                    }
+                }
+            }
+        }
 
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
             if (shown.isEmpty()) {
@@ -158,6 +181,7 @@ fun HomeScreen(vm: MemoViewModel) {
                         when {
                             notes.isEmpty() -> "아직 메모가 없어요. 아래에 바로 적어보세요."
                             query.isNotEmpty() -> "검색 결과가 없어요."
+                            tag != null -> "#$tag 태그가 붙은 메모가 없어요."
                             else -> "이 폴더에는 메모가 없어요."
                         },
                         color = Muted, modifier = Modifier.padding(vertical = 32.dp),
@@ -198,11 +222,15 @@ fun HomeScreen(vm: MemoViewModel) {
             confirmButton = { TextButton(onClick = { vm.deleteFolder(folder.id); dialog = null }) { Text("폴더만 지우기") } },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("취소") } },
         )
+        FolderDialogKind.RenameTag -> if (tag != null) NameDialog("모든 메모의 #$tag 바꾸기", "새 태그 이름", initial = tag, confirm = "바꾸기",
+            onDismiss = { dialog = null }) {
+            if (vm.renameTag(tag, it)) dialog = null
+        }
         null -> {}
     }
 }
 
-private enum class FolderDialogKind { Create, Rename, Delete }
+private enum class FolderDialogKind { Create, Rename, Delete, RenameTag }
 
 @Composable
 private fun Crumb(label: String, onClick: () -> Unit) {
@@ -236,6 +264,21 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
             }
         },
     )
+}
+
+@Composable
+fun TagPill(name: String, count: Int, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        color = if (selected) Accent else AccentSoft,
+    ) {
+        Row(Modifier.heightIn(min = 34.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("#$name", color = if (selected) Ink else AccentText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(" $count", color = if (selected) Ink else Muted, fontSize = 12.sp)
+            if (selected) Text("  ✕", color = Ink, fontSize = 12.sp)
+        }
+    }
 }
 
 @Composable

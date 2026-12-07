@@ -147,6 +147,26 @@ class NoteRepository(private val db: MemoDb) {
         }
     }
 
+    /** 모든 메모에서 태그 이름을 바꾼다. 바뀌는 메모는 바꾸기 전 내용을 버전 기록에 남긴다. 바꾼 메모 수. */
+    suspend fun renameTag(from: String, to: String): Int = withContext(NonCancellable) {
+        writeLock.withLock {
+            db.withTransaction {
+                val now = System.currentTimeMillis()
+                var changed = 0
+                dao.allNotes().filter { it.deletedAt == null }.forEach { note ->
+                    val title = renameTagIn(note.title, from, to)
+                    val body = renameTagIn(note.body, from, to)
+                    if (title != note.title || body != note.body) {
+                        dao.insertVersion(NoteVersion(noteId = note.id, title = note.title, body = note.body, savedAt = note.updatedAt))
+                        dao.upsert(note.copy(title = title, body = body, updatedAt = now))
+                        changed++
+                    }
+                }
+                changed
+            }
+        }
+    }
+
     /** 휴지통에서 [TRASH_DAYS]일이 지난 메모만 완전히 지운다. */
     suspend fun purgeOldTrash() {
         val cutoff = System.currentTimeMillis() - TRASH_DAYS * 24L * 60 * 60 * 1000

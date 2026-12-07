@@ -21,6 +21,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -98,8 +99,11 @@ import com.looin.memo.data.flattenFolders
 import com.looin.memo.data.folderPath
 import com.looin.memo.data.extractLinks
 import com.looin.memo.data.listNumbers
+import com.looin.memo.data.extractTags
+import com.looin.memo.data.tagCounts
+import com.looin.memo.data.normalizeTag
 
-private enum class Sheet { Folder, Parent, Versions, Export, ConfirmTrash }
+private enum class Sheet { Folder, Parent, Versions, Export, ConfirmTrash, AddTag }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -115,6 +119,8 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
 
     val body = ed.body()
     val outgoing = remember(body) { extractLinks(body) }
+    val myTags = remember(body, vm.editTitle) { extractTags(vm.editTitle + "\n" + body) }
+    val allTags = remember(notes) { tagCounts(notes).map { it.first } }
     val backlinks = remember(stored, notes) { stored?.let { backlinksTo(it, notes) }.orEmpty() }
     val folders by vm.folders.collectAsStateWithLifecycle()
     val children = remember(notes, noteId) { notes.filter { it.parentId == noteId }.sortedBy { it.createdAt } }
@@ -211,7 +217,7 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                     cursorBrush = SolidColor(AccentDark),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(onNext = { ed.focusFirst() }),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                     decorationBox = { inner ->
                         Box {
                             if (vm.editTitle.isEmpty()) Text("제목", style = titleStyle.copy(color = Line))
@@ -219,14 +225,33 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                         }
                     },
                 )
+                // 태그: 누르면 그 태그가 붙은 메모들로
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(bottom = 8.dp),
+                ) {
+                    myTags.forEach { t ->
+                        Surface(onClick = { vm.openTag(t) }, shape = RoundedCornerShape(8.dp), color = AccentSoft) {
+                            Box(Modifier.heightIn(min = 32.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                                Text("#$t", color = AccentText, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                    Surface(onClick = { sheet = Sheet.AddTag }, shape = RoundedCornerShape(8.dp), color = Color.White, border = BorderStroke(1.dp, Line)) {
+                        Box(Modifier.heightIn(min = 32.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                            Text("+ 태그", color = Muted, fontSize = 13.sp)
+                        }
+                    }
+                }
 
                 val numbers = listNumbers(ed.blocks.map { it.block })
                 ed.blocks.forEachIndexed { i, eb ->
                     key(eb.id) {
                         when {
-                            eb.block.type.isText -> TextBlock(eb, numbers[i], ed, requesters.getOrPut(eb.id) { FocusRequester() }, choose)
+                            eb.block.type.isText -> TextBlock(eb, numbers[i], ed, requesters.getOrPut(eb.id) { FocusRequester() }, choose, allTags)
                             eb.block.type == BlockType.Table -> TableBlock(eb, ed, onDeleted)
-                            else -> MediaBlock(eb, ed, onDeleted)
+                            else -> MediaBlock(eb, ed, onDeleted, onEditDrawing = { vm.startDrawing(it) })
                         }
                     }
                 }
@@ -279,9 +304,11 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                     ToolButton("목록") { choose(BlockType.Bullet) }
                     ToolButton("번호") { choose(BlockType.Numbered) }
                     ToolButton("표") { choose(BlockType.Table) }
+                    ToolButton("그리기") { vm.startDrawing() }
                     ToolButton("이미지") { choose(BlockType.Image) }
                     ToolButton("파일") { choose(BlockType.File) }
                     ToolButton("[[링크]]") { ed.insertLink() }
+                    ToolButton("#태그") { sheet = Sheet.AddTag }
                     ToolButton("들여쓰기") { ed.indent(1) }
                     ToolButton("내어쓰기") { ed.indent(-1) }
                 }
@@ -299,6 +326,9 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
             vm.pendingExport = req
             saveExport.launch(req)
         }) { sheet = null }
+        Sheet.AddTag -> AddTagDialog(allTags.filter { t -> myTags.none { it.equals(t, ignoreCase = true) } }, onDismiss = { sheet = null }) {
+            if (vm.addTag(it)) sheet = null
+        }
         Sheet.ConfirmTrash -> AlertDialog(
             onDismissRequest = { sheet = null },
             title = { Text("휴지통으로 이동할까요?") },
@@ -314,6 +344,47 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
         )
         null -> {}
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddTagDialog(existing: List<String>, onDismiss: () -> Unit, onAdd: (String) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val valid = normalizeTag(text) != null
+    val typed = text.trim().trimStart('#')
+    val suggestions = existing.filter { typed.isEmpty() || it.contains(typed, ignoreCase = true) }.take(12)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("태그 붙이기") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    text, { text = it },
+                    label = { Text("태그 이름") },
+                    prefix = { Text("#") },
+                    singleLine = true,
+                    isError = text.isNotBlank() && !valid,
+                    supportingText = { Text(if (text.isNotBlank() && !valid) "글자·숫자·_·-·/ 만 쓸 수 있어요" else "/로 나누면 하위 태그예요 (업무/회의)") },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (valid) onAdd(text) }),
+                )
+                if (suggestions.isNotEmpty()) {
+                    Text("쓰던 태그", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp, bottom = 6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        suggestions.forEach { t ->
+                            Surface(onClick = { onAdd(t) }, shape = RoundedCornerShape(8.dp), color = AccentSoft) {
+                                Box(Modifier.heightIn(min = 32.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                                    Text("#$t", color = AccentText, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(enabled = valid, onClick = { onAdd(text) }) { Text("붙이기") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
+    )
 }
 
 @Composable

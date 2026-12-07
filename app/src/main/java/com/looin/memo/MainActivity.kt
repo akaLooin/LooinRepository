@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.looin.memo.ui.BackupScreen
+import com.looin.memo.ui.DrawingScreen
 import com.looin.memo.ui.EditorScreen
 import com.looin.memo.ui.HomeScreen
 import com.looin.memo.ui.MemoTheme
@@ -20,8 +21,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MemoTheme {
-                BackHandler(enabled = vm.screen != Screen.Home) { vm.back() }
-                when (val screen = vm.screen) {
+                BackHandler(enabled = vm.screen != Screen.Home || vm.drawing != null) { vm.back() }
+                val drawing = vm.drawing
+                if (drawing != null) DrawingScreen(vm, drawing) else when (val screen = vm.screen) {
                     Screen.Home -> HomeScreen(vm)
                     is Screen.Editor -> EditorScreen(vm, screen.noteId)
                     Screen.Trash -> TrashScreen(vm)

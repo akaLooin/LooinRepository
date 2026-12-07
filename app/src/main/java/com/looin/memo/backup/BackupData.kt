@@ -17,7 +17,10 @@ import org.json.JSONObject
 const val BACKUP_FORMAT = 1
 const val BACKUP_JSON = "looin-backup.json"
 const val BACKUP_ATTACH_DIR = "attachments/"
-private const val APP_TAG = "LooinMemo"
+private const val APP_TAG = "PeneNote"
+
+/** 이름을 바꾸기 전(Looin 메모)에 만든 백업도 읽는다. */
+private val KNOWN_TAGS = setOf(APP_TAG, "LooinMemo")
 
 /** 사용자에게 그대로 보여줄 수 있는 메시지를 담은 오류. */
 class BackupException(message: String) : Exception(message)
@@ -88,7 +91,7 @@ object BackupJson {
         } catch (e: JSONException) {
             throw BackupException("백업 파일이 손상됐어요")
         }
-        if (root.optString("app") != APP_TAG) throw BackupException("LooinMemo 백업 파일이 아니에요")
+        if (root.optString("app") !in KNOWN_TAGS) throw BackupException("페네노트 백업 파일이 아니에요")
         val format = root.optInt("format", -1)
         if (format < 1) throw BackupException("백업 파일이 손상됐어요")
         if (format > BACKUP_FORMAT) throw BackupException("더 새 버전의 앱에서 만든 백업이에요. 앱을 업데이트한 뒤 복원해 주세요")

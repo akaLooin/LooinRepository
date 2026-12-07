@@ -9,6 +9,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.looin.memo.data.Block
 import com.looin.memo.data.BlockType
 import com.looin.memo.data.MAX_INDENT
+import com.looin.memo.data.extractTags
+import com.looin.memo.data.isTagLine
+import com.looin.memo.data.tagQueryAt
 import com.looin.memo.data.parseBlocks
 import com.looin.memo.data.parseLine
 import com.looin.memo.data.serializeBlocks
@@ -171,14 +174,14 @@ class BlockEditor(private val onChange: () -> Unit) {
     /** 입력 중인 블록의 종류를 바꾼다. 같은 종류를 다시 고르면 본문으로 돌아간다. */
     fun setType(type: BlockType) {
         when (type) {
-            BlockType.Divider -> return insertBlocks(listOf(Block(BlockType.Divider)))
-            BlockType.Table -> return insertBlocks(listOf(newTable()))
+            BlockType.Divider -> { insertBlocks(listOf(Block(BlockType.Divider))); return }
+            BlockType.Table -> { insertBlocks(listOf(newTable())); return }
             BlockType.Image, BlockType.File -> return // 파일 고르기가 끝나면 insertBlocks로 넣는다
             else -> {}
         }
         val i = focusedIndex() ?: blocks.lastIndex
         val cur = blocks.getOrNull(i) ?: return
-        if (!cur.block.type.isText) return insertBlocks(listOf(Block(type)))
+        if (!cur.block.type.isText) { insertBlocks(listOf(Block(type))); return }
         val b = cur.block
         val t = if (b.type == type && type != BlockType.Paragraph) BlockType.Paragraph else type
         blocks[i] = cur.copy(block = b.copy(type = t, checked = false, indent = if (t.isList) b.indent else 0))
@@ -186,9 +189,9 @@ class BlockEditor(private val onChange: () -> Unit) {
         onChange()
     }
 
-    /** 입력 중인 블록 아래에 넣는다. 입력 중인 블록이 빈 줄이면 그 자리를 대신한다. */
-    fun insertBlocks(new: List<Block>) {
-        if (new.isEmpty()) return
+    /** 입력 중인 블록 아래에 넣는다. 입력 중인 블록이 빈 줄이면 그 자리를 대신한다. 넣은 블록들의 id. */
+    fun insertBlocks(new: List<Block>): List<Long> {
+        if (new.isEmpty()) return emptyList()
         val i = focusedIndex() ?: blocks.lastIndex
         val cur = blocks.getOrNull(i)
         val at = if (cur != null && cur.block.type == BlockType.Paragraph && cur.block.text.isEmpty()) {
@@ -203,6 +206,53 @@ class BlockEditor(private val onChange: () -> Unit) {
         if (blocks[last].block.type.isText) focus(blocks[last].id) else focusTextAfter(last)
         ensureTrailingText()
         onChange()
+        return edits.map { it.id }
+    }
+
+    /** 이미지·파일 블록이 가리키는 첨부를 바꾼다(그림을 고쳐 그렸을 때). 블록이 없으면 false. */
+    fun replaceRef(id: Long, ref: String): Boolean {
+        val i = indexOf(id)
+        if (i < 0) return false
+        blocks[i] = blocks[i].copy(block = blocks[i].block.copy(ref = ref))
+        onChange()
+        return true
+    }
+
+    fun blockById(id: Long): Block? = blocks.firstOrNull { it.id == id }?.block
+
+    // ── 태그 ──────────────────────────────────────────────
+
+    /**
+     * 태그를 붙인다. 이미 있으면 그대로. 맨 아래 내용이 태그만 있는 줄이면 거기에 덧붙이고,
+     * 아니면 내용 맨 끝에 태그 줄을 새로 만든다.
+     */
+    fun addTag(tag: String) {
+        val all = extractTags(blocks.joinToString("\n") { it.block.text })
+        if (all.any { it.equals(tag, ignoreCase = true) }) return
+        val lastContent = blocks.indexOfLast { !(it.block.type == BlockType.Paragraph && it.block.text.isEmpty()) }
+        val cur = blocks.getOrNull(lastContent)
+        if (cur != null && cur.block.type == BlockType.Paragraph && isTagLine(cur.block.text)) {
+            val text = cur.block.text.trimEnd() + " #" + tag
+            blocks[lastContent] = cur.copy(block = cur.block.copy(text = text), field = field(text, text.length))
+        } else {
+            blocks.add(lastContent + 1, make(Block(BlockType.Paragraph, "#$tag")))
+        }
+        ensureTrailingText()
+        onChange()
+    }
+
+    /** 입력 중인 "#글자"를 고른 태그로 바꾸고 뒤에 띄어쓰기를 붙인다. */
+    fun completeTag(id: Long, tag: String) {
+        val i = indexOf(id)
+        if (i < 0) return
+        val f = blocks[i].field
+        val cursor = f.selection.end
+        val (start, _) = tagQueryAt(f.text, cursor) ?: return
+        val after = f.text.substring(cursor)
+        val insert = "#$tag" + if (after.startsWith(" ")) "" else " "
+        val text = f.text.substring(0, start) + insert + after
+        onFieldChange(id, TextFieldValue(text, TextRange(start + insert.length + if (after.startsWith(" ")) 1 else 0)))
+        pendingFocus = id
     }
 
     /** 선택한 글자를 [[ ]]로 감싸거나, 커서 자리에 [[ ]]를 넣는다. */

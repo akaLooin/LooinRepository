@@ -18,7 +18,17 @@ import com.looin.memo.data.Note
 import com.looin.memo.data.NoteRepository
 import com.looin.memo.data.NoteVersion
 import com.looin.memo.data.displayTitle
+import com.looin.memo.data.normalizeTag
+import com.looin.memo.draw.DRAWING_PREFIX
+import com.looin.memo.draw.DrawingSession
+import com.looin.memo.draw.Ink
+import com.looin.memo.draw.InkJson
+import com.looin.memo.draw.inkRefFor
+import com.looin.memo.draw.renderInk
 import com.looin.memo.editor.BlockEditor
+import android.graphics.Bitmap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.looin.memo.export.ExportFormat
 import com.looin.memo.export.ExportRequest
 import com.looin.memo.export.Exporter
@@ -67,6 +77,9 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var query by mutableStateOf("")
     var folderFilter by mutableStateOf<String?>(null)
+
+    /** 홈에서 이 태그가 붙은 메모만 본다(폴더와 상관없이 전체에서). */
+    var tagFilter by mutableStateOf<String?>(null)
 
     val notes = repo.activeNotes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val trash = repo.trashedNotes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -196,6 +209,10 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun back() {
+        if (drawing != null) {
+            finishDrawing()
+            return
+        }
         if (screen !is Screen.Editor) {
             screen = Screen.Home
             return
@@ -264,6 +281,27 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         val up = folders.value.firstOrNull { it.id == id }?.parentId
         if (folderFilter == id) folderFilter = up
         repo.scope.launch { repo.deleteFolder(id) }
+    }
+
+    fun openTag(tag: String?) {
+        tagFilter = tag
+        if (screen is Screen.Editor) goHome()
+    }
+
+    /** 지금 메모에 태그를 붙인다. 쓸 수 없는 이름이면 false. */
+    fun addTag(input: String): Boolean {
+        val tag = normalizeTag(input) ?: return false
+        editor.addTag(tag)
+        return true
+    }
+
+    /** 모든 메모에서 태그 이름을 바꾼다. */
+    fun renameTag(from: String, input: String): Boolean {
+        val to = normalizeTag(input) ?: return false
+        if (to == from) return true
+        if (tagFilter == from) tagFilter = to
+        repo.scope.launch { repo.renameTag(from, to) }
+        return true
     }
 
     fun openTrash() {
@@ -376,8 +414,9 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** 앱이 가려질 때: 편집 내용을 저장하고, 바뀐 것이 있으면 자동 백업. */
+    /** 앱이 가려질 때: 그리던 그림과 편집 내용을 저장하고, 바뀐 것이 있으면 자동 백업. */
     fun onLeaveApp() {
+        drawing?.let { s -> viewModelScope.launch { commitDrawing(s) } }
         flush(snapshot = true)
         backups.autoBackupSoon()
     }
@@ -435,4 +474,68 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun exportBackupName() = BackupManager.exportName()
+
+    // ── 그리기 ──
+
+    /** 그리는 중이면 그림 화면을 메모 위에 띄운다. */
+    var drawing by mutableStateOf<DrawingSession?>(null)
+        private set
+    private val drawingLock = Mutex()
+
+    /** 새 그림을 그리거나, [blockId]의 그림을 이어서 고친다. */
+    fun startDrawing(blockId: Long? = null) {
+        val noteId = editId ?: return
+        if (blockId == null) {
+            drawing = DrawingSession(noteId, null, null)
+            return
+        }
+        val inkRef = editor.blockById(blockId)?.ref?.let(::inkRefFor) ?: return
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val ink = withContext(Dispatchers.IO) {
+                runCatching { Attachments.file(app, inkRef)?.takeIf { it.exists() }?.readText()?.let(InkJson::decode) }.getOrNull()
+            }
+            if (ink == null) notice = Notice("이 그림은 고칠 수 없어요") else drawing = DrawingSession(noteId, blockId, ink)
+        }
+    }
+
+    /** 그림을 저장하고 닫는다. 저장하지 못하면 닫지 않는다(그린 것을 잃지 않게). */
+    fun finishDrawing() {
+        val s = drawing ?: return
+        viewModelScope.launch { if (commitDrawing(s)) drawing = null }
+    }
+
+    /**
+     * 그림을 첨부로 저장하고 메모에 넣는다(처음이면 새 블록, 고치는 중이면 그 블록이 새 그림을 가리키게).
+     * 바뀐 것이 없으면 아무것도 하지 않는다. 성공하면 true.
+     */
+    private suspend fun commitDrawing(s: DrawingSession): Boolean = drawingLock.withLock {
+        if (!s.dirty) return@withLock true
+        val strokes = s.strokes
+        if (strokes.isEmpty()) return@withLock true // 모두 지웠으면 메모 속 예전 그림은 그대로 둔다
+        s.dirty = false
+        val app = getApplication<Application>()
+        val id = DRAWING_PREFIX + UUID.randomUUID().toString()
+        val ok = withContext(Dispatchers.IO) {
+            runCatching {
+                Attachments.write(app, "$id.ink") { it.write(InkJson.encode(Ink(strokes, s.canvasWidth, s.canvasHeight)).toByteArray()) }
+                val bmp = renderInk(strokes) ?: error("빈 그림")
+                Attachments.write(app, "$id.png") { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                bmp.recycle()
+            }.isSuccess
+        }
+        if (!ok) {
+            s.dirty = true
+            s.message = "그림을 저장하지 못했어요. 저장 공간을 확인해 주세요"
+            return@withLock false
+        }
+        s.message = null
+        if (editId != s.noteId) return@withLock true
+        val bid = s.blockId
+        if (bid == null || !editor.replaceRef(bid, "$id.png")) {
+            s.blockId = editor.insertBlocks(listOf(Block(BlockType.Image, "그림", ref = "$id.png"))).firstOrNull()
+        }
+        flush(snapshot = false)
+        true
+    }
 }

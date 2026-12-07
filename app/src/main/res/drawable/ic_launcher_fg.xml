@@ -1,8 +1,15 @@
+<!-- 페네노트 아이콘: 노트 위에서 글씨를 쓰는 펜. 108dp 캔버스, 가운데 66dp 안에 그린다. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#111111"
-        android:pathData="M38,34h32a4,4 0,0 1,4 4v32a4,4 0,0 1,-4 4h-32a4,4 0,0 1,-4 -4v-32a4,4 0,0 1,4 -4z" />
-    <path android:fillColor="#00FF7F"
-        android:pathData="M42,44h24v4h-24zM42,52h24v4h-24zM42,60h14v4h-14z" />
+    <path android:fillColor="#00C865" android:pathData="M37,31.5h28a6,6 0 0 1 6,6v38a6,6 0 0 1 -6,6h-28a6,6 0 0 1 -6,-6v-38a6,6 0 0 1 6,-6z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M37,29h28a6,6 0 0 1 6,6v38a6,6 0 0 1 -6,6h-28a6,6 0 0 1 -6,-6v-38a6,6 0 0 1 6,-6z" />
+    <path android:strokeColor="#D5DBD6" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M38,41H64M38,49H64M38,57H57" />
+    <path android:strokeColor="#111111" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M38,67q3,-4 6,0t6,0" />
+    <group android:translateX="51" android:translateY="67" android:rotation="-45">
+        <path android:fillColor="#1A1A1A" android:pathData="M10,-5H35a3,3 0 0 1 3,3v4a3,3 0 0 1 -3,3H10z" />
+        <path android:fillColor="#00FF7F" android:pathData="M10,-5h4v10h-4z" />
+        <path android:fillColor="#C9CFCB" android:pathData="M0,0L10,-5V5Z" />
+        <path android:fillColor="#111111" android:pathData="M0,0L3.6,-1.8V1.8Z" />
+    </group>
 </vector>
