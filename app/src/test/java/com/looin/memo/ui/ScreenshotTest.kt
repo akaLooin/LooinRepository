@@ -1,0 +1,104 @@
+package com.looin.memo.ui
+
+import android.graphics.Bitmap
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.looin.memo.MainActivity
+import com.looin.memo.MemoApp
+import com.looin.memo.MemoViewModel
+import com.looin.memo.draw.InkStroke
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import kotlin.math.sin
+
+/**
+ * 주요 화면을 실제 픽셀로 그려 build/screens/ 에 PNG로 남긴다(정렬·여백을 눈으로 확인하는 용도).
+ * 에뮬레이터 없이 Robolectric의 실제 그래픽 모드로 그린다. 떠 있는 메뉴·대화상자는 따로 그려지지 않는다.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = MemoApp::class, qualifiers = "w393dp-h852dp-xxhdpi")
+class ScreenshotTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    private val vm get() = ViewModelProvider(rule.activity)[MemoViewModel::class.java]
+    private val repo get() = (rule.activity.application as MemoApp).repo
+
+    private fun shot(name: String) {
+        rule.waitForIdle()
+        Thread.sleep(200)
+        rule.waitForIdle()
+        val view = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bmp))
+        val dir = File("build/screens").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun seed() = runBlocking {
+        repo.addFolder("업무", null)
+        repo.addFolder("개인", null)
+        repo.save("a", "주간 회의록", "## 안건\n- [x] 디자인 시안 고르기\n- [ ] 내보내기 형식 확정\n- 다음 주 일정 정리\n\n| 항목 | 담당 |\n| --- | --- |\n| 디자인 | 지우 |\n\n#회의 #업무", null)
+        repo.save("b", "", "장보기\n우유, 빵, 계란 #장보기", null)
+        repo.save("c", "아이디어", "그래프 보기, 위젯 #아이디어", null)
+        repo.setPinned("c", true)
+        repo.save("t", "지난 메모", "지운 메모", null)
+        repo.moveToTrash("t")
+        repeat(50) { if (repo.activeNotes().first().size >= 3) return@runBlocking; Thread.sleep(20) }
+    }
+
+    @Test
+    fun screens() {
+        seed()
+        shot("1-home")
+
+        rule.runOnUiThread { vm.tagFilter = "회의" }
+        shot("2-home-tag")
+        rule.runOnUiThread { vm.tagFilter = null }
+
+        rule.runOnUiThread { vm.newNote() }
+        shot("3-editor-new")
+        rule.runOnUiThread { vm.back() }
+
+        val note = runBlocking { repo.activeNotes().first().first { it.id == "a" } }
+        rule.runOnUiThread { vm.openNote(note) }
+        shot("4-editor")
+
+        rule.runOnUiThread { vm.readMode = true }
+        shot("5-editor-read")
+        rule.runOnUiThread { vm.readMode = false }
+
+        rule.runOnUiThread { vm.startDrawing() }
+        rule.waitForIdle()
+        rule.runOnUiThread {
+            val s = vm.drawing!!
+            fun wave(y0: Float, color: Int, width: Float, pressure: (Float) -> Float) {
+                val n = 120
+                val pts = FloatArray(n * 2) { i -> if (i % 2 == 0) 80f + (i / 2) * 7.5f else y0 + 60f * sin((i / 2) / 12f) }
+                s.add(InkStroke(color, width, false, pts, FloatArray(n) { pressure(it / (n - 1f)) }))
+            }
+            wave(400f, 0xFF111111.toInt(), 12f) { 0.3f + 1.1f * sin(it * Math.PI).toFloat() }
+            wave(700f, 0xFF1E63E9.toInt(), 12f) { 1.2f - 0.7f * it }
+            s.add(InkStroke(0x59FFC400, 60f, true, floatArrayOf(80f, 1000f, 900f, 1000f)))
+        }
+        shot("6-drawing")
+        rule.runOnUiThread { vm.back() }
+        rule.waitForIdle()
+        rule.runOnUiThread { vm.back() }
+
+        rule.runOnUiThread { vm.openBackup() }
+        shot("7-backup")
+        rule.runOnUiThread { vm.back() }
+
+        rule.runOnUiThread { vm.openTrash() }
+        shot("8-trash")
+    }
+}

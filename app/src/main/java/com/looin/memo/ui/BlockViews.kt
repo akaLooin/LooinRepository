@@ -90,12 +90,14 @@ val BLOCK_CHOICES = listOf(
     "파일" to BlockType.File,
 )
 
-private val body = TextStyle(color = Ink, fontSize = 16.sp, lineHeight = 26.sp)
+private val MARKER_W = 30.dp
+
+private val body = BaseText.copy(color = Ink, fontSize = 16.sp, lineHeight = 26.sp)
 
 private fun styleFor(type: BlockType, checked: Boolean): TextStyle = when (type) {
-    BlockType.H1 -> TextStyle(color = Ink, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
-    BlockType.H2 -> TextStyle(color = Ink, fontSize = 21.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
-    BlockType.H3 -> TextStyle(color = Ink, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold)
+    BlockType.H1 -> BaseText.copy(color = Ink, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
+    BlockType.H2 -> BaseText.copy(color = Ink, fontSize = 21.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
+    BlockType.H3 -> BaseText.copy(color = Ink, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold)
     BlockType.Quote -> body.copy(color = Color(0xFF3A3A3A))
     BlockType.Todo -> if (checked) body.copy(color = Muted, textDecoration = TextDecoration.LineThrough) else body
     else -> body
@@ -108,7 +110,7 @@ private fun placeholderFor(type: BlockType): String = when (type) {
     BlockType.Todo -> "할 일"
     BlockType.Quote -> "인용"
     BlockType.Bullet, BlockType.Numbered -> "목록"
-    else -> "'/'를 눌러 표·이미지·체크리스트 넣기"
+    else -> ""
 }
 
 /** [[메모 링크]]는 연한 초록 배경, #태그는 초록 글자로 보여준다. 글자 위치는 그대로라 커서와 어긋나지 않는다. */
@@ -136,6 +138,7 @@ fun TextBlock(
     requester: FocusRequester,
     onChoose: (BlockType) -> Unit,
     allTags: List<String> = emptyList(),
+    readOnly: Boolean = false,
 ) {
     val b = eb.block
     var focused by remember { mutableStateOf(false) }
@@ -155,8 +158,9 @@ fun TextBlock(
     Row(Modifier.fillMaxWidth().padding(top = top, bottom = 2.dp).then(quoteBar), verticalAlignment = Alignment.Top) {
         if (b.indent > 0) Spacer(Modifier.width(22.dp * b.indent))
         when (b.type) {
-            BlockType.Bullet -> Text("•", style = style, modifier = Modifier.width(22.dp))
-            BlockType.Numbered -> Text("$number.", style = style, modifier = Modifier.widthIn(min = 22.dp).padding(end = 6.dp))
+            // 글머리·번호·체크 칸은 모두 같은 폭이라 글자 시작이 한 줄로 맞는다
+            BlockType.Bullet -> Text("•", style = style, modifier = Modifier.width(MARKER_W).padding(start = 5.dp))
+            BlockType.Numbered -> Text("$number.", style = style, modifier = Modifier.widthIn(min = MARKER_W).padding(end = 6.dp))
             BlockType.Todo -> TodoBox(b.checked) { ed.toggleChecked(eb.id) }
             else -> {}
         }
@@ -164,6 +168,7 @@ fun TextBlock(
             BasicTextField(
                 value = eb.field,
                 onValueChange = { ed.onFieldChange(eb.id, it) },
+                readOnly = readOnly,
                 textStyle = style,
                 cursorBrush = SolidColor(AccentDark),
                 visualTransformation = LinkHighlight,
@@ -176,8 +181,12 @@ fun TextBlock(
                     },
                 decorationBox = { inner ->
                     Box {
-                        if (b.text.isEmpty() && (focused || b.type != BlockType.Paragraph)) {
-                            Text(placeholderFor(b.type), style = style.copy(color = Hint, textDecoration = null))
+                        // 빈 본문 줄에는 안내를 띄우지 않는다. 메모가 통째로 비었을 때만 하나.
+                        val hint = if (b.type == BlockType.Paragraph) {
+                            if (ed.blocks.size == 1 && !readOnly) "메모 입력" else null
+                        } else placeholderFor(b.type)
+                        if (b.text.isEmpty() && hint != null) {
+                            Text(hint, style = style.copy(color = Hint, textDecoration = null))
                         }
                         inner()
                     }
@@ -222,7 +231,7 @@ fun TextBlock(
 private fun TodoBox(checked: Boolean, onToggle: () -> Unit) {
     Box(
         Modifier
-            .size(width = 32.dp, height = 26.dp)
+            .size(width = MARKER_W, height = 26.dp)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -241,7 +250,7 @@ private fun TodoBox(checked: Boolean, onToggle: () -> Unit) {
 private val CELL_W = 128.dp
 
 @Composable
-fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit) {
+fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit, readOnly: Boolean = false) {
     val rows = eb.block.rows
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
@@ -261,7 +270,8 @@ fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit) {
                             BasicTextField(
                                 value = cell,
                                 onValueChange = { ed.setCell(eb.id, r, c, it.replace('\n', ' ')) },
-                                textStyle = TextStyle(color = Ink, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal),
+                                readOnly = readOnly,
+                                textStyle = BaseText.copy(color = Ink, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal),
                                 cursorBrush = SolidColor(AccentDark),
                                 modifier = Modifier
                                     .width(CELL_W)
@@ -274,7 +284,7 @@ fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit) {
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (!readOnly) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             SmallAction("+ 행") { ed.addRow(eb.id) }
             SmallAction("+ 열") { ed.addColumn(eb.id) }
             Box {

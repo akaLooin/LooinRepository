@@ -96,6 +96,9 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     var saved by mutableStateOf(true)
         private set
     var notice by mutableStateOf<Notice?>(null)
+
+    /** 읽기 모드: 글을 고치지 않고 보기만(키보드가 뜨지 않는다). 다른 메모를 열면 쓰기 모드로. */
+    var readMode by mutableStateOf(false)
     private var saveJob: Job? = null
 
     /** 마지막 즉시 저장 뒤에 바뀐 것이 있는지. 열어보기만 한 메모는 다시 쓰지 않는다. */
@@ -118,6 +121,7 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         editor.load(note.body)
         editFolderId = note.folderId
         editParentId = note.parentId
+        readMode = false
         saved = true
         dirty = false
         screen = Screen.Editor(note.id)
@@ -130,6 +134,7 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
         editor.load("")
         editFolderId = folderId
         editParentId = parentId
+        readMode = false
         saved = true
         dirty = false
         screen = Screen.Editor(UUID.randomUUID().toString())

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -144,7 +145,8 @@ fun HomeScreen(vm: MemoViewModel) {
 
         SearchField(vm.query, { vm.query = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
 
-        LazyRow(
+        // 태그로 거를 때는 폴더와 상관없이 전체에서 찾으므로 폴더 줄은 숨긴다
+        if (tag == null) LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -161,7 +163,7 @@ fun HomeScreen(vm: MemoViewModel) {
         if (tags.isNotEmpty()) {
             // 태그: 누르면 그 태그만, 다시 누르면 해제
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 val selected = tags.firstOrNull { it.first.equals(tag, ignoreCase = true) }
@@ -245,7 +247,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
         value = value,
         onValueChange = onChange,
         singleLine = true,
-        textStyle = TextStyle(color = Ink, fontSize = 15.sp),
+        textStyle = BaseText.copy(color = Ink, fontSize = 15.sp),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner ->
             Row(
@@ -270,10 +272,10 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
 fun TagPill(name: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(99.dp),
         color = if (selected) Accent else AccentSoft,
     ) {
-        Row(Modifier.heightIn(min = 34.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(36.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("#$name", color = if (selected) Ink else AccentText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             Text(" $count", color = if (selected) Ink else Muted, fontSize = 12.sp)
             if (selected) Text("  ✕", color = Ink, fontSize = 12.sp)
@@ -289,8 +291,8 @@ fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
         color = if (selected) Accent else Color.White,
         border = if (selected) null else BorderStroke(1.dp, Line),
     ) {
-        Box(Modifier.heightIn(min = 40.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(label, color = Ink, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+        Box(Modifier.height(36.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            Text(label, color = Ink, fontSize = 14.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
         }
     }
 }
@@ -345,7 +347,7 @@ private fun QuickBar(onSave: (String) -> Unit, onNew: () -> Unit) {
             BasicTextField(
                 value = text,
                 onValueChange = { text = it },
-                textStyle = TextStyle(color = Ink, fontSize = 15.sp),
+                textStyle = BaseText.copy(color = Ink, fontSize = 15.sp),
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { submit() }),
@@ -405,9 +407,7 @@ fun NameDialog(
 fun TrashScreen(vm: MemoViewModel) {
     val trash by vm.trash.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = vm::back) { Text("‹ 내 메모", color = Ink) }
-        }
+        TopBar(backLabel = "내 메모", onBack = vm::back)
         Text("휴지통", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(horizontal = 20.dp))
         Text("지운 메모는 30일 동안 여기에 남아 있어요.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {

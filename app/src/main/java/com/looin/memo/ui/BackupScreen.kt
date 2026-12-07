@@ -69,9 +69,7 @@ fun BackupScreen(vm: MemoViewModel) {
     }
 
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = vm::back) { Text("‹ 내 메모", color = Ink) }
-        }
+        TopBar(backLabel = "내 메모", onBack = vm::back)
         LazyColumn(
             Modifier.fillMaxSize().navigationBarsPadding(),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),

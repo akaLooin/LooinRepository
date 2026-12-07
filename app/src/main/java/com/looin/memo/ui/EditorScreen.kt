@@ -88,6 +88,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import com.looin.memo.MemoViewModel
 import com.looin.memo.Notice
 import com.looin.memo.data.BlockType
@@ -165,34 +172,78 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
         vm.notice = null
     }
 
+    val focusManager = LocalFocusManager.current
+    val read = vm.readMode
+    var insertMenu by remember { mutableStateOf(false) }
+
     Box(Modifier.fillMaxSize().background(Color.White)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로", tint = Ink) }
-                SaveStatus(vm.saved, Modifier.weight(1f))
-                if (stored != null) {
-                    IconButton(onClick = { vm.togglePin(stored) }) {
-                        Icon(Icons.Filled.Star, contentDescription = if (stored.pinned) "고정 해제" else "고정", tint = if (stored.pinned) AccentDark else Line)
+            // 위 막대: 뒤로 · 제목 · 읽기/쓰기 · 넣기 · 더 보기
+            Row(
+                Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BarIcon(LineIcons.Back, "뒤로", onClick = vm::back)
+                val titleStyle = BaseText.copy(color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                BasicTextField(
+                    value = vm.editTitle,
+                    onValueChange = vm::onTitleChange,
+                    readOnly = read,
+                    textStyle = titleStyle,
+                    singleLine = true,
+                    cursorBrush = SolidColor(AccentDark),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { ed.focusFirst() }),
+                    modifier = Modifier.weight(1f).padding(start = 2.dp, end = 8.dp),
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (vm.editTitle.isEmpty()) Text("제목", style = titleStyle.copy(color = Hint))
+                            inner()
+                        }
+                    },
+                )
+                BarIcon(if (read) LineIcons.Pencil else LineIcons.Book, if (read) "쓰기 모드" else "읽기 모드") {
+                    focusManager.clearFocus()
+                    vm.readMode = !read
+                }
+                Box {
+                    BarIcon(LineIcons.Plus, "넣기") { insertMenu = true }
+                    DropdownMenu(expanded = insertMenu, onDismissRequest = { insertMenu = false }) {
+                        MenuRow("그리기") { insertMenu = false; vm.startDrawing() }
+                        MenuRow("이미지") { insertMenu = false; choose(BlockType.Image) }
+                        MenuRow("파일") { insertMenu = false; choose(BlockType.File) }
+                        MenuRow("표") { insertMenu = false; choose(BlockType.Table) }
+                        MenuRow("구분선") { insertMenu = false; choose(BlockType.Divider) }
+                        MenuRow("태그") { insertMenu = false; sheet = Sheet.AddTag }
+                        MenuRow("메모 링크 [[ ]]") { insertMenu = false; ed.insertLink() }
+                        MenuRow("하위 페이지") { insertMenu = false; vm.newChildPage() }
                     }
                 }
                 Box {
-                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "더 보기", tint = Ink) }
+                    BarIcon(LineIcons.More, "더 보기") { menuOpen = true }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(text = { Text("하위 페이지 만들기") }, onClick = { menuOpen = false; vm.newChildPage() })
-                        DropdownMenuItem(text = { Text("폴더 이동") }, onClick = { menuOpen = false; sheet = Sheet.Folder })
-                        DropdownMenuItem(text = { Text("다른 페이지 아래로 이동") }, onClick = { menuOpen = false; sheet = Sheet.Parent })
-                        DropdownMenuItem(text = { Text("내보내기") }, onClick = { menuOpen = false; sheet = Sheet.Export })
-                        DropdownMenuItem(text = { Text("버전 기록") }, onClick = { menuOpen = false; sheet = Sheet.Versions })
-                        DropdownMenuItem(text = { Text("휴지통으로 이동") }, onClick = { menuOpen = false; sheet = Sheet.ConfirmTrash })
+                        DropdownMenuItem(
+                            text = { SaveStatus(vm.saved) },
+                            onClick = {},
+                            enabled = false,
+                        )
+                        HorizontalDivider(color = Line)
+                        if (stored != null) MenuRow(if (stored.pinned) "고정 해제" else "맨 위에 고정") { menuOpen = false; vm.togglePin(stored) }
+                        MenuRow("폴더 이동") { menuOpen = false; sheet = Sheet.Folder }
+                        MenuRow("다른 페이지 아래로 이동") { menuOpen = false; sheet = Sheet.Parent }
+                        MenuRow("내보내기") { menuOpen = false; sheet = Sheet.Export }
+                        MenuRow("버전 기록") { menuOpen = false; sheet = Sheet.Versions }
+                        MenuRow("휴지통으로 이동") { menuOpen = false; sheet = Sheet.ConfirmTrash }
                     }
                 }
             }
+            HorizontalDivider(color = Line)
 
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
                 // 경로: 폴더 › 상위 페이지 › … (누르면 그리로)
                 if (folderTrail.isNotEmpty() || ancestors.isNotEmpty()) {
                     Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         var first = true
@@ -208,49 +259,12 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                         }
                     }
                 }
-                val titleStyle = TextStyle(color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
-                BasicTextField(
-                    value = vm.editTitle,
-                    onValueChange = vm::onTitleChange,
-                    textStyle = titleStyle,
-                    singleLine = true,
-                    cursorBrush = SolidColor(AccentDark),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { ed.focusFirst() }),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                    decorationBox = { inner ->
-                        Box {
-                            if (vm.editTitle.isEmpty()) Text("제목", style = titleStyle.copy(color = Line))
-                            inner()
-                        }
-                    },
-                )
-                // 태그: 누르면 그 태그가 붙은 메모들로
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(bottom = 8.dp),
-                ) {
-                    myTags.forEach { t ->
-                        Surface(onClick = { vm.openTag(t) }, shape = RoundedCornerShape(8.dp), color = AccentSoft) {
-                            Box(Modifier.heightIn(min = 32.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-                                Text("#$t", color = AccentText, fontSize = 13.sp)
-                            }
-                        }
-                    }
-                    Surface(onClick = { sheet = Sheet.AddTag }, shape = RoundedCornerShape(8.dp), color = Color.White, border = BorderStroke(1.dp, Line)) {
-                        Box(Modifier.heightIn(min = 32.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-                            Text("+ 태그", color = Muted, fontSize = 13.sp)
-                        }
-                    }
-                }
-
                 val numbers = listNumbers(ed.blocks.map { it.block })
                 ed.blocks.forEachIndexed { i, eb ->
                     key(eb.id) {
                         when {
-                            eb.block.type.isText -> TextBlock(eb, numbers[i], ed, requesters.getOrPut(eb.id) { FocusRequester() }, choose, allTags)
-                            eb.block.type == BlockType.Table -> TableBlock(eb, ed, onDeleted)
+                            eb.block.type.isText -> TextBlock(eb, numbers[i], ed, requesters.getOrPut(eb.id) { FocusRequester() }, choose, allTags, readOnly = read)
+                            eb.block.type == BlockType.Table -> TableBlock(eb, ed, onDeleted, readOnly = read)
                             else -> MediaBlock(eb, ed, onDeleted, onEditDrawing = { vm.startDrawing(it) })
                         }
                     }
@@ -261,13 +275,12 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                     Modifier
                         .fillMaxWidth()
                         .height(160.dp)
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { ed.focusEnd() },
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (!read) ed.focusEnd() },
                 )
 
-                SmallLabel("하위 페이지")
-                children.forEach { child -> NoteRow(child, childCount = childCounts[child.id] ?: 0) { vm.openNote(child) } }
-                TextButton(onClick = vm::newChildPage, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                    Text("+ 하위 페이지 추가", color = AccentText)
+                if (children.isNotEmpty()) {
+                    SmallLabel("하위 페이지")
+                    children.forEach { child -> NoteRow(child, childCount = childCounts[child.id] ?: 0) { vm.openNote(child) } }
                 }
 
                 if (outgoing.isNotEmpty()) {
@@ -289,28 +302,46 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                 Spacer(Modifier.height(24.dp))
             }
 
-            Column(Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))) {
-                HorizontalDivider(color = Line)
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
-                    Box {
-                        ToolButton("블록 ▾") { typeMenu = true }
-                        DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
-                            BLOCK_CHOICES.forEach { (label, type) ->
-                                DropdownMenuItem(text = { Text(label) }, onClick = { typeMenu = false; choose(type) })
+            if (read) {
+                Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+            } else {
+                // 아래 도구 막대: 자주 쓰는 것만 아이콘으로
+                Column(Modifier.background(Color.White).windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))) {
+                    HorizontalDivider(color = Line)
+                    Row(
+                        Modifier.fillMaxWidth().height(60.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        // 손글씨는 원으로 강조
+                        Box(
+                            Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, Line, CircleShape)
+                                .clickable(onClickLabel = "그리기") { vm.startDrawing() },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(LineIcons.Scribble, contentDescription = "그리기", tint = Ink, modifier = Modifier.size(22.dp)) }
+                        Spacer(Modifier.width(4.dp))
+                        ToolIcon(LineIcons.Checkbox, "체크리스트") { choose(BlockType.Todo) }
+                        ToolIcon(LineIcons.Bullets, "글머리 목록") { choose(BlockType.Bullet) }
+                        Box {
+                            Box(
+                                Modifier.size(width = 56.dp, height = 44.dp).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "글자 종류") { typeMenu = true },
+                                contentAlignment = Alignment.Center,
+                            ) { Text("Aa ▾", color = Ink, fontSize = 17.sp) }
+                            DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
+                                BLOCK_CHOICES.forEach { (label, type) -> MenuRow(label) { typeMenu = false; choose(type) } }
                             }
                         }
+                        ToolIcon(LineIcons.Image, "이미지") { choose(BlockType.Image) }
+                        ToolIcon(LineIcons.Table, "표") { choose(BlockType.Table) }
+                        ToolIcon(LineIcons.Tag, "태그") { sheet = Sheet.AddTag }
+                        ToolIcon(LineIcons.Link, "메모 링크") { ed.insertLink() }
+                        ToolIcon(LineIcons.Attach, "파일") { choose(BlockType.File) }
+                        ToolIcon(LineIcons.Outdent, "내어쓰기") { ed.indent(-1) }
+                        ToolIcon(LineIcons.Indent, "들여쓰기") { ed.indent(1) }
                     }
-                    ToolButton("체크") { choose(BlockType.Todo) }
-                    ToolButton("목록") { choose(BlockType.Bullet) }
-                    ToolButton("번호") { choose(BlockType.Numbered) }
-                    ToolButton("표") { choose(BlockType.Table) }
-                    ToolButton("그리기") { vm.startDrawing() }
-                    ToolButton("이미지") { choose(BlockType.Image) }
-                    ToolButton("파일") { choose(BlockType.File) }
-                    ToolButton("[[링크]]") { ed.insertLink() }
-                    ToolButton("#태그") { sheet = Sheet.AddTag }
-                    ToolButton("들여쓰기") { ed.indent(1) }
-                    ToolButton("내어쓰기") { ed.indent(-1) }
                 }
             }
         }
@@ -388,8 +419,16 @@ private fun AddTagDialog(existing: List<String>, onDismiss: () -> Unit, onAdd: (
 }
 
 @Composable
-private fun ToolButton(label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick) { Text(label, color = Ink, fontSize = 14.sp) }
+private fun ToolIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, contentDescription = label, tint = Ink, modifier = Modifier.size(24.dp)) }
+}
+
+@Composable
+private fun MenuRow(label: String, onClick: () -> Unit) {
+    DropdownMenuItem(text = { Text(label) }, onClick = onClick)
 }
 
 @Composable

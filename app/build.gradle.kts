@@ -13,8 +13,8 @@ android {
         applicationId = "com.looin.memo"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
     }
     buildTypes {
         release {
@@ -27,6 +27,7 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
     buildFeatures {
         compose = true
@@ -63,6 +64,10 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    // 화면을 실제 픽셀로 그려 캡처하는 테스트(Robolectric 그래픽 모드)
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
 // Robolectric(실제 SQLite로 DB 테스트)이 쓰는 안드로이드 런타임을 Gradle로 받아 오프라인으로 쓴다.

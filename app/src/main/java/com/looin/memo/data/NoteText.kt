@@ -12,8 +12,11 @@ val Note.displayTitle: String
         plainLines(body).map { it.trim() }.firstOrNull { it.isNotEmpty() }?.take(60) ?: "제목 없음"
     }
 
-fun Note.preview(): String =
-    plainLines(body).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ").take(80)
+/** 목록에서 제목 아래 보여줄 내용. 제목이 비어 본문 첫 줄을 제목으로 썼다면 그 줄은 빼고 보여준다. */
+fun Note.preview(): String {
+    val lines = plainLines(body).map { it.trim() }.filter { it.isNotEmpty() }
+    return (if (title.isBlank()) lines.drop(1) else lines).joinToString(" ").take(80)
+}
 
 fun Note.matches(query: String): Boolean =
     query.isBlank() || title.contains(query, ignoreCase = true) ||

@@ -204,14 +204,13 @@ fun DrawingScreen(vm: MemoViewModel, s: DrawingSession) {
     }
 
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = vm::finishDrawing) { Text("‹ 완료", color = Ink, fontWeight = FontWeight.SemiBold) }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = s::undo, enabled = s.canUndo) { Text("되돌리기", color = if (s.canUndo) Ink else Line) }
-            TextButton(onClick = s::redo, enabled = s.canRedo) { Text("다시", color = if (s.canRedo) Ink else Line) }
+        TopBar(title = "그리기", backLabel = "저장하고 닫기", onBack = vm::finishDrawing) {
+            BarIcon(LineIcons.Undo, "되돌리기", enabled = s.canUndo, onClick = s::undo)
+            BarIcon(LineIcons.Redo, "다시 실행", enabled = s.canRedo, onClick = s::redo)
             TextButton(onClick = { confirmClear = true }, enabled = s.strokes.isNotEmpty()) {
-                Text("모두 지우기", color = if (s.strokes.isNotEmpty()) Muted else Line)
+                Text("모두 지우기", color = if (s.strokes.isNotEmpty()) Muted else Line, fontSize = 14.sp)
             }
+            TextButton(onClick = vm::finishDrawing) { Text("완료", color = AccentText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
         }
         s.message?.let {
             Text(it, color = Color(0xFFC62828), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
@@ -283,12 +282,13 @@ fun DrawingScreen(vm: MemoViewModel, s: DrawingSession) {
                             .semantics { contentDescription = "색" },
                         contentAlignment = Alignment.Center,
                     ) {
+                        // 고른 색은 바깥에 테두리를 둘러 표시
                         Box(
                             Modifier
-                                .size(if (selected) 28.dp else 24.dp)
-                                .background(Color(c), CircleShape)
-                                .then(if (selected) Modifier.border(3.dp, AccentSoft, CircleShape) else Modifier),
-                        )
+                                .size(32.dp)
+                                .then(if (selected) Modifier.border(2.dp, Color(c), CircleShape) else Modifier),
+                            contentAlignment = Alignment.Center,
+                        ) { Box(Modifier.size(22.dp).background(Color(c), CircleShape)) }
                     }
                 }
             }
@@ -301,8 +301,8 @@ fun DrawingScreen(vm: MemoViewModel, s: DrawingSession) {
                 ) {
                     Box(
                         Modifier
-                            .size((6 + lv * 6).dp)
-                            .background(if (selected) Ink else Line, CircleShape),
+                            .size((8 + lv * 5).dp)
+                            .background(if (selected) Ink else Color(0xFFB5B5B0), CircleShape),
                     )
                 }
             }
