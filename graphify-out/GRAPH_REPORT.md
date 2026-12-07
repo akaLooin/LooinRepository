@@ -1,17 +1,17 @@
 # Graph Report - LooinRepository  (2026-12-07)
 
 ## Corpus Check
-- 43 files · ~29,671 words
+- 43 files · ~30,507 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .csv 1)
 
 ## Summary
-- 494 nodes · 992 edges · 31 communities (25 shown, 6 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 52 edges (avg confidence: 0.85)
+- 498 nodes · 1012 edges · 30 communities (24 shown, 6 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 51 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `25cd8509`
+- Built from commit: `41fcde65`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,19 +44,18 @@
 - bug-report.md
 - test-plan.md
 - main.ts
-- settings.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `MineScene` - 45 edges
-2. `GameState` - 25 edges
-3. `loadTextures()` - 24 edges
+1. `MineScene` - 47 edges
+2. `loadTextures()` - 26 edges
+3. `GameState` - 25 edges
 4. `Ui` - 19 edges
-5. `cx()` - 13 edges
-6. `stratumOf()` - 12 edges
+5. `stratumOf()` - 14 edges
+6. `cx()` - 13 edges
 7. `replica-recon` - 12 edges
-8. `cy()` - 10 edges
-9. `ItemId` - 10 edges
-10. `World` - 10 edges
+8. `maxOxygen()` - 11 edges
+9. `cy()` - 10 edges
+10. `ItemId` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `MineScene` --references--> `Settings`  [EXTRACTED]
@@ -67,17 +66,17 @@
   game/src/game/MineScene.ts → game/src/game/textures.ts
 - `MineScene` --references--> `Ui`  [EXTRACTED]
   game/src/game/MineScene.ts → game/src/ui/ui.ts
-- `UiHandlers` --references--> `UpgradeId`  [EXTRACTED]
-  game/src/ui/ui.ts → game/src/game/config.ts
+- `GameState` --references--> `Levels`  [EXTRACTED]
+  game/src/game/state.ts → game/src/game/config.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (31 total, 6 thin omitted)
+## Communities (30 total, 6 thin omitted)
 
 ### Community 0 - "config.ts"
 Cohesion: 0.05
-Nodes (65): AIR_ACCEL, BASE_COL, Biome, biomeLabel(), BIOMES, BODY_HALF_H, BODY_HALF_W, BOOST_ACCEL (+57 more)
+Nodes (61): AIR_ACCEL, BASE_COL, Biome, biomeLabel(), BIOMES, BODY_HALF_H, BODY_HALF_W, BOOST_ACCEL (+53 more)
 
 ### Community 1 - "reviews.py"
 Cohesion: 0.06
@@ -85,7 +84,7 @@ Nodes (40): build_patterns(), is_binary(), main(), norm_hex(), render(), sweep()
 
 ### Community 2 - "MineScene"
 Cohesion: 0.12
-Nodes (9): Sfx, biomeOf(), cx(), cy(), darken(), MineScene, put(), standY() (+1 more)
+Nodes (10): Sfx, biomeOf(), stratumOf(), cx(), cy(), darken(), MineScene, put() (+2 more)
 
 ### Community 3 - "imgdiff.py"
 Cohesion: 0.12
@@ -96,12 +95,12 @@ Cohesion: 0.12
 Nodes (18): dependencies, phaser@^3.90.0, devDependencies, typescript@^7.0.2, vite@^8.4.1, vitest@^5.1.2, name, private (+10 more)
 
 ### Community 5 - "MineScene.ts"
-Cohesion: 0.07
-Nodes (50): SfxName, TILE, approach(), SIDES, TileView, addSvg(), BASE, BASE_H (+42 more)
+Cohesion: 0.06
+Nodes (58): SfxName, TILE, approach(), SIDES, TileView, ControlMode, loadSettings(), safeStorage() (+50 more)
 
 ### Community 6 - "Ui"
-Cohesion: 0.20
-Nodes (3): ArrivalReport, fmt(), Ui
+Cohesion: 0.14
+Nodes (6): depthMeters(), oxygenPerSec(), speedScale(), GameState, fmt(), Ui
 
 ### Community 7 - "replica-recon"
 Cohesion: 0.15
@@ -171,22 +170,18 @@ Nodes (4): 구조, 굴착 게임 (가제) — 1단계 코어, 들어 있는 것 
 Cohesion: 0.40
 Nodes (4): dpr(), first, game, size()
 
-### Community 30 - "settings.ts"
-Cohesion: 0.32
-Nodes (6): ControlMode, loadSettings(), safeStorage(), saveSettings(), Settings, UiHandlers
-
 ## Knowledge Gaps
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MineScene` connect `MineScene` to `config.ts`, `MineScene.ts`, `Ui`, `main.ts`, `settings.ts`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `MineScene` connect `MineScene` to `main.ts`, `MineScene.ts`, `Ui`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `loadTextures()` (e.g. with `drawEdge()` and `drawFlame()`) actually correct?**
   _`loadTextures()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Should `config.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.050837496326770495 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05146242132543503 - nodes in this community are weakly interconnected._
 - **Why does `phaser` connect `MineScene.ts` to `package.json`, `main.ts`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `reviews.py` be split into smaller, more focused modules?**
@@ -194,4 +189,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Ui` connect `Ui` to `config.ts`, `MineScene`, `MineScene.ts`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `MineScene` be split into smaller, more focused modules?**
-  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11554748941318814 - nodes in this community are weakly interconnected._
