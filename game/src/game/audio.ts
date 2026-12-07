@@ -59,6 +59,37 @@ export class Sfx {
     src.stop(t + dur + 0.02);
   }
 
+  private thrustGain: GainNode | null = null;
+
+  // 부스터 소리: 켜져 있는 동안 낮게 깔리는 분사음
+  setThrust(on: boolean): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    try {
+      if (!this.thrustGain) {
+        if (!on) return;
+        const ctx = this.ctx;
+        const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 420;
+        filter.Q.value = 0.7;
+        this.thrustGain = ctx.createGain();
+        this.thrustGain.gain.value = 0;
+        src.connect(filter).connect(this.thrustGain).connect(ctx.destination);
+        src.start();
+      }
+      const target = on && this.enabled ? 0.16 : 0;
+      this.thrustGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.05);
+    } catch {
+      // 소리가 안 나도 게임은 계속된다
+    }
+  }
+
   play(name: SfxName): void {
     if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
     try {

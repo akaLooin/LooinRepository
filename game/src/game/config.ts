@@ -15,7 +15,7 @@ export const UPGRADES: { id: UpgradeId; name: string; desc: string; baseCost: nu
   { id: 'fuel', name: '연료통', desc: '최대 연료', baseCost: 100 },
   { id: 'cargo', name: '화물칸', desc: '적재 칸 수', baseCost: 120 },
   { id: 'hull', name: '선체', desc: '최대 내구도', baseCost: 100 },
-  { id: 'engine', name: '엔진', desc: '이동 속도 · 연비', baseCost: 200 },
+  { id: 'engine', name: '엔진', desc: '부스터 · 연비', baseCost: 200 },
 ];
 
 export type Levels = Record<UpgradeId, number>;
@@ -30,16 +30,37 @@ export const maxCargo = (l: Levels) => 8 + 4 * l.cargo;
 export const maxHull = (l: Levels) => 50 + 25 * l.hull;
 export const drillPower = (l: Levels) => 1 + 0.5 * l.drill;
 export const fuelEfficiency = (l: Levels) => Math.pow(0.95, l.engine);
-export const moveMs = (l: Levels) => Math.max(60, 140 * Math.pow(0.93, l.engine));
+// 엔진을 올리면 걷기와 부스터가 조금씩 빨라진다
+export const speedScale = (l: Levels) => Math.min(1.6, 1 + 0.06 * l.engine);
 
 export const stratumOf = (row: number) => Math.max(0, Math.floor(row / STRATUM_ROWS));
 export const depthMeters = (row: number) => Math.max(0, row + 1) * METERS_PER_ROW;
 
 export const soilHardness = (stratum: number) => 1 + 0.6 * stratum;
-export const digMs = (l: Levels, stratum: number, rock: boolean) =>
-  Math.max(50, (220 * soilHardness(stratum) * (rock ? 4 : 1)) / drillPower(l));
+export const digMs = (l: Levels, stratum: number) =>
+  Math.max(90, (430 * soilHardness(stratum)) / drillPower(l));
 export const digFuel = (l: Levels, stratum: number) => (1.5 + 0.3 * stratum) * fuelEfficiency(l);
-export const moveFuel = (l: Levels) => 0.5 * fuelEfficiency(l);
+// 부스터로 한 칸 올라가는 데 드는 연료
+export const moveFuel = (l: Levels) => 0.6 * fuelEfficiency(l);
+
+// ---------- 움직임 (픽셀/초 단위) ----------
+export const WALK_SPEED = 150;
+export const WALK_ACCEL = 900; // 땅 위에서의 가속
+export const AIR_ACCEL = 520; // 공중에서 좌우로 움직이는 힘
+export const GRAVITY = 820;
+export const MAX_FALL = 700;
+export const BOOST_SPEED = 185; // 부스터 최고 상승 속도
+export const BOOST_ACCEL = 1500;
+export const BODY_HALF_W = 15; // 몸통 충돌 크기 (가로 30, 세로 46)
+export const BODY_HALF_H = 23;
+export const SKY_LIMIT = -TILE * 4; // 이보다 높이는 못 올라간다
+
+// 부스터를 1초 켰을 때 드는 연료
+export const boostFuelPerSec = (l: Levels) => (moveFuel(l) * BOOST_SPEED * speedScale(l)) / TILE;
+
+// 추락 피해: 이 속도보다 빠르게 바닥에 닿으면 선체가 상한다 (대략 4칸 이상 낙하)
+export const SAFE_LANDING = 560;
+export const fallDamage = (speed: number) => (speed <= SAFE_LANDING ? 0 : Math.ceil((speed - SAFE_LANDING) * 0.1) + 1);
 export const gasDamage = (stratum: number) => 20 + 8 * stratum;
 
 export const FUEL_PRICE = 1; // 연료 1당 골드
@@ -99,7 +120,7 @@ export const oreValue = (oreIndex: number, stratum: number): number => {
 export type ItemId = 'bomb' | 'scanner';
 
 export const ITEMS: { id: ItemId; name: string; desc: string; price: number }[] = [
-  { id: 'bomb', name: '폭약', desc: '주변 8칸을 한 번에 부순다', price: 80 },
+  { id: 'bomb', name: '폭약', desc: '주변 8칸을 부순다. 바위는 폭약으로만 깨진다', price: 80 },
   { id: 'scanner', name: '탐지기', desc: '숨은 가스 주머니를 찾아낸다', price: 60 },
 ];
 

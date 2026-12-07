@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_FUEL_RATIO, ORES, STRATUM_ROWS, WORLD_W, maxCargo, maxFuel, oreValue, upgradeCost } from '../src/game/config';
+import { FREE_FUEL_RATIO, ORES, STRATUM_ROWS, WORLD_W, SAFE_LANDING, fallDamage, maxCargo, maxFuel, moveFuel, oreValue, upgradeCost } from '../src/game/config';
 import { GameState } from '../src/game/state';
 import { AIR, ROCK, SOIL, World, generate, pickOre } from '../src/game/world';
 
@@ -63,12 +63,17 @@ describe('state', () => {
   it('엘리베이터는 도달한 지층까지만 열리고, 올라갈 연료는 정거장 기준으로 잰다', () => {
     const s = new GameState();
     expect(s.checkpoints()).toEqual([0]);
-    expect(s.climbFuel(20, 9)).toBeCloseTo(10 * 0.5);
+    expect(s.climbFuel(20, 9)).toBeCloseTo(10 * moveFuel(s.levels));
     s.bestRow = STRATUM_ROWS * 2 + 3;
     expect(s.checkpoints()).toEqual([0, STRATUM_ROWS, STRATUM_ROWS * 2]);
     expect(s.stationAbove(STRATUM_ROWS * 2 + 3)).toBe(STRATUM_ROWS * 2);
     expect(s.climbFuel(20, STRATUM_ROWS * 2 + 3)).toBeLessThan(s.climbFuel(20, STRATUM_ROWS - 1));
     expect(s.climbFuel(20, -1)).toBe(0);
+  });
+  it('살살 내려앉으면 안 다치고, 빠르게 떨어질수록 더 다친다', () => {
+    expect(fallDamage(SAFE_LANDING)).toBe(0);
+    expect(fallDamage(SAFE_LANDING + 50)).toBeGreaterThan(0);
+    expect(fallDamage(700)).toBeGreaterThan(fallDamage(600));
   });
   it('아이템은 돈이 있을 때만 산다', () => {
     const s = new GameState();

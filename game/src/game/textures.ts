@@ -294,6 +294,23 @@ const drawLight = (ctx: Ctx) => {
   ctx.fillRect(0, 0, 512, 512);
 };
 
+// 발 부스터 불꽃: 두 발에서 아래로 뿜는다
+const drawFlame = (ctx: Ctx) => {
+  for (const x of [7.5, 16.5]) {
+    const g = ctx.createLinearGradient(0, 0, 0, 26);
+    g.addColorStop(0, 'rgba(255,250,220,.95)');
+    g.addColorStop(0.3, 'rgba(255,200,90,.85)');
+    g.addColorStop(0.7, 'rgba(240,110,40,.5)');
+    g.addColorStop(1, 'rgba(240,110,40,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - 4, 0);
+    ctx.quadraticCurveTo(x - 5, 12, x, 26);
+    ctx.quadraticCurveTo(x + 5, 12, x + 4, 0);
+    ctx.fill();
+  }
+};
+
 // 램프의 따뜻한 빛 번짐
 export const GLOW_SIZE = 380;
 const drawGlow = (ctx: Ctx) => {
@@ -465,6 +482,7 @@ export const loadTextures = (scene: Phaser.Scene, scale: number): Promise<void[]
   canvasTex(scene, 'glint', 16, 16, scale, drawGlint);
   canvasTex(scene, 'light', 512, 512, 1, drawLight);
   canvasTex(scene, 'glow', 256, 256, 1, drawGlow);
+  canvasTex(scene, 'flame', 24, 26, scale, drawFlame);
   canvasTex(scene, 'sky', 8, 256, 1, drawSky);
   canvasTex(scene, 'mtn-far', MOUNTAIN_W, MOUNTAIN_H, scale, drawMountains(5, '#27323f', 150));
   canvasTex(scene, 'mtn-near', MOUNTAIN_W, MOUNTAIN_H, scale, drawMountains(11, '#18212a', 95));

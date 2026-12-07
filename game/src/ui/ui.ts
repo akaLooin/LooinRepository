@@ -34,11 +34,11 @@ const KEYS: Record<string, string> = {
 const ARROWS: Record<string, string> = {
   up: 'M10 3 L17 15 H3 Z', down: 'M10 17 L17 5 H3 Z', left: 'M3 10 L15 3 V17 Z', right: 'M17 10 L5 3 V17 Z',
 };
-const LABELS: Record<string, string> = { up: '위로 이동', down: '아래로 굴착', left: '왼쪽으로 굴착', right: '오른쪽으로 굴착' };
+const LABELS: Record<string, string> = { up: '부스터로 상승', down: '아래로 굴착', left: '왼쪽으로 이동 · 굴착', right: '오른쪽으로 이동 · 굴착' };
 const CONTROLS: { id: ControlMode; name: string; desc: string }[] = [
-  { id: 'dpad', name: '방향 패드', desc: '왼쪽 아래 버튼 4개' },
-  { id: 'stick', name: '조이스틱', desc: '왼쪽 아래 스틱을 끌기' },
-  { id: 'swipe', name: '스와이프', desc: '화면 아무 곳이나 끌고 유지' },
+  { id: 'dpad', name: '방향 패드', desc: '왼쪽 버튼 + 오른쪽 부스터' },
+  { id: 'stick', name: '조이스틱', desc: '스틱을 위로 밀면 부스터' },
+  { id: 'swipe', name: '스와이프', desc: '아무 곳이나 끌고 유지' },
 ];
 const DEAD_ZONE = 14; // 이만큼은 끌어야 방향으로 친다
 const KNOB_REACH = 38;
@@ -51,8 +51,9 @@ export class Ui {
   private baseOpen = false;
   private settingsOpen = false;
   private root: HTMLElement;
-  private held: string | null = null; // 키보드 · 방향 패드
-  private dragDir: string | null = null; // 조이스틱 · 스와이프
+  private keys = new Set<string>(); // 키보드로 누르고 있는 방향
+  private pads = new Map<number, string>(); // 손가락마다 누르고 있는 버튼 (동시에 여러 개 가능)
+  private dragVec: Dir = { x: 0, y: 0 }; // 조이스틱 · 스와이프
   private drag: { id: number; x: number; y: number } | null = null;
   private scale = 1;
   private last: GameState | null = null;
@@ -81,6 +82,7 @@ export class Ui {
       </div>
       <div class="actions">
         ${ITEMS.map((i) => `<button class="it" data-use="${i.id}">${i.name}<br><span class="h" id="n-${i.id}">0</span>개</button>`).join('')}
+        <button class="boost" data-dir="up" aria-label="부스터로 상승"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L22 13 H16.5 V17 H9.5 V13 H4 Z" fill="currentColor"/><path d="M10 19.5 H16 L13 25 Z" fill="currentColor" opacity=".6"/></svg><small>부스터</small></button>
         <button id="main" class="ret h"><span id="mainLabel">기지</span><small id="mainSub"></small></button>
       </div>
       <div id="warn" class="warn h" hidden>연료 부족 · 올라가세요!</div>
@@ -91,23 +93,29 @@ export class Ui {
     window.addEventListener('pointerdown', () => this.handlers.onTouch(), true);
     window.addEventListener('keydown', () => this.handlers.onTouch(), true);
 
-    // 방향 패드와 키보드
+    // 방향 패드 · 부스터 버튼 · 키보드. 왼손으로 좌우, 오른손으로 부스터를 동시에 누를 수 있다.
     this.root.querySelectorAll<HTMLElement>('[data-dir]').forEach((btn) => {
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        this.held = btn.dataset.dir!;
+        this.pads.set(e.pointerId, btn.dataset.dir!);
+        btn.classList.add('down');
       });
     });
-    const clear = () => { this.held = null; };
-    window.addEventListener('pointerup', clear);
-    window.addEventListener('pointercancel', clear);
-    window.addEventListener('blur', () => { clear(); this.endDrag(); });
+    const lift = (e: PointerEvent) => {
+      this.pads.delete(e.pointerId);
+      const still = new Set(this.pads.values());
+      this.root.querySelectorAll<HTMLElement>('[data-dir].down').forEach((b) => { if (!still.has(b.dataset.dir!)) b.classList.remove('down'); });
+    };
+    window.addEventListener('pointerup', lift);
+    window.addEventListener('pointercancel', lift);
+    window.addEventListener('blur', () => this.clearInput());
     window.addEventListener('keydown', (e) => {
-      const d = KEYS[e.key];
-      if (d) { this.held = d; e.preventDefault(); }
+      const d = KEYS[e.key] ?? (e.key === ' ' ? 'up' : undefined);
+      if (d) { this.keys.add(d); e.preventDefault(); }
     });
     window.addEventListener('keyup', (e) => {
-      if (KEYS[e.key] === this.held) this.held = null;
+      const d = KEYS[e.key] ?? (e.key === ' ' ? 'up' : undefined);
+      if (d) this.keys.delete(d);
     });
     this.root.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -191,8 +199,14 @@ export class Ui {
 
   private applyControl(): void {
     this.root.dataset.control = this.settings.control;
+    this.clearInput();
+  }
+
+  private clearInput(): void {
+    this.keys.clear();
+    this.pads.clear();
+    this.root.querySelectorAll('[data-dir].down').forEach((b) => b.classList.remove('down'));
     this.endDrag();
-    this.held = null;
   }
 
   private moveDrag(e: PointerEvent): void {
@@ -200,22 +214,28 @@ export class Ui {
     const dx = (e.clientX - this.drag.x) / this.scale;
     const dy = (e.clientY - this.drag.y) / this.scale;
     const len = Math.hypot(dx, dy);
-    if (len < DEAD_ZONE) this.dragDir = null;
-    else if (Math.abs(dx) > Math.abs(dy)) this.dragDir = dx < 0 ? 'left' : 'right';
-    else this.dragDir = dy < 0 ? 'up' : 'down';
+    // 8방향: 대각선으로 끌면 부스터를 켠 채 옆으로 갈 수 있다
+    const on = (a: number, b: number) => len >= DEAD_ZONE && Math.abs(a) > Math.abs(b) * 0.42;
+    this.dragVec = { x: on(dx, dy) ? Math.sign(dx) : 0, y: on(dy, dx) ? Math.sign(dy) : 0 };
     const k = len > KNOB_REACH ? KNOB_REACH / len : 1;
     $(this.root, '#knob').style.transform = `translate(${dx * k}px, ${dy * k}px)`;
   }
 
   private endDrag(): void {
     this.drag = null;
-    this.dragDir = null;
+    this.dragVec = { x: 0, y: 0 };
     $(this.root, '#knob').style.transform = '';
   }
 
-  direction(): Dir | null {
-    const d = this.held ?? this.dragDir;
-    return d ? DIRS[d] : null;
+  // 지금 누르고 있는 방향. x는 좌우, y는 위(-1: 부스터) · 아래(1: 굴착).
+  direction(): Dir {
+    let x = this.dragVec.x;
+    let y = this.dragVec.y;
+    for (const d of [...this.keys, ...this.pads.values()]) {
+      x += DIRS[d].x;
+      y += DIRS[d].y;
+    }
+    return { x: Math.sign(x), y: y < 0 ? -1 : Math.sign(y) };
   }
 
   update(state: GameState, row: number, flags: HudFlags): void {
@@ -245,13 +265,12 @@ export class Ui {
 
   openBase(state: GameState, report: ArrivalReport | null, rescued: boolean, lost: number): void {
     this.last = state;
-    this.held = null;
-    this.endDrag();
+    this.clearInput();
     const lines: string[] = [];
     if (rescued) lines.push(`<p class="bad">구조되었습니다. 화물 ${lost}개를 잃었습니다.</p>`);
     if (report && report.soldCount > 0) lines.push(`<p>광물 ${report.soldCount}개 판매 <b class="h plus">+${fmt(report.sold)}</b></p>`);
     if (report && report.service > 0) lines.push(`<p>연료 · 수리 <b class="h minus">-${fmt(report.service)}</b></p>`);
-    if (lines.length === 0) lines.push('<p>땅을 파 내려가 광물을 캐고, 연료가 떨어지기 전에 파 놓은 길로 올라오세요.</p>');
+    if (lines.length === 0) lines.push('<p>아래를 눌러 땅을 파고, 부스터로 날아올라 돌아오세요. 높은 곳에서 떨어지면 선체가 상합니다.</p>');
     this.report = lines.join('');
     if (!state.checkpoints().includes(this.startRow)) this.startRow = 0;
     this.baseOpen = true;
@@ -292,8 +311,7 @@ export class Ui {
   private openSettings(): void {
     this.settingsOpen = true;
     this.resetArmed = false;
-    this.held = null;
-    this.endDrag();
+    this.clearInput();
     $(this.root, '#settings').hidden = false;
     this.renderSettings();
   }
