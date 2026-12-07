@@ -1,17 +1,17 @@
-# Graph Report - LooinRepository  (2026-12-06)
+# Graph Report - LooinRepository  (2026-12-07)
 
 ## Corpus Check
-- 28 files · ~23,191 words
+- 34 files · ~52,047 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .csv 1)
+- Unclassified: 17 file(s) not represented in the graph (top: .xml 6, (none) 4, .properties 2)
 
 ## Summary
-- 234 nodes · 317 edges · 25 communities (20 shown, 5 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
+- 1901 nodes · 3398 edges · 137 communities (55 shown, 82 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 343 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2c720973`
+- Built from commit: `70515d6c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -40,35 +40,132 @@
 - graphify-stop.sh
 - bug-report.md
 - test-plan.md
+- three.min.js
+- At
+- Lt
+- Ne
+- yt
+- ai
+- ml
+- yc
+- vt
+- se
+- St
+- nl
+- Kn
+- yo
+- Pt
+- gt
+- constructor
+- Ce
+- xc
+- Xe
+- Ls
+- tn
+- jc
+- Lc
+- .set
+- MainActivity.java
+- re
+- Jt
+- sn
+- parse
+- fe
+- .setAttribute
+- .copy
+- eh
+- .copy
+- Jn
+- .copy
+- je
+- ps
+- ws
+- .updateMatrix
+- en
+- i
+- ia
+- .copy
+- parseObject
+- qc
+- rh
+- fa
+- ct
+- us
+- .getHex
+- la
+- ge
+- jn
+- .setIndex
+- mi
+- ol
+- Na
+- t
+- s
+- ic
+- Tt
+- pl
+- ht
+- .constructor
+- Mh
+- wo
+- .constructor
+- dl
+- fl
+- hl
+- Vs
+- bc
+- po
+- .constructor
+- ac
+- $c
+- .bind
+- oc
+- .constructor
+- Ts
+- uc
+- Do
+- Ho
+- rc
+- Uo
+- Zc
+- an
+- cn
+- dn
+- fn
+- hn
+- ln
+- on
+- pn
+- un
 
 ## God Nodes (most connected - your core abstractions)
-1. `replica-recon` - 12 edges
-2. `compare()` - 10 edges
-3. `Recon map: {{app}} ({{platform}})` - 10 edges
-4. `read_png()` - 9 edges
-5. `load_reviews()` - 9 edges
-6. `replica-backend` - 9 edges
-7. `replica-build` - 9 edges
-8. `main()` - 8 edges
-9. `main()` - 8 edges
-10. `replica-brand` - 8 edges
+1. `Lt` - 135 edges
+2. `vt` - 90 edges
+3. `tn` - 65 edges
+4. `St` - 60 edges
+5. `Ce` - 59 edges
+6. `sn` - 53 edges
+7. `se` - 49 edges
+8. `At` - 37 edges
+9. `Pt` - 35 edges
+10. `en` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `build_patterns()` --calls--> `re`  [EXTRACTED]
-  .claude/skills/replica-brand/sweep.py →   _Bridges community 7 → community 1_
-- `main()` --calls--> `json`  [EXTRACTED]
-  .claude/skills/replica-brand/sweep.py →   _Bridges community 7 → community 3_
-- `default_pairs()` --calls--> `re`  [EXTRACTED]
-  .claude/skills/replica-design/contrast.py →   _Bridges community 2 → community 1_
-- `main()` --calls--> `argparse`  [EXTRACTED]
-  .claude/skills/replica-design/contrast.py →   _Bridges community 2 → community 7_
-- `main()` --calls--> `json`  [EXTRACTED]
-  .claude/skills/replica-design/contrast.py →   _Bridges community 2 → community 3_
+- `gt()` --indirect_call--> `ut()`  [INFERRED]
+  game/vendor/three.min.js → game/vendor/three.min.js  _Bridges community 92 → community 40_
+- `gt()` --indirect_call--> `pt()`  [INFERRED]
+  game/vendor/three.min.js → game/vendor/three.min.js  _Bridges community 64 → community 40_
+- `r()` --indirect_call--> `t()`  [INFERRED]
+  game/vendor/three.min.js → game/vendor/three.min.js  _Bridges community 65 → community 87_
+- `constructor()` --indirect_call--> `i()`  [INFERRED]
+  game/vendor/three.min.js → game/vendor/three.min.js  _Bridges community 67 → community 41_
+- `y()` --indirect_call--> `i()`  [INFERRED]
+  game/vendor/three.min.js → game/vendor/three.min.js  _Bridges community 67 → community 75_
 
 ## Import Cycles
 - None detected.
 
-## Communities (25 total, 5 thin omitted)
+## Communities (137 total, 82 thin omitted)
 
 ### Community 0 - "imgdiff.py"
 Cohesion: 0.12
@@ -150,15 +247,163 @@ Nodes (6): API, Architecture: {{your app}} (a rebuild of {{app}}'s core features
 Cohesion: 0.33
 Nodes (5): Deploy checklist: {{your app}}, Domain, Preflight (all must pass), Production, Watch
 
+### Community 25 - "three.min.js"
+Cohesion: 0.03
+Nodes (21): as(), bind(), br(), copy(), Eo, getValue(), is(), Jr() (+13 more)
+
+### Community 29 - "yt"
+Cohesion: 0.06
+Nodes (5): Aa, bt, li(), Ra, yt
+
+### Community 30 - "ai"
+Cohesion: 0.06
+Nodes (7): ai, Jl, kl, Ql, updateMatrixWorld(), vl(), Yl
+
+### Community 31 - "ml"
+Cohesion: 0.07
+Nodes (5): Al, el, ml, Rl, Tl()
+
+### Community 32 - "yc"
+Cohesion: 0.09
+Nodes (3): rt, xs, yc
+
+### Community 36 - "nl"
+Cohesion: 0.08
+Nodes (5): n(), il(), nl, parseShapes(), zl
+
+### Community 37 - "Kn"
+Cohesion: 0.09
+Nodes (5): fs, gs, Kn, oi(), ys
+
+### Community 38 - "yo"
+Cohesion: 0.09
+Nodes (9): ds(), F(), G(), k(), V(), z(), jo, qo (+1 more)
+
+### Community 40 - "gt"
+Cohesion: 0.07
+Nodes (23): bi(), Ei(), er(), es(), fi(), gi(), gn(), Hi() (+15 more)
+
+### Community 41 - "constructor"
+Cohesion: 0.10
+Nodes (28): _allocateTargets(), _applyPMREM(), _blur(), _cleanup(), compileCubemapShader(), compileEquirectangularShader(), _compileMaterial(), constructor() (+20 more)
+
+### Community 42 - "Ce"
+Cohesion: 0.08
+Nodes (3): Ce, sh, ts()
+
+### Community 44 - "Xe"
+Cohesion: 0.13
+Nodes (23): _a, ao(), ca, co(), eo(), go, ho(), io() (+15 more)
+
+### Community 45 - "Ls"
+Cohesion: 0.10
+Nodes (4): Ls, i(), sc, yn()
+
+### Community 46 - "tn"
+Cohesion: 0.09
+Nodes (3): $e(), Ke(), tn
+
+### Community 54 - "parse"
+Cohesion: 0.11
+Nodes (12): bindSkeletons(), ei, ii, mc(), parse(), parseAnimations(), parseImages(), s() (+4 more)
+
+### Community 56 - ".setAttribute"
+Cohesion: 0.17
+Nodes (7): clone(), Co, Ga, mn, Pa, So, Yh()
+
+### Community 59 - ".copy"
+Cohesion: 0.12
+Nodes (4): Fo, No, Oo, zo
+
+### Community 60 - "Jn"
+Cohesion: 0.12
+Nodes (7): Et, Jn, ni, ti, Tt(), Xn(), yi()
+
+### Community 63 - "ps"
+Cohesion: 0.27
+Nodes (16): ps(), B(), F(), G(), H(), I(), J(), K() (+8 more)
+
+### Community 64 - "ws"
+Cohesion: 0.17
+Nodes (11): bs, mt(), pt(), ws(), At(), Ct(), Dt(), It() (+3 more)
+
+### Community 66 - "en"
+Cohesion: 0.15
+Nodes (5): en, hh, Si(), Ti(), uh()
+
+### Community 67 - "i"
+Cohesion: 0.22
+Nodes (5): cl, i(), load(), c(), vc
+
+### Community 70 - "parseObject"
+Cohesion: 0.15
+Nodes (4): $l, parseObject(), tc, Wl
+
+### Community 73 - "fa"
+Cohesion: 0.18
+Nodes (5): Ah, fa, fh, xa, ya
+
+### Community 75 - "us"
+Cohesion: 0.20
+Nodes (8): cs, v(), S(), y(), g(), us(), b(), M()
+
+### Community 80 - "jn"
+Cohesion: 0.20
+Nodes (3): jn(), update(), wh()
+
+### Community 81 - ".setIndex"
+Cohesion: 0.20
+Nodes (4): Ao, bo, ci, pi()
+
+### Community 82 - "mi"
+Cohesion: 0.27
+Nodes (6): mi(), f(), h(), m(), x(), y()
+
+### Community 84 - "Na"
+Cohesion: 0.22
+Nodes (4): Ba, Ko, Na, _o
+
+### Community 87 - "t"
+Cohesion: 0.28
+Nodes (4): t(), l(), o(), p()
+
+### Community 88 - "s"
+Cohesion: 0.36
+Nodes (7): s(), C(), G(), H(), O(), U(), z()
+
+### Community 92 - "ht"
+Cohesion: 0.25
+Nodes (6): dt(), ht(), Qe(), setFromCartesianCoords(), setFromVector3(), ut()
+
+### Community 100 - "hl"
+Cohesion: 0.29
+Nodes (3): hl, ul, o()
+
+### Community 103 - "po"
+Cohesion: 0.33
+Nodes (3): fo(), mo(), po
+
+### Community 109 - "$c"
+Cohesion: 0.67
+Nodes (4): $c(), intersectObject(), intersectObjects(), Kc()
+
 ## Knowledge Gaps
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **82 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `main()` connect `imgdiff.py` to `json`, `argparse`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `Lt` connect `Lt` to `three.min.js`, `Ne`, `ai`, `ml`, `yc`, `Kn`, `Pt`, `constructor`, `Ce`, `Ls`, `re`, `Jt`, `sn`, `fe`, `.setAttribute`, `.copy`, `.copy`, `je`, `ws`, `qc`, `rh`, `us`, `.applyMatrix3`, `ge`, `jn`, `.setIndex`, `.setFromMatrixPosition`, `.addVectors`, `t`, `s`, `ic`, `.constructor`, `wo`, `.updateWorldMatrix`, `.constructor`, `.constructor`, `.constructor`, `.fromJSON`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **Should `imgdiff.py` be split into smaller, more focused modules?**
   _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
-- **Why does `main()` connect `json` to `argparse`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Why does `vt` connect `vt` to `three.min.js`, `Ne`, `yt`, `ai`, `ml`, `constructor`, `.set`, `sn`, `.setAttribute`, `eh`, `.copy`, `.copy`, `ws`, `.copy`, `us`, `.applyMatrix3`, `jn`, `.setIndex`, `.addVectors`, `s`, `ic`, `.constructor`, `dl`, `fl`, `Vs`, `.constructor`, `.toArray`, `.fromJSON`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Should `three.min.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.032595573440643864 - nodes in this community are weakly interconnected._
+- **Why does `St` connect `St` to `ws`, `vt`, `.add`, `.clone`, `.sub`, `Kn`, `yo`, `.divideScalar`, `us`, `sn`, `ai`, `ic`, `Tt`, `three.min.js`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Should `At` be split into smaller, more focused modules?**
+  _Cohesion score 0.058001397624039136 - nodes in this community are weakly interconnected._
+- **Should `Lt` be split into smaller, more focused modules?**
+  _Cohesion score 0.05365402405180388 - nodes in this community are weakly interconnected._
