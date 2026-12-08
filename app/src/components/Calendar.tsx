@@ -233,7 +233,9 @@ export function Calendar({ year, month, today, selected, onSelect, state, picker
                       // 강조: a glowing frame around the bar (and, in the design trial, embers)
                       <GlowTint color={b.glow}><GlowFrame radius={4} inset={6} left={b.opensLeft ? 0 : 4} right={b.opensRight ? 0 : 4} embers={{ count: 4 * (b.to - b.from + 1), rise: 20, size: 3.5 }} /></GlowTint>
                     ) : null}
-                    <View style={{ flex: 1, ...ends, ...round, backgroundColor: fill, justifyContent: "center", paddingHorizontal: 4 }}>
+                    <View style={{ flex: 1, ...ends, ...round, backgroundColor: fill, justifyContent: "center", paddingHorizontal: 4, overflow: "hidden" }}>
+                      {/* the calendar's colour kept at the start when the event has its own (user, 2026-12-08) */}
+                      {b.stripe && !b.done && !b.opensLeft ? <View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: b.stripe }} /> : null}
                       {!b.opensLeft || b.from === row.findIndex(Boolean) ? (
                         <AppText variant="spanLabel" raw={onColor(fill)} numberOfLines={1}>{b.title}</AppText>
                       ) : null}
@@ -245,7 +247,9 @@ export function Calendar({ year, month, today, selected, onSelect, state, picker
                       // 강조 on the 할 일 캘린더: the line itself glows (not the day's clover, user)
                       <GlowTint color={b.glow}><GlowFrame radius={2} inset={4.5} left={b.opensLeft ? 0 : 4} right={b.opensRight ? 0 : 4} embers={{ count: 3 * (b.to - b.from + 1), rise: 14, size: 3 }} /></GlowTint>
                     ) : null}
-                    <View style={{ flex: 1, ...ends, ...round, backgroundColor: fill }} />
+                    <View style={{ flex: 1, ...ends, ...round, backgroundColor: fill, overflow: "hidden" }}>
+                      {b.stripe && !b.done && !b.opensLeft ? <View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 5, backgroundColor: b.stripe }} /> : null}
+                    </View>
                   </View>
                 );
               })}

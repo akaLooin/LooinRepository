@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { alarmAt, alarmsOf, alarmTimes, categoryRank, clock, dayBlocks, eventProblem, eventsOn, eventTimeLabel, inBand, liftSpans, slotAt, type CalEvent } from "../src/lib/events";
+import { alarmAt, alarmsOf, alarmTimes, categoryRank, eventBars, eventColors, clock, dayBlocks, eventProblem, eventsOn, eventTimeLabel, inBand, liftSpans, slotAt, type CalEvent } from "../src/lib/events";
 import { shownOnCalendar } from "../src/lib/events";
 import { sortNotes } from "../src/lib/notes";
 import { planNotifications } from "../src/lib/notificationPlan";
@@ -242,4 +242,14 @@ t("일정 카테고리 순서: a higher category's events come first, none last"
   const rank = categoryRank([{ id: "b", title: "B", color: "#111111", sortOrder: 2 }, { id: "a", title: "A", color: "#111111", sortOrder: 1 }]);
   assert.equal(rank({ categoryId: "a" }), 0); assert.equal(rank({ categoryId: "b" }), 1);
   assert.ok(rank({ categoryId: null }) > 1);
+});
+
+t("일정 색: the calendar's colour stays at the start when the event wears its own; 강조 follows the event's own", () => {
+  const col = eventColors([{ id: "work", title: "회사", color: "#4285F4", sortOrder: 1 }]);
+  assert.equal(col.stripe({ categoryId: "work", color: "#D81B60" }), "#4285F4");
+  assert.equal(col.ownColour({ categoryId: "work", color: "#D81B60" }), true);
+  assert.equal(col.stripe({ categoryId: "work", color: "#4285f4" }), undefined, "same as its calendar: no stripe");
+  assert.equal(col.stripe({ categoryId: null, color: "#D81B60" }), undefined, "no calendar: no stripe");
+  const bars = eventBars([{ id: "e", title: "x", startDate: "2026-12-08", endDate: "2026-12-08", allDay: true, color: "#D81B60", memo: "", categoryId: "work" }], undefined, true, undefined, col.stripe);
+  assert.equal(bars[0].stripe, "#4285F4");
 });

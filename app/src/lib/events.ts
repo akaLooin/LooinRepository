@@ -192,8 +192,23 @@ export function eventsOn(events: CalEvent[], day: Day): CalEvent[] {
 }
 
 /** Bars for the month calendar (the same shape the 긴 할 일 bars had). Events have no check, so never "done". */
-export const eventBars = (events: CalEvent[], glow?: (e: CalEvent) => string, allDayFirst = false, rank?: (e: CalEvent) => number): SpanBar[] =>
-  events.map((e) => ({ id: e.id, start: e.startDate, end: e.endDate, color: e.color, done: false, title: e.title, important: !!e.important, ...(glow && e.important ? { glow: glow(e) } : {}), ...(allDayFirst && e.allDay ? { allDay: true } : {}), ...(rank ? { rank: rank(e) } : {}) }));
+export const eventBars = (events: CalEvent[], glow?: (e: CalEvent) => string, allDayFirst = false, rank?: (e: CalEvent) => number, stripe?: (e: CalEvent) => string | undefined): SpanBar[] =>
+  events.map((e) => { const s = stripe?.(e); return { id: e.id, start: e.startDate, end: e.endDate, color: e.color, done: false, title: e.title, important: !!e.important, ...(glow && e.important ? { glow: glow(e) } : {}), ...(allDayFirst && e.allDay ? { allDay: true } : {}), ...(rank ? { rank: rank(e) } : {}), ...(s ? { stripe: s } : {}) }; });
+
+/**
+ * An event's colours (user, 2026-12-08): its calendar's (category's) colour stays at the start of its bar, the rest is
+ * the event's own colour when it has one; 강조 glows in the event's own colour first.
+ */
+export function eventColors(categories: EventCategory[]) {
+  const col = new Map(categories.map((k) => [k.id, k.color.toUpperCase()]));
+  const calOf = (e: Pick<CalEvent, "categoryId">) => (e.categoryId ? col.get(e.categoryId) : undefined);
+  return {
+    /** the calendar's colour when the event wears another one (shown at the start), else undefined */
+    stripe: (e: Pick<CalEvent, "categoryId" | "color">) => { const k = calOf(e); return k && k !== e.color.toUpperCase() ? k : undefined; },
+    /** its own colour set apart from the calendar's */
+    ownColour: (e: Pick<CalEvent, "categoryId" | "color">) => { const k = calOf(e); return !!k && k !== e.color.toUpperCase(); },
+  };
+}
 
 /** 일정 카테고리 order (user, 2026-12-08: which events show first): the place of an event's category, none last. */
 export function categoryRank(categories: EventCategory[]): (e: Pick<CalEvent, "categoryId">) => number {

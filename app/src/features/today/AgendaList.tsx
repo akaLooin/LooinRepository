@@ -16,7 +16,7 @@ import {
   addRoutineTodo, arrangeTodos, copyTodos, ddayLabel, deleteTodos, isDDayOn, manualRoutinesOn, materialize, moveTodos, selectCategories, selectDDays, selectEventCategories, todosForDay, toggleEventImportant, toggleImportant, toggleTodo, updateTodo, useDB,
 } from "../../data/store";
 import { addDays, parseDay, today, type Day } from "../../lib/dates";
-import { categoryRank, clock, dayBlocks, eventsOn, eventTimeLabel, fromMinutes, inBand, type CalEvent } from "../../lib/events";
+import { categoryRank, clock, eventColors, dayBlocks, eventsOn, eventTimeLabel, fromMinutes, inBand, type CalEvent } from "../../lib/events";
 import { onColor, tokens, useTheme, visibleOn } from "../../theme";
 import { ListMenuSheet, type ListAction } from "../home/HomeSheets";
 import { PendingRoutineRow } from "../home/PendingRoutineRow";
@@ -97,6 +97,9 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
   };
   // 일정 카테고리 order first among the 종일 ones and among events at the same time (user, 2026-12-08)
   const rank = categoryRank(eventCats);
+  const colours = eventColors(eventCats);
+  // 강조 of an event: its own colour when it has one apart from its calendar's (user, 2026-12-08)
+  const eventGlow = (e: CalEvent) => (colours.ownColour(e) ? e.color : glowOf(e.categoryId, e.color));
   const band = eventsOn(shownEvents, day).filter(inBand).map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map((x) => x.e);
   const timed: Item[] = [
     ...dayBlocks(shownEvents, day).map((b) => ({ kind: "event" as const, at: b.top, e: b.e, from: b.top, to: b.bottom })),
@@ -178,8 +181,8 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
   const eventCard = (e: CalEvent, from: number, to: number) => (
     <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조"
       accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, parseDay(day).y)}${e.important ? ", 강조" : ""}`}
-      style={{ flex: 1, paddingVertical: 9, paddingHorizontal: 12, borderRadius: tokens.radius.md, backgroundColor: e.color + "26", borderLeftWidth: 3, borderLeftColor: e.color, marginVertical: 4 }}>
-      {e.important ? <GlowTint color={glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.md} inset={4} embers={{ count: 6, rise: 18, size: 3 }} /></GlowTint> : null}
+      style={{ flex: 1, paddingVertical: 9, paddingHorizontal: 12, borderRadius: tokens.radius.md, backgroundColor: e.color + "26", borderLeftWidth: 3, borderLeftColor: colours.stripe(e) ?? e.color, marginVertical: 4 }}>
+      {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.md} inset={4} embers={{ count: 6, rise: 18, size: 3 }} /></GlowTint> : null}
       <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
       <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
       {/* the event's 설명 (also Google's description) shown like a to-do's memo (user, 2026-12-08) */}
@@ -287,8 +290,8 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
             {band.map((e) => {
               const chip = (
                 <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
-                  style={{ alignSelf: "flex-start", backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5 }}>
-                  {e.important ? <GlowTint color={glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
+                  style={{ alignSelf: "flex-start", backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5, ...(colours.stripe(e) ? { borderLeftWidth: 4, borderLeftColor: colours.stripe(e) } : {}) }}>
+                  {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
                   <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
                 </Pressable>
               );

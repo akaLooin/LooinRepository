@@ -25,7 +25,7 @@ export function spanLabel(t: Dated, thisYear: number) {
   return `${f(t.date)} – ${f(t.endDate)}`;
 }
 
-export type SpanBar = { id: string; start: Day; end: Day; color: string; done: boolean; title: string; important?: boolean; /** its glow colour (메인 앱: the item's own) */ glow?: string; /** an all-day event (메인 앱: before timed ones) */ allDay?: boolean; /** 일정 카테고리 order (user, 2026-12-08): smaller first */ rank?: number };
+export type SpanBar = { id: string; start: Day; end: Day; color: string; done: boolean; title: string; important?: boolean; /** its glow colour (메인 앱: the item's own) */ glow?: string; /** an all-day event (메인 앱: before timed ones) */ allDay?: boolean; /** 일정 카테고리 order (user, 2026-12-08): smaller first */ rank?: number; /** the calendar's (category's) colour kept at the bar's start when the event has its own colour */ stripe?: string };
 export type RowSegment = SpanBar & { lane: number; from: number; to: number; opensLeft: boolean; opensRight: boolean };
 
 /**

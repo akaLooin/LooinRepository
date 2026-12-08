@@ -5,7 +5,7 @@ import { AppText, Calendar, CalendarRange, ChevronDown, ChevronLeft, ChevronRigh
 import { usePrefs } from "../../data/prefs";
 import { ddayLabel, deleteTodos, isDDayOn, nextOccurrence, moveTodos, selectActiveCategories, selectCategories, selectDDays, selectEventCategories, todosForDay, useDB } from "../../data/store";
 import { addDays, fromMonthIndex, monthIndex, parseDay, pickAfterPaging, today, weekStart, type Day } from "../../lib/dates";
-import { categoryRank, eventBars, importantDayColors, importantDays } from "../../lib/events";
+import { categoryRank, eventBars, eventColors, importantDayColors, importantDays } from "../../lib/events";
 import { smoothLayout } from "../../lib/motion";
 import { takeHomeDay } from "../../lib/todoCalendar";
 import { tokens, useInsets, useTheme } from "../../theme";
@@ -48,7 +48,11 @@ export function CalendarTab() {
   const glowOf = useGlowOf();
   // 일정 카테고리 order decides which events take the lines first (user, 2026-12-08)
   const eventCats = useDB(selectEventCategories);
-  const bars = useMemo(() => eventBars(events, (e) => glowOf(e.categoryId, e.color), true, categoryRank(eventCats)), [events, eventCats, prefs.glowMode, prefs.glowColors]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the calendar's colour at the start of a bar whose event has its own colour; 강조 in the event's own colour first
+  const bars = useMemo(() => {
+    const col = eventColors(eventCats);
+    return eventBars(events, (e) => (col.ownColour(e) ? e.color : glowOf(e.categoryId, e.color)), true, categoryRank(eventCats), col.stripe);
+  }, [events, eventCats, prefs.glowMode, prefs.glowColors]); // eslint-disable-line react-hooks/exhaustive-deps // eslint-disable-line react-hooks/exhaustive-deps
   const monthKey = `${view.y}-${String(view.m).padStart(2, "0")}`;
   const lit = useMemo(() => importantDays(db.todos, [], `${monthKey}-01`, `${monthKey}-31`), [db.todos, monthKey]);
   // 메인 앱: a day glows in the colour of its first important to-do (its category's, or the one picked for it)
