@@ -42,6 +42,7 @@ import world.looin.shared.LooinJson
 import world.looin.shared.MeetingRequest
 import world.looin.shared.OwnerProfile
 import world.looin.shared.PostDetail
+import world.looin.shared.ProjectDetail
 import world.looin.shared.SendMessageRequest
 import world.looin.shared.SpaceType
 import world.looin.shared.TickRequest
@@ -209,6 +210,16 @@ fun Route.apiRoutes(app: App) {
                 app.imports.status(call.world())?.let { call.respond(it) } ?: call.respond(HttpStatusCode.NoContent)
             }
 
+            // ---- 아카엘 일지 / 주민 프로젝트 ----
+            get("/journals") { call.respond(repo.journals(call.world().id)) }
+            post("/journals/now") { call.respond(app.pulse.writeJournal(call.world())) }
+            get("/projects") { call.respond(repo.projects(worldId = call.world().id)) }
+            get("/projects/{id}") {
+                val w = call.world()
+                val p = repo.project(w.id, call.parameters["id"]!!) ?: throw NotFound("project not found")
+                call.respond(ProjectDetail(p, repo.projectEntries(p.id)))
+            }
+
             // ---- Claude 커넥터 ----
             get("/connector") { call.respond(connectorInfo(app, call)) }
             post("/connector/rotate") { call.world(); app.connector.rotate(); call.respond(connectorInfo(app, call)) }
@@ -336,6 +347,8 @@ fun Route.apiRoutes(app: App) {
                 val s = repo.space(w.id, call.parameters["id"]!!) ?: throw NotFound("space not found")
                 val r = call.receive<MeetingRequest>()
                 require(r.topic.isNotBlank()) { "안건이 비어 있습니다" }
+                // 회의에 올린 안건도 나에 대한 정보다
+                learnFrom(app, w, "[${s.name} 회의에 올린 안건] ${r.topic}")
                 call.respond(app.sim.meeting(w, s, r.topic.trim(), r.rounds))
             }
         }

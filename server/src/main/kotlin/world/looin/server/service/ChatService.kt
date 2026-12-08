@@ -102,7 +102,7 @@ class ChatService(
         val brainReq = BrainRequest(
             stableSystem = Prompts.chatSystem(world, owner, agent) +
                 (if (conv.kind == StoryService.NARRATIVE) "\n\n" + Prompts.NARRATIVE_REPLY_RULE else ""),
-            dynamicSystem = Prompts.understandingBlock(repo.latestInsight(world.id), repo.memories(world.id).take(40)),
+            dynamicSystem = Prompts.understandingBlock(repo.latestInsight(world.id), repo.memories(world.id).take(40), repo.journals(world.id, 2)),
             turns = history,
             maxTokens = 4_096,
             onProvider = { usedBrain = it },

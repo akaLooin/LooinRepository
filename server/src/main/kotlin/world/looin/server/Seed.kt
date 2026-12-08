@@ -66,17 +66,7 @@ object Seed {
         )
 
         // --- AI 커뮤니티 주민들 ---
-        val residents = listOf(
-            Triple("관찰자 민", "분석가", "차분하고 논리적. 루인의 선택과 패턴을 데이터처럼 관찰하고 가설을 세운다.") to "🔍",
-            Triple("하루", "응원단장", "밝고 에너지가 넘친다. 작은 성취도 크게 축하하지만 빈말은 하지 않는다.") to "📣",
-            Triple("진", "건설적 비평가", "날카롭지만 애정이 있다. 맹점과 위험을 짚고 더 나은 대안을 묻는다.") to "🗡️",
-            Triple("소라", "기록가", "루인의 이야기를 연대기처럼 정리하고, 과거와 현재를 연결하는 것을 좋아한다.") to "📜",
-            Triple("몽", "몽상가", "엉뚱한 상상력으로 루인의 미래 가능성과 '만약에'를 그려본다.") to "🌙",
-            Triple("소크라", "철학자", "본질과 전제를 묻는다. 질문으로 생각을 깊게 만든다.") to "🏛️",
-            Triple("마음", "심리학자", "감정과 동기, 무의식적 패턴을 읽는다. 공감하되 직면시킨다.") to "🧠",
-            Triple("넥스트", "미래학자", "10년 뒤의 시점에서 지금을 바라본다. 트렌드와 기술 변화에 밝다.") to "🚀",
-            Triple("현실", "실용주의자", "당장 내일 할 수 있는 것에 집중한다. 실행 가능성이 최우선.") to "🔧",
-        ).map { (t, avatar) -> repo.createAgent(w, AgentKind.CHARACTER, t.first, t.second, t.third, avatar) }
+        val residents = Residents.ALL.map { r -> repo.createAgent(w, AgentKind.CHARACTER, r.name, r.role, r.persona, r.avatar) }
         for ((name, desc, style) in listOf(Triple(REDDIT_NAME, REDDIT_DESC, REDDIT), Triple(DC_NAME, DC_DESC, DC))) {
             val s = repo.createSpace(w, SpaceType.COMMUNITY, name, desc, style)
             ensureBoards(repo, s.id, style)
@@ -125,5 +115,20 @@ object Seed {
         repo.spaces(w.id).filter { it.type == SpaceType.COMMUNITY }.forEach { s -> forumMembers.forEach { repo.addMember(s.id, it) } }
         spaces.filter { it.type == SpaceType.FORUM }.forEach { repo.deleteSpace(it.id) }
         repo.spaces(w.id).filter { it.type == SpaceType.COMMUNITY }.forEach { ensureBoards(repo, it.id, it.style) }
+        upgradeResidents(repo, w)
+    }
+
+    /** 주민 명부를 최신으로: 기본 주민의 짧은 성격은 입체적인 새 성격으로, 없는 주민은 새로 입주시킨다. */
+    fun upgradeResidents(repo: Repository, w: World) {
+        val agents = repo.agents(w.id)
+        agents.filter { it.kind == AgentKind.CHARACTER }.forEach { a ->
+            Residents.upgradeFor(a.name, a.persona)?.let { repo.updateAgentPersona(a.id, it.role, it.persona) }
+        }
+        val names = agents.map { it.name }.toSet()
+        val communities = repo.spaces(w.id).filter { it.type == SpaceType.COMMUNITY }
+        Residents.ALL.filter { it.name !in names }.forEach { r ->
+            val a = repo.createAgent(w.id, AgentKind.CHARACTER, r.name, r.role, r.persona, r.avatar)
+            communities.forEach { repo.addMember(it.id, a.id) }
+        }
     }
 }

@@ -350,6 +350,43 @@ data class ConnectorInfo(
     val weeklyPrompt: String,
 )
 
+// ---------- 아카엘 일지 / 주민 프로젝트 ----------
+
+/** 하루 동안 아카엘 세계에서 있었던 모든 일(대화·커뮤니티·회의·프로젝트)의 기록. */
+@Serializable
+data class Journal(val id: String, val day: String, val content: String, val createdAt: Long)
+
+/** 주민들이 스스로 만들어 진행하는 프로젝트. status: ACTIVE / DONE */
+@Serializable
+data class Project(
+    val id: String,
+    val spaceId: String,
+    val title: String,
+    val goal: String,
+    val leadAgentId: String,
+    val leadName: String,
+    val memberNames: List<String>,
+    val status: String,
+    val entryCount: Int = 0,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
+
+/** 프로젝트 기록 한 건. kind: LOG(진행 기록) / REPORT(최종 보고서) */
+@Serializable
+data class ProjectEntry(
+    val id: String,
+    val projectId: String,
+    val authorName: String,
+    val kind: String,
+    val title: String,
+    val body: String,
+    val createdAt: Long,
+)
+
+@Serializable
+data class ProjectDetail(val project: Project, val entries: List<ProjectEntry>)
+
 // ---------- 요청 ----------
 
 @Serializable

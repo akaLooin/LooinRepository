@@ -143,6 +143,18 @@ class Db(file: File) {
               due_at INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS activity_log (
               space_id TEXT NOT NULL, created_at INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS journals (
+              id TEXT PRIMARY KEY, world_id TEXT NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
+              day TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS projects (
+              id TEXT PRIMARY KEY, space_id TEXT NOT NULL REFERENCES spaces(id) ON DELETE CASCADE,
+              title TEXT NOT NULL, goal TEXT NOT NULL, lead_agent_id TEXT NOT NULL, lead_name TEXT NOT NULL,
+              member_ids TEXT NOT NULL, member_names TEXT NOT NULL, status TEXT NOT NULL,
+              created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS project_entries (
+              id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+              author_agent_id TEXT, author_name TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL,
+              body TEXT NOT NULL, created_at INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS sync_log (
               world_id TEXT NOT NULL, source TEXT NOT NULL, saved INTEGER NOT NULL, skipped INTEGER NOT NULL,
               created_at INTEGER NOT NULL);

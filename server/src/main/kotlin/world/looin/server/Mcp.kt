@@ -44,11 +44,14 @@ class Connector(private val app: App, private val keyFile: File) {
         const val MAX_ITEMS = 100
 
         val WEEKLY_PROMPT = """
-            아카엘 커넥터로 주간 동기화를 해줘.
+            아카엘 커넥터로 주간 동기화를 해줘. 양쪽으로 주고받는 거야.
+            0. 먼저 akael_get_updates 로 지난 일주일 동안 아카엘에서 있었던 일(일지, 새 기억, 주민 프로젝트)을 읽어.
+               그중 나에 대해 중요한 내용은 네 메모리에 기억해 두고, 무엇을 새로 알게 됐는지 맨 끝에 짧게 알려줘.
             1. akael_status 로 마지막 동기화 시각을 확인하고, akael_list_memories 로 아카엘이 이미 아는 내용을 봐.
             2. 그 이후 나와 나눈 대화와 네 메모리에서, 나에 대해 새로 알게 됐거나 달라진 사실을 찾아
                (선호, 가치관, 경험, 목표, 관계, 일·프로젝트, 습관, 건강·생활, 관심사, 말투).
             3. 아카엘이 이미 아는 것과 겹치지 않는 것만, 한 문장씩 akael_save_memories 로 저장해. 달라진 사실은 "(예전엔 ~, 지금은 ~)" 처럼 써줘.
+               (0번에서 아카엘에게서 읽은 내용을 다시 아카엘에 저장하지는 마.)
             4. 저장한 내용을 짧게 목록으로 알려줘. 새로운 게 없으면 없다고만 말해.
         """.trimIndent()
     }
@@ -71,6 +74,16 @@ class Connector(private val app: App, private val keyFile: File) {
             put("name", "akael_status")
             put("description", "아카엘(루인의 개인 AI)의 동기화 상태: 마지막으로 Claude 가 기억을 넘겨준 시각과 기억 개수. 동기화를 시작할 때 먼저 부른다.")
             putJsonObject("inputSchema") { put("type", "object"); putJsonObject("properties") {} }
+        }
+        addJsonObject {
+            put("name", "akael_get_updates")
+            put("description", "최근 아카엘 세계에서 있었던 일: 아카엘의 일지(루인과의 대화·커뮤니티·회의·주민 프로젝트 요약), 아카엘 안에서 새로 쌓인 루인에 대한 기억, 끝난 주민 프로젝트 보고서. Claude 가 아카엘 쪽 소식을 알아갈 때 부른다.")
+            putJsonObject("inputSchema") {
+                put("type", "object")
+                putJsonObject("properties") {
+                    putJsonObject("days") { put("type", "integer"); put("description", "며칠 전까지 (기본 7, 최대 60)") }
+                }
+            }
         }
         addJsonObject {
             put("name", "akael_list_memories")
@@ -117,6 +130,27 @@ class Connector(private val app: App, private val keyFile: File) {
                 val last = repo.lastSync(w.id, SOURCE)
                 "마지막 동기화: ${last?.let { Instant.ofEpochMilli(it.first).toString() + " (저장 ${it.second}개)" } ?: "아직 없음 (첫 동기화)"}\n" +
                     "아카엘의 기억: 총 ${repo.memories(w.id).size}개 (Claude 가 넘겨준 것 ${repo.memoryCountBySource(w.id, SOURCE)}개)"
+            }
+            "akael_get_updates" -> {
+                val days = (args["days"] as? JsonPrimitive)?.intOrNull?.coerceIn(1, 60) ?: 7
+                val since = System.currentTimeMillis() - days * 86_400_000L
+                val journals = repo.journals(w.id, 60).filter { it.createdAt >= since }.reversed()
+                // Claude 가 넘겨준 기억은 빼고, 아카엘 안에서 생긴 것만
+                val mems = repo.memoriesSince(w.id, since).filter { it.source != SOURCE }
+                val reports = repo.projects(worldId = w.id).filter { it.status == "DONE" && it.updatedAt >= since }
+                buildString {
+                    appendLine("# 최근 ${days}일 아카엘 소식")
+                    appendLine("\n## 아카엘의 일지 (${journals.size}일치)")
+                    if (journals.isEmpty()) appendLine("(아직 없음)")
+                    journals.forEach { appendLine("### ${it.day}\n${it.content}\n") }
+                    appendLine("## 아카엘 안에서 새로 쌓인 기억 (${mems.size}개)")
+                    mems.take(150).forEach { appendLine("- [${it.category}] ${it.content}") }
+                    appendLine("\n## 끝난 주민 프로젝트 (${reports.size}개)")
+                    reports.forEach { p ->
+                        appendLine("### ${p.title} (리더 ${p.leadName})")
+                        repo.projectEntries(p.id).lastOrNull { it.kind == "REPORT" }?.let { appendLine(it.body.take(1500)) }
+                    }
+                }.take(60_000)
             }
             "akael_list_memories" -> {
                 val limit = (args["limit"] as? JsonPrimitive)?.intOrNull?.coerceIn(1, 500) ?: 200

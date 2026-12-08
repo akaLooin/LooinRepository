@@ -188,6 +188,12 @@ class LooinApi(baseUrl: String, private val token: String) {
     suspend fun importStatus(): ImportJob? =
         http.get(url("/import/status")) { auth() }.let { if (it.status.value == 204) null else it.ok<ImportJob>() }
 
+    // --- 아카엘 일지 / 주민 프로젝트 ---
+    suspend fun journals(): List<Journal> = http.get(url("/journals")) { auth() }.ok()
+    suspend fun writeJournalNow(): Journal = http.post(url("/journals/now")) { auth() }.ok()
+    suspend fun projects(): List<Project> = http.get(url("/projects")) { auth() }.ok()
+    suspend fun project(id: String): ProjectDetail = http.get(url("/projects/$id")) { auth() }.ok()
+
     // --- Claude 커넥터 ---
     suspend fun connector(): ConnectorInfo = http.get(url("/connector")) { auth() }.ok()
     suspend fun rotateConnector(): ConnectorInfo = http.post(url("/connector/rotate")) { auth() }.ok()

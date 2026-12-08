@@ -13,6 +13,9 @@ import world.looin.shared.Digest
 import world.looin.shared.Notice
 import world.looin.shared.Folder
 import world.looin.shared.Insight
+import world.looin.shared.Journal
+import world.looin.shared.Project
+import world.looin.shared.ProjectEntry
 import world.looin.shared.LooinJson
 import world.looin.shared.Meeting
 import world.looin.shared.MeetingTurn
@@ -156,6 +159,80 @@ class Repository(val db: Db) : world.looin.server.ai.UsageLedger {
 
     fun assignOrphanPosts(spaceId: String, boardId: String) =
         db.exec("UPDATE posts SET board_id = ? WHERE space_id = ? AND board_id IS NULL", boardId, spaceId)
+
+    // ---------- 아카엘 일지 ----------
+    fun journals(worldId: String, limit: Int = 60): List<Journal> = db.query(
+        "SELECT * FROM journals WHERE world_id = ? ORDER BY day DESC, created_at DESC LIMIT ?", worldId, limit,
+    ) { Journal(it.getString("id"), it.getString("day"), it.getString("content"), it.getLong("created_at")) }
+
+    /** 같은 날 일지는 하나만: 다시 쓰면 바꿔 넣는다. */
+    fun saveJournal(worldId: String, day: String, content: String): Journal = db.tx {
+        exec("DELETE FROM journals WHERE world_id = ? AND day = ?", worldId, day)
+        val j = Journal(newId(), day, content, now())
+        exec("INSERT INTO journals VALUES (?,?,?,?,?)", j.id, worldId, day, content, j.createdAt)
+        j
+    }
+
+    fun ownerMessagesSince(worldId: String, since: Long): List<Pair<String, String>> = db.query(
+        """SELECT c.title, m.content FROM messages m JOIN conversations c ON m.conversation_id = c.id
+           WHERE c.world_id = ? AND m.role = 'USER' AND m.created_at >= ? ORDER BY m.created_at""", worldId, since,
+    ) { it.getString(1) to it.getString(2) }
+
+    fun memoriesSince(worldId: String, since: Long): List<Memory> =
+        memories(worldId).filter { it.createdAt >= since }
+
+    // ---------- 주민 프로젝트 ----------
+    private fun ResultSet.project() = Project(
+        getString("id"), getString("space_id"), getString("title"), getString("goal"), getString("lead_agent_id"), getString("lead_name"),
+        getString("member_names").split('|').filter { it.isNotBlank() }, getString("status"), getInt("ec"),
+        getLong("created_at"), getLong("updated_at"),
+    )
+
+    fun projects(spaceId: String? = null, worldId: String? = null): List<Project> = db.query(
+        """SELECT p.*, (SELECT COUNT(*) FROM project_entries e WHERE e.project_id = p.id) AS ec
+           FROM projects p JOIN spaces s ON p.space_id = s.id
+           WHERE (? IS NULL OR p.space_id = ?) AND (? IS NULL OR s.world_id = ?) ORDER BY p.updated_at DESC""",
+        spaceId, spaceId, worldId, worldId,
+    ) { it.project() }
+
+    fun project(worldId: String, id: String): Project? = projects(worldId = worldId).firstOrNull { it.id == id }
+
+    fun projectMemberIds(projectId: String): List<String> =
+        db.one("SELECT member_ids FROM projects WHERE id = ?", projectId) { it.getString(1) }?.split('|')?.filter { it.isNotBlank() }.orEmpty()
+
+    fun createProject(spaceId: String, title: String, goal: String, lead: Agent, members: List<Agent>): Project {
+        val id = newId(); val t = now()
+        db.exec(
+            "INSERT INTO projects VALUES (?,?,?,?,?,?,?,?,?,?,?)", id, spaceId, title.take(60), goal.take(400), lead.id, lead.name,
+            members.joinToString("|") { it.id }, members.joinToString("|") { it.name }, "ACTIVE", t, t,
+        )
+        return projects(spaceId).first { it.id == id }
+    }
+
+    fun joinProject(projectId: String, agent: Agent) {
+        val ids = projectMemberIds(projectId)
+        if (agent.id in ids) return
+        db.exec(
+            "UPDATE projects SET member_ids = member_ids || '|' || ?, member_names = member_names || '|' || ?, updated_at = ? WHERE id = ?",
+            agent.id, agent.name, now(), projectId,
+        )
+    }
+
+    fun addProjectEntry(projectId: String, agent: Agent?, authorName: String, kind: String, title: String, body: String): ProjectEntry {
+        val e = ProjectEntry(newId(), projectId, authorName, kind, title.take(80), body, now())
+        db.tx {
+            exec("INSERT INTO project_entries VALUES (?,?,?,?,?,?,?,?)", e.id, projectId, agent?.id, authorName, kind, e.title, body, e.createdAt)
+            exec("UPDATE projects SET updated_at = ?, status = CASE WHEN ? = 'REPORT' THEN 'DONE' ELSE status END WHERE id = ?", e.createdAt, kind, projectId)
+        }
+        return e
+    }
+
+    fun projectEntries(projectId: String): List<ProjectEntry> = db.query(
+        "SELECT * FROM project_entries WHERE project_id = ? ORDER BY created_at", projectId,
+    ) { ProjectEntry(it.getString("id"), it.getString("project_id"), it.getString("author_name"), it.getString("kind"), it.getString("title"), it.getString("body"), it.getLong("created_at")) }
+
+    fun updateAgentPersona(agentId: String, role: String, persona: String) =
+        db.exec("UPDATE agents SET role = ?, persona = ? WHERE id = ?", role, persona, agentId)
 
     // ---------- 외부(Claude 커넥터) 동기화 기록 ----------
     fun logSync(worldId: String, source: String, saved: Int, skipped: Int) =

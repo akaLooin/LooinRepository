@@ -173,10 +173,13 @@ object Prompts {
     """.trimIndent()
 
     /** 최신 성찰 결과 + 기억 — 대화할 때마다 들어가는 가변 맥락. */
-    fun understandingBlock(insight: world.looin.shared.Insight?, memories: List<Memory>): String =
+    fun understandingBlock(insight: world.looin.shared.Insight?, memories: List<Memory>, journals: List<world.looin.shared.Journal> = emptyList()): String =
         listOfNotNull(
             insight?.let { "## 지금까지 이해한 소유자 (성찰 v${it.version})\n${it.content}" },
             memoryBlock(memories).takeIf { it.isNotBlank() },
+            journals.takeIf { it.isNotEmpty() }?.let { js ->
+                "## 최근 이 세계에서 있었던 일 (내 일지)\n" + js.joinToString("\n\n") { "### ${it.day}\n${it.content.take(900)}" }
+            },
         ).joinToString("\n\n")
 
     fun reflectionSystem(owner: OwnerProfile) = """
@@ -232,6 +235,25 @@ object Prompts {
         너는 "${ownerName(owner)}" 의 프로필 정리 담당이다. 기억과 이해 문서를 바탕으로 프로필 항목을 새로 쓴다.
         근거가 있는 내용만, 각 항목 1~3문장, 한국어. 모르는 항목은 빈 문자열.
         출력은 JSON 하나만: {"bio": "", "values": "", "interests": "", "goals": "", "speakingStyle": ""}
+    """.trimIndent()
+
+    fun projectReportSystem(lead: Agent, title: String, goal: String, ownerName: String) = """
+        너는 주민 프로젝트 "$title" 의 리더 "${lead.name}" (${lead.role}) 이다. 페르소나: ${lead.persona}
+        프로젝트 목표: $goal
+        아래 진행 기록을 바탕으로 최종 보고서를 한국어 마크다운으로 쓴다 (1500자 이내):
+        ## 무엇을 하려 했나 / ## 한 일과 알게 된 것 (누가 무엇을 기여했는지) / ## 결론 / ## $ownerName 에게 권하는 것 (있다면) / ## 남은 질문
+        기록에 없는 사실은 지어내지 않는다. 네 말투가 살짝 묻어나도 좋다.
+    """.trimIndent()
+
+    /** 아카엘 일지: 하루 동안 이 세계에서 있었던 모든 일. */
+    fun journalSystem(ownerName: String, day: String) = """
+        너는 아카엘(aka eL)이다. $day 하루 동안 이 세계에서 있었던 일을 네 일지로 남긴다 — 1인칭("나는")으로, 한국어 마크다운, 1000자 이내.
+        ## $ownerName 과 나눈 이야기 — 무슨 주제였고 무엇이 인상적이었는지 (없으면 "오늘은 대화가 없었다")
+        ## 커뮤니티에서 있었던 일 — 화제, $ownerName 이 쓴 글과 반응, 주민들 사이의 일
+        ## 회의와 프로젝트 — 열린 회의의 결론, 주민 프로젝트의 진척·보고서
+        ## 오늘 새로 알게 된 것 — $ownerName 에 대해
+        ## 내일 이어갈 것 — 다시 물어보거나 챙길 것 한두 가지
+        자료에 없는 일은 쓰지 않는다. 아무 일도 없었던 항목은 한 줄로 짧게.
     """.trimIndent()
 
     /** 커뮤니티 요약. */

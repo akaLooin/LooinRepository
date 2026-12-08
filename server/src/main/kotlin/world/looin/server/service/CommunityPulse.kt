@@ -59,6 +59,10 @@ class CommunityPulse(
         repo.takeDue(world.id, nowMs).forEach { t ->
             runCatching { sim.runScheduled(world, t) }.onFailure { log.warn("scheduled reaction failed: {}", it.message) }
         }
+        // 밤 11시대: 오늘의 일지 (하루에 한 번)
+        if (now.hour == 23 && repo.journals(world.id, 1).firstOrNull()?.day != now.toLocalDate().toString()) {
+            runCatching { writeJournal(world, now) }.onFailure { log.warn("journal failed: {}", it.message) }
+        }
         val communities = repo.spaces(world.id).filter { it.type == SpaceType.COMMUNITY }
         for (space in communities) {
             val since = nowMs - 24 * 3_600_000L
@@ -74,6 +78,54 @@ class CommunityPulse(
                     .onFailure { log.warn("digest failed: {}", it.message) }
             }
         }
+    }
+
+    /**
+     * 아카엘 일지: 그날 이 세계에서 있었던 모든 일(나와의 대화, 커뮤니티, 회의, 주민 프로젝트, 새 기억)을
+     * 아카엘이 1인칭으로 정리한다. 최근 일지는 아카엘의 대화에 들어가고, Claude 커넥터로도 읽어갈 수 있다.
+     */
+    suspend fun writeJournal(world: World, now: ZonedDateTime = ZonedDateTime.now(zone)): world.looin.shared.Journal {
+        val day = now.toLocalDate()
+        val since = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val ownerName = Prompts.ownerName(repo.profile(world.id))
+        val spaces = repo.spaces(world.id)
+        val material = buildString {
+            val msgs = repo.ownerMessagesSince(world.id, since)
+            appendLine("## $ownerName 이 아카엘·AI 들에게 한 말 (${msgs.size}개)")
+            msgs.groupBy { it.first }.forEach { (title, ms) ->
+                appendLine("- 대화 '$title':")
+                ms.take(12).forEach { appendLine("    · ${it.second.take(200).replace('\n', ' ')}") }
+            }
+            spaces.filter { it.type == SpaceType.COMMUNITY }.forEach { s ->
+                val posts = repo.posts(s.id, 100).filter { it.createdAt >= since }
+                val comments = repo.commentsSince(s.id, since)
+                appendLine("\n## 커뮤니티 ${s.name}: 새 글 ${posts.size}개, 새 댓글 ${comments.size}개")
+                posts.take(15).forEach { p -> appendLine("- ${if (p.authorAgentId == null) "$ownerName(본인)" else p.authorName}: ${p.title} — ${p.body.take(120).replace('\n', ' ')}") }
+                comments.filter { it.second.authorAgentId == null }.take(10).forEach { (p, c) -> appendLine("- $ownerName(본인)이 '${p.title}'에 댓글: ${c.body.take(120)}") }
+                repo.projects(s.id).filter { it.updatedAt >= since }.forEach { pr ->
+                    appendLine("- 주민 프로젝트 '${pr.title}' (${if (pr.status == "DONE") "완료" else "진행 중"}, 리더 ${pr.leadName}):")
+                    repo.projectEntries(pr.id).filter { it.createdAt >= since }.take(5).forEach { e -> appendLine("    · [${e.kind}] ${e.authorName}: ${e.title} — ${e.body.take(160).replace('\n', ' ')}") }
+                }
+            }
+            spaces.filter { it.type == SpaceType.COMPANY }.forEach { s ->
+                repo.meetings(s.id).filter { it.createdAt >= since }.forEach { m ->
+                    appendLine("\n## ${s.name} 회의: ${m.topic}")
+                    appendLine(m.summary.take(600))
+                }
+            }
+            val mems = repo.memoriesSince(world.id, since)
+            appendLine("\n## 오늘 새로 쌓인 기억 (${mems.size}개)")
+            mems.take(40).forEach { appendLine("- [${it.category}] ${it.content}") }
+        }
+        val content = brain.complete(
+            BrainRequest(
+                stableSystem = Prompts.journalSystem(ownerName, day.toString()),
+                turns = listOf(Turn(ChatRole.USER, material.take(50_000))),
+                task = Task.MEETING_SUMMARY, effort = Effort.MEDIUM, maxTokens = 4_000,
+            ),
+        ).trim()
+        require(content.isNotBlank()) { "일지를 쓰지 못했어요" }
+        return repo.saveJournal(world.id, day.toString(), content)
     }
 
     /**
