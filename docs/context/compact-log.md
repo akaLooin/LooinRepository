@@ -80,3 +80,14 @@
   - 91aacfc fix: Google Calendar — a label colour goes as the label only (sending the old colorId too made Google show another colour); alarms match both ways: 알림 없음 is no alarm in Google too, Google's default alarm shows in 립마크 as it rings, all-day alarms convert between 9:00 and midnight; the one-time refresh also fills alarms
   - 51f5e24 fix: Google Calendar — a write Google refuses is reported (설정 → 구글 캘린더, 지금 맞추기) and a refused label is retried as an old colorId; a change made while a Google sync runs goes right after it
   - 7f08e7b docs: PC to-do — label colours, place and meetings filled in (51 events)
+
+## 2026-12-08 11:58 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD 7c6e712
+- 커밋 안 된 파일: 3개
+  - `pp/src/features/events/EventCheck.tsx`
+  - `app/src/features/events/EventDayScreen.tsx`
+  - `app/src/features/today/AgendaList.tsx`
+- 최근 커밋:
+  - 7c6e712 feat: 보기 설정 lists the 일정 카테고리 in their order with up/down arrows; the server's clean-up of a deleted Google calendar's category is less strict (held its events, none of a live calendar, nothing left shown)
+  - 289f3db feat: skins — two new ones, 슈퍼메카닉 (gunmetal, steel edges, cockpit HUD with corner brackets, scan line, grid and status lights) and 신선놀음 (hanji and ink, layered ink mountains, drifting mist, plum petals, a seal); more life in the others (shooting stars and a dusk glow, pixel sparkles and clouds, hearts in three tints with glints, near and far snow and a snow bank)
+  - 149fde9 fix: 하이브리드 모드 polish — checking an event redraws only that event (each event's times kept), the star sits centred in its own box, all-day chips keep the check on the left; manual routine rows use the to-do's text size; 보기 설정 sits in the day's title row; 강조 no longer covers the calendar's colour line
