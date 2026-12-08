@@ -571,7 +571,23 @@ export function deleteEvent(id: string, scope: EventScope = "all") {
 }
 
 // ── 일정 카테고리 (event categories) ───────────────────────
-export const selectEventCategories = (d: DB) => d.event_categories;
+let ecFrom: EventCategory[] | null = null;
+let ecSorted: EventCategory[] = [];
+/** 일정 카테고리 in their order (the order also decides which events show first, user 2026-12-08). */
+export const selectEventCategories = (d: DB) => {
+  if (d.event_categories !== ecFrom) { ecFrom = d.event_categories; ecSorted = [...d.event_categories].sort((a, b) => a.sortOrder - b.sortOrder); }
+  return ecSorted;
+};
+/** One place up (-1) or down (+1) in the 일정 카테고리 order. */
+export function moveEventCategory(id: string, by: -1 | 1) {
+  const list = [...db.event_categories].sort((a, b) => a.sortOrder - b.sortOrder);
+  const i = list.findIndex((k) => k.id === id);
+  const j = i + by;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  const order = new Map(list.map((k, n) => [k.id, n + 1]));
+  set({ ...db, event_categories: db.event_categories.map((k) => (k.sortOrder === order.get(k.id) ? k : { ...k, sortOrder: order.get(k.id)! })) });
+}
 export function saveEventCategory(input: Omit<EventCategory, "id" | "sortOrder"> & { id?: string }): string {
   if (input.id && db.event_categories.some((k) => k.id === input.id)) {
     set({ ...db, event_categories: db.event_categories.map((k) => (k.id === input.id ? { ...k, ...input, id: k.id } : k)) });

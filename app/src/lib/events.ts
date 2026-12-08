@@ -192,8 +192,14 @@ export function eventsOn(events: CalEvent[], day: Day): CalEvent[] {
 }
 
 /** Bars for the month calendar (the same shape the 긴 할 일 bars had). Events have no check, so never "done". */
-export const eventBars = (events: CalEvent[], glow?: (e: CalEvent) => string, allDayFirst = false): SpanBar[] =>
-  events.map((e) => ({ id: e.id, start: e.startDate, end: e.endDate, color: e.color, done: false, title: e.title, important: !!e.important, ...(glow && e.important ? { glow: glow(e) } : {}), ...(allDayFirst && e.allDay ? { allDay: true } : {}) }));
+export const eventBars = (events: CalEvent[], glow?: (e: CalEvent) => string, allDayFirst = false, rank?: (e: CalEvent) => number): SpanBar[] =>
+  events.map((e) => ({ id: e.id, start: e.startDate, end: e.endDate, color: e.color, done: false, title: e.title, important: !!e.important, ...(glow && e.important ? { glow: glow(e) } : {}), ...(allDayFirst && e.allDay ? { allDay: true } : {}), ...(rank ? { rank: rank(e) } : {}) }));
+
+/** 일정 카테고리 order (user, 2026-12-08: which events show first): the place of an event's category, none last. */
+export function categoryRank(categories: EventCategory[]): (e: Pick<CalEvent, "categoryId">) => number {
+  const at = new Map([...categories].sort((a, b) => a.sortOrder - b.sortOrder).map((k, i) => [k.id, i]));
+  return (e) => (e.categoryId && at.has(e.categoryId) ? at.get(e.categoryId)! : 1e5);
+}
 
 /**
  * 중요한 날: the days with an important to-do (not deleted) or within an important event, for the 할 일 캘린더's glow.

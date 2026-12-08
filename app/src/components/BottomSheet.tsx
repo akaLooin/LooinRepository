@@ -78,11 +78,13 @@ export function BottomSheet({ visible, onClose, title, right, children, inline, 
   // opens at once and stays open when moving from one field to the next (user, 2026-11-23). The sheet rides the
   // keyboard frame by frame (KeyboardSpacer).
   const overlay = DESIGN_TRIAL && (mounted || visible) ? (
-    <View style={{ flex: 1, justifyContent: "flex-end" }}>
+    // with the keyboard up the sheet gets only the room above it (its top stays below the status bar) and its list
+    // scrolls, so the title and 저장 stay in reach while typing (user, 2026-12-08: the sheet went up too far)
+    <View style={{ flex: 1, justifyContent: "flex-end", paddingTop: insets.top + 8 }}>
       <Animated.View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: tokens.scrim, opacity: scrimOpacity }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="닫기" />
       </Animated.View>
-      <Animated.View style={[body, { transform: [{ translateY }] }]}>
+      <Animated.View style={[body, { flexShrink: 1, transform: [{ translateY }] }]}>
         {head}
         {children}
       </Animated.View>

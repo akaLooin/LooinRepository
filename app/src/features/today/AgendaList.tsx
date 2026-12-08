@@ -12,10 +12,10 @@ import { useCalendarEvents } from "../../lib/calendarView";
 import { isReadOnlyEvent } from "../../lib/googleColors";
 import { formatTime, setPref, usePrefs } from "../../data/prefs";
 import {
-  addRoutineTodo, arrangeTodos, copyTodos, ddayLabel, deleteTodos, isDDayOn, manualRoutinesOn, materialize, moveTodos, selectCategories, selectDDays, todosForDay, toggleEventImportant, toggleImportant, toggleTodo, updateTodo, useDB,
+  addRoutineTodo, arrangeTodos, copyTodos, ddayLabel, deleteTodos, isDDayOn, manualRoutinesOn, materialize, moveTodos, selectCategories, selectDDays, selectEventCategories, todosForDay, toggleEventImportant, toggleImportant, toggleTodo, updateTodo, useDB,
 } from "../../data/store";
 import { addDays, parseDay, today, type Day } from "../../lib/dates";
-import { clock, dayBlocks, eventsOn, eventTimeLabel, fromMinutes, inBand, type CalEvent } from "../../lib/events";
+import { categoryRank, clock, dayBlocks, eventsOn, eventTimeLabel, fromMinutes, inBand, type CalEvent } from "../../lib/events";
 import { onColor, tokens, useTheme, visibleOn } from "../../theme";
 import { ListMenuSheet, type ListAction } from "../home/HomeSheets";
 import { PendingRoutineRow } from "../home/PendingRoutineRow";
@@ -86,16 +86,19 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
 
   const todos = todosForDay(db, day);
   const shownEvents = useCalendarEvents(); // 보기 설정: hidden Google calendars left out
+  const eventCats = useDB(selectEventCategories);
   const timeOf = (t: Todo) => {
     if (!t.remindAt) return null;
     const d = new Date(t.remindAt);
     return d.getHours() * 60 + d.getMinutes();
   };
-  const band = eventsOn(shownEvents, day).filter(inBand);
+  // 일정 카테고리 order first among the 종일 ones and among events at the same time (user, 2026-12-08)
+  const rank = categoryRank(eventCats);
+  const band = eventsOn(shownEvents, day).filter(inBand).map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map((x) => x.e);
   const timed: Item[] = [
     ...dayBlocks(shownEvents, day).map((b) => ({ kind: "event" as const, at: b.top, e: b.e, from: b.top, to: b.bottom })),
     ...todos.filter((t) => timeOf(t) !== null).map((t) => ({ kind: "todo" as const, at: timeOf(t)!, t })),
-  ].sort((a, b) => a.at - b.at);
+  ].sort((a, b) => a.at - b.at || (a.kind === "event" && b.kind === "event" ? rank(a.e) - rank(b.e) : 0));
   // grouped by category (user, 2026-11-21): inside a category 강조 to-dos first, done ones last, then the user's order
   const anytime = todos.filter((t) => timeOf(t) === null).sort(agendaSort(catOrder, prefs.todoSort === "done_last"));
   const todayDDays = ddays.filter((x) => isDDayOn(x, day));
@@ -220,37 +223,6 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
           </Pressable>
         ) : null}
       </View>
-      {band.length ? (
-        <>
-          {heading(tx("agenda.allday"))}
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 6 }}>
-            {band.map((e) => (
-              <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
-                style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5 }}>
-                {e.important ? <GlowTint color={glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
-                <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
-              </Pressable>
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      {parts.map(([name, inPart]) => {
-        const items = timed.filter((x) => inPart(x.at));
-        if (!items.length) return null;
-        return (
-          <View key={name}>
-            {heading(name)}
-            {items.map((x) => (
-              <View key={x.kind === "event" ? `e${x.e.id}` : x.t.id} style={{ flexDirection: "row", alignItems: "flex-start" }}>
-                <AppText variant="helper" weight={600} color="textMuted" style={{ width: TIME_W, paddingTop: x.kind === "event" ? 14 : 10 }}>{clock(fromMinutes(x.at), prefs.use24h)}</AppText>
-                {x.kind === "event" ? eventCard(x.e, x.from, x.to) : <View style={{ flex: 1 }}>{row(x.t, true)}</View>}
-              </View>
-            ))}
-          </View>
-        );
-      })}
-
       {heading(tx("agenda.todo"), todos.length ? (
         <Pressable onPress={() => setListMenu("menu")} hitSlop={10} accessibilityRole="button" accessibilityLabel="리스트 메뉴"><Ellipsis size={20} color={c.textMuted} /></Pressable>
       ) : null)}
@@ -291,6 +263,39 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
         <AppText variant="body" color="textMuted" style={{ paddingVertical: 14 }}>{categories.length ? tx("agenda.empty") : "먼저 관리 메뉴에서 카테고리를 만들어 주세요"}</AppText>
       ) : null}
 
+
+
+      {/* 일정 below the to-dos (user, 2026-12-08: 할 일 first) */}
+      {band.length ? (
+        <>
+          {heading(tx("agenda.allday"))}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 6 }}>
+            {band.map((e) => (
+              <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
+                style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5 }}>
+                {e.important ? <GlowTint color={glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
+                <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {parts.map(([name, inPart]) => {
+        const items = timed.filter((x) => inPart(x.at));
+        if (!items.length) return null;
+        return (
+          <View key={name}>
+            {heading(name)}
+            {items.map((x) => (
+              <View key={x.kind === "event" ? `e${x.e.id}` : x.t.id} style={{ flexDirection: "row", alignItems: "flex-start" }}>
+                <AppText variant="helper" weight={600} color="textMuted" style={{ width: TIME_W, paddingTop: x.kind === "event" ? 14 : 10 }}>{clock(fromMinutes(x.at), prefs.use24h)}</AppText>
+                {x.kind === "event" ? eventCard(x.e, x.from, x.to) : <View style={{ flex: 1 }}>{row(x.t, true)}</View>}
+              </View>
+            ))}
+          </View>
+        );
+      })}
 
 
       <TodoSheets todoId={sheetTodo} start={sheetStart} onClose={() => setSheetTodo(null)} onEdit={(id) => editTodo(id, "title")} notice={notice} />

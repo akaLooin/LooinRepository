@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, BottomSheet, Button, Check, ColorCodeInput, ConfirmDialog, Plus, PRESET_COLORS, RadioList, ScreenHeader, Trash2, useFrame } from "../../components";
+import { AppText, BottomSheet, Button, Check, ColorCodeInput, ConfirmDialog, Plus, PRESET_COLORS, RadioList, ScreenHeader, Trash2, useFrame, ChevronUp, ChevronDown } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
-import { deleteEventCategory, saveEventCategory, selectActiveCategories, selectEventCategories, useDB } from "../../data/store";
+import { deleteEventCategory, moveEventCategory, saveEventCategory, selectActiveCategories, selectEventCategories, useDB } from "../../data/store";
 import { goBack } from "../../lib/nav";
 import { fontFamily, onColor, tokens, useInsets, useTheme } from "../../theme";
 
@@ -120,7 +120,7 @@ export function EventCategoriesScreen() {
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <ScreenHeader title="일정 카테고리" onBack={() => goBack("/settings")} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: tokens.layout.gutter, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-        <AppText variant="helper" color="textMuted" style={{ marginVertical: 12 }}>할 일 카테고리와 따로 일정을 나눠요. 일정에 카테고리를 고르면 그 색이 돼요.</AppText>
+        <AppText variant="helper" color="textMuted" style={{ marginVertical: 12 }}>할 일 카테고리와 따로 일정을 나눠요. 일정에 카테고리를 고르면 그 색이 돼요. 위에 있는 카테고리의 일정이 달력에 먼저 보여요(화살표로 순서 바꾸기).</AppText>
         <Card>
           {list.length ? list.map((k, i) => (
             <View key={k.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingLeft: 16, paddingRight: 6, borderTopWidth: i ? 1 : 0, borderTopColor: c.sectionLine }}>
@@ -128,6 +128,13 @@ export function EventCategoriesScreen() {
                 style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: k.color }} />
               <Pressable onPress={() => setRenaming({ id: k.id, title: k.title })} style={{ flex: 1, paddingVertical: 14 }} accessibilityRole="button" accessibilityLabel={`${k.title} 이름 바꾸기`}>
                 <AppText variant="bodyLg" numberOfLines={1}>{k.title}</AppText>
+              </Pressable>
+              {/* order: which category's events show first on the 달력 (user, 2026-12-08) */}
+              <Pressable onPress={() => moveEventCategory(k.id, -1)} disabled={i === 0} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 위로`} style={{ padding: 6, opacity: i === 0 ? 0.25 : 1 }}>
+                <ChevronUp size={20} color={c.textMuted} />
+              </Pressable>
+              <Pressable onPress={() => moveEventCategory(k.id, 1)} disabled={i === list.length - 1} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 아래로`} style={{ padding: 6, opacity: i === list.length - 1 ? 0.25 : 1 }}>
+                <ChevronDown size={20} color={c.textMuted} />
               </Pressable>
               <Pressable onPress={() => setRemoving(k.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${k.title} 지우기`} style={{ padding: 10 }}>
                 <Trash2 size={20} color={c.textMuted} />

@@ -342,7 +342,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
     );
   } else if (sub === "tz") {
     body = (
-      <ScrollView style={{ maxHeight: 520 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520, flexShrink: 1 }}>
         <AppText variant="bodyLg" weight={700} style={{ marginBottom: 6 }}>시간대</AppText>
         {TIME_ZONES.map((z) => {
           const on = (e.timeZone || "Asia/Seoul") === z.id;
@@ -360,7 +360,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
     );
   } else if (sub === "guests") {
     body = (
-      <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520, flexShrink: 1 }}>
         <AppText variant="bodyLg" weight={700} style={{ marginBottom: 6 }}>참석자</AppText>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <TextInput value={guest} onChangeText={(t) => { setGuest(t); setProblem(null); }} placeholder="이메일 주소로 사용자 추가" placeholderTextColor={c.textPlaceholder}
@@ -394,7 +394,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
       </View>
     );
     body = (
-      <ScrollView style={{ maxHeight: 520 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520, flexShrink: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 }}>
           <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: e.color }} />
           <AppText variant="sheetTitle" style={{ flex: 1 }} accessibilityRole="header">{e.title}</AppText>
@@ -423,7 +423,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
   } else {
     const icon = (I: typeof Bell) => <I size={22} color={c.textMuted} />;
     body = (
-      <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520, flexShrink: 1 }}>
         {/* keeps its own text (see useOwnText in Form.tsx): a value sent back while typing mixed up Korean letters */}
         <TextInput key={formKey} defaultValue={e.title} onChangeText={(title) => put({ title })} placeholder="제목 추가" placeholderTextColor={c.textPlaceholder} autoFocus={!e.id}
           accessibilityLabel="일정 제목" maxLength={100} returnKeyType="done"

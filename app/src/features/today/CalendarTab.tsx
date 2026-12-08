@@ -3,9 +3,9 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Dimensions, Pressable, View, type ViewInstance } from "react-native";
 import { AppText, Calendar, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Clock, Clover, DragScrollView, Search, useGlowOf, useToast } from "../../components";
 import { usePrefs } from "../../data/prefs";
-import { ddayLabel, deleteTodos, isDDayOn, nextOccurrence, moveTodos, selectActiveCategories, selectCategories, selectDDays, todosForDay, useDB } from "../../data/store";
+import { ddayLabel, deleteTodos, isDDayOn, nextOccurrence, moveTodos, selectActiveCategories, selectCategories, selectDDays, selectEventCategories, todosForDay, useDB } from "../../data/store";
 import { addDays, fromMonthIndex, monthIndex, parseDay, pickAfterPaging, today, weekStart, type Day } from "../../lib/dates";
-import { eventBars, importantDayColors, importantDays } from "../../lib/events";
+import { categoryRank, eventBars, importantDayColors, importantDays } from "../../lib/events";
 import { smoothLayout } from "../../lib/motion";
 import { takeHomeDay } from "../../lib/todoCalendar";
 import { tokens, useInsets, useTheme } from "../../theme";
@@ -46,7 +46,9 @@ export function CalendarTab() {
   const calIds = new Set(prefs.calendarCategoryIds ?? categories.map((x) => x.id));
   const calCats = active.filter((x) => calIds.has(x.id));
   const glowOf = useGlowOf();
-  const bars = useMemo(() => eventBars(events, (e) => glowOf(e.categoryId, e.color), true), [events, prefs.glowMode, prefs.glowColors]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 일정 카테고리 order decides which events take the lines first (user, 2026-12-08)
+  const eventCats = useDB(selectEventCategories);
+  const bars = useMemo(() => eventBars(events, (e) => glowOf(e.categoryId, e.color), true, categoryRank(eventCats)), [events, eventCats, prefs.glowMode, prefs.glowColors]); // eslint-disable-line react-hooks/exhaustive-deps
   const monthKey = `${view.y}-${String(view.m).padStart(2, "0")}`;
   const lit = useMemo(() => importantDays(db.todos, [], `${monthKey}-01`, `${monthKey}-31`), [db.todos, monthKey]);
   // 메인 앱: a day glows in the colour of its first important to-do (its category's, or the one picked for it)

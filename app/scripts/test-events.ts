@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { alarmAt, alarmsOf, alarmTimes, clock, dayBlocks, eventProblem, eventsOn, eventTimeLabel, inBand, liftSpans, slotAt, type CalEvent } from "../src/lib/events";
+import { alarmAt, alarmsOf, alarmTimes, categoryRank, clock, dayBlocks, eventProblem, eventsOn, eventTimeLabel, inBand, liftSpans, slotAt, type CalEvent } from "../src/lib/events";
 import { shownOnCalendar } from "../src/lib/events";
 import { sortNotes } from "../src/lib/notes";
 import { planNotifications } from "../src/lib/notificationPlan";
@@ -236,4 +236,10 @@ t("메모장: a note round-trips through its row; the list is pinned first, then
     { id: "c", title: "", body: "", pinned: true, updatedAt: "2026-11-01" },
   ] } as never;
   assert.deepEqual(sortNotes((db as { notes: never[] }).notes).map((x: { id: string }) => x.id), ["c", "b", "a"]);
+});
+
+t("일정 카테고리 순서: a higher category's events come first, none last", () => {
+  const rank = categoryRank([{ id: "b", title: "B", color: "#111111", sortOrder: 2 }, { id: "a", title: "A", color: "#111111", sortOrder: 1 }]);
+  assert.equal(rank({ categoryId: "a" }), 0); assert.equal(rank({ categoryId: "b" }), 1);
+  assert.ok(rank({ categoryId: null }) > 1);
 });
