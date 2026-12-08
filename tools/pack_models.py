@@ -21,8 +21,9 @@ PICK = {
     'hero_m': ('Warrior', {'idle': 'Idle_Weapon', 'move': 'Run_Weapon', 'walk': 'Walk', 'attack': 'Sword_Attack', 'attack2': 'Sword_Attack2',
                            'hit': 'RecieveHit', 'death': 'Death', 'roll': 'Roll'}),
     'hero_f': ('Ranger', {}),
+    'npc':    ('Rogue', {}),   # the guide; borrows the hero's clips too
 }
-DROP = {'Ranger_Bow'}   # nodes whose mesh is left out
+DROP = {'Ranger_Bow', 'Rogue_Dagger'}   # nodes whose mesh is left out
 
 
 def shrink(data: bytes, img: dict) -> bytes:
