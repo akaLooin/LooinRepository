@@ -937,6 +937,40 @@ function stepFarms(dt) {
   }
 }
 
+// ---------- ambience and footsteps ----------
+// Looping filtered noise beds for rain, wind and surf, a lava rumble with pops, a campfire's crackle and
+// the odd star chime, each faded by where you are and what the weather is doing. Steps sound by ground.
+const AMB = { on: false, t: 0 };
+function ambBed(type, freq, q) {
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  let b = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b = type === 'lowpass' ? b * 0.96 + w * 0.04 : w; d[i] = type === 'lowpass' ? b * 6 : w; }
+  src.buffer = buf; src.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; g.gain.value = 0;
+  src.connect(f); f.connect(g); g.connect(master); src.start(); return { g, f };
+}
+function ambInit() { if (AMB.on || !AC) return; AMB.on = true; AMB.rain = ambBed('bandpass', 1400, 0.4); AMB.wind = ambBed('lowpass', 380); AMB.sea = ambBed('lowpass', 520); AMB.lava = ambBed('lowpass', 160); }
+function nearLiquid() { if (!liq) return 0; let n = 0; for (let a = 0; a < 6.28; a += 0.785) for (const r of [4, 10]) if (terrain(P.x + Math.cos(a) * r, P.z + Math.sin(a) * r) < liq.y) n++; return n / 16; }
+function stepAmb(dt, now) {
+  if (!AC || !master || !running) return; ambInit();
+  AMB.t -= dt; if (AMB.t > 0) return; AMB.t = 0.25;
+  const on = S.mute ? 0 : 1, T0 = AC.currentTime, k = WX.k, w = WX.on, nl = nearLiquid();
+  const set = (bed, v) => bed.g.gain.setTargetAtTime(v * on, T0, 0.6);
+  set(AMB.rain, k && k.rain ? w * 0.22 : 0);
+  set(AMB.wind, 0.05 + (k && !k.rain && S.dim % 3 === 2 ? w * 0.3 : 0) + night * 0.03); AMB.wind.f.frequency.setTargetAtTime(300 + Math.sin(now * 0.0004) * 120, T0, 1);
+  set(AMB.sea, liq && !liq.lava ? nl * (0.18 + 0.12 * Math.sin(now * 0.0011)) : 0);
+  set(AMB.lava, liq && liq.lava ? nl * 0.3 : 0);
+  if (!on) return;
+  if (liq && liq.lava && nl > 0.1 && Math.random() < nl * 0.5) tone(70 + Math.random() * 60, 0.12, 'sine', 0.08 * nl, 40);
+  if (nearFire(P.x, P.z, 7) && Math.random() < 0.6) noise(0.03, 0.05 + Math.random() * 0.06, 2500 + Math.random() * 2500);
+  if (k && !k.rain && S.dim % 3 === 1 && w > 0.3 && Math.random() < 0.35) tone(1600 + Math.random() * 1600, 0.5, 'sine', 0.025);
+}
+function footstep() {
+  if (S.mute || !AC || P.ride) return;
+  const wet = liq && !liq.lava && P.y < liq.y - 0.1, onBuild = P.y - terrain(P.x, P.z) > 0.15;
+  if (wet) noise(0.16, 0.12, 900, 0, 2400);
+  else if (onBuild) tone(170 + Math.random() * 30, 0.06, 'triangle', 0.06);
+  else noise(0.07, 0.05 + Math.random() * 0.03, 420 + Math.random() * 200);
+}
+
 // ---------- guardian moves ----------
 // Besides the ground slam each guardian has its own move, shown on the ground before it lands:
 // the meadow guardian calls its young (once enraged), the isles' king charges in a straight line
@@ -1797,6 +1831,14 @@ const MUSIC = {
   battle: { bpm: 132, root: 52, scale: [0, 2, 3, 5, 7, 8, 11], prog: [[0, 3, 7], [8, 12, 15], [10, 14, 17], [7, 11, 14], [0, 3, 7], [5, 8, 12], [8, 12, 15], [7, 11, 14]] }
 };
 const KEYS = [0, 2, -3];   // per dimension
+// each dimension bends the scale a little: the isles brighter (raised fourth / sixth), the canyon darker
+// (lowered seventh / second); the isles add a glassy bell, the canyon a low hand drum
+function dimScale(name, sc) {
+  const d = S.dim % 3; if (!d || name === 'battle') return sc;
+  const m = sc.slice();
+  if (name === 'day') { if (d === 1) m[3] = 6; else m[6] = 10; } else { if (d === 1) m[5] = 9; else m[1] = 1; }
+  return m;
+}
 const BGM = { bus: null, rev: null, cur: null, want: 'day', bar: 0, t: 0, timer: 0, fade: 0, last: 0 };
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 function musicInit() {
@@ -1831,7 +1873,7 @@ function drum(kind, t, v) {
 // the tune: rhythm and notes for one bar, fixed by the bar's place in the 8-bar phrase
 const RHY = { day: [[2, 2, 2, 2], [3, 1, 2, 2], [4, 2, 2], [2, 2, 4], [1, 1, 2, 4], [6, 2]], night: [[4, -4], [2, 2, -4], [-2, 2, 4], [6, -2], [3, 1, -4]], battle: [[1, 1, 2, 1, 1, 2], [2, 1, 1, 4], [1, 1, 1, 1, 2, 2], [3, 3, 2]] };
 function phrase(name, bar) {
-  const th = MUSIC[name], R = rng(77 + bar % 8 * 13 + name.length * 101), sc = th.scale, ch = th.prog[bar % 8];
+  const th = MUSIC[name], R = rng(77 + bar % 8 * 13 + name.length * 101 + S.dim % 3 * 7), sc = dimScale(name, th.scale), ch = th.prog[bar % 8];
   const rh = RHY[name][Math.floor(R() * RHY[name].length)], out = []; let deg = 7 + Math.floor(R() * 3), pos = 0;
   rh.forEach((len, i) => {
     if (len < 0) { pos -= len; return; }
@@ -1843,6 +1885,11 @@ function phrase(name, bar) {
   });
   return out;
 }
+function dimColour(ch, t, e, beat, bar) {
+  const d = S.dim % 3;
+  if (d === 1) for (let i = 0; i < 4; i++) { const f = midi(ch[(i + bar) % 3] + 24); mv(f, t + (i * 2 + 1) * e, 0.03, { type: 'sine', vol: 0.03, pluck: true, rel: 1.4 }); mv(f * 2.76, t + (i * 2 + 1) * e, 0.02, { type: 'sine', vol: 0.008, pluck: true, rel: 0.8 }); }
+  if (d === 2) for (const i of [0, 3, 6]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(110, t + i * e); o.frequency.exponentialRampToValueAtTime(60, t + i * e + 0.18); g.gain.setValueAtTime(i ? 0.18 : 0.26, t + i * e); g.gain.exponentialRampToValueAtTime(0.0001, t + i * e + 0.25); o.connect(g); g.connect(BGM.bus); o.start(t + i * e); o.stop(t + i * e + 0.3); }
+}
 function playBar(name, bar, t) {
   const th = MUSIC[name], beat = 60 / th.bpm, e = beat / 2, root = th.root + KEYS[S.dim % 3], ch = th.prog[bar % 8].map((c) => root + c), cyc = Math.floor(bar / 8);
   if (name === 'day') {
@@ -1852,7 +1899,9 @@ function playBar(name, bar, t) {
     mv(midi(ch[0] - 24), t, beat * 1.8, { type: 'sine', vol: 0.16, rel: 0.3 }); mv(midi(ch[0] - 24), t + beat * 2, beat * 1.8, { type: 'sine', vol: 0.13, rel: 0.3 });
     if (cyc % 3 !== 0) for (const q of phrase(name, bar)) mv(midi(root + q.n), t + q.at * e, q.len * e * 0.9, { type: 'sine', vol: 0.085, att: 0.04, rel: 0.25, vib: true });
     for (let i = 1; i < 8; i += 2) drum('hat', t + i * e, 0.025);
+    dimColour(ch, t, e, beat, bar);
   } else if (name === 'night') {
+    dimColour(ch, t, e, beat, bar);
     for (const n of ch) mv(midi(n - 12), t, beat * 4, { type: 'triangle', vol: 0.035, att: 1.2, rel: 1.8, lp: 600 });
     mv(midi(ch[0] - 24), t, beat * 3.5, { type: 'sine', vol: 0.15, att: 0.3, rel: 0.8 });
     for (const q of phrase(name, bar)) { const f = midi(root + q.n + 12); mv(f, t + q.at * e, 0.05, { type: 'sine', vol: 0.1, pluck: true, rel: 1.6 }); mv(f * 2.76, t + q.at * e, 0.02, { type: 'sine', vol: 0.015, pluck: true, rel: 0.6 }); }
@@ -2424,7 +2473,7 @@ function step(dt, now) {
     const wade = P.ride ? P.rideSp : liq && !liq.lava && P.y < liq.y - 0.3 ? 0.6 : 1; P.x += wx * 6.2 * wade * dt; P.z += wz * 6.2 * wade * dt;
     if (wade > 0 && wade < 1 && Math.random() < dt * 6) spark(P.x + (Math.random() - 0.5), liq.y + 0.1, P.z + (Math.random() - 0.5), 0xdff8ff, 0.5);
     const want = Math.atan2(wx, wz); let d = want - P.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; P.yaw += d * Math.min(1, dt * 12);
-    P.walk += dt * 10 * sp;
+    const ph = Math.floor(P.walk / Math.PI); P.walk += dt * 10 * sp * (P.ride ? 0 : 1); if (Math.floor(P.walk / Math.PI) !== ph && P.onGround) footstep();
   }
   const hit = collide(P.x, P.z, P.y, 0.4); P.x = hit[0]; P.z = hit[1];
   const pr = Math.hypot(P.x, P.z); if (pr > WORLD_R) { P.x *= WORLD_R / pr; P.z *= WORLD_R / pr; }
@@ -2439,7 +2488,7 @@ function step(dt, now) {
     if (inShelter) { if (P.onGround) S.home = { d: S.dim, x: P.x, y: P.y, z: P.z }; if (!was) toast('쉼터에 들어왔습니다. 체력이 빨리 회복되고, 쓰러지면 여기서 일어납니다'); }
   }
   stepSurvival(dt, now);
-  stepSights(dt, now); stepCamp(dt, now); stepFarms(dt); stepWeather(dt, now); stepLiquid(dt, now);
+  stepSights(dt, now); stepCamp(dt, now); stepFarms(dt); stepAmb(dt, now); stepWeather(dt, now); stepLiquid(dt, now);
   lantern.position.set(P.x, P.y + 2.4, P.z); lantern.intensity = night * 1.1;
   BGM.last -= dt; if (BGM.last <= 0) { BGM.last = 1; BGM.want = musicMood(); }
   if (S.food > 0 && (inShelter ? P.hurtT > 1.5 : P.hurtT > 5) && S.hp < maxHp()) { S.hp = Math.min(maxHp(), S.hp + (inShelter ? 14 : 4) * dt); $('hpFill').style.width = S.hp / maxHp() * 100 + '%'; }
@@ -2745,7 +2794,7 @@ $('bReset').addEventListener('click', () => {
   Object.assign(S, { tut: 0, quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { sleep, harvest, homeUse, bossStart: (m, d, dx, dz) => bossStart(m, d, dx, dz), mount, evolve, palXp: (p, n) => palXp(p, n), canRide, MDL, setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
+window.__game = { AMB, get bgmScale() { return dimScale("day", MUSIC.day.scale); }, sleep, harvest, homeUse, bossStart: (m, d, dx, dz) => bossStart(m, d, dx, dz), mount, evolve, palXp: (p, n) => palXp(p, n), canRide, MDL, setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away
