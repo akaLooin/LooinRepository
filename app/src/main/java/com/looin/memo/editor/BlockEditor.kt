@@ -15,6 +15,13 @@ import com.looin.memo.data.tagQueryAt
 import com.looin.memo.data.parseBlocks
 import com.looin.memo.data.parseLine
 import com.looin.memo.data.serializeBlocks
+import com.looin.memo.data.SizeSpan
+import com.looin.memo.data.applySize
+import com.looin.memo.data.remapSpans
+import com.looin.memo.data.shiftSpans
+import com.looin.memo.data.sizeAt
+import com.looin.memo.data.sizeOfRange
+import com.looin.memo.data.sliceSpans
 
 /**
  * 글자 블록의 입력칸 맨 앞에 둔 보이지 않는 글자.
@@ -38,6 +45,14 @@ class BlockEditor(private val onChange: () -> Unit) {
     /** 화면이 다음에 입력 포커스를 옮길 블록. */
     var pendingFocus by mutableStateOf<Long?>(null)
 
+    /**
+     * 다음에 칠 글자의 크기(삼성 노트처럼 커서만 두고 크기를 고른 경우). 0은 기본 크기.
+     * [typingAt] 자리(블록, 글자 위치)에서 글자를 넣으면 적용되고, 커서가 다른 데로 가면 잊는다.
+     */
+    var typingSize by mutableStateOf<Int?>(null)
+        private set
+    private var typingAt: Pair<Long, Int>? = null
+
     private var nextId = 1L
     private var undoSnapshot: List<EditBlock>? = null
 
@@ -50,6 +65,7 @@ class BlockEditor(private val onChange: () -> Unit) {
         focusedId = null
         pendingFocus = null
         undoSnapshot = null
+        clearTyping()
         parseBlocks(body).forEach { blocks += make(it) }
         ensureTrailingText()
         loadedMaxId = nextId - 1
@@ -91,31 +107,40 @@ class BlockEditor(private val onChange: () -> Unit) {
         }
         val text = v.text.substring(1)
 
-        if ('\n' in text) {
-            splitAtNewlines(i, text)
-            return
-        }
         if (text == cur.block.text) {
             blocks[i] = cur.copy(field = v) // 커서나 조합 중인 글자만 바뀜
+            if (typingAt != null && typingAt != (id to v.selection.min - 1)) clearTyping()
+            return
+        }
+        // 크기 구간을 바뀐 글에 맞춰 옮긴다. 크기를 골라 둔 자리에서 쓴 글자는 그 크기로.
+        val oldCursor = cur.field.selection.min - 1
+        val typing = typingSize?.takeIf { typingAt == (id to oldCursor) }
+        val sizes = remapSpans(cur.block.sizes, cur.block.text, text, typing)
+        if (typing != null) clearTyping()
+
+        if ('\n' in text) {
+            splitAtNewlines(i, text, sizes)
             return
         }
         if (cur.block.type == BlockType.Paragraph) {
             val parsed = parseLine(text)
             if (parsed.type != BlockType.Paragraph) {
-                convertParagraph(i, text, parsed, v.selection.end - 1)
+                convertParagraph(i, text, parsed, v.selection.end - 1, sizes)
                 return
             }
         }
-        blocks[i] = cur.copy(block = cur.block.copy(text = text), field = v)
+        blocks[i] = cur.copy(block = cur.block.copy(text = text, sizes = sizes), field = v)
         onChange()
     }
 
     /** "# ", "- ", "[ ] "처럼 마크다운으로 시작하면 그 블록으로 바꾼다. */
-    private fun convertParagraph(i: Int, text: String, parsed: Block, cursor: Int) {
+    private fun convertParagraph(i: Int, text: String, parsed: Block, cursor: Int, sizes: List<SizeSpan>) {
         val cur = blocks[i]
         if (parsed.type.isText) {
-            val c = (cursor - (text.length - parsed.text.length)).coerceIn(0, parsed.text.length)
-            blocks[i] = cur.copy(block = parsed, field = field(parsed.text, c))
+            val prefix = text.length - parsed.text.length
+            val c = (cursor - prefix).coerceIn(0, parsed.text.length)
+            val nb = parsed.copy(sizes = sliceSpans(sizes, prefix, text.length))
+            blocks[i] = cur.copy(block = nb, field = field(parsed.text, c))
             pendingFocus = cur.id
         } else {
             blocks[i] = cur.copy(block = parsed)
@@ -124,10 +149,15 @@ class BlockEditor(private val onChange: () -> Unit) {
         onChange()
     }
 
-    private fun splitAtNewlines(i: Int, text: String) {
+    private fun splitAtNewlines(i: Int, text: String, sizes: List<SizeSpan>) {
         val cur = blocks[i]
         val b = cur.block
         val segs = text.split('\n')
+        // 각 줄이 원래 글에서 시작하는 위치(크기 구간을 나눠 주려고)
+        val offsets = IntArray(segs.size).also { o -> for (k in 1 until segs.size) o[k] = o[k - 1] + segs[k - 1].length + 1 }
+        fun sizesOf(k: Int, prefix: Int = 0) = sliceSpans(sizes, offsets[k] + prefix, offsets[k] + segs[k].length)
+        fun withSizes(k: Int, nb: Block): Block =
+            if (nb.type.isText) nb.copy(sizes = sizesOf(k, (segs[k].length - nb.text.length).coerceAtLeast(0))) else nb
 
         // 빈 목록 항목에서 줄바꿈: 항목을 더 만들지 않고 목록에서 빠져나온다.
         if (segs.size == 2 && segs[0].isEmpty() && segs[1].isEmpty() && b.type != BlockType.Paragraph) {
@@ -142,12 +172,13 @@ class BlockEditor(private val onChange: () -> Unit) {
             return
         }
 
-        blocks[i] = cur.copy(block = b.copy(text = segs[0]), field = field(segs[0], segs[0].length))
+        blocks[i] = cur.copy(block = b.copy(text = segs[0], sizes = sizesOf(0)), field = field(segs[0], segs[0].length))
         val enter = segs.size == 2
         val added = if (enter) {
-            listOf(if (b.type.isList) b.copy(text = segs[1], checked = false) else parseLine(segs[1]))
+            listOf(withSizes(1, if (b.type.isList) b.copy(text = segs[1], checked = false) else parseLine(segs[1])))
         } else {
-            parseBlocks(segs.drop(1).joinToString("\n")) // 여러 줄 붙여넣기
+            val pasted = parseBlocks(segs.drop(1).joinToString("\n")) // 여러 줄 붙여넣기
+            if (pasted.size == segs.size - 1) pasted.mapIndexed { k, nb -> withSizes(k + 1, nb) } else pasted
         }
         val edits = added.map { make(it, cursor = if (enter) 0 else it.text.length) }
         blocks.addAll(i + 1, edits)
@@ -179,8 +210,9 @@ class BlockEditor(private val onChange: () -> Unit) {
                     return
                 }
                 val joined = prev.block.text + b.text
+                val sizes = prev.block.sizes + shiftSpans(b.sizes, prev.block.text.length)
                 blocks[i - 1] = prev.copy(
-                    block = prev.block.copy(text = joined),
+                    block = prev.block.copy(text = joined, sizes = sizes),
                     field = field(joined, prev.block.text.length),
                 )
                 blocks.removeAt(i)
@@ -240,6 +272,51 @@ class BlockEditor(private val onChange: () -> Unit) {
     }
 
     fun blockById(id: Long): Block? = blocks.firstOrNull { it.id == id }?.block
+
+    // ── 글자 크기 ─────────────────────────────────────────────
+
+    /**
+     * 글자 크기를 바꾼다([size]가 null이면 기본 크기). 글자를 골라 두었으면 그 글자들을,
+     * 커서만 있으면 거기서부터 칠 글자를 그 크기로 한다.
+     */
+    fun setSize(size: Int?) {
+        val i = focusedIndex()?.takeIf { blocks[it].block.type.isText } ?: return
+        val cur = blocks[i]
+        val b = cur.block
+        val s = (cur.field.selection.min - 1).coerceIn(0, b.text.length)
+        val e = (cur.field.selection.max - 1).coerceIn(0, b.text.length)
+        if (s < e) {
+            blocks[i] = cur.copy(block = b.copy(sizes = applySize(b.sizes, s, e, size, b.text.length)))
+            clearTyping()
+            onChange()
+        } else {
+            typingSize = size ?: 0
+            typingAt = cur.id to s
+        }
+        pendingFocus = cur.id
+    }
+
+    /** 커서(또는 고른 글자) 자리의 크기. 기본 크기면 null, 여러 크기가 섞였으면 [com.looin.memo.data.MIXED]. */
+    fun sizeAtCursor(): Int? {
+        val cur = focusedIndex()?.let { blocks[it] }?.takeIf { it.block.type.isText } ?: return null
+        val s = (cur.field.selection.min - 1).coerceIn(0, cur.block.text.length)
+        val e = (cur.field.selection.max - 1).coerceIn(0, cur.block.text.length)
+        typingSize?.let { if (typingAt == (cur.id to s) && s == e) return it.takeIf { t -> t > 0 } }
+        return sizeOfRange(cur.block.sizes, s, e)
+    }
+
+    /** [id] 블록에서 커서 자리에 칠 글자의 크기(커서 높이용). 기본 크기면 null. */
+    fun cursorSize(id: Long): Int? {
+        val cur = blocks.firstOrNull { it.id == id } ?: return null
+        val at = (cur.field.selection.end - 1).coerceIn(0, cur.block.text.length)
+        typingSize?.let { if (typingAt == (id to at)) return it.takeIf { t -> t > 0 } }
+        return sizeAt(cur.block.sizes, at)
+    }
+
+    private fun clearTyping() {
+        typingSize = null
+        typingAt = null
+    }
 
     // ── 태그 ──────────────────────────────────────────────
 
@@ -312,7 +389,7 @@ class BlockEditor(private val onChange: () -> Unit) {
     fun clearSlash(id: Long) {
         val i = indexOf(id)
         if (i < 0) return
-        blocks[i] = blocks[i].copy(block = blocks[i].block.copy(text = ""), field = field("", 0))
+        blocks[i] = blocks[i].copy(block = blocks[i].block.copy(text = "", sizes = emptyList()), field = field("", 0))
         focusedId = id
         onChange()
     }

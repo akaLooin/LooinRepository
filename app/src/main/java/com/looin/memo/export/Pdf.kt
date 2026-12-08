@@ -1,5 +1,9 @@
 package com.looin.memo.export
 
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import com.looin.memo.data.normalizeSpans
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -60,18 +64,18 @@ class PdfWriter(private val ctx: Context) {
 
     private fun block(b: Block, number: Int) {
         when (b.type) {
-            BlockType.Paragraph -> text(b.text, body)
-            BlockType.H1 -> text(b.text, paint(17f, bold = true), before = 10f, after = 6f)
-            BlockType.H2 -> text(b.text, paint(14.5f, bold = true), before = 8f, after = 5f)
-            BlockType.H3 -> text(b.text, paint(12.5f, bold = true), before = 6f, after = 4f)
-            BlockType.Quote -> text(b.text, muted, x = margin + 14f) { c, _, top, h ->
+            BlockType.Paragraph -> text(sized(b), body)
+            BlockType.H1 -> text(sized(b), paint(17f, bold = true), before = 10f, after = 6f)
+            BlockType.H2 -> text(sized(b), paint(14.5f, bold = true), before = 8f, after = 5f)
+            BlockType.H3 -> text(sized(b), paint(12.5f, bold = true), before = 6f, after = 4f)
+            BlockType.Quote -> text(sized(b), muted, x = margin + 14f) { c, _, top, h ->
                 c.drawRect(margin, top, margin + 3f, top + h, fill.apply { color = LINE })
                 fill.color = HEAD_FILL
             }
             BlockType.Bullet, BlockType.Numbered, BlockType.Todo -> {
                 val x = margin + 16f * b.indent
                 val p = if (b.type == BlockType.Todo && b.checked) done else body
-                text(b.text, p, x = x + 18f) { c, i, top, h ->
+                text(sized(b), p, x = x + 18f) { c, i, top, h ->
                     if (i != 0) return@text
                     val base = top + h * 0.72f
                     when (b.type) {
@@ -93,8 +97,18 @@ class PdfWriter(private val ctx: Context) {
     }
 
     /** 줄 단위로 그려서 페이지 끝에서 자연스럽게 다음 장으로 넘어간다. */
+    /** 단어별 크기를 문서 본문 크기에 맞춰 줄인 글. */
+    private fun sized(b: Block): CharSequence {
+        if (b.sizes.isEmpty()) return b.text
+        return SpannableString(b.text).apply {
+            normalizeSpans(b.sizes, b.text.length).forEach { s ->
+                setSpan(AbsoluteSizeSpan(Math.round(s.size * BODY_PT / APP_BODY_PT)), s.start, s.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+    }
+
     private fun text(
-        s: String,
+        s: CharSequence,
         p: TextPaint,
         x: Float = margin,
         before: Float = 0f,
@@ -103,7 +117,7 @@ class PdfWriter(private val ctx: Context) {
     ) {
         y += before
         val width = (margin + contentW - x).toInt().coerceAtLeast(40)
-        val l = layout(s.ifEmpty { " " }, p, width)
+        val l = layout(if (s.isEmpty()) " " else s, p, width)
         for (i in 0 until l.lineCount) {
             val top = l.getLineTop(i).toFloat()
             val h = l.getLineBottom(i) - top

@@ -5,6 +5,9 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.roundToInt
 import android.app.Activity
+import com.looin.memo.data.stripSpans
+import androidx.compose.ui.window.PopupProperties
+import com.looin.memo.data.MIXED
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -144,7 +147,7 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
 
     val body = ed.body()
     val outgoing = remember(body) { extractLinks(body) }
-    val myTags = remember(body, vm.editTitle) { extractTags(vm.editTitle + "\n" + body) }
+    val myTags = remember(body, vm.editTitle) { extractTags(vm.editTitle + "\n" + stripSpans(body)) }
     val allTags = remember(notes) { tagCounts(notes).map { it.first } }
     val backlinks = remember(stored, notes) { stored?.let { backlinksTo(it, notes) }.orEmpty() }
     val folders by vm.folders.collectAsStateWithLifecycle()
@@ -379,23 +382,40 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                                 BLOCK_CHOICES.forEach { (label, type) -> MenuRow(label) { typeMenu = false; choose(type) } }
                             }
                         }
-                        // 글자 크기(pt): 삼성 노트의 "15 ▾"처럼 바로 고른다
+                        // 글자 크기(pt): 삼성 노트의 "15 ▾"처럼. 고른 글자에, 고른 게 없으면 이어서 칠 글자에 적용된다.
+                        // 메뉴가 입력 포커스를 가져가지 않게 해서 골라 둔 글자가 풀리지 않는다.
                         Box {
+                            val here = ed.sizeAtCursor()
+                            val label = when (here) {
+                                MIXED -> "–"
+                                null -> "${vm.textPrefs.size}"
+                                else -> "$here"
+                            }
                             Box(
                                 Modifier.size(width = 56.dp, height = 44.dp).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "글자 크기") { sizeMenu = true },
                                 contentAlignment = Alignment.Center,
-                            ) { Text("${vm.textPrefs.size} ▾", color = Ink, fontSize = 17.sp) }
-                            DropdownMenu(expanded = sizeMenu, onDismissRequest = { sizeMenu = false }) {
+                            ) { Text("$label ▾", color = if (here != null) AccentText else Ink, fontSize = 17.sp, fontWeight = if (here != null) FontWeight.SemiBold else FontWeight.Normal) }
+                            DropdownMenu(
+                                expanded = sizeMenu,
+                                onDismissRequest = { sizeMenu = false },
+                                properties = PopupProperties(focusable = false),
+                                modifier = Modifier.heightIn(max = 380.dp),
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("기본 (${vm.textPrefs.size})", color = if (here == null) AccentText else Ink, fontWeight = if (here == null) FontWeight.Bold else FontWeight.Normal) },
+                                    onClick = { sizeMenu = false; ed.setSize(null) },
+                                )
+                                HorizontalDivider(color = Line)
                                 TextPrefs.SIZES.forEach { pt ->
                                     DropdownMenuItem(
                                         text = {
                                             Text(
                                                 "$pt",
-                                                color = if (pt == vm.textPrefs.size) AccentText else Ink,
-                                                fontWeight = if (pt == vm.textPrefs.size) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (pt == here) AccentText else Ink,
+                                                fontWeight = if (pt == here) FontWeight.Bold else FontWeight.Normal,
                                             )
                                         },
-                                        onClick = { sizeMenu = false; vm.updateTextPrefs(vm.textPrefs.copy(size = pt)) },
+                                        onClick = { sizeMenu = false; ed.setSize(pt) },
                                     )
                                 }
                                 HorizontalDivider(color = Line)
@@ -503,9 +523,9 @@ private fun FontSheet(vm: MemoViewModel, onDone: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDone, containerColor = Color.White) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Text("글꼴 설정", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Text("모든 메모에 똑같이 적용돼요. 저장된 내용은 바뀌지 않아요.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Text("모든 메모의 기본 글자 모양이에요. 단어만 크기를 바꾸려면 글자를 고르고 아래 막대의 크기 버튼을 누르세요.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
 
-            SmallLabel("글자 크기")
+            SmallLabel("기본 글자 크기")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StepButton("−", enabled = p.size > TextPrefs.MIN) { vm.updateTextPrefs(p.copy(size = p.size - 1)) }
                 Text("${p.size}pt", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(64.dp), textAlign = TextAlign.Center)
@@ -711,7 +731,7 @@ private fun VersionSheet(vm: MemoViewModel, noteId: String, onDone: () -> Unit) 
                     Column(Modifier.weight(1f)) {
                         Text(formatWhen(v.savedAt), color = Ink, fontWeight = FontWeight.Medium)
                         Text(
-                            (v.title + " " + v.body).replace('\n', ' ').trim().ifEmpty { "(빈 메모)" },
+                            (v.title + " " + stripSpans(v.body)).replace('\n', ' ').trim().ifEmpty { "(빈 메모)" },
                             color = Muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }

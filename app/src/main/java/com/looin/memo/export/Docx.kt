@@ -1,5 +1,8 @@
 package com.looin.memo.export
 
+import com.looin.memo.data.SizeSpan
+import com.looin.memo.data.normalizeSpans
+import com.looin.memo.data.shiftSpans
 import com.looin.memo.data.Block
 import com.looin.memo.data.BlockType
 import com.looin.memo.data.listNumbers
@@ -22,14 +25,14 @@ object Docx {
             val ind = """<w:ind w:left="${360 * (b.indent + 1)}"/>"""
             body.append(
                 when (b.type) {
-                    BlockType.Paragraph -> para(b.text)
-                    BlockType.H1 -> para(b.text, style = "Heading1")
-                    BlockType.H2 -> para(b.text, style = "Heading2")
-                    BlockType.H3 -> para(b.text, style = "Heading3")
-                    BlockType.Quote -> para(b.text, style = "Quote")
-                    BlockType.Bullet -> para("• " + b.text, extra = ind)
-                    BlockType.Numbered -> para("${numbers[i]}. " + b.text, extra = ind)
-                    BlockType.Todo -> para((if (b.checked) "☑ " else "☐ ") + b.text, extra = ind, strike = b.checked)
+                    BlockType.Paragraph -> para(b.text, sizes = b.sizes)
+                    BlockType.H1 -> para(b.text, style = "Heading1", sizes = b.sizes)
+                    BlockType.H2 -> para(b.text, style = "Heading2", sizes = b.sizes)
+                    BlockType.H3 -> para(b.text, style = "Heading3", sizes = b.sizes)
+                    BlockType.Quote -> para(b.text, style = "Quote", sizes = b.sizes)
+                    BlockType.Bullet -> para("• " + b.text, extra = ind, sizes = shiftSpans(b.sizes, 2))
+                    BlockType.Numbered -> "${numbers[i]}. ".let { pre -> para(pre + b.text, extra = ind, sizes = shiftSpans(b.sizes, pre.length)) }
+                    BlockType.Todo -> para((if (b.checked) "☑ " else "☐ ") + b.text, extra = ind, strike = b.checked, sizes = shiftSpans(b.sizes, 2))
                     BlockType.Divider ->
                         """<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="BFBFBF"/></w:pBdr></w:pPr></w:p>"""
                     BlockType.Table -> table(b.rows) + "<w:p/>"
@@ -66,15 +69,32 @@ object Docx {
         }
     }
 
-    private fun run(text: String, bold: Boolean = false, strike: Boolean = false): String {
+    private fun run(text: String, bold: Boolean = false, strike: Boolean = false, pt: Int? = null): String {
         if (text.isEmpty()) return ""
-        val rPr = if (bold || strike) "<w:rPr>${if (bold) "<w:b/>" else ""}${if (strike) "<w:strike/>" else ""}</w:rPr>" else ""
+        // 앱의 16pt가 문서 본문 11pt가 되게 같은 비율로 줄인다(반 포인트 단위).
+        val sz = pt?.let { """<w:sz w:val="${Math.round(it * BODY_PT / APP_BODY_PT * 2)}"/><w:szCs w:val="${Math.round(it * BODY_PT / APP_BODY_PT * 2)}"/>""" } ?: ""
+        val rPr = if (bold || strike || sz.isNotEmpty()) "<w:rPr>${if (bold) "<w:b/>" else ""}${if (strike) "<w:strike/>" else ""}$sz</w:rPr>" else ""
         return """<w:r>$rPr<w:t xml:space="preserve">${xml(text)}</w:t></w:r>"""
     }
 
-    private fun para(text: String, style: String? = null, extra: String = "", strike: Boolean = false, bold: Boolean = false): String {
+    private fun para(
+        text: String,
+        style: String? = null,
+        extra: String = "",
+        strike: Boolean = false,
+        bold: Boolean = false,
+        sizes: List<SizeSpan> = emptyList(),
+    ): String {
         val pPr = if (style != null || extra.isNotEmpty()) "<w:pPr>${style?.let { """<w:pStyle w:val="$it"/>""" } ?: ""}$extra</w:pPr>" else ""
-        return "<w:p>$pPr${run(text, bold, strike)}</w:p>"
+        val runs = StringBuilder()
+        var at = 0
+        normalizeSpans(sizes, text.length).forEach { s ->
+            runs.append(run(text.substring(at, s.start), bold, strike))
+            runs.append(run(text.substring(s.start, s.end), bold, strike, s.size))
+            at = s.end
+        }
+        runs.append(run(text.substring(at), bold, strike))
+        return "<w:p>$pPr$runs</w:p>"
     }
 
     private fun table(rows: List<List<String>>): String {
@@ -169,3 +189,7 @@ internal fun ZipOutputStream.entry(name: String, text: String) {
     write(text.toByteArray(Charsets.UTF_8))
     closeEntry()
 }
+
+/** 앱 기본 글자 크기와 내보낸 문서의 본문 크기. 단어별 크기는 이 비율로 옮긴다. */
+internal const val APP_BODY_PT = 16f
+internal const val BODY_PT = 11f

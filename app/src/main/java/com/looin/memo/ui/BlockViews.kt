@@ -1,6 +1,7 @@
 package com.looin.memo.ui
 
 import androidx.compose.runtime.LaunchedEffect
+import com.looin.memo.data.SizeSpan
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.text.TextLayoutResult
 import kotlinx.coroutines.delay
@@ -133,16 +134,28 @@ private fun placeholderFor(type: BlockType): String = when (type) {
     else -> ""
 }
 
-/** [[메모 링크]]는 연한 초록 배경, #태그는 초록 글자로 보여준다. 글자 위치는 그대로라 커서와 어긋나지 않는다. */
-private object LinkHighlight : VisualTransformation {
+/**
+ * [[메모 링크]]는 연한 초록 배경, #태그는 초록 글자, 크기를 바꾼 글자는 그 크기로 보여준다.
+ * 글자 위치는 그대로라 커서와 어긋나지 않는다. 입력칸 맨 앞의 보이지 않는 글자 때문에 크기 구간은 한 칸 밀린다.
+ */
+private class LinkHighlight(private val sizes: List<SizeSpan>) : VisualTransformation {
+    override fun equals(other: Any?) = other is LinkHighlight && other.sizes == sizes
+    override fun hashCode() = sizes.hashCode()
+
     private val LINK = Regex("""\[\[[^\[\]\n]+]]""")
     private val TAG = Regex("""(?<![^\s\u200B])#[\p{L}\p{N}_\-/]*[\p{L}_][\p{L}\p{N}_\-/]*""")
     override fun filter(text: AnnotatedString): TransformedText {
         val links = LINK.findAll(text.text).toList()
         val tags = TAG.findAll(text.text).toList()
-        if (links.isEmpty() && tags.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
+        if (links.isEmpty() && tags.isEmpty() && sizes.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
         val styled = buildAnnotatedString {
             append(text)
+            val n = text.length
+            sizes.forEach { s ->
+                val a = (s.start + 1).coerceAtMost(n)
+                val e = (s.end + 1).coerceAtMost(n)
+                if (a < e) addStyle(SpanStyle(fontSize = s.size.sp), a, e)
+            }
             links.forEach { addStyle(SpanStyle(background = AccentSoft), it.range.first, it.range.last + 1) }
             tags.forEach { addStyle(SpanStyle(color = AccentText, fontWeight = FontWeight.Medium), it.range.first, it.range.last + 1) }
         }
@@ -165,7 +178,13 @@ fun TextBlock(
     var slashDismissed by remember { mutableStateOf<String?>(null) }
     var tagDismissed by remember { mutableStateOf<String?>(null) }
     val prefs = LocalTextPrefs.current
-    val style = styleFor(b.type, b.checked, prefs)
+    val baseStyle = styleFor(b.type, b.checked, prefs)
+    // 큰 글자가 있는 줄은 줄 높이도 그만큼 키워서 위아래 줄과 겹치지 않게 한다.
+    val biggest = b.sizes.maxOfOrNull { it.size } ?: 0
+    val style = if (biggest > baseStyle.fontSize.value) {
+        baseStyle.copy(lineHeight = (biggest * baseStyle.lineHeight.value / baseStyle.fontSize.value).sp)
+    } else baseStyle
+    val look = remember(b.sizes) { LinkHighlight(b.sizes) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // 깜빡임: 글자를 치거나 커서를 옮기면 다시 켜진 채로 시작한다.
     val showCursor = focused && !readOnly && eb.field.selection.collapsed
@@ -203,7 +222,7 @@ fun TextBlock(
                 readOnly = readOnly,
                 textStyle = style,
                 cursorBrush = SolidColor(Color.Transparent), // 기본 커서 대신 아래에서 직접 그린다
-                visualTransformation = LinkHighlight,
+                visualTransformation = look,
                 onTextLayout = { layout = it },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -220,7 +239,8 @@ fun TextBlock(
                             if (!showCursor || !blinkOn) return@drawWithContent
                             val at = eb.field.selection.end.coerceIn(0, l.layoutInput.text.length)
                             val line = l.getCursorRect(at)
-                            val h = (style.fontSize.toPx() * CURSOR_H).coerceAtMost(line.height)
+                            val fontPx = ed.cursorSize(eb.id)?.sp?.toPx() ?: style.fontSize.toPx()
+                            val h = (fontPx * CURSOR_H).coerceAtMost(line.height)
                             val w = CURSOR_W.toPx()
                             val x = line.left.coerceIn(0f, (size.width - w).coerceAtLeast(0f))
                             drawRect(AccentDark, Offset(x, line.center.y - h / 2), Size(w, h))

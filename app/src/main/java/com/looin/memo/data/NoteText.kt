@@ -4,7 +4,7 @@ private val LINK = Regex("""\[\[([^\[\]\n]+)]]""")
 
 /** 본문 안의 [[메모 제목]] 링크가 가리키는 제목들(중복 제거, 등장 순서). */
 fun extractLinks(body: String): List<String> =
-    LINK.findAll(body).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.distinct().toList()
+    LINK.findAll(stripSpans(body)).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.distinct().toList()
 
 /**
  * 남길 내용이 하나도 없는 메모인지. 제목이 비었고, 본문에 글자·첨부·그림·채운 표 칸이 없으면 비었다고 본다.

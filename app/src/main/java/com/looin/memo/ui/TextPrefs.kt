@@ -47,7 +47,7 @@ data class TextPrefs(
     companion object {
         const val DEFAULT_SIZE = 16
         /** 고를 수 있는 글자 크기(pt). */
-        val SIZES = listOf(10, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 28, 32)
+        val SIZES = listOf(10, 12, 14, 15, 16, 18, 20, 24, 28, 32, 40, 48, 64)
         const val MIN = 10
         const val MAX = 32
     }

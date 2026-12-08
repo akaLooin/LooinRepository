@@ -11,6 +11,9 @@ package com.looin.memo.data
  */
 private val TAG = Regex("""(?<![^\s])#([\p{L}\p{N}_\-/]+)""")
 
+/** 저장된 본문용: 글자 크기 표시(<span …pt">) 바로 뒤의 태그도 찾는다. */
+private val TAG_RAW = Regex("""(?:(?<![^\s])|(?<=pt">)|(?<=pt;">))#([\p{L}\p{N}_\-/]+)""")
+
 private fun clean(raw: String): String? =
     raw.trim('/').replace(Regex("/+"), "/").takeIf { t -> t.isNotEmpty() && t.any { it.isLetter() || it == '_' } }
 
@@ -20,7 +23,7 @@ fun extractTags(text: String): List<String> {
     return TAG.findAll(text).mapNotNull { clean(it.groupValues[1]) }.filter { seen.add(it.lowercase()) }.toList()
 }
 
-val Note.tags: List<String> get() = extractTags(title + "\n" + body)
+val Note.tags: List<String> get() = extractTags(title + "\n" + stripSpans(body))
 
 /** [tag]가 붙었거나 그 하위 태그(#tag/…)가 붙은 메모인지. */
 fun Note.hasTag(tag: String): Boolean {
@@ -53,7 +56,7 @@ fun normalizeTag(input: String): String? {
 /** 글 속의 #[from] (과 #[from]/…) 을 #[to] 로 바꾼다. */
 fun renameTagIn(text: String, from: String, to: String): String {
     val f = from.lowercase()
-    return TAG.replace(text) { m ->
+    return TAG_RAW.replace(text) { m ->
         val t = m.groupValues[1]
         val lower = t.lowercase()
         when {

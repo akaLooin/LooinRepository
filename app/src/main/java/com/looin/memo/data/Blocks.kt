@@ -14,6 +14,7 @@ package com.looin.memo.data
  *   표              | 칸 | 칸 |  다음 줄에 | --- | --- |
  *   이미지          ![이름](attachment://파일)
  *   파일            [이름](attachment://파일)
+ *   글자 크기       <span style="font-size:24pt">단어</span>   (Spans.kt)
  */
 enum class BlockType {
     Paragraph, H1, H2, H3, Bullet, Numbered, Todo, Quote, Divider, Table, Image, File;
@@ -35,6 +36,8 @@ data class Block(
     val rows: List<List<String>> = emptyList(),
     /** 첨부 파일 이름(앱 저장소 안). */
     val ref: String = "",
+    /** 글자 블록에서 크기를 바꾼 구간들([text] 안의 위치). */
+    val sizes: List<SizeSpan> = emptyList(),
 )
 
 private const val REF = """[A-Za-z0-9._-]+"""
@@ -45,8 +48,15 @@ private val BULLET = Regex("""[-*+] (.*)""")
 private val NUMBERED = Regex("""\d{1,9}[.)] (.*)""")
 private val SEPARATOR_CELL = Regex(""":?-+:?""")
 
-/** 한 줄을 블록 하나로. 표는 여러 줄이라 [parseBlocks]가 따로 처리한다. */
+/** 한 줄을 블록 하나로. 표는 여러 줄이라 [parseBlocks]가 따로 처리한다. 글자 크기 표시는 [Block.sizes]로 뺀다. */
 fun parseLine(line: String): Block {
+    val b = parseMarks(line)
+    if (!b.type.isText || !b.text.contains("<span")) return b
+    val (text, sizes) = parseStyled(b.text)
+    return b.copy(text = text, sizes = sizes)
+}
+
+private fun parseMarks(line: String): Block {
     IMAGE.matchEntire(line)?.let { return Block(BlockType.Image, it.groupValues[1], ref = it.groupValues[2]) }
     FILE.matchEntire(line)?.let { return Block(BlockType.File, it.groupValues[1], ref = it.groupValues[2]) }
     if (line == "---") return Block(BlockType.Divider)
@@ -94,15 +104,16 @@ fun serializeBlocks(blocks: List<Block>): String {
     val numbers = listNumbers(blocks)
     return blocks.mapIndexed { i, b ->
         val pad = "  ".repeat(b.indent)
+        val t = if (b.type.isText) styledText(b.text, b.sizes) else b.text
         when (b.type) {
-            BlockType.Paragraph -> b.text
-            BlockType.H1 -> "# ${b.text}"
-            BlockType.H2 -> "## ${b.text}"
-            BlockType.H3 -> "### ${b.text}"
-            BlockType.Quote -> "> ${b.text}"
-            BlockType.Bullet -> "$pad- ${b.text}"
-            BlockType.Numbered -> "$pad${numbers[i]}. ${b.text}"
-            BlockType.Todo -> "$pad- [${if (b.checked) "x" else " "}] ${b.text}"
+            BlockType.Paragraph -> t
+            BlockType.H1 -> "# $t"
+            BlockType.H2 -> "## $t"
+            BlockType.H3 -> "### $t"
+            BlockType.Quote -> "> $t"
+            BlockType.Bullet -> "$pad- $t"
+            BlockType.Numbered -> "$pad${numbers[i]}. $t"
+            BlockType.Todo -> "$pad- [${if (b.checked) "x" else " "}] $t"
             BlockType.Divider -> "---"
             BlockType.Image -> "![${cleanName(b.text)}](attachment://${b.ref})"
             BlockType.File -> "[${cleanName(b.text)}](attachment://${b.ref})"
