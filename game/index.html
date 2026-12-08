@@ -52,6 +52,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #quest #questTitle::after { content: ' ▾'; color: var(--muted); font-size: 9px; }
 #quest.fold #questTitle::after { content: ' ▸'; }
 #bLock { right: 160px; bottom: 20px; width: 50px; height: 50px; border-radius: 50%; font-size: 12px; font-weight: 700; }
+#bRide { right: 160px; bottom: 78px; width: 50px; height: 50px; border-radius: 50%; font-size: 12px; font-weight: 700; }
+#bRide.on { border: 2px solid var(--gold); color: var(--gold); }
 #bLock.on { border: 2px solid #ff8a7a; color: #ffb0a0; }
 #tut { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(330px, 46vw); padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; gap: 8px; align-items: center; pointer-events: auto; }
 #tut b { color: var(--gold); white-space: nowrap; }
@@ -194,6 +196,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       <button id="bJump" class="glass" aria-label="점프">점프</button>
       <button id="bRoll" class="glass" aria-label="구르기 회피">회피</button>
       <button id="bCap" aria-label="결속석을 던져 포획">포획</button>
+      <button id="bRide" class="glass" hidden aria-label="동료에 타기와 내리기">탑승</button>
       <button id="bLock" class="glass" aria-label="가까운 몬스터에 시선 고정">고정</button>
     </div>
     <div id="bmode" hidden>
@@ -586,7 +589,8 @@ function heroMoves(M) {
     jump: clip('Jump', [[0, mix(idle, crouch, 0.6)], [0.08, crouch], [0.2, reach], [0.36, tuck]]),
     air: clip('Air', [[0, tuck], [0.5, mix(tuck, reach, 0.3)], [1, tuck]]),
     land: clip('Land', [[0, mix(crouch, idle, 0.35)], [0.28, idle]]),
-    throw: clip('Throw', [[0, idle], [0.14, windup], [0.27, release], [0.5, idle]])
+    throw: clip('Throw', [[0, idle], [0.14, windup], [0.27, release], [0.5, idle]]),
+    ride: clip('Ride', [[0, mix(crouch, idle, 0.15)], [0.5, mix(crouch, idle, 0.3)], [1, mix(crouch, idle, 0.15)]])
   };
 }
 // Anime face for the player characters. The models come with blank faces, so painted eyes, cheeks and a
@@ -935,11 +939,11 @@ function stepGuard(dt) {
   guard.visible = P.shield > 0; if (guard.visible) { guard.position.set(P.x, P.y + 1, P.z); guard.material.opacity = 0.12 + 0.12 * Math.min(1, P.shield) + Math.sin(performance.now() * 0.01) * 0.03; }
 }
 function useSkill(pal, job) {
-  const kind = pal.kind || 'moss', el = palEl(pal), col = ELC[el], foe = job && !job.t && mons.includes(job) ? job : null;
+  const kind = pal.kind || 'moss', el = palEl(pal), col = ELC[el], foe = job && !job.t && mons.includes(job) ? job : null, pw = pal.evo ? 1.5 : 1;
   const near = foe && Math.hypot(foe.x - mate.x, foe.z - mate.z) < 6;
   if (kind === 'moss') {
     if (!near) { mate.sk = 0.5; return; }
-    const r = el === 1 ? 4.5 : el === 2 ? 5.5 : 0, dmg = Math.round((6 + pal.lv * 2) * (el === 0 ? 1.6 : 1)), fy = mate.o.rotation.y, fx = Math.sin(fy), fz = Math.cos(fy);
+    const r = el === 1 ? 4.5 : el === 2 ? 5.5 : 0, dmg = Math.round((6 + pal.lv * 2) * (el === 0 ? 1.6 : 1) * pw), fy = mate.o.rotation.y, fx = Math.sin(fy), fz = Math.cos(fy);
     for (const m of mons) {
       const dx = m.x - mate.x, dz = m.z - mate.z, d = Math.hypot(dx, dz) || 1;
       if (m !== foe && (d > r || (el === 2 && (dx * fx + dz * fz) / d < 0.45))) continue;
@@ -952,17 +956,17 @@ function useSkill(pal, job) {
     else impact(foe.x, foe.y + 0.9, foe.z, 0.7, col);
   } else if (kind === 'fluff') {
     if (S.hp > maxHp() * 0.7) { mate.sk = 1; return; }
-    const heal = Math.round(maxHp() * 0.18 + pal.lv * 1.5); S.hp = Math.min(maxHp(), S.hp + heal); pop(P.x, P.y + 2.3, P.z, '+' + heal, '#9fe8b0');
+    const heal = Math.round((maxHp() * 0.18 + pal.lv * 1.5) * pw); S.hp = Math.min(maxHp(), S.hp + heal); pop(P.x, P.y + 2.3, P.z, '+' + heal, '#9fe8b0');
     if (el === 1) S.food = Math.min(100, S.food + 12); if (el === 2) P.regen = 6;
     burst(P.x, P.y + 1, P.z, col, 10); spark(P.x, P.y + 1, P.z, col, 1.6); hud();
   } else if (kind === 'wing') {
     if (!near || foe.root > 0) { mate.sk = 0.5; return; }
-    for (const m of mons) if (m === foe || (el === 1 && Math.hypot(m.x - foe.x, m.z - foe.z) < 5)) { m.root = 3; if (el === 2) { m.burn = 3; m.burnD = 2 + pal.lv * 0.3; } spark(m.x, m.y + 1, m.z, col, 1.4); }
+    for (const m of mons) if (m === foe || (el === 1 && Math.hypot(m.x - foe.x, m.z - foe.z) < 5)) { m.root = 3 * pw; if (el === 2) { m.burn = 3; m.burnD = 2 + pal.lv * 0.3; } spark(m.x, m.y + 1, m.z, col, 1.4); }
   } else {
     if (!(P.hurtT < 0.6)) { mate.sk = 0.3; return; }
-    P.shield = 6; P.shieldK = el === 1 ? 0.7 : 0.55; P.thorn = el === 2 ? 3 + pal.lv * 0.4 : 0; P.shieldC = col; guard.material.color.set(col); spark(P.x, P.y + 1, P.z, col, 2);
+    P.shield = 6 * pw; P.shieldK = el === 1 ? 0.7 : 0.55; P.thorn = el === 2 ? 3 + pal.lv * 0.4 : 0; P.shieldC = col; guard.material.color.set(col); spark(P.x, P.y + 1, P.z, col, 2);
   }
-  mate.sk = SKILL[kind].cd / (1 + pal.lv * 0.01); mate.lunge = 0.3; animOnce(mate.o, 'attack', 0.5); sfx('palup');
+  mate.sk = SKILL[kind].cd / (1 + pal.lv * 0.01) * (pal.evo ? 0.7 : 1); mate.lunge = 0.3; animOnce(mate.o, 'attack', 0.5); sfx('palup');
   pop(mate.x, mate.y + 2.4, mate.z, skillName(pal), hexc(col), 'skill'); palXp(pal, 1);
 }
 
@@ -990,7 +994,7 @@ function stepLiquid(dt, now) {
   if (liq.lava) {
     liqMesh.material.color.setRGB(1, 0.85 + 0.15 * Math.sin(now * 0.003), 0.8);
     lavaWarn -= dt;
-    if (!(P.dead > 0) && P.y < liq.y + 0.08) {
+    if (!(P.dead > 0) && !(P.ride && P.rideFly) && P.y - (P.seat || 0) < liq.y + 0.08) {
       lavaT -= dt; if (lavaT <= 0) { lavaT = 0.5; P.roll = 0; hitPlayer(Math.ceil(maxHp() * 0.08)); burst(P.x, P.y + 0.3, P.z, 0xff7a2a, 6); }
       if (lavaWarn <= 0) { lavaWarn = 4; toast('용암이 뜨겁습니다! 빨리 빠져나가세요'); }
     } else lavaT = 0;
@@ -1521,13 +1525,46 @@ function refreshPortal() {
   questUI();
 }
 // Raising: companions earn experience by fighting and gathering. Levels add health, speed and a little size.
-function palMax(p) { return kindOf(p).hp + p.lv * 3; }
-function palScale(p) { return 0.5 + Math.min(p.lv, 60) * 0.004; }
+function palMax(p) { return kindOf(p).hp + p.lv * 3 + (p.evo ? 40 : 0); }
+function palScale(p) { return (0.5 + Math.min(p.lv, 60) * 0.004) * (p.evo ? 1.3 : 1); }
+// ---------- evolution and riding ----------
+// At level 20 a companion evolves: bigger, tougher, a stronger skill and a glow; the two species whose
+// grown-up form is in the model pack take that form. Big companions can be ridden, flyers carry you over
+// water and lava.
+const EVO_LV = 20, EVO_MODEL = { fluff: 'boss', golem: 'golem2' };
+const palModelKey = (p) => (p.evo && EVO_MODEL[p.model || p.kind]) || p.model;
+function palModel(p, scale) {
+  const o = makeMonster(p.kind || 'moss', p.body, p.cap, scale || palScale(p), palModelKey(p));
+  if (p.evo) {
+    const ring = mesh(new T.RingGeometry(0.7, 1.05, 28), basic(p.cap, { transparent: true, opacity: 0.45, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }), 0, 0.05, 0);
+    ring.rotation.x = -Math.PI / 2; o.add(ring); o.userData.evoRing = ring;
+  }
+  return o;
+}
+function evolve(p) {
+  p.evo = 1; const old = p.name; p.name = '빛나는 ' + p.name; sfx('level'); buzz(80);
+  if (mate && S.pals[S.mate] === p) { burst(mate.x, mate.y + 1, mate.z, p.cap, 24); spark(mate.x, mate.y + 1, mate.z, p.cap, 3); const was = P.ride; refreshMate(); if (was) mount(true); }
+  refreshWorkers(); toast(old + '이(가) 진화했습니다! 더 크고 강해지고, 기술이 세졌습니다' + (canRide(p) ? ' · 탈 수 있습니다' : ''));
+}
+const rideFly = (p) => p.kind === 'wing';
+function canRide(p) { return !!p && (p.evo || ((p.kind === 'shell' || p.kind === 'moss') && p.lv >= 10) || (p.kind === 'wing' && p.lv >= 15)); }
+function rideNeed(p) { return p.evo ? '' : p.kind === 'wing' ? 'Lv.15부터 타고 날 수 있음' : p.kind === 'fluff' ? '진화하면 탈 수 있음' : 'Lv.10부터 탈 수 있음'; }
+function mount(on) {
+  const p = S.pals[S.mate];
+  if (on) {
+    if (!mate || mate.down > 0 || !canRide(p) || B.on || P.dead > 0) { if (p && !canRide(p)) toast(p.name + ': ' + rideNeed(p)); return; }
+    P.ride = true; P.rideFly = rideFly(p); P.rideSp = P.rideFly ? 1.9 : 1.6;
+    const top = (MDL_TOP[palModelKey(p) || p.kind] || 1.5), sc = Math.max(palScale(p), 0.95); mate.o.scale.setScalar(sc); P.seat = top * sc * (P.rideFly ? 0.62 : 0.7);
+    sfx('jump'); setLock(null);
+  } else { if (!P.ride) return; P.ride = false; P.seat = 0; if (mate) { mate.o.scale.setScalar(palScale(p)); mate.x = P.x + 1.4; mate.z = P.z; } sfx('tap'); }
+  $('bRide').textContent = P.ride ? '내리기' : '탑승'; $('bRide').classList.toggle('on', !!P.ride);
+}
 function palNeed(p) { return 3 + p.lv; }
 function palXp(p, n) {
   p.xp = (p.xp || 0) + n; let up = false;
   while (p.lv < 99 && p.xp >= palNeed(p)) { p.xp -= palNeed(p); p.lv++; up = true; }
   if (!up) return; sfx('palup');
+  if (!p.evo && p.lv >= EVO_LV) { evolve(p); save(); return; }
   toast(p.name + ' Lv.' + p.lv + ' 달성 · 체력과 행동 속도가 올랐습니다');
   if (mate && S.pals[S.mate] === p) { mate.max = palMax(p); mate.hp = Math.min(mate.max, mate.hp + 15); mate.o.scale.setScalar(palScale(p)); }
   save();
@@ -1552,13 +1589,14 @@ function refreshWorkers() {
   for (const w of workers) { scene.remove(w.o); freeModel(w.o); } workers = [];
   for (const b of S.builds) {
     const pal = S.pals[b.pal]; if (!isPost(b) || b.d !== S.dim || !pal) continue;
-    const o = makeMonster(pal.kind || 'moss', pal.body, pal.cap, palScale(pal), pal.model); scene.add(o); workers.push({ o, b, a: Math.random() * 6 });
+    const o = palModel(pal); scene.add(o); workers.push({ o, b, a: Math.random() * 6 });
   }
 }
 function refreshMate() {
   if (mate) { scene.remove(mate.o); freeModel(mate.o); mate = null; }
-  const p = S.pals[S.mate]; if (!p) return;
-  const o = makeMonster(p.kind || 'moss', p.body, p.cap, palScale(p), p.model); scene.add(o); const max = palMax(p); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0, taunt: p.kind === 'shell', sk: 4 };
+  if (P.ride) mount(false);
+  const p = S.pals[S.mate]; $('bRide').hidden = !canRide(p); if (!p) return;
+  const o = palModel(p); scene.add(o); const max = palMax(p); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0, taunt: p.kind === 'shell', sk: 4 };
 }
 
 // ---------- hud ----------
@@ -1895,7 +1933,7 @@ const up = (e) => {
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (e.code === 'Space') jump(); if (e.code === 'ShiftLeft' || e.code === 'KeyL') roll(); if (e.code === 'KeyJ' || e.code === 'KeyE') action(); if (e.code === 'KeyK' || e.code === 'KeyQ') capture(); if (e.code === 'Tab') { e.preventDefault(); setLock(lock ? null : nearestFoe()); }
+  if (e.code === 'Space') jump(); if (e.code === 'ShiftLeft' || e.code === 'KeyL') roll(); if (e.code === 'KeyJ' || e.code === 'KeyE') action(); if (e.code === 'KeyK' || e.code === 'KeyQ') capture(); if (e.code === 'KeyF') mount(!P.ride); if (e.code === 'Tab') { e.preventDefault(); setLock(lock ? null : nearestFoe()); }
   if (e.code === 'KeyB') toggleBuild(); if (e.code === 'KeyR') rotate(1); if (e.code === 'Enter' && B.on) place();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -1927,6 +1965,7 @@ function hitObj(t, who) {
 }
 // Dodge roll: a short burst of speed in the stick direction (or straight ahead) during which nothing can hurt the player.
 function roll() {
+  if (P.ride) { mount(false); return; }
   if (P.roll > 0 || P.rollCd > 0 || B.on || P.dead > 0) return;
   let dx = Math.sin(P.yaw), dz = Math.cos(P.yaw);
   if (Math.hypot(lastMove.x, lastMove.z) > 0.1) { dx = lastMove.x; dz = lastMove.z; const l = Math.hypot(dx, dz); dx /= l; dz /= l; }
@@ -1936,6 +1975,7 @@ const lastMove = { x: 0, z: 0 };
 // every source of damage to the player goes through here so a roll can cancel it
 // out of health: fall, lie still a moment, then get up at the shelter or the start
 function die() {
+  if (P.ride) mount(false);
   S.hp = 0; P.dead = 1.9; P.roll = 0; P.atk = 0; hud(); sfx('faint'); buzz(120);
   if (!animOnce(player, 'death', 1.1)) { P.dead = 0.01; }
 }
@@ -2025,6 +2065,7 @@ function capChance() { return target && !target.t && !target.boss ? Math.round(c
 const B = { on: false, type: 'floor', rot: 0, yoff: 0, snap: false, ghost: null, x: 0, y: 0, z: 0 };
 function setGhost() { if (B.ghost) scene.remove(B.ghost); B.ghost = null; if (B.on) { B.ghost = makePiece(B.type, true); scene.add(B.ghost); } }
 function toggleBuild() {
+  if (P.ride) mount(false);
   B.on = !B.on; $('bmode').hidden = !B.on; $('act').hidden = B.on; setGhost();
   if (B.on) drawPieces();
 }
@@ -2110,7 +2151,7 @@ function openPals() {
     const b = document.createElement('button'); b.className = 'glass' + (i === S.mate ? ' on' : '');
     const dot = document.createElement('i'); dot.style.background = '#' + p.body.toString(16).padStart(6, '0');
     b.appendChild(dot); b.appendChild(document.createTextNode(p.name + ' Lv.' + p.lv + ' · ' + kindOf(p).role + ' · ' + skillName(p)));
-    const sk = document.createElement('small'); sk.className = 'skill'; sk.textContent = skillText(p); b.appendChild(sk);
+    const sk = document.createElement('small'); sk.className = 'skill'; sk.textContent = skillText(p) + (p.evo ? ' · 진화함' : ' · Lv.' + EVO_LV + '에 진화') + ' · ' + (canRide(p) ? (rideFly(p) ? '타고 날 수 있음' : '탈 수 있음') : rideNeed(p)); b.appendChild(sk);
     const xp = document.createElement('span'); xp.className = 'xp'; const f = document.createElement('b'); f.style.width = Math.min(100, (p.xp || 0) / palNeed(p) * 100) + '%'; xp.appendChild(f); b.appendChild(xp);
     if (stationed(i)) { b.style.opacity = 0.55; b.appendChild(document.createTextNode('일터 근무 중')); }
     b.addEventListener('click', () => { if (stationed(i)) { toast('일터에서 일하는 중입니다. 아래 일터 목록에서 먼저 빼 주세요'); return; } S.mate = i; refreshMate(); save(); openPals(); });
@@ -2196,6 +2237,7 @@ function openBag() {
 let travelling = false, running = false, last = 0, saveT = 0;
 const v = new T.Vector3();
 function travel(to) {
+  if (P.ride) mount(false);
   travelling = true; $('fade').style.opacity = 1; $('warp').hidden = true; sfx('portal');
   setTimeout(() => {
     // shard progress only matters in the newest dimension; older ones stay open
@@ -2256,14 +2298,15 @@ function step(dt, now) {
   P.rollCd = Math.max(0, P.rollCd - dt);
   if (P.roll > 0) { P.roll = Math.max(0, P.roll - dt); P.x += P.rdx * 13 * dt; P.z += P.rdz * 13 * dt; }
   else if (sp > 0.08) {
-    const wade = liq && !liq.lava && P.y < liq.y - 0.3 ? 0.6 : 1; P.x += wx * 6.2 * wade * dt; P.z += wz * 6.2 * wade * dt;
-    if (wade < 1 && Math.random() < dt * 6) spark(P.x + (Math.random() - 0.5), liq.y + 0.1, P.z + (Math.random() - 0.5), 0xdff8ff, 0.5);
+    const wade = P.ride ? P.rideSp : liq && !liq.lava && P.y < liq.y - 0.3 ? 0.6 : 1; P.x += wx * 6.2 * wade * dt; P.z += wz * 6.2 * wade * dt;
+    if (wade > 0 && wade < 1 && Math.random() < dt * 6) spark(P.x + (Math.random() - 0.5), liq.y + 0.1, P.z + (Math.random() - 0.5), 0xdff8ff, 0.5);
     const want = Math.atan2(wx, wz); let d = want - P.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; P.yaw += d * Math.min(1, dt * 12);
     P.walk += dt * 10 * sp;
   }
   const hit = collide(P.x, P.z, P.y, 0.4); P.x = hit[0]; P.z = hit[1];
   const pr = Math.hypot(P.x, P.z); if (pr > WORLD_R) { P.x *= WORLD_R / pr; P.z *= WORLD_R / pr; }
-  const g = groundAt(P.x, P.z, P.y);
+  let g = groundAt(P.x, P.z, P.y - (P.seat || 0)) + (P.ride ? P.seat : 0);
+  if (P.ride && P.rideFly) g = Math.max(g, (liq ? liq.y : -99) + 0.6 + P.seat, terrain(P.x, P.z) + 0.6 + P.seat);
   P.vy -= 22 * dt; P.y += P.vy * dt;
   if (P.y <= g) { P.y = g; P.vy = 0; P.onGround = true; } else if (P.y - g > 0.15) P.onGround = false;
   P.atk = Math.max(0, P.atk - dt); P.hurtT += dt;
@@ -2282,7 +2325,8 @@ function step(dt, now) {
   if (player.userData.heroEyes) { const bl = (now * 0.001) % 3.7 < 0.12 ? 0.1 : 1; for (const e of player.userData.heroEyes) e.scale.y = e.userData.sy * bl; }
   if (player.userData.capeSwing) { const cs = player.userData.capeSwing; cs.rotation.x += ((P.roll > 0 ? 0.2 : sp * 0.55 + (P.onGround ? 0 : 0.5)) + Math.sin(now * 0.004) * 0.05 - cs.rotation.x) * Math.min(1, dt * 6); }
   if (!P.onGround) P.airT = (P.airT || 0) + dt; else { if (P.airT > 0.3 && P.roll <= 0) animOnce(player, 'land', 0.22); P.airT = 0; }
-  if (player.userData.anim) animLoop(player, !P.onGround ? (P.airT > 0.12 && player.userData.anim.acts.air ? 'air' : 'move') : sp > 0.55 ? 'move' : sp > 0.08 ? 'walk' : 'idle', dt, !P.onGround ? 0.4 : sp > 0.55 ? 1.05 : 1.3);
+  if (player.userData.anim && P.ride) animLoop(player, 'ride', dt, 1);
+  else if (player.userData.anim) animLoop(player, !P.onGround ? (P.airT > 0.12 && player.userData.anim.acts.air ? 'air' : 'move') : sp > 0.55 ? 'move' : sp > 0.08 ? 'walk' : 'idle', dt, !P.onGround ? 0.4 : sp > 0.55 ? 1.05 : 1.3);
   else {
   // somersault round the body's middle rather than the feet
   const ra = P.roll > 0 ? (1 - P.roll / ROLL_T) * Math.PI * 2 : 0, rh = 0.8;
@@ -2292,7 +2336,7 @@ function step(dt, now) {
   u.armR.rotation.x = P.atk > 0 ? -2.2 * Math.sin((P.atk / 0.35) * Math.PI) : sw * 0.7;
   u.pony.rotation.x = sw * 0.3 + Math.sin(now * 0.003) * 0.06; u.scarf.rotation.y = Math.sin(now * 0.004) * 0.35; u.scarf.rotation.x = sp * 0.35; u.head.rotation.x = P.atk > 0 ? 0.12 : 0;
   }
-  pShadow.position.set(P.x, g + 0.04, P.z);
+  pShadow.position.set(P.x, g - (P.seat || 0) + 0.04, P.z);
 
   // companion: fights aggressive monsters first, otherwise gathers nearby, otherwise follows
   $('mateChip').hidden = !mate;
@@ -2301,10 +2345,17 @@ function step(dt, now) {
     $('mateFill').style.width = Math.max(0, mate.hp / mate.max * 100) + '%';
   }
   if (mate && mate.down > 0) {
+    if (P.ride) mount(false);
     mate.down -= dt; mate.job = null;
     if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; animRevive(mate.o); sfx('wake'); toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
     else if (mate.o.userData.anim) { animLoop(mate.o, null, dt); mate.o.position.set(mate.x, mate.y === undefined ? terrain(mate.x, mate.z) : mate.y, mate.z); }
     else { mate.o.rotation.z = 1.45; mate.o.position.set(mate.x, (mate.y === undefined ? terrain(mate.x, mate.z) : mate.y) + 0.3, mate.z); }
+  } else if (mate && P.ride) {
+    // carried: the companion walks (or flies) under the player and does nothing else
+    const mv = Math.hypot(lastMove.x, lastMove.z) > 0.1;
+    mate.x = P.x; mate.z = P.z; mate.y = P.y - P.seat; mate.o.position.set(mate.x, mate.y, mate.z); mate.o.rotation.y = P.yaw; mate.job = null;
+    if (mate.o.userData.anim) animLoop(mate.o, mv ? 'move' : 'idle', dt, mv ? 1.5 : 1); else mate.o.position.y += mv ? Math.abs(Math.sin(now * 0.012)) * 0.2 : 0;
+    if (mate.o.userData.wings) for (const w of mate.o.userData.wings) w.rotation.z = w.userData.sx * (0.15 + Math.sin(now * 0.03) * 0.6);
   } else if (mate) {
     const pal = S.pals[S.mate] || {}, K = kindOf(pal), haste = 1 / (1 + (pal.lv || 1) * 0.015);
     let job = null, jd = 1e9;
@@ -2372,6 +2423,7 @@ function step(dt, now) {
     }
   }
   stepGuard(dt);
+  for (const w of [mate && mate.o, ...workers.map((k) => k.o)]) if (w && w.userData.evoRing) w.userData.evoRing.material.opacity = 0.3 + Math.sin(now * 0.004) * 0.15;
   // monsters
   for (const m of mons) {
     const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz); const mv = m.kind === 'wing' ? 1.5 : m.kind === 'shell' ? 0.6 : 1; let spd = 1.1;
@@ -2543,6 +2595,7 @@ function start(data) {
   step(0.016, 0); requestAnimationFrame(frame);
 }
 tap('bLock', () => setLock(lock ? null : nearestFoe())); $('quest').addEventListener('click', () => $('quest').classList.toggle('fold')); $('bTutSkip').addEventListener('click', () => { S.tut = 99; tutShow(); save(); });
+tap('bRide', () => mount(!P.ride));
 tap('bAtk', action); tap('bJump', jump); tap('bRoll', roll); tap('bCap', capture); tap('bBuild', toggleBuild); tap('bExit', toggleBuild);
 tap('bRotL', () => rotate(-1)); tap('bRotR', () => rotate(1)); tap('bUp', () => lift(1)); tap('bDown', () => lift(-1));
 tap('bSnap', () => { B.snap = !B.snap; if (B.snap) { rotate(0); B.yoff = Math.round(B.yoff / 1.5) * 1.5; } drawPieces(); });
@@ -2565,7 +2618,7 @@ $('bReset').addEventListener('click', () => {
   Object.assign(S, { tut: 0, quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { MDL, setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
+window.__game = { mount, evolve, palXp: (p, n) => palXp(p, n), canRide, MDL, setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away
