@@ -205,11 +205,13 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
       </View>
     );
   } else if (sub === "category" && e.googleCalendarId) {
+    const rankOf = (id?: string | null) => { const i = eventCats.findIndex((x) => x.id === id); return i < 0 ? 1e5 : i; };
     // going to Google: the account's calendars are the categories (each has a 일정 카테고리 of its name and colour)
     body = (
       <View>
         <AppText variant="bodyLg" weight={700} style={{ marginBottom: 6 }}>구글 캘린더</AppText>
-        {prefs.googleCalendars.map((k) => (
+        {/* in the 보기 설정 order (user, 2026-12-08), not by name */}
+        {[...prefs.googleCalendars].sort((a, b) => rankOf(a.categoryId) - rankOf(b.categoryId)).map((k) => (
           <Pressable key={k.id} onPress={() => { pickGoogleCalendar(k.id); back(); }} accessibilityRole="radio" accessibilityState={{ checked: e.googleCalendarId === k.id }} accessibilityLabel={k.summary}
             style={{ flexDirection: "row", alignItems: "center", gap: 12, height: 50 }}>
             <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: k.color }} />
