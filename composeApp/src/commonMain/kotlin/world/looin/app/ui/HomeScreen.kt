@@ -88,6 +88,7 @@ fun HomeScreen(c: AppController) {
                 }
             }
         }
+        item { JournalCard(c) }
         item {
             val s = ov.stats
             SectionCard {

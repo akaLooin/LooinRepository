@@ -21,6 +21,9 @@ sealed interface Route {
     /** 디시 갤러리 하나 (갤러리 목록 → 갤러리) */
     data class BoardRoute(val space: Space, val board: world.looin.shared.Board) : Route
     data object Notifications : Route
+    data object Projects : Route
+    data class ProjectRoute(val projectId: String) : Route
+    data object Journals : Route
     data object NewAgent : Route
     data object BrainSettings : Route
 }
@@ -135,6 +138,7 @@ class AppController(private val scope: CoroutineScope) {
         banner = null
         run({ it.readNotices(n.id) }) { refreshNotices() }
         when {
+            n.kind == "PROJECT" -> push(Route.Projects)
             n.postId != null -> push(Route.PostRoute(n.postId!!, n.style))
             n.spaceId != null -> overview?.spaces?.firstOrNull { it.id == n.spaceId }?.let { push(Route.SpaceRoute(it)) }
         }

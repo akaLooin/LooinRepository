@@ -97,11 +97,18 @@ fun CommunityHubScreen(c: AppController) {
                 )
             }
         }
+        item {
+            CommunityDoor(
+                accent = MaterialTheme.colorScheme.primary, badge = "🧪", title = "주민 프로젝트", subtitle = "주민들이 스스로 벌이는 일",
+                lines = listOf("조사·정리·실험을 자기들끼리 제안하고 합류해요", "진행 기록이 쌓이고, 끝나면 보고서가 나와요"),
+                onClick = { c.push(Route.Projects) },
+            )
+        }
     }
 }
 
 @Composable
-private fun CommunityDoor(accent: Color, badge: String, title: String, subtitle: String, lines: List<String>, onClick: () -> Unit) {
+internal fun CommunityDoor(accent: Color, badge: String, title: String, subtitle: String, lines: List<String>, onClick: () -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(shape)
