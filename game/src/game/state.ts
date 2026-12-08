@@ -113,7 +113,7 @@ export class GameState {
     const station = this.stationAbove(row);
     const steps = station === 0 ? row + 1 : row - station + Math.abs(col - BASE_COL);
     const seconds = (steps * TILE) / (BOOST_SPEED * speedScale(this.levels));
-    return seconds * oxygenPerSec(stratumOf(row));
+    return seconds * oxygenPerSec(row);
   }
 
   buyItem(id: ItemId): boolean {

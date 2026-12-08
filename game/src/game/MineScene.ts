@@ -62,7 +62,6 @@ export class MineScene extends Phaser.Scene {
   private facing = 1;
   private wentUnder = false; // 땅속에 다녀왔는지 (지상 도착 판정)
   private lastHud = 0;
-  private lastDeny = 0;
   private tiles = new Map<number, TileView>();
   private pool: Phaser.GameObjects.Image[] = [];
   private revealed = new Set<number>(); // 탐지기로 찾아낸 가스 주머니
@@ -215,7 +214,7 @@ export class MineScene extends Phaser.Scene {
 
     // 산소: 땅속에서는 시간이 갈수록 줄고, 지상과 정거장에서는 다시 찬다. 바닥나면 선체가 깎인다.
     if (underground && !this.atStation()) {
-      this.state.oxygen = Math.max(0, this.state.oxygen - oxygenPerSec(stratumOf(this.py)) * dt);
+      this.state.oxygen = Math.max(0, this.state.oxygen - oxygenPerSec(this.py) * dt);
       if (this.state.oxygen <= 0) {
         this.choke += CHOKE_DAMAGE * dt;
         const dmg = Math.floor(this.choke);
@@ -434,12 +433,18 @@ export class MineScene extends Phaser.Scene {
     const t = col < 0 || col >= WORLD_W ? AIR : this.world.get(col, row);
     if (t === AIR) return this.stopDrill();
     if (t === ROCK) {
-      // 바위는 드릴이 들어가지 않는다
-      this.stopDrill();
-      if (this.time.now - this.lastDeny > 1200) {
-        this.lastDeny = this.time.now;
-        this.sfx.play('deny');
-        this.floatText(col, row, '바위는 폭약으로만 깨집니다', '#c9d3da');
+      // 바위는 드릴이 들어가지 않는다: 헛도는 모션과 불꽃만 나온다
+      if (!this.drill || this.drill.col !== col || this.drill.row !== row) {
+        this.stopDrill();
+        this.drill = { col, row, dx, dy, tile: t, ms: Infinity, p: 0, stage: 0, chip: 0, soil: 0x9aa4ab };
+      }
+      const d = this.drill;
+      if (dx !== 0) this.facing = dx;
+      d.chip -= dt;
+      if (d.chip <= 0) {
+        d.chip = 0.13;
+        this.sfx.play('dig');
+        this.dust(this.player.x + dx * 22, this.player.y + (dy ? HH : 4), Math.random() < 0.5 ? 0xffd27a : d.soil, 2);
       }
       return;
     }

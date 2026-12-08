@@ -25,7 +25,7 @@ export const upgradeCost = (id: UpgradeId, level: number): number => {
   return Math.round((base * Math.pow(1.6, level)) / 10) * 10;
 };
 
-export const maxOxygen = (l: Levels) => 70 + 35 * l.oxygen; // 1지층 기준 버티는 초
+export const maxOxygen = (l: Levels) => 150 + 60 * l.oxygen; // 지표 근처 기준 버티는 초
 export const maxCargo = (l: Levels) => 8 + 4 * l.cargo;
 export const maxHull = (l: Levels) => 50 + 25 * l.hull;
 export const drillPower = (l: Levels) => 1 + 0.5 * l.drill;
@@ -41,8 +41,8 @@ export const tileHardness = (tile: number) => (tile >= 0 ? ORES[tile].hard : 1);
 export const digMs = (l: Levels, stratum: number, tile = -2) =>
   Math.max(90, (430 * soilHardness(stratum) * tileHardness(tile)) / drillPower(l));
 
-// 산소: 땅속에 있는 동안 시간에 따라 줄어든다. 깊은 지층일수록 빨리 준다.
-export const oxygenPerSec = (stratum: number) => 1 + 0.12 * stratum;
+// 산소: 땅속에 있는 동안 시간에 따라 줄어든다. 깊이 내려갈수록 빨리 준다.
+export const oxygenPerSec = (row: number) => 1 + 0.003 * Math.max(0, row); // 10m 내려갈 때마다 조금씩 빨라진다
 export const OXYGEN_REFILL = 45; // 지상·정거장에서 1초에 차는 양
 export const CHOKE_DAMAGE = 10; // 산소가 떨어졌을 때 1초에 깎이는 선체
 

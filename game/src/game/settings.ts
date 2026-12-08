@@ -5,17 +5,17 @@ export interface Settings {
   sound: boolean;
 }
 
-const KEY = 'dig.settings.v1';
+const KEY = 'dig.settings.v2';
 
 export const loadSettings = (storage: Pick<Storage, 'getItem'> | null): Settings => {
-  const base: Settings = { control: 'dpad', sound: true };
+  const base: Settings = { control: 'stick', sound: true };
   try {
     const raw = storage?.getItem(KEY);
     if (raw) Object.assign(base, JSON.parse(raw));
   } catch {
     // 못 읽으면 기본값
   }
-  if (!['dpad', 'stick', 'swipe'].includes(base.control)) base.control = 'dpad';
+  if (!['dpad', 'stick', 'swipe'].includes(base.control)) base.control = 'stick';
   return base;
 };
 
