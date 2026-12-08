@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "game/index.html": {
-    "mtime": 1796735791.2622254,
-    "seen": 1796736154.3298237,
-    "ast_hash": "ee39584d68e7d618aecf79eb596b349c",
+    "mtime": 1796736680.185884,
+    "seen": 1796737065.2880013,
+    "ast_hash": "05983e1136b1d71415d12685466fedbd",
     "semantic_hash": ""
   },
   "Logo/LooinLogo.png": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle": {
-    "mtime": 1796736129.5384607,
-    "seen": 1796736154.3297873,
-    "ast_hash": "92020a3677db0270f5586e85a394ba69",
+    "mtime": 1796737035.7208679,
+    "seen": 1796737065.28796,
+    "ast_hash": "3d2db6a2e7485bd12a460fe0495e9c81",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/looin/duskportal/MainActivity.java": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "game/models.js": {
-    "mtime": 1796734444.5133,
-    "seen": 1796734900.6453104,
-    "ast_hash": "78b40e88ab748f342811a025e779ccd8",
+    "mtime": 1796736480.1408348,
+    "seen": 1796737065.2879689,
+    "ast_hash": "8573c496fe4e61cdad4e1d86f3449c29",
     "semantic_hash": ""
   },
   "game/vendor/GLTFLoader.js": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "tools/pack_models.py": {
-    "mtime": 1796734895.1040347,
-    "seen": 1796734900.6453154,
-    "ast_hash": "6431f62b12599c9d36dbf720e0e03526",
+    "mtime": 1796736479.5559306,
+    "seen": 1796737065.287975,
+    "ast_hash": "4081b4899fdd88b7c6a7627101474aeb",
     "semantic_hash": ""
   }
 }
