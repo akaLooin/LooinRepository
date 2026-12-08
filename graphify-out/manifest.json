@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/Main.kt": {
-    "mtime": 1796635379.3280866,
-    "seen": 1796635541.280498,
-    "ast_hash": "36a5e9d17ce154cf4464760f889e9362",
+    "mtime": 1796713867.9535558,
+    "seen": 1796713937.247349,
+    "ast_hash": "4d7597bf3596254bde474cddbd7f3b6a",
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/Routes.kt": {
