@@ -5,6 +5,10 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.roundToInt
 import android.app.Activity
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import com.looin.memo.data.stripSpans
 import androidx.compose.ui.window.PopupProperties
 import com.looin.memo.data.MIXED
@@ -206,20 +210,37 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
             ) {
                 BarIcon(LineIcons.Back, "뒤로", onClick = vm::back)
                 val titleStyle = BaseText.copy(color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                // 제목도 본문과 같은 가는 커서를 쓴다(커서 위치를 알려고 TextFieldValue로 다룬다).
+                var titleField by remember(noteId) { mutableStateOf(TextFieldValue(vm.editTitle, TextRange(vm.editTitle.length))) }
+                val shownTitle = if (titleField.text == vm.editTitle) titleField else TextFieldValue(vm.editTitle, TextRange(vm.editTitle.length))
+                var titleFocused by remember { mutableStateOf(false) }
+                var titleLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+                val titleCursor = rememberBlink(titleFocused && !read && shownTitle.selection.collapsed, shownTitle.selection to shownTitle.text)
                 BasicTextField(
-                    value = vm.editTitle,
-                    onValueChange = vm::onTitleChange,
+                    value = shownTitle,
+                    onValueChange = {
+                        titleField = it
+                        vm.onTitleChange(it.text)
+                    },
                     readOnly = read,
                     textStyle = titleStyle,
                     singleLine = true,
-                    cursorBrush = SolidColor(AccentDark),
+                    cursorBrush = SolidColor(Color.Transparent),
+                    onTextLayout = { titleLayout = it },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(onNext = { ed.focusFirst() }),
-                    modifier = Modifier.weight(1f).padding(start = 2.dp, end = 8.dp),
+                    modifier = Modifier.weight(1f).padding(start = 2.dp, end = 8.dp).onFocusChanged { titleFocused = it.isFocused },
                     decorationBox = { inner ->
                         Box(contentAlignment = Alignment.CenterStart) {
                             if (vm.editTitle.isEmpty()) Text("제목", style = titleStyle.copy(color = Hint))
-                            inner()
+                            Box(
+                                Modifier.thinCursor(
+                                    layout = { titleLayout },
+                                    offset = { shownTitle.selection.end },
+                                    visible = { titleCursor },
+                                    fontPx = { titleStyle.fontSize.toPx() },
+                                ),
+                            ) { inner() }
                         }
                     },
                 )

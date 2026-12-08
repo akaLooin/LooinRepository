@@ -47,7 +47,7 @@ class ScreenshotTest {
     private fun seed() = runBlocking {
         repo.addFolder("업무", null)
         repo.addFolder("개인", null)
-        repo.save("a", "주간 회의록", "## 안건\n이번 주 <span style=\"font-size:28pt\">꼭</span> 정할 것\n- [x] 디자인 시안 고르기\n- [ ] 내보내기 형식 확정\n- 다음 주 일정 정리\n\n| 항목 | 담당 |\n| --- | --- |\n| 디자인 | 지우 |\n\n#회의 #업무", null)
+        repo.save("a", "주간 회의록", "## 안건\n이번 주 <span style=\"font-size:28pt\">꼭</span> 정할 것\n- [x] 디자인 시안 고르기\n- [ ] 내보내기 형식 확정\n- 다음 주 일정 정리\n\n| 항목 | 담당 |\n| --- | --- |\n| 디자인 | <span style=\"font-size:24pt\">지우</span> |\n\n#회의 #업무", null)
         repo.save("b", "", "장보기\n우유, 빵, 계란 #장보기", null)
         repo.save("c", "아이디어", "그래프 보기, 위젯 #아이디어", null)
         repo.setPinned("c", true)

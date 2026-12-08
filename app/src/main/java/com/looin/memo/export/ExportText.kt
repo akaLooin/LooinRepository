@@ -1,5 +1,6 @@
 package com.looin.memo.export
 
+import com.looin.memo.data.cellText
 import com.looin.memo.data.Block
 import com.looin.memo.data.BlockType
 import com.looin.memo.data.listNumbers
@@ -57,7 +58,7 @@ fun toPlainText(title: String, blocks: List<Block>): String {
             BlockType.Divider -> "----------"
             BlockType.Image -> "[이미지: ${b.text}]"
             BlockType.File -> "[파일: ${b.text}]"
-            BlockType.Table -> b.rows.joinToString("\n") { it.joinToString("\t") }
+            BlockType.Table -> b.rows.joinToString("\n") { r -> r.joinToString("\t") { cellText(it) } }
             else -> b.text
         }
     }

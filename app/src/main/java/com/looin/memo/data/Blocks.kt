@@ -49,9 +49,9 @@ private val NUMBERED = Regex("""\d{1,9}[.)] (.*)""")
 private val SEPARATOR_CELL = Regex(""":?-+:?""")
 
 /** 한 줄을 블록 하나로. 표는 여러 줄이라 [parseBlocks]가 따로 처리한다. 글자 크기 표시는 [Block.sizes]로 뺀다. */
-fun parseLine(line: String): Block {
+fun parseLine(line: String, styled: Boolean = true): Block {
     val b = parseMarks(line)
-    if (!b.type.isText || !b.text.contains("<span")) return b
+    if (!styled || !b.type.isText || !b.text.contains("<span")) return b
     val (text, sizes) = parseStyled(b.text)
     return b.copy(text = text, sizes = sizes)
 }
@@ -77,7 +77,11 @@ private fun parseMarks(line: String): Block {
     return Block(BlockType.Paragraph, line)
 }
 
-fun parseBlocks(body: String): List<Block> {
+/**
+ * [styled]가 false면 입력·붙여넣기한 글로 보고 크기 표시를 해석하지 않는다(쓴 글자 그대로).
+ * 표 칸은 저장 형식(크기 표시 포함)으로 두므로 이때는 칸 글을 그대로 적은 형식으로 바꾼다.
+ */
+fun parseBlocks(body: String, styled: Boolean = true): List<Block> {
     val lines = body.replace("\r\n", "\n").split('\n')
     val out = ArrayList<Block>(lines.size)
     var i = 0
@@ -91,10 +95,11 @@ fun parseBlocks(body: String): List<Block> {
                 i++
             }
             val cols = rows.maxOf { it.size }
-            out += Block(BlockType.Table, rows = rows.map { it + List(cols - it.size) { "" } })
+            val full = rows.map { it + List(cols - it.size) { "" } }
+            out += Block(BlockType.Table, rows = if (styled) full else full.map { r -> r.map { styledText(it, emptyList()) } })
             continue
         }
-        out += parseLine(line)
+        out += parseLine(line, styled)
         i++
     }
     return out
@@ -193,7 +198,10 @@ fun plainLines(body: String): List<String> = parseBlocks(body).mapNotNull { b ->
         BlockType.Divider -> null
         BlockType.Image -> "[이미지] ${b.text}".trim()
         BlockType.File -> "[파일] ${b.text}".trim()
-        BlockType.Table -> b.rows.flatten().filter { it.isNotBlank() }.joinToString(" ")
+        BlockType.Table -> b.rows.flatten().map { cellText(it) }.filter { it.isNotBlank() }.joinToString(" ")
         else -> b.text
     }
 }
+
+/** 표 칸(저장 형식)의 글자만. */
+fun cellText(raw: String): String = parseStyled(raw).first

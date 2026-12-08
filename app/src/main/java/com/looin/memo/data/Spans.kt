@@ -18,47 +18,92 @@ const val MIN_PT = 6
 const val MAX_PT = 96
 
 private val SPAN = Regex("""<span style="font-size:\s*(\d{1,3})pt;?">([^<\n]*)</span>""")
+private const val OPEN = "<span"
 
 private fun unescape(s: String) = s.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 private fun escape(s: String) = s.replace("&", "&amp;").replace("<", "&lt;")
 
+/*
+ * 크기 구간 밖에서 사용자가 직접 친 "<span"은 앞에 \를 붙여 "\<span"으로 적는다(마크다운의 글자 그대로 표시).
+ * 그 앞에 원래 \가 k개 있었으면 2k+1개로 적는다. 읽을 때는 "<span" 앞의 \ 개수가
+ * 홀수면 글자 그대로, 짝수면 크기 표시로 본다. 다른 곳의 \는 건드리지 않는다.
+ */
+private fun escapePlain(s: String, beforeSpan: Boolean = false): String {
+    val sb = StringBuilder()
+    var i = 0
+    while (i < s.length) {
+        if (s.startsWith(OPEN, i)) {
+            var k = 0
+            while (sb.isNotEmpty() && sb[sb.length - 1] == '\\') { sb.setLength(sb.length - 1); k++ }
+            repeat(2 * k + 1) { sb.append('\\') }
+            sb.append(OPEN)
+            i += OPEN.length
+        } else {
+            sb.append(s[i]); i++
+        }
+    }
+    if (beforeSpan) {
+        // 바로 뒤에 크기 표시가 오면, 끝의 \들이 그 표시를 글자로 바꾸지 않게 두 배로 적는다.
+        var k = 0
+        while (k < sb.length && sb[sb.length - 1 - k] == '\\') k++
+        repeat(k) { sb.append('\\') }
+    }
+    return sb.toString()
+}
+
 /** 한 줄을 (태그 없는 글, 크기 구간들)로. */
 fun parseStyled(line: String): Pair<String, List<SizeSpan>> {
-    if (!line.contains("<span")) return line to emptyList()
+    if (!line.contains(OPEN)) return line to emptyList()
     val sb = StringBuilder()
     val spans = mutableListOf<SizeSpan>()
-    var last = 0
-    SPAN.findAll(line).forEach { m ->
-        sb.append(line, last, m.range.first)
-        val text = unescape(m.groupValues[2])
-        val start = sb.length
-        sb.append(text)
-        val size = m.groupValues[1].toInt().coerceIn(MIN_PT, MAX_PT)
-        if (text.isNotEmpty()) spans += SizeSpan(start, sb.length, size)
-        last = m.range.last + 1
+    val m = SPAN.toPattern().matcher(line)
+    var i = 0
+    var plainFrom = 0 // 마지막 크기 구간이 끝난 자리. 구간 안의 \는 세지 않는다.
+    while (i < line.length) {
+        if (line.startsWith(OPEN, i)) {
+            // 바로 앞에 붙은 \ 개수
+            var k = 0
+            while (sb.length > plainFrom && sb[sb.length - 1] == '\\') { sb.setLength(sb.length - 1); k++ }
+            repeat(k / 2) { sb.append('\\') }
+            if (k % 2 == 0) {
+                m.region(i, line.length)
+                if (m.lookingAt()) {
+                    val text = unescape(m.group(2))
+                    val start = sb.length
+                    sb.append(text)
+                    if (text.isNotEmpty()) spans += SizeSpan(start, sb.length, m.group(1).toInt().coerceIn(MIN_PT, MAX_PT))
+                    i = m.end()
+                    plainFrom = sb.length
+                    continue
+                }
+            }
+            sb.append(OPEN)
+            i += OPEN.length
+            continue
+        }
+        sb.append(line[i]); i++
     }
-    sb.append(line, last, line.length)
     return sb.toString() to normalizeSpans(spans, sb.length)
 }
 
 /** 글과 크기 구간을 저장할 한 줄로. */
 fun styledText(text: String, spans: List<SizeSpan>): String {
     val list = normalizeSpans(spans, text.length)
-    if (list.isEmpty()) return text
+    if (list.isEmpty()) return escapePlain(text)
     val sb = StringBuilder()
     var at = 0
     list.forEach { s ->
-        sb.append(text, at, s.start)
+        sb.append(escapePlain(text.substring(at, s.start), beforeSpan = true))
         sb.append("<span style=\"font-size:${s.size}pt\">").append(escape(text.substring(s.start, s.end))).append("</span>")
         at = s.end
     }
-    sb.append(text, at, text.length)
+    sb.append(escapePlain(text.substring(at)))
     return sb.toString()
 }
 
 /** 본문에서 크기 표시만 걷어낸 글(태그·링크 찾기용). */
 fun stripSpans(text: String): String =
-    if (!text.contains("<span")) text else SPAN.replace(text) { unescape(it.groupValues[2]) }
+    if (!text.contains(OPEN)) text else text.split('\n').joinToString("\n") { parseStyled(it).first }
 
 /** 범위 안으로 자르고, 빈 구간을 빼고, 겹치지 않게 정리하고, 붙어 있는 같은 크기는 합친다. */
 fun normalizeSpans(spans: List<SizeSpan>, length: Int): List<SizeSpan> {

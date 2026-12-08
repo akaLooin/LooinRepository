@@ -1,5 +1,7 @@
 package com.looin.memo.export
 
+import com.looin.memo.data.SizeSpan
+import com.looin.memo.data.parseStyled
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
@@ -98,10 +100,12 @@ class PdfWriter(private val ctx: Context) {
 
     /** 줄 단위로 그려서 페이지 끝에서 자연스럽게 다음 장으로 넘어간다. */
     /** 단어별 크기를 문서 본문 크기에 맞춰 줄인 글. */
-    private fun sized(b: Block): CharSequence {
-        if (b.sizes.isEmpty()) return b.text
-        return SpannableString(b.text).apply {
-            normalizeSpans(b.sizes, b.text.length).forEach { s ->
+    private fun sized(b: Block): CharSequence = sized(b.text, b.sizes)
+
+    private fun sized(text: String, sizes: List<SizeSpan>): CharSequence {
+        if (sizes.isEmpty()) return text
+        return SpannableString(text).apply {
+            normalizeSpans(sizes, text.length).forEach { s ->
                 setSpan(AbsoluteSizeSpan(Math.round(s.size * BODY_PT / APP_BODY_PT)), s.start, s.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
@@ -159,7 +163,10 @@ class PdfWriter(private val ctx: Context) {
         y += 4f
         rows.forEachIndexed { r, cells ->
             val p = if (r == 0) cellHead else cell
-            val ls = cells.map { layout(it.ifEmpty { " " }, p, (colW - 2 * pad).toInt().coerceAtLeast(10)) }
+            val ls = cells.map { raw ->
+                val (t, sz) = parseStyled(raw)
+                layout(if (t.isEmpty()) " " else sized(t, sz), p, (colW - 2 * pad).toInt().coerceAtLeast(10))
+            }
             val h = (ls.maxOf { it.height } + 2 * pad).coerceAtMost(bottom - margin)
             ensure(h)
             val c = page!!.canvas

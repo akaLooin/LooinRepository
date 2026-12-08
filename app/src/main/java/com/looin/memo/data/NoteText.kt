@@ -14,7 +14,7 @@ fun isBlankNote(title: String, body: String): Boolean =
     title.isBlank() && parseBlocks(body).all { b ->
         when (b.type) {
             BlockType.Image, BlockType.File -> false
-            BlockType.Table -> b.rows.all { row -> row.all { it.isBlank() } }
+            BlockType.Table -> b.rows.all { row -> row.all { cellText(it).isBlank() } }
             else -> b.text.isBlank()
         }
     }

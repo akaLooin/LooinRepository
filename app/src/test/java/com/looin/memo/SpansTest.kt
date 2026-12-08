@@ -144,4 +144,69 @@ class SpansTest {
         // 앱 24pt → 문서 16.5pt(반 포인트 33)
         assertTrue(xml, xml.contains("""<w:sz w:val="33"/>""") && xml.contains(">크게<"))
     }
+
+    @Test
+    fun anyTextWithAnySizesRoundTrips() {
+        val pieces = listOf("a", "가", " ", "\\", "<", "&", "&lt;", "<span", "</span>", "<span style=\"font-size:20pt\">", "pt\">", "#태그")
+        val rnd = java.util.Random(7)
+        repeat(3000) {
+            val text = buildString { repeat(rnd.nextInt(8)) { append(pieces[rnd.nextInt(pieces.size)]) } }
+            val spans = buildList {
+                var at = 0
+                while (at < text.length && rnd.nextBoolean()) {
+                    val s = at + rnd.nextInt(text.length - at)
+                    val e = s + 1 + rnd.nextInt(text.length - s)
+                    add(SizeSpan(s, e, 10 + rnd.nextInt(40)))
+                    at = e
+                }
+            }
+            val line = styledText(text, spans)
+            assertEquals("line=$line", text to com.looin.memo.data.normalizeSpans(spans, text.length), parseStyled(line))
+        }
+    }
+
+    @Test
+    fun typedSpanMarkupStaysPlainText() {
+        val typed = "<span style=\"font-size:20pt\">x</span>"
+        val ed = BlockEditor {}
+        ed.load("")
+        ed.type(typed)
+        assertEquals(typed, ed.blocks[0].block.text)
+        assertEquals(emptyList<SizeSpan>(), ed.blocks[0].block.sizes)
+        val body = ed.body()
+        assertEquals("\\$typed", body) // 마크다운 글자 그대로 표시
+        ed.load(body)
+        assertEquals(typed, ed.blocks[0].block.text)
+        assertEquals(emptyList<SizeSpan>(), ed.blocks[0].block.sizes)
+        assertEquals(listOf(typed), plainLines(body))
+        // 여러 줄 붙여넣기도 마찬가지
+        ed.load("")
+        ed.type("첫\n$typed\n- $typed")
+        ed.load(ed.body())
+        assertEquals(listOf("첫", typed, typed), ed.blocks.map { it.block.text }.filter { it.isNotEmpty() })
+        assertTrue(ed.blocks.all { it.block.sizes.isEmpty() })
+    }
+
+    @Test
+    fun tableCellsTakeWordSizes() {
+        val ed = BlockEditor {}
+        ed.load("| 항목 | 담당 |\n| --- | --- |\n| 디자인 | 지우 |")
+        val id = ed.blocks[0].id
+        // 둘째 줄 첫 칸의 "자인"을 골라 크게
+        ed.focusCell(id, 1, 0, TextRange(0))
+        ed.editCell(id, 1, 0, TextFieldValue("디자인", TextRange(1, 3)))
+        ed.setSize(24)
+        assertEquals(24, ed.sizeAtCursor())
+        assertTrue(ed.body(), ed.body().contains("| 디${big("자인")} | 지우 |"))
+        // 칸 끝에 커서를 두고 크기를 골라 이어 쓰기
+        ed.focusCell(id, 1, 1, TextRange(2))
+        ed.editCell(id, 1, 1, TextFieldValue("지우", TextRange(2)))
+        ed.setSize(30)
+        ed.editCell(id, 1, 1, TextFieldValue("지우님", TextRange(3)))
+        assertTrue(ed.body(), ed.body().contains("| 지우${big("님", 30)} |"))
+        // 글자만 보면 크기 표시가 없다
+        assertEquals(listOf("항목 담당 디자인 지우님"), plainLines(ed.body()))
+        assertTrue(!com.looin.memo.data.isBlankNote("", ed.body()))
+        assertTrue(com.looin.memo.data.isBlankNote("", "| ${big("")} | |\n| --- | --- |"))
+    }
 }

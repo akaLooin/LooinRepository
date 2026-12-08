@@ -1,5 +1,6 @@
 package com.looin.memo.export
 
+import com.looin.memo.data.parseStyled
 import com.looin.memo.data.SizeSpan
 import com.looin.memo.data.normalizeSpans
 import com.looin.memo.data.shiftSpans
@@ -86,15 +87,20 @@ object Docx {
         sizes: List<SizeSpan> = emptyList(),
     ): String {
         val pPr = if (style != null || extra.isNotEmpty()) "<w:pPr>${style?.let { """<w:pStyle w:val="$it"/>""" } ?: ""}$extra</w:pPr>" else ""
-        val runs = StringBuilder()
+        return "<w:p>$pPr${runs(text, bold, strike, sizes)}</w:p>"
+    }
+
+    /** 단어별 크기가 다르면 크기마다 run을 나눈다. */
+    private fun runs(text: String, bold: Boolean, strike: Boolean, sizes: List<SizeSpan>): String {
+        val out = StringBuilder()
         var at = 0
         normalizeSpans(sizes, text.length).forEach { s ->
-            runs.append(run(text.substring(at, s.start), bold, strike))
-            runs.append(run(text.substring(s.start, s.end), bold, strike, s.size))
+            out.append(run(text.substring(at, s.start), bold, strike))
+            out.append(run(text.substring(s.start, s.end), bold, strike, s.size))
             at = s.end
         }
-        runs.append(run(text.substring(at), bold, strike))
-        return "<w:p>$pPr$runs</w:p>"
+        out.append(run(text.substring(at), bold, strike))
+        return out.toString()
     }
 
     private fun table(rows: List<List<String>>): String {
@@ -118,7 +124,7 @@ object Docx {
                 sb.append("""<w:tc><w:tcPr><w:tcW w:w="$w" w:type="dxa"/>""")
                 if (r == 0) sb.append("""<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>""")
                 sb.append("</w:tcPr>")
-                sb.append("""<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${run(cell, bold = r == 0)}</w:p>""")
+                sb.append("""<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${parseStyled(cell).let { (t, sz) -> runs(t, r == 0, false, sz) }}</w:p>""")
                 sb.append("</w:tc>")
             }
             sb.append("</w:tr>")

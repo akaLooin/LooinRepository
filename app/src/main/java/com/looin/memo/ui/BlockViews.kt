@@ -1,5 +1,8 @@
 package com.looin.memo.ui
 
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import com.looin.memo.data.parseStyled
 import androidx.compose.runtime.LaunchedEffect
 import com.looin.memo.data.SizeSpan
 import androidx.compose.ui.draw.drawWithContent
@@ -124,6 +127,46 @@ private val CURSOR_W = 1.5.dp
 private const val CURSOR_H = 1.4f // 글자 크기의 배수
 private const val BLINK_MS = 500L
 
+/** 깜빡임 상태. 글자를 치거나 커서를 옮기면([restart]가 바뀌면) 다시 켜진 채로 시작한다. */
+@Composable
+internal fun rememberBlink(show: Boolean, restart: Any?): Boolean {
+    var on by remember { mutableStateOf(true) }
+    LaunchedEffect(show, restart) {
+        on = true
+        while (show) {
+            delay(BLINK_MS)
+            on = !on
+        }
+    }
+    return show && on
+}
+
+/**
+ * 가는 커서를 그린다(입력칸의 기본 커서는 투명하게 두고 쓴다). [offset]은 화면에 그려진 글 기준 위치,
+ * [fontPx]는 커서 자리 글자의 크기(px). 줄 높이 안에서 가운데에 글자 크기의 1.4배 높이로 그린다.
+ */
+internal fun Modifier.thinCursor(
+    layout: () -> TextLayoutResult?,
+    offset: () -> Int,
+    visible: () -> Boolean,
+    fontPx: androidx.compose.ui.unit.Density.() -> Float,
+): Modifier = drawWithContent {
+    drawContent()
+    if (!visible()) return@drawWithContent
+    val l = layout() ?: return@drawWithContent
+    val line = l.getCursorRect(offset().coerceIn(0, l.layoutInput.text.length))
+    val h = (fontPx() * CURSOR_H).coerceAtMost(line.height)
+    val w = CURSOR_W.toPx()
+    val x = line.left.coerceIn(0f, (size.width - w).coerceAtLeast(0f))
+    drawRect(AccentDark, Offset(x, line.center.y - h / 2), Size(w, h))
+}
+
+/** 큰 글자가 있으면 줄 높이도 그 비율로 키운다(위아래 줄과 겹치지 않게). */
+internal fun TextStyle.fitSizes(sizes: List<SizeSpan>): TextStyle {
+    val biggest = sizes.maxOfOrNull { it.size } ?: return this
+    return if (biggest > fontSize.value) copy(lineHeight = (biggest * lineHeight.value / fontSize.value).sp) else this
+}
+
 private fun placeholderFor(type: BlockType): String = when (type) {
     BlockType.H1 -> "제목 1"
     BlockType.H2 -> "제목 2"
@@ -138,9 +181,9 @@ private fun placeholderFor(type: BlockType): String = when (type) {
  * [[메모 링크]]는 연한 초록 배경, #태그는 초록 글자, 크기를 바꾼 글자는 그 크기로 보여준다.
  * 글자 위치는 그대로라 커서와 어긋나지 않는다. 입력칸 맨 앞의 보이지 않는 글자 때문에 크기 구간은 한 칸 밀린다.
  */
-private class LinkHighlight(private val sizes: List<SizeSpan>) : VisualTransformation {
-    override fun equals(other: Any?) = other is LinkHighlight && other.sizes == sizes
-    override fun hashCode() = sizes.hashCode()
+private class LinkHighlight(private val sizes: List<SizeSpan>, private val shift: Int = 1) : VisualTransformation {
+    override fun equals(other: Any?) = other is LinkHighlight && other.sizes == sizes && other.shift == shift
+    override fun hashCode() = sizes.hashCode() * 31 + shift
 
     private val LINK = Regex("""\[\[[^\[\]\n]+]]""")
     private val TAG = Regex("""(?<![^\s\u200B])#[\p{L}\p{N}_\-/]*[\p{L}_][\p{L}\p{N}_\-/]*""")
@@ -152,8 +195,8 @@ private class LinkHighlight(private val sizes: List<SizeSpan>) : VisualTransform
             append(text)
             val n = text.length
             sizes.forEach { s ->
-                val a = (s.start + 1).coerceAtMost(n)
-                val e = (s.end + 1).coerceAtMost(n)
+                val a = (s.start + shift).coerceAtMost(n)
+                val e = (s.end + shift).coerceAtMost(n)
                 if (a < e) addStyle(SpanStyle(fontSize = s.size.sp), a, e)
             }
             links.forEach { addStyle(SpanStyle(background = AccentSoft), it.range.first, it.range.last + 1) }
@@ -180,22 +223,11 @@ fun TextBlock(
     val prefs = LocalTextPrefs.current
     val baseStyle = styleFor(b.type, b.checked, prefs)
     // 큰 글자가 있는 줄은 줄 높이도 그만큼 키워서 위아래 줄과 겹치지 않게 한다.
-    val biggest = b.sizes.maxOfOrNull { it.size } ?: 0
-    val style = if (biggest > baseStyle.fontSize.value) {
-        baseStyle.copy(lineHeight = (biggest * baseStyle.lineHeight.value / baseStyle.fontSize.value).sp)
-    } else baseStyle
+    val style = baseStyle.fitSizes(b.sizes)
     val look = remember(b.sizes) { LinkHighlight(b.sizes) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // 깜빡임: 글자를 치거나 커서를 옮기면 다시 켜진 채로 시작한다.
-    val showCursor = focused && !readOnly && eb.field.selection.collapsed
-    var blinkOn by remember { mutableStateOf(true) }
-    LaunchedEffect(showCursor, eb.field.selection, eb.field.text) {
-        blinkOn = true
-        while (showCursor) {
-            delay(BLINK_MS)
-            blinkOn = !blinkOn
-        }
-    }
+    val cursorOn = rememberBlink(focused && !readOnly && eb.field.selection.collapsed, eb.field.selection to eb.field.text)
     val top = when (b.type) {
         BlockType.H1 -> 18.dp
         BlockType.H2 -> 14.dp
@@ -229,22 +261,19 @@ fun TextBlock(
                     .focusRequester(requester)
                     .onFocusChanged {
                         focused = it.isFocused
-                        if (it.isFocused) ed.focusedId = eb.id
+                        if (it.isFocused) {
+                            ed.focusedId = eb.id
+                            ed.focusedCell = null
+                        }
                     },
                 decorationBox = { inner ->
                     Box(
-                        Modifier.drawWithContent {
-                            drawContent()
-                            val l = layout ?: return@drawWithContent
-                            if (!showCursor || !blinkOn) return@drawWithContent
-                            val at = eb.field.selection.end.coerceIn(0, l.layoutInput.text.length)
-                            val line = l.getCursorRect(at)
-                            val fontPx = ed.cursorSize(eb.id)?.sp?.toPx() ?: style.fontSize.toPx()
-                            val h = (fontPx * CURSOR_H).coerceAtMost(line.height)
-                            val w = CURSOR_W.toPx()
-                            val x = line.left.coerceIn(0f, (size.width - w).coerceAtLeast(0f))
-                            drawRect(AccentDark, Offset(x, line.center.y - h / 2), Size(w, h))
-                        },
+                        Modifier.thinCursor(
+                            layout = { layout },
+                            offset = { eb.field.selection.end },
+                            visible = { cursorOn },
+                            fontPx = { ed.cursorSize(eb.id)?.sp?.toPx() ?: style.fontSize.toPx() },
+                        ),
                     ) {
                         // 빈 본문 줄에는 안내를 띄우지 않는다. 메모가 통째로 비었을 때만 하나.
                         val hint = if (b.type == BlockType.Paragraph) {
@@ -321,6 +350,50 @@ private fun TodoBox(checked: Boolean, onToggle: () -> Unit) {
 
 private val CELL_W = 128.dp
 
+/** 표 칸 하나. 칸 글은 저장 형식(크기 표시 포함)이고, 화면에는 글자만 보이며 크기는 모양으로 입힌다. */
+@Composable
+private fun TableCell(id: Long, r: Int, c: Int, raw: String, ed: BlockEditor, base: TextStyle, readOnly: Boolean) {
+    val (plain, sizes) = remember(raw) { parseStyled(raw) }
+    var field by remember { mutableStateOf(TextFieldValue(plain)) }
+    // 되돌리기처럼 밖에서 칸 글이 바뀌면 그 글로 맞춘다(커서는 끝으로).
+    val shown = if (field.text == plain) field else TextFieldValue(plain, TextRange(plain.length))
+    var focused by remember { mutableStateOf(false) }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val style = base.fitSizes(sizes)
+    val look = remember(sizes) { LinkHighlight(sizes, shift = 0) }
+    val cursorOn = rememberBlink(focused && !readOnly && shown.selection.collapsed, shown.selection to shown.text)
+    BasicTextField(
+        value = shown,
+        onValueChange = {
+            field = it
+            ed.editCell(id, r, c, it)
+        },
+        readOnly = readOnly,
+        textStyle = style,
+        cursorBrush = SolidColor(Color.Transparent),
+        visualTransformation = look,
+        onTextLayout = { layout = it },
+        modifier = Modifier
+            .width(CELL_W)
+            .heightIn(min = 40.dp)
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) ed.focusCell(id, r, c, shown.selection)
+            }
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        decorationBox = { inner ->
+            Box(
+                Modifier.thinCursor(
+                    layout = { layout },
+                    offset = { shown.selection.end },
+                    visible = { cursorOn },
+                    fontPx = { ed.cellCursorSize(id, r, c)?.sp?.toPx() ?: style.fontSize.toPx() },
+                ),
+            ) { inner() }
+        },
+    )
+}
+
 @Composable
 fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit, readOnly: Boolean = false) {
     val rows = eb.block.rows
@@ -339,20 +412,10 @@ fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit, readOnly: 
                                 for (k in 1 until cells.size) drawLine(Line, Offset(k * w, 0f), Offset(k * w, size.height), 1.dp.toPx())
                                 if (r < rows.lastIndex) drawLine(Line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
                             },
+                        verticalAlignment = Alignment.CenterVertically, // 한 칸에 큰 글자가 있어도 옆 칸 글이 가운데에
                     ) {
-                        cells.forEachIndexed { c, cell ->
-                            BasicTextField(
-                                value = cell,
-                                onValueChange = { ed.setCell(eb.id, r, c, it.replace('\n', ' ')) },
-                                readOnly = readOnly,
-                                textStyle = cellStyle.copy(fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal),
-                                cursorBrush = SolidColor(AccentDark),
-                                modifier = Modifier
-                                    .width(CELL_W)
-                                    .heightIn(min = 40.dp)
-                                    .onFocusChanged { if (it.isFocused) ed.focusedId = eb.id }
-                                    .padding(horizontal = 10.dp, vertical = 10.dp),
-                            )
+                        cells.forEachIndexed { c, raw ->
+                            TableCell(eb.id, r, c, raw, ed, cellStyle.copy(fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal), readOnly)
                         }
                     }
                 }

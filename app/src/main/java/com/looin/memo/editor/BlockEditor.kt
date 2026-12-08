@@ -17,6 +17,8 @@ import com.looin.memo.data.parseLine
 import com.looin.memo.data.serializeBlocks
 import com.looin.memo.data.SizeSpan
 import com.looin.memo.data.applySize
+import com.looin.memo.data.parseStyled
+import com.looin.memo.data.styledText
 import com.looin.memo.data.remapSpans
 import com.looin.memo.data.shiftSpans
 import com.looin.memo.data.sizeAt
@@ -51,7 +53,14 @@ class BlockEditor(private val onChange: () -> Unit) {
      */
     var typingSize by mutableStateOf<Int?>(null)
         private set
-    private var typingAt: Pair<Long, Int>? = null
+    private var typingAt: Triple<Long, Int, Int>? = null // (블록, 표 칸 번호 또는 -1, 글자 위치)
+
+    /** 입력 중인 표 칸(행, 열). 글자 블록에 있으면 null. */
+    var focusedCell by mutableStateOf<Pair<Int, Int>?>(null)
+
+    /** 입력 중인 표 칸의 고른 범위(칸 글자 기준). */
+    var cellSelection by mutableStateOf(TextRange.Zero)
+        private set
 
     private var nextId = 1L
     private var undoSnapshot: List<EditBlock>? = null
@@ -109,12 +118,12 @@ class BlockEditor(private val onChange: () -> Unit) {
 
         if (text == cur.block.text) {
             blocks[i] = cur.copy(field = v) // 커서나 조합 중인 글자만 바뀜
-            if (typingAt != null && typingAt != (id to v.selection.min - 1)) clearTyping()
+            if (typingAt != null && typingAt != Triple(id, -1, v.selection.min - 1)) clearTyping()
             return
         }
         // 크기 구간을 바뀐 글에 맞춰 옮긴다. 크기를 골라 둔 자리에서 쓴 글자는 그 크기로.
         val oldCursor = cur.field.selection.min - 1
-        val typing = typingSize?.takeIf { typingAt == (id to oldCursor) }
+        val typing = typingSize?.takeIf { typingAt == Triple(id, -1, oldCursor) }
         val sizes = remapSpans(cur.block.sizes, cur.block.text, text, typing)
         if (typing != null) clearTyping()
 
@@ -123,7 +132,7 @@ class BlockEditor(private val onChange: () -> Unit) {
             return
         }
         if (cur.block.type == BlockType.Paragraph) {
-            val parsed = parseLine(text)
+            val parsed = parseLine(text, styled = false)
             if (parsed.type != BlockType.Paragraph) {
                 convertParagraph(i, text, parsed, v.selection.end - 1, sizes)
                 return
@@ -175,9 +184,9 @@ class BlockEditor(private val onChange: () -> Unit) {
         blocks[i] = cur.copy(block = b.copy(text = segs[0], sizes = sizesOf(0)), field = field(segs[0], segs[0].length))
         val enter = segs.size == 2
         val added = if (enter) {
-            listOf(withSizes(1, if (b.type.isList) b.copy(text = segs[1], checked = false) else parseLine(segs[1])))
+            listOf(withSizes(1, if (b.type.isList) b.copy(text = segs[1], checked = false) else parseLine(segs[1], styled = false)))
         } else {
-            val pasted = parseBlocks(segs.drop(1).joinToString("\n")) // 여러 줄 붙여넣기
+            val pasted = parseBlocks(segs.drop(1).joinToString("\n"), styled = false) // 여러 줄 붙여넣기
             if (pasted.size == segs.size - 1) pasted.mapIndexed { k, nb -> withSizes(k + 1, nb) } else pasted
         }
         val edits = added.map { make(it, cursor = if (enter) 0 else it.text.length) }
@@ -280,7 +289,9 @@ class BlockEditor(private val onChange: () -> Unit) {
      * 커서만 있으면 거기서부터 칠 글자를 그 크기로 한다.
      */
     fun setSize(size: Int?) {
-        val i = focusedIndex()?.takeIf { blocks[it].block.type.isText } ?: return
+        val i = focusedIndex() ?: return
+        if (blocks[i].block.type == BlockType.Table) { setCellSize(blocks[i], size); return }
+        if (!blocks[i].block.type.isText) return
         val cur = blocks[i]
         val b = cur.block
         val s = (cur.field.selection.min - 1).coerceIn(0, b.text.length)
@@ -291,17 +302,84 @@ class BlockEditor(private val onChange: () -> Unit) {
             onChange()
         } else {
             typingSize = size ?: 0
-            typingAt = cur.id to s
+            typingAt = Triple(cur.id, -1, s)
         }
         pendingFocus = cur.id
     }
 
+    private fun setCellSize(cur: EditBlock, size: Int?) {
+        val (r, c) = focusedCell ?: return
+        val raw = cur.block.rows.getOrNull(r)?.getOrNull(c) ?: return
+        val (text, spans) = parseStyled(raw)
+        val s = cellSelection.min.coerceIn(0, text.length)
+        val e = cellSelection.max.coerceIn(0, text.length)
+        if (s < e) {
+            setCell(cur.id, r, c, styledText(text, applySize(spans, s, e, size, text.length)))
+            clearTyping()
+        } else {
+            typingSize = size ?: 0
+            typingAt = Triple(cur.id, cellKey(r, c), s)
+        }
+    }
+
+    // ── 표 칸 입력 ────────────────────────────────────────────
+
+    /** 표 칸에 들어갔을 때(포커스). */
+    fun focusCell(id: Long, row: Int, col: Int, selection: TextRange) {
+        if (focusedId != id || focusedCell != (row to col)) clearTyping()
+        focusedId = id
+        focusedCell = row to col
+        cellSelection = selection
+    }
+
+    /** 표 칸의 글이나 커서가 바뀌었을 때. 크기 구간은 글자 블록과 똑같이 따라간다. */
+    fun editCell(id: Long, row: Int, col: Int, value: TextFieldValue) {
+        val b = blockById(id)?.takeIf { it.type == BlockType.Table } ?: return
+        val raw = b.rows.getOrNull(row)?.getOrNull(col) ?: return
+        val (old, spans) = parseStyled(raw)
+        val text = value.text.replace('\n', ' ')
+        val here = focusedId == id && focusedCell == (row to col)
+        val oldCursor = if (here) cellSelection.min else -1
+        focusedId = id
+        focusedCell = row to col
+        cellSelection = value.selection
+        val key = Triple(id, cellKey(row, col), oldCursor)
+        if (text == old) {
+            if (typingAt != null && typingAt != Triple(id, cellKey(row, col), value.selection.min)) clearTyping()
+            return
+        }
+        val typing = typingSize?.takeIf { typingAt == key }
+        val moved = remapSpans(spans, old, text, typing)
+        if (typing != null) clearTyping()
+        setCell(id, row, col, styledText(text, moved))
+    }
+
+    /** 표 칸 커서 자리에 칠 글자의 크기(커서 높이용). */
+    fun cellCursorSize(id: Long, row: Int, col: Int): Int? {
+        val raw = blockById(id)?.rows?.getOrNull(row)?.getOrNull(col) ?: return null
+        val at = cellSelection.end
+        typingSize?.let { if (typingAt == Triple(id, cellKey(row, col), at)) return it.takeIf { t -> t > 0 } }
+        return sizeAt(parseStyled(raw).second, at)
+    }
+
+    private fun cellKey(row: Int, col: Int) = row * 10_000 + col
+
     /** 커서(또는 고른 글자) 자리의 크기. 기본 크기면 null, 여러 크기가 섞였으면 [com.looin.memo.data.MIXED]. */
     fun sizeAtCursor(): Int? {
-        val cur = focusedIndex()?.let { blocks[it] }?.takeIf { it.block.type.isText } ?: return null
+        val focused = focusedIndex()?.let { blocks[it] } ?: return null
+        if (focused.block.type == BlockType.Table) {
+            val (r, c) = focusedCell ?: return null
+            val raw = focused.block.rows.getOrNull(r)?.getOrNull(c) ?: return null
+            val (text, spans) = parseStyled(raw)
+            val s = cellSelection.min.coerceIn(0, text.length)
+            val e = cellSelection.max.coerceIn(0, text.length)
+            typingSize?.let { if (typingAt == Triple(focused.id, cellKey(r, c), s) && s == e) return it.takeIf { t -> t > 0 } }
+            return sizeOfRange(spans, s, e)
+        }
+        val cur = focused.takeIf { it.block.type.isText } ?: return null
         val s = (cur.field.selection.min - 1).coerceIn(0, cur.block.text.length)
         val e = (cur.field.selection.max - 1).coerceIn(0, cur.block.text.length)
-        typingSize?.let { if (typingAt == (cur.id to s) && s == e) return it.takeIf { t -> t > 0 } }
+        typingSize?.let { if (typingAt == Triple(cur.id, -1, s) && s == e) return it.takeIf { t -> t > 0 } }
         return sizeOfRange(cur.block.sizes, s, e)
     }
 
@@ -309,7 +387,7 @@ class BlockEditor(private val onChange: () -> Unit) {
     fun cursorSize(id: Long): Int? {
         val cur = blocks.firstOrNull { it.id == id } ?: return null
         val at = (cur.field.selection.end - 1).coerceIn(0, cur.block.text.length)
-        typingSize?.let { if (typingAt == (id to at)) return it.takeIf { t -> t > 0 } }
+        typingSize?.let { if (typingAt == Triple(id, -1, at)) return it.takeIf { t -> t > 0 } }
         return sizeAt(cur.block.sizes, at)
     }
 
@@ -487,6 +565,7 @@ class BlockEditor(private val onChange: () -> Unit) {
 
     private fun focus(id: Long) {
         focusedId = id
+        focusedCell = null
         pendingFocus = id
     }
 

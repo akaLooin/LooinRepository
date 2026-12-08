@@ -1,5 +1,6 @@
 package com.looin.memo.export
 
+import com.looin.memo.data.cellText
 import com.looin.memo.data.Block
 import com.looin.memo.data.BlockType
 import java.io.OutputStream
@@ -15,7 +16,7 @@ object Xlsx {
     fun sheets(title: String, blocks: List<Block>): List<Pair<String, List<List<String>>>> {
         val out = mutableListOf<Pair<String, List<List<String>>>>()
         blocks.filter { it.type == BlockType.Table && it.rows.isNotEmpty() }.forEachIndexed { i, t ->
-            out += "표 ${i + 1}" to t.rows
+            out += "표 ${i + 1}" to t.rows.map { r -> r.map(::cellText) }
         }
         val text = blocks.filter { it.type != BlockType.Table && it.type != BlockType.Divider }
             .filter { it.text.isNotBlank() }
