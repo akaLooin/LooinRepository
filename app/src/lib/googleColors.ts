@@ -33,15 +33,21 @@ export const GOOGLE_24: [string, string][] = [
 /** Google's own English names of the 24 colours (a label left unnamed may come with one of these). */
 const GOOGLE_24_EN = new Set(["tomato", "cherry blossom", "radicchio", "flamingo", "pumpkin", "tangerine", "mango", "banana", "citron", "avocado",
   "pistachio", "sage", "basil", "eucalyptus", "peacock", "cobalt", "blueberry", "lavender", "wisteria", "amethyst", "grape", "cocoa", "birch", "graphite"]);
-/** A calendar's label colours in Google's order, named. */
-export function labelChoices(labels: { id: string; hex: string; name?: string }[]): { id: string; hex: string; name: string }[] {
+/**
+ * A calendar's label colours, named: the custom ones first (a colour outside the 24, or a label given its own name;
+ * user, 2026-12-08), in Google's order, then the 24 in Google's palette order.
+ */
+export function labelChoices(labels: { id: string; hex: string; name?: string }[]): { id: string; hex: string; name: string; custom: boolean }[] {
   const order = new Map(GOOGLE_24.map(([h], i) => [h, i]));
   const name = new Map(GOOGLE_24);
-  return [...labels].map((l) => ({ ...l, hex: l.hex.toUpperCase() }))
-    .sort((a, b) => (order.get(a.hex) ?? 99) - (order.get(b.hex) ?? 99))
-    // the name given in Google first (user, 2026-12-08), unless it is only Google's English name of one of the 24
-    // colours (then ours in Korean), else a number
-    .map((l, i) => ({ ...l, name: (l.name && !GOOGLE_24_EN.has(l.name.trim().toLowerCase()) ? l.name : "") || name.get(l.hex) || `색 ${i + 1}` }));
+  // the name given in Google first, unless it is only Google's English name of one of the 24 colours (then ours in
+  // Korean), else a number
+  const own = (l: { name?: string }) => (l.name && !GOOGLE_24_EN.has(l.name.trim().toLowerCase()) ? l.name.trim() : "");
+  const all = labels.map((l) => ({ ...l, hex: l.hex.toUpperCase() })).map((l) => ({ ...l, custom: !order.has(l.hex) || !!own(l) }));
+  const custom = all.filter((l) => l.custom);
+  const rest = all.filter((l) => !l.custom).sort((a, b) => order.get(a.hex)! - order.get(b.hex)!);
+  let n = 0;
+  return [...custom, ...rest].map((l) => ({ ...l, name: own(l) || name.get(l.hex) || `색 ${++n}` }));
 }
 
 /**

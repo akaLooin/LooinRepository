@@ -135,6 +135,7 @@ const base: EventFields = { title: "회의", start_date: "2026-11-24", end_date:
   });
   await t("구글 캘린더: a label shows the name given it in Google; Google's English colour name stays ours in Korean", () => {
     const got = labelChoices([{ id: "a", hex: "#123456", name: "운동" }, { id: "b", hex: "#D50000", name: "Tomato" }, { id: "c", hex: "#654321" }]);
-    assert.deepEqual(got.map((x) => x.name), ["토마토", "운동", "색 3"]);
+    assert.deepEqual(got.map((x) => x.name), ["운동", "색 1", "토마토"], "custom labels first");
+    assert.deepEqual(got.map((x) => x.custom), [true, true, false]);
   });
 })();

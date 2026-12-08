@@ -12,6 +12,9 @@ import { DESIGN_TRIAL } from "../../lib/variant";
 import { googleColorChoices, isGoogleColor, isReadOnlyEvent, labelChoices } from "../../lib/googleColors";
 import { fontFamily, onColor, tokens, useTheme } from "../../theme";
 
+/** a custom Google label's name (user, 2026-12-08: in #00FF7F, the base accent whatever the skin) */
+const CUSTOM_LABEL_TEXT = tokens.colors.dark.accent;
+
 export type EventDraft = Omit<CalEvent, "id"> & { id?: string };
 
 export const dayLabel = (d: Day) => { const { m, d: dd } = parseDay(d); return `${m}월 ${dd}일 (${WEEKDAY_LABELS[weekday(d)]})`; };
@@ -55,6 +58,8 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
   // 알림 여러 개: which alarm the alarm page changes (-1 = a new one)
   const [alarmSlot, setAlarmSlot] = useState(-1);
   const [guest, setGuest] = useState("");
+  // the Google colour page: only the calendar's custom labels (user, 2026-12-08)
+  const [customOnly, setCustomOnly] = useState(false);
   const [formKey, setFormKey] = useState(0); // a new draft: the title field starts afresh
   const eventCats = useDB(selectEventCategories);
   const saved = useDB((d) => !!draft && !!findEvent(d, draft.id));
@@ -171,26 +176,45 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
     );
   } else if (sub === "color" && gcal) {
     // going to Google (user, 2026-11-23): only the colours Google Calendar has, so what shows here is what shows there
-    const option = (hex: string, name: string) => {
+    const option = (hex: string, name: string, custom = false) => {
       const on = e.color.toUpperCase() === hex.toUpperCase();
       return (
-        <Pressable key={name} onPress={() => put({ color: hex })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`색 ${name}`}
+        <Pressable key={`${hex}|${name}`} onPress={() => put({ color: hex })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`색 ${name}`}
           style={{ width: "25%", alignItems: "center", gap: 4, paddingVertical: 6 }}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: hex, alignItems: "center", justifyContent: "center", borderWidth: on ? 3 : 0, borderColor: c.text }}>
             {on ? <Check size={18} color={onColor(hex)} strokeWidth={3} /> : null}
           </View>
-          <AppText variant="small" color={on ? "text" : "textMuted"} weight={on ? 700 : 400} numberOfLines={1}>{name}</AppText>
+          {/* a custom label's name in #00FF7F, so the calendar's own labels stand out (user, 2026-12-08) */}
+          <AppText variant="small" {...(custom ? { raw: CUSTOM_LABEL_TEXT } : { color: on ? "text" as const : "textMuted" as const })} weight={on || custom ? 700 : 400} numberOfLines={1}>{name}</AppText>
         </Pressable>
       );
     };
+    const labels = prefs.googleLabels[gcal.id]?.length ? labelChoices(prefs.googleLabels[gcal.id]) : null;
+    const hasCustom = !!labels?.some((k) => k.custom);
     body = (
       <View style={{ gap: 14 }}>
         <AppText variant="bodyLg" weight={700}>색</AppText>
         <AppText variant="small" color="textMuted">구글 캘린더에 올리는 일정이라 구글 캘린더에 있는 색만 고를 수 있어요</AppText>
+        {hasCustom ? (
+          // 커스텀만: only the labels made in Google for this calendar
+          <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="radiogroup">
+            {([[false, "전체"], [true, "커스텀만"]] as const).map(([v, label]) => (
+              <Pressable key={label} onPress={() => setCustomOnly(v)} accessibilityRole="radio" accessibilityState={{ checked: customOnly === v }} accessibilityLabel={`색 ${label}`}
+                style={{ height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: "center", backgroundColor: customOnly === v ? c.selectedBg : c.surface }}>
+                <AppText variant="small" weight={600} color={customOnly === v ? "onSelected" : "text"}>{label}</AppText>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {option(gcal.color, "캘린더 색")}
-          {/* the calendar's own 24 label colours when it has them (Google's newer colours), else the event palette */}
-          {(prefs.googleLabels[gcal.id]?.length ? labelChoices(prefs.googleLabels[gcal.id]) : googleColorChoices(prefs.googleEventColors)).map((k) => option(k.hex, k.name))}
+          {/* custom labels first, then the calendar's colour and its 24 (Google's newer colours), else the event palette */}
+          {labels ? labels.filter((k) => k.custom).map((k) => option(k.hex, k.name, true)) : null}
+          {hasCustom && customOnly ? null : (
+            <>
+              {option(gcal.color, "캘린더 색")}
+              {(labels ? labels.filter((k) => !k.custom) : googleColorChoices(prefs.googleEventColors)).map((k) => option(k.hex, k.name))}
+            </>
+          )}
         </View>
         <Button kind="sheetPrimary" label="완료" onPress={back} />
       </View>
