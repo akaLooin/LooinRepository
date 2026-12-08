@@ -7,6 +7,7 @@ import { setPref, usePrefs, type Audience } from "../../data/prefs";
 import { setAllDiaryVisibility, syncNow, useSyncStatus } from "../../data/store";
 import type { Visibility } from "../../data/types";
 import { goBack } from "../../lib/nav";
+import { DESIGN_TRIAL } from "../../lib/variant";
 import { supabase } from "../../lib/supabase";
 import { registerPush, usePushStatus } from "../../lib/push";
 import { tokens, useInsets, useTheme } from "../../theme";
@@ -246,6 +247,7 @@ export function FaqScreen() {
 /** 실험실 (original): 강제 동기화, plus how syncing stands. */
 export function LabScreen() {
   const sync = useSyncStatus();
+  const prefs = usePrefs();
   const [toast, notice] = useToast();
   const line = !supabase ? "체험 모드: 이 기기에만 저장돼요"
     : sync.state === "syncing" ? "동기화 중…"
@@ -255,6 +257,14 @@ export function LabScreen() {
     <Page title="실험실">
       <ValueRow title="강제 동기화" value="" onPress={supabase ? async () => { await syncNow(); notice("동기화했어요"); } : undefined} divider={false} />
       <AppText variant="helper" color="textMuted">{line}</AppText>
+      {/* 하이브리드 모드 (user, 2026-12-08): events checked off like to-dos and counted with them; off unless turned on */}
+      {DESIGN_TRIAL ? (
+        <>
+          <View style={{ height: 16 }} />
+          <ToggleRow title="하이브리드 모드" value={prefs.hybridMode} onChange={(v) => setPref("hybridMode", v)} divider={false} />
+          <AppText variant="helper" color="textMuted">일정과 할 일을 합쳐요. 일정도 별을 눌러 끝냄 표시를 할 수 있고, 달력의 숫자에 일정도 함께 세어요.</AppText>
+        </>
+      ) : null}
       {sync.rejected.length ? (
         <>
           <AppText variant="helper" color="danger" style={{ marginTop: 8 }}>{`서버가 받지 않은 변경 ${sync.rejected.length}개 (예: 종료한 카테고리에 추가한 할 일, 다른 사람이 쓰는 ID)`}</AppText>

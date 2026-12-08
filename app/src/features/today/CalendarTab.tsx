@@ -14,7 +14,7 @@ import { CalendarFilterSheet } from "../home/HomeSheets";
 import { dayState } from "../home/dayState";
 import { HomeMenu, MenuButton } from "../home/HomeMenu";
 import { useNotesSwipe } from "../notes/useNotesSwipe";
-import { useCalendarEvents } from "../../lib/calendarView";
+import { useCalendarEvents, useEventMarks } from "../../lib/calendarView";
 import { AgendaList, type AgendaDrop } from "./AgendaList";
 import { SelectionBar } from "../home/SelectionBar";
 import { dayTitle, DDayNotice, QuickAdd } from "./parts";
@@ -60,15 +60,16 @@ export function CalendarTab() {
 
   // each day's star is worked out once per change of the data, not again on every tap or swipe (speed, user)
   const calKey = calCats.map((x) => x.id + x.color).join();
+  const marksOf = useEventMarks(); // 하이브리드 모드: events count with the to-dos
   const starOf = useMemo(() => {
     const cache = new Map<Day, ReturnType<typeof dayState>>();
     return (d: Day) => {
       let v = cache.get(d);
-      if (!v) { v = dayState(todosForDay(db, d).filter((t) => calIds.has(t.categoryId)), calCats, prefs.calendarCategoryCount); cache.set(d, v); }
+      if (!v) { v = dayState(todosForDay(db, d).filter((t) => calIds.has(t.categoryId)), calCats, prefs.calendarCategoryCount, marksOf(d)); cache.set(d, v); }
       return v;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, calKey, prefs.calendarCategoryCount]);
+  }, [db, calKey, prefs.calendarCategoryCount, marksOf]);
   const show = (d: Day) => { setSelected(d); setView({ y: parseDay(d).y, m: parseDay(d).m }); };
   // a day picked elsewhere (홈, search, 할 일 캘린더) opens here
   useFocusEffect(useCallback(() => { const d = takeHomeDay(); if (d) show(d); }, []));
@@ -124,7 +125,8 @@ export function CalendarTab() {
     },
   };
   const todos = todosForDay(db, selected);
-  const doneCount = todos.filter((t) => t.isDone).length;
+  const dayMarks = marksOf(selected);
+  const doneCount = todos.filter((t) => t.isDone).length + dayMarks.filter((m) => m.done).length;
   const icon = (label: string, onPress: () => void, child: React.ReactNode) => (
     <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label} style={{ padding: 4 }}>{child}</Pressable>
   );
@@ -176,7 +178,7 @@ export function CalendarTab() {
         <View {...notesSwipe} style={{ minHeight: 360 }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 14, gap: 14 }}>
           <AppText variant="bodyLg" weight={700} style={{ flex: 1 }}>{dayTitle(selected)}</AppText>
-          {todos.length ? <AppText variant="helper" color="textMuted">{`할 일 ${doneCount}/${todos.length}`}</AppText> : null}
+          {todos.length + dayMarks.length ? <AppText variant="helper" color="textMuted">{`할 일 ${doneCount}/${todos.length + dayMarks.length}`}</AppText> : null}
           {icon("이날 시간표", () => router.push(`/events/${selected}` as never), <Clock size={21} color={c.text} />)}
         </View>
         <AgendaList day={selected} notice={notice} drop={drop} selecting={selecting} onSelecting={setSelecting} />

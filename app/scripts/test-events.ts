@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { alarmAt, alarmsOf, alarmTimes, categoryRank, eventBars, eventColors, clock, dayBlocks, eventProblem, eventsOn, eventTimeLabel, inBand, liftSpans, slotAt, type CalEvent } from "../src/lib/events";
+import { alarmAt, alarmsOf, alarmTimes, categoryRank, eventBars, eventColors, eventDone, eventDoneDay, expandEvents, clock, dayBlocks, eventProblem, eventsOn, eventTimeLabel, inBand, liftSpans, slotAt, type CalEvent } from "../src/lib/events";
 import { shownOnCalendar } from "../src/lib/events";
 import { sortNotes } from "../src/lib/notes";
 import { planNotifications } from "../src/lib/notificationPlan";
@@ -252,4 +252,14 @@ t("일정 색: the calendar's colour stays at the start when the event wears its
   assert.equal(col.stripe({ categoryId: null, color: "#D81B60" }), undefined, "no calendar: no stripe");
   const bars = eventBars([{ id: "e", title: "x", startDate: "2026-12-08", endDate: "2026-12-08", allDay: true, color: "#D81B60", memo: "", categoryId: "work" }], undefined, true, undefined, col.stripe);
   assert.equal(bars[0].stripe, "#4285F4");
+});
+
+t("하이브리드 모드: an event's check is per day (a time of a repeat on its own) and counts with the to-dos", () => {
+  const e: CalEvent = { id: "s", title: "영어", startDate: "2026-12-01", endDate: "2026-12-01", allDay: false, startTime: "19:00", endTime: "20:00", color: "#3DA5F4", memo: "", repeat: { kind: "weekly" }, doneDates: ["2026-12-08"] };
+  const times = expandEvents([e], "2026-12-01", "2026-12-15");
+  assert.deepEqual(times.map((x) => eventDone(x)), [false, true, false]);
+  assert.equal(eventDoneDay(times[1]), "2026-12-08");
+  const back = fromRow.events(toRow.events(e, "u"));
+  assert.deepEqual(back.doneDates, ["2026-12-08"]);
+  assert.equal("done_dates" in toRow.events({ ...e, doneDates: undefined }, "u"), false, "not sent until something is checked");
 });

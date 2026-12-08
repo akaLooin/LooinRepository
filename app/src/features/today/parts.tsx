@@ -10,6 +10,7 @@ import { isHoliday } from "../../lib/holidays";
 import { useNumber, useT } from "../../lib/appConfig";
 import { fontFamily, tokens, useInsets, useTheme, visibleOn } from "../../theme";
 import { dayState } from "../home/dayState";
+import { useEventMarks } from "../../lib/calendarView";
 
 const G = tokens.layout.gutter;
 /** "11월 20일 금요일" */
@@ -40,6 +41,7 @@ export function WeekStrip({ day, onPick, onDouble, big }: { day: Day; onPick: (d
     if (onDouble && prev && prev.d === d && t - prev.at < 300) { lastTap.current = null; onDouble(d); return; }
     onPick(d);
   };
+  const marksOf = useEventMarks(); // 하이브리드 모드
   const swipe = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 16 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
     onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 40) latest.current.onPick(addDays(latest.current.day, g.dx < 0 ? 7 : -7)); },
@@ -55,7 +57,7 @@ export function WeekStrip({ day, onPick, onDouble, big }: { day: Day; onPick: (d
             <AppText variant="small" weight={600} color={wd === 0 || isHoliday(d) ? "sunday" : wd === 6 ? "saturday" : "textMuted"}>{WEEKDAY_LABELS[wd]}</AppText>
             {/* today stays green even when picked; Sundays and 공휴일 red, Saturdays blue (user) */}
             <AppText variant={big ? "bodyLg" : "body"} weight={700} color={d === now ? "accent" : wd === 0 || isHoliday(d) ? "sunday" : wd === 6 ? "saturday" : "text"}>{String(parseDay(d).d)}</AppText>
-            <GlowTint color={litColor.get(d)}><Clover size={big ? starBig : 16} state={dayState(list, cats, prefs.calendarCategoryCount)} glow={lit.has(d)} /></GlowTint>
+            <GlowTint color={litColor.get(d)}><Clover size={big ? starBig : 16} state={dayState(list, cats, prefs.calendarCategoryCount, marksOf(d))} glow={lit.has(d)} /></GlowTint>
           </Pressable>
         );
       })}

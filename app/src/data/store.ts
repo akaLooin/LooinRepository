@@ -701,3 +701,17 @@ export function saveNote(input: Partial<Note> & { id?: string }): string {
 export function deleteNote(id: string) {
   set({ ...db, notes: db.notes.filter((n) => n.id !== id) });
 }
+
+/** 하이브리드 모드: check an event (that day's time of a repeat) off, or back on. Returns false for a day still to come. */
+export function toggleEventDone(e: Pick<CalEvent, "id" | "occurrence" | "startDate">): boolean {
+  const day = e.occurrence ?? e.startDate;
+  if (isFutureDay(day)) return false;
+  const id = seriesOf(e.id);
+  set({ ...db, events: db.events.map((x) => {
+    if (x.id !== id) return x;
+    const done = new Set(x.doneDates ?? []);
+    if (done.has(day)) done.delete(day); else done.add(day);
+    return { ...x, doneDates: [...done].sort() };
+  }) });
+  return true;
+}

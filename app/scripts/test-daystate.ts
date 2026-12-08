@@ -17,3 +17,10 @@ t("two categories: split in category order, tick when all done", () =>
   assert.deepEqual(dayState([todo("b", true), todo("a", true)], cats), { kind: "split", colors: ["#00FF7F", "#FFFFFF"], left: 0 }));
 t("one category done, other not: both colours, number left", () =>
   assert.deepEqual(dayState([todo("a", true), todo("b", false)], cats), { kind: "split", colors: ["#00FF7F", "#FFFFFF"], left: 1 }));
+
+t("하이브리드 모드: events count with the to-dos on the star", () => {
+  const cats = [{ id: "a", title: "A", color: "#111111", visibility: "public" as const, sortOrder: 1 }];
+  assert.deepEqual(dayState([], cats as never, 2, [{ done: false, color: "#3DA5F4" }]), { kind: "count", count: 1 });
+  const s = dayState([], cats as never, 2, [{ done: true, color: "#3DA5F4" }, { done: false, color: "#FF0000" }]);
+  assert.equal(s.kind, "split"); assert.equal((s as { left: number }).left, 1);
+});

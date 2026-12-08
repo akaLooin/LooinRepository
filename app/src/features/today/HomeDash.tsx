@@ -17,6 +17,7 @@ import { dayTitle, DDayNotice, QuickAdd, WeekStrip } from "./parts";
 import { ShortcutEditSheet, ShortcutGrid } from "./Shortcuts";
 import { agendaSort } from "./AgendaList";
 import { useNotesSwipe } from "../notes/useNotesSwipe";
+import { useEventMarks } from "../../lib/calendarView";
 
 const G = tokens.layout.gutter;
 const greetingKey = (h: number): TextKey => (h < 5 ? "home.greeting.night" : h < 12 ? "home.greeting.morning" : h < 18 ? "home.greeting.afternoon" : "home.greeting.evening");
@@ -55,7 +56,10 @@ export function HomeDash() {
   useFocusEffect(useCallback(() => { if (peekHomeDay()) goTab("calendar"); }, []));
 
   const todos = todosForDay(db, now);
-  const done = todos.filter((t) => t.isDone).length;
+  // 하이브리드 모드: today's events count too
+  const marks = useEventMarks()(now);
+  const done = todos.filter((t) => t.isDone).length + marks.filter((m) => m.done).length;
+  const total = todos.length + marks.length;
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   // what is next today: the next timed event or to-do from now on
   const next = useMemo(() => {
@@ -108,10 +112,10 @@ export function HomeDash() {
           {cardTitle(t("home.today"), "할 일 보기")}
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
             <AppText variant="monthTitle" weight={700}>{`${done}`}</AppText>
-            <AppText variant="body" color="textMuted">{`/ ${todos.length} 끝냈어요`}</AppText>
+            <AppText variant="body" color="textMuted">{`/ ${total} 끝냈어요`}</AppText>
           </View>
           <View style={{ height: 6, borderRadius: 3, backgroundColor: c.surfaceStrong, marginTop: 10, overflow: "hidden" }}>
-            <View style={{ height: "100%", width: `${todos.length ? (done / todos.length) * 100 : 0}%`, backgroundColor: c.accent, borderRadius: 3 }} />
+            <View style={{ height: "100%", width: `${total ? (done / total) * 100 : 0}%`, backgroundColor: c.accent, borderRadius: 3 }} />
           </View>
           {next ? <AppText variant="helper" color="textSecondary" style={{ marginTop: 10 }}>{`다음 · ${clock(fromMinutes(next.at), prefs.use24h)} ${next.title} (${next.kind})`}</AppText> : null}
           {allDay.length ? <AppText variant="helper" color="textSecondary" style={{ marginTop: 4 }} numberOfLines={1}>{`종일 · ${allDay.map((e) => e.title).join(", ")}`}</AppText> : null}

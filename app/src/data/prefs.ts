@@ -53,6 +53,8 @@ export type Prefs = {
   googleLinked: boolean;
   // 강조 효과의 불씨·불꽃 (메인 앱): on by default; off keeps only the glow; this phone only
   glowParticles: boolean;
+  // 하이브리드 모드 (실험실, user 2026-12-08): events can be checked off like to-dos and count with them; off by default, this phone
+  hybridMode: boolean;
   // 구글 캘린더 (메인 앱): the picked, writable calendars, offered in the event editor (kept so it works offline)
   googleCalendars: { id: string; summary: string; color: string; categoryId?: string | null }[];
   // the connected Google account (shown as what an event can be put in)
@@ -88,7 +90,7 @@ export const DEFAULT_PREFS: Prefs = {
   followApproval: false, likesTodo: "all", likesDiary: "all", chatFrom: "all", searchable: true,
   notifyMarketing: false, notifyLikes: true, notifyFollowing: true, notifyChat: true,
   font: "pretendard", feedMemoLines: 0,
-  timerMode: "stopwatch", pomodoroMinutes: 25, pomodoro: null, calendarKind: "basic", timelineHourHeight: 52, glowColor: "#00FF7F", glowMode: "follow", glowColors: {}, googleLinked: false, glowParticles: true, googleCalendars: [], googleEmail: null, googleEventColors: [], googleCalendarColorCount: 0, googleLabels: {}, googleReadOnlyCategoryIds: [], googleReadOnlyCalendarIds: [], googleAllCalendars: [], hiddenGoogleCalendarIds: [], quickAddCategory: null, homeShortcuts: null, skin: "default", ownedSkins: ["default", "twilight", "pixel", "love", "winter"],
+  timerMode: "stopwatch", pomodoroMinutes: 25, pomodoro: null, calendarKind: "basic", timelineHourHeight: 52, glowColor: "#00FF7F", glowMode: "follow", glowColors: {}, googleLinked: false, glowParticles: true, hybridMode: false, googleCalendars: [], googleEmail: null, googleEventColors: [], googleCalendarColorCount: 0, googleLabels: {}, googleReadOnlyCategoryIds: [], googleReadOnlyCalendarIds: [], googleAllCalendars: [], hiddenGoogleCalendarIds: [], quickAddCategory: null, homeShortcuts: null, skin: "default", ownedSkins: ["default", "twilight", "pixel", "love", "winter"],
   monthCalendarMax: 10, weekCalendarMax: 0, // the original's defaults (user's screenshot of 설정 → 화면)
 };
 
