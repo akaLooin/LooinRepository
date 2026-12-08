@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/Seed.kt": {
-    "mtime": 1796705552.3889942,
-    "seen": 1796706412.049646,
-    "ast_hash": "02224d45acc77b1d0d2e99a945376ef8",
+    "mtime": 1796713158.0293832,
+    "seen": 1796713288.2461123,
+    "ast_hash": "421bd3bd4086327dc272a4de0cc8e8bd",
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/ai/Brain.kt": {
@@ -222,15 +222,15 @@
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/db/Db.kt": {
-    "mtime": 1796705430.2231088,
-    "seen": 1796706412.0496686,
-    "ast_hash": "99b7d1d8d1e100f8f435f07071bd7aa3",
+    "mtime": 1796713158.0265882,
+    "seen": 1796713288.2461233,
+    "ast_hash": "92f00b14bc29723138b98032ec4230eb",
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/db/Repository.kt": {
-    "mtime": 1796705430.2242537,
-    "seen": 1796706412.0496714,
-    "ast_hash": "250f8311edc3c4af6fee31dcb09bcee0",
+    "mtime": 1796713158.0285263,
+    "seen": 1796713288.2461243,
+    "ast_hash": "865fa35edf8ac3a661b118f8f8a8c623",
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/service/ChatService.kt": {
@@ -384,15 +384,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796706402.177863,
-    "seen": 1796706412.0498016,
-    "ast_hash": "20b2eb511be2d4be24da78a8a1bf146d",
+    "mtime": 1796713276.43528,
+    "seen": 1796713288.2461877,
+    "ast_hash": "9e6ffe016e97471a98f57ae00829f7c6",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796706402.1786225,
-    "seen": 1796706412.049863,
-    "ast_hash": "7762eb1bb66eacae5228f2f21bbe74e3",
+    "mtime": 1796713276.4361155,
+    "seen": 1796713288.246193,
+    "ast_hash": "aa83247281fed536fc3a3b4bbc908619",
     "semantic_hash": ""
   },
   "docs/ROADMAP.md": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "server/src/test/kotlin/world/looin/server/WorldFeaturesTest.kt": {
-    "mtime": 1795657493.690496,
-    "seen": 1795657868.3868752,
-    "ast_hash": "5302345402820e75a1107004576ca326",
+    "mtime": 1796713158.0868475,
+    "seen": 1796713288.2461534,
+    "ast_hash": "4d3accd97a0343600a06e4f8b1c5bd45",
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/world/looin/app/ui/Notices.kt": {
@@ -816,15 +816,15 @@
     "semantic_hash": ""
   },
   "server/src/main/kotlin/world/looin/server/Residents.kt": {
-    "mtime": 1796705552.3710155,
-    "seen": 1796706412.0496392,
-    "ast_hash": "01da959facd3eda2aa87c00719a9fa03",
+    "mtime": 1796713158.0035238,
+    "seen": 1796713288.2461085,
+    "ast_hash": "1a0cff30ccca6ed8566bdc77688c4c9b",
     "semantic_hash": ""
   },
   "server/src/test/kotlin/world/looin/server/LivingWorldTest.kt": {
-    "mtime": 1796705684.6885736,
-    "seen": 1796706412.0497234,
-    "ast_hash": "7684b19291ab669d7450980bbf7a0353",
+    "mtime": 1796713158.030037,
+    "seen": 1796713288.2461503,
+    "ast_hash": "090c3f6a0375d0087db066f6a2c75b4b",
     "semantic_hash": ""
   }
 }
