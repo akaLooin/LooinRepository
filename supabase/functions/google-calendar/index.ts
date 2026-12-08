@@ -413,10 +413,14 @@ async function syncOnce(db: SupabaseClient, uid: string, quick = false) {
     const { data: cats } = await db.from("event_categories").select("id").eq("user_id", uid).is("deleted_at", null);
     for (const k of cats ?? []) {
       if (used.has(k.id)) continue;
-      const { data: evs } = await db.from("events").select("google_calendar_id, deleted_at").eq("user_id", uid).eq("category_id", k.id).limit(500);
+      const { data: evs } = await db.from("events").select("google_calendar_id, deleted_at").eq("user_id", uid).eq("category_id", k.id).limit(2000);
       if (!evs?.length) continue; // never held events: a category made in 립마크, kept
-      const fromGone = evs.every((e) => e.google_calendar_id && !live.has(e.google_calendar_id));
-      if (fromGone && evs.every((e) => e.deleted_at)) await db.from("event_categories").update({ deleted_at: new Date().toISOString() }).eq("id", k.id);
+      // it held events of a Google calendar that is gone, and nothing in it is still shown (user, 2026-12-08: one
+      // stayed because a few of its events were not all from that calendar)
+      const fromGone = evs.some((e) => e.google_calendar_id && !live.has(e.google_calendar_id));
+      const fromLive = evs.some((e) => e.google_calendar_id && live.has(e.google_calendar_id));
+      const stillShown = evs.some((e) => !e.deleted_at);
+      if (fromGone && !fromLive && !stillShown) await db.from("event_categories").update({ deleted_at: new Date().toISOString() }).eq("id", k.id);
     }
   }
   }

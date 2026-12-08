@@ -2,9 +2,9 @@ import { useInsets } from "../../theme";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
-import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X } from "../../components";
+import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X, ChevronUp, ChevronDown } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
-import { saveEventCategory, selectEventCategories, useDB } from "../../data/store";
+import { moveEventCategory, saveEventCategory, selectEventCategories, useDB } from "../../data/store";
 import { EVENT_VISIBILITY, type EventVisibility } from "../../lib/events";
 import { DESIGN_TRIAL } from "../../lib/variant";
 import { ScaledRoot, tokens, useTheme } from "../../theme";
@@ -102,7 +102,8 @@ export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose
   // 공개 범위 (2026-11-26): per 일정 카테고리 (a Google calendar is one too); 나만 unless changed
   const eventCats = useDB(selectEventCategories);
   const googleCatIds = new Map(prefs.googleAllCalendars.map((k) => [prefs.googleCalendars.find((g) => g.id === k.id)?.categoryId ?? "", k.id]));
-  const ordered = [...eventCats].sort((a, b) => Number(!googleCatIds.has(b.id)) - Number(!googleCatIds.has(a.id)) || a.sortOrder - b.sortOrder);
+  // in their order: the top ones' events show first on the 달력 (user, 2026-12-08: change the order right here)
+  const ordered = [...eventCats].sort((a, b) => a.sortOrder - b.sortOrder);
   const setVis = (id: string, title: string, color: string, visibility: EventVisibility) => saveEventCategory({ id, title, color, visibility });
   return (
     <BottomSheet visible onClose={onClose} onBack={onBack}>
@@ -128,8 +129,8 @@ export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose
         )) : prefs.googleLinked ? <AppText variant="body" color="textMuted">설정 → 구글 캘린더를 한 번 열면 캘린더 목록이 들어와요</AppText> : null}
 
         {/* 공개 범위: who else sees the events of each category (user, 2026-11-26; private by default) */}
-        <AppText variant="body" weight={700} style={{ marginTop: cals.length ? 20 : 0, marginBottom: 4 }}>다른 사람에게 보이기</AppText>
-        <AppText variant="small" color="textMuted" style={{ marginBottom: 6 }}>일정 카테고리(구글 캘린더 포함)마다 정해요. 기본은 나만이에요. 보이는 건 제목과 시간뿐이고, 메모·장소·참석자는 보이지 않아요. 카테고리 없는 일정은 늘 나만 봐요.</AppText>
+        <AppText variant="body" weight={700} style={{ marginTop: cals.length ? 20 : 0, marginBottom: 4 }}>보이는 순서와 다른 사람에게 보이기</AppText>
+        <AppText variant="small" color="textMuted" style={{ marginBottom: 6 }}>일정 카테고리(구글 캘린더 포함)마다 정해요. 위에 있을수록 달력에 먼저 보여요(화살표로 순서 바꾸기). 공개 범위 기본은 나만이에요. 보이는 건 제목과 시간뿐이고, 메모·장소·참석자는 보이지 않아요. 카테고리 없는 일정은 늘 나만 봐요.</AppText>
         {ordered.length ? ordered.map((k, i) => {
           const v = k.visibility ?? "private";
           return (
@@ -138,6 +139,12 @@ export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose
                 <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: k.color }} />
                 <AppText variant="bodyLg" numberOfLines={1} style={{ flex: 1 }}>{k.title}</AppText>
                 {googleCatIds.has(k.id) ? <AppText variant="small" color="textMuted">구글</AppText> : null}
+                <Pressable onPress={() => moveEventCategory(k.id, -1)} disabled={i === 0} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 위로`} style={{ padding: 4, opacity: i === 0 ? 0.25 : 1 }}>
+                  <ChevronUp size={20} color={c.textMuted} />
+                </Pressable>
+                <Pressable onPress={() => moveEventCategory(k.id, 1)} disabled={i === ordered.length - 1} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 아래로`} style={{ padding: 4, opacity: i === ordered.length - 1 ? 0.25 : 1 }}>
+                  <ChevronDown size={20} color={c.textMuted} />
+                </Pressable>
               </View>
               <View style={{ flexDirection: "row", gap: 6 }} accessibilityRole="radiogroup">
                 {EVENT_VISIBILITY.map((o) => (
