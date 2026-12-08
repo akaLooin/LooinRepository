@@ -111,6 +111,12 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .card p, .card li { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); font-weight: 500; }
 .card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
 .card b { color: var(--text); }
+.introText, .introBtns { display: flex; flex-direction: column; gap: 10px; }
+@media (max-height: 520px) and (min-width: 600px) {
+  #intro .card { width: min(820px, 100%); flex-direction: row; align-items: center; gap: 18px; }
+  #intro .introText { flex: 1.5; } #intro .introBtns { flex: 1; }
+  #intro .card li { line-height: 1.45; }
+}
 .cta { height: 50px; border-radius: 25px; background: var(--gold); color: var(--gold-ink); font-size: 16px; font-weight: 900; }
 .ghost { height: 44px; border-radius: 22px; background: transparent; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
 #warpList, #postList { display: flex; flex-direction: column; gap: 6px; }
@@ -190,6 +196,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 <div id="hurtFx"></div>
 <div id="intro" class="sheet">
   <div class="card">
+    <div class="introText">
     <h1>황혼의 차원문</h1>
     <p>차원석 조각 5개를 모아 차원문을 열고 다음 차원으로 넘어가는 3D 프로토타입입니다. 휴대폰을 <b>가로로</b> 돌리면 더 넓게 보입니다.</p>
     <ul>
@@ -200,11 +207,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       <li><b>생존</b>: 시간이 지나면 배가 고파집니다. 열매나 구운 고기를 먹고, 밤에는 쉼터나 모닥불 곁에 머무세요</li>
       <li><b>건축</b>: 조각을 고르고 회전과 높이를 맞춰 자유롭게 설치합니다</li>
     </ul>
-    <button id="bHero" class="ghost"></button>
-    <button id="bStart" class="cta">시작하기</button>
-    <button id="bSound" class="ghost"></button>
-    <button id="bMusic" class="ghost"></button>
-    <button id="bReset" class="ghost">처음부터 다시 시작</button>
+    </div>
+    <div class="introBtns">
+      <button id="bStart" class="cta">시작하기</button>
+      <button id="bHero" class="ghost"></button>
+      <button id="bSound" class="ghost"></button>
+      <button id="bMusic" class="ghost"></button>
+      <button id="bReset" class="ghost">처음부터 다시 시작</button>
+    </div>
   </div>
 </div>
 <div id="bag" class="sheet" hidden>
@@ -389,7 +399,7 @@ function collide(x, z, y, rad) {
 }
 
 // ---------- models ----------
-const inkMat = new T.MeshBasicMaterial({ color: 0x1a1430, side: T.BackSide });
+const inkMat = new T.MeshBasicMaterial({ color: 0x1a1430, side: T.BackSide }); inkMat.userData.shared = true;
 const ol = (m, k) => { const o = new T.Mesh(m.geometry, inkMat); o.scale.setScalar(k || 1.07); m.add(o); return m; };
 const tint = (c, k) => new T.Color(c).lerp(new T.Color(k > 0 ? 0xffffff : 0x000000), Math.abs(k)).getHex();
 const sph = (r, m, x, y, z, sx, sy, sz) => { const o = mesh(new T.SphereGeometry(r, 12, 9), m, x, y, z); if (sx) o.scale.set(sx, sy, sz); return o; };
@@ -483,7 +493,7 @@ function prepModel(k, g, roles) {
   const ink = new T.MeshBasicMaterial({ color: 0x1a1430, side: T.BackSide, skinning: true });
   const push = (0.028 / s).toFixed(4);
   ink.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position) + normalize(normal) * ' + push + ';'); };
-  ink.customProgramCacheKey = () => 'ink' + push;
+  ink.customProgramCacheKey = () => 'ink' + push; ink.userData.shared = true;
   MDL[k] = { root, clips, s, ink, clipsFrom: k === 'hero_f' ? 'hero_m' : null };
   if (k === 'hero_m' || k === 'hero_f') MDL[k].face = faceSpots(root);
 }
@@ -586,9 +596,11 @@ function animLoop(o, role, dt, spd) {
   }
   a.mixer.update(dt);
 }
+// models get their own materials; release them when the model is thrown away (shared ones are marked)
+function freeModel(o) { if (o) o.traverse((q) => { if (q.material && !q.material.userData.shared) q.material.dispose(); }); }
 function animRevive(o) { const a = o && o.userData.anim; if (!a) return; a.dead = false; if (a.one) a.one.fadeOut(0.25); a.one = null; a.oneT = 0; }
 // brief white flash on a model when it is struck
-function animFlash(o, on) { const a = o && o.userData.anim; if (!a || a.flash === on) return; a.flash = on; o.traverse((q) => { if (q.isMesh && q.material.isMeshToonMaterial) q.material.emissive.set(on ? 0x8a7a7a : 0x000000); }); }
+function animFlash(o, on) { const a = o && o.userData.anim; on = +on; if (!a || a.flash === on) return; a.flash = on; o.traverse((q) => { if (q.isMesh && q.material.isMeshToonMaterial) q.material.emissive.set([0x000000, 0x8a7a7a, 0x902018][on]); }); }
 // The player character: the hero (sword and armour) or the heroine (who borrows his sword and his clips).
 function makeHero(sex) {
   const key = sex === 'f' ? 'hero_f' : 'hero_m'; if (!MDL[key] || !MDL.hero_m) return null;
@@ -880,14 +892,14 @@ function collectPost(b) {
   const pal = S.pals[b.pal]; palXp(pal, Math.floor(y.mins / 2)); toast(pal.name + '이(가) 모아 둔 자원: ' + yieldText(b, y)); hud(); save();
 }
 function refreshWorkers() {
-  for (const w of workers) scene.remove(w.o); workers = [];
+  for (const w of workers) { scene.remove(w.o); freeModel(w.o); } workers = [];
   for (const b of S.builds) {
     const pal = S.pals[b.pal]; if (!isPost(b) || b.d !== S.dim || !pal) continue;
     const o = makeMonster(pal.kind || 'moss', pal.body, pal.cap, palScale(pal)); scene.add(o); workers.push({ o, b, a: Math.random() * 6 });
   }
 }
 function refreshMate() {
-  if (mate) { scene.remove(mate.o); mate = null; }
+  if (mate) { scene.remove(mate.o); freeModel(mate.o); mate = null; }
   const p = S.pals[S.mate]; if (!p) return;
   const o = makeMonster(p.kind || 'moss', p.body, p.cap, palScale(p)); scene.add(o); const max = palMax(p); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0, taunt: p.kind === 'shell' };
 }
@@ -1145,7 +1157,7 @@ function setHero() {
   const h = makeHero(S.hero);
   for (const id of ['bHero', 'bHero2']) $(id).textContent = '주인공: ' + (S.hero === 'f' ? '여자' : '남자') + ' (누르면 변경)';
   if (!h) return;
-  scene.remove(player); player = h; player.rotation.order = 'YXZ'; scene.add(player); applyGear();
+  scene.remove(player); freeModel(player); player = h; player.rotation.order = 'YXZ'; scene.add(player); applyGear();
 }
 function applyGear() {
   const u = player.userData;
@@ -1244,25 +1256,31 @@ function hitObj(t, who) {
 }
 // Dodge roll: a short burst of speed in the stick direction (or straight ahead) during which nothing can hurt the player.
 function roll() {
-  if (P.roll > 0 || P.rollCd > 0 || B.on) return;
+  if (P.roll > 0 || P.rollCd > 0 || B.on || P.dead > 0) return;
   let dx = Math.sin(P.yaw), dz = Math.cos(P.yaw);
   if (Math.hypot(lastMove.x, lastMove.z) > 0.1) { dx = lastMove.x; dz = lastMove.z; const l = Math.hypot(dx, dz); dx /= l; dz /= l; }
   P.rdx = dx; P.rdz = dz; P.yaw = Math.atan2(dx, dz); P.roll = ROLL_T; P.rollCd = 0.85; sfx('toss'); animOnce(player, 'roll', ROLL_T + 0.1);
 }
 const lastMove = { x: 0, z: 0 };
 // every source of damage to the player goes through here so a roll can cancel it
+// out of health: fall, lie still a moment, then get up at the shelter or the start
+function die() {
+  S.hp = 0; P.dead = 1.9; P.roll = 0; P.atk = 0; hud(); sfx('faint'); buzz(120);
+  if (!animOnce(player, 'death', 1.1)) { P.dead = 0.01; }
+}
 function hitPlayer(n) {
+  if (P.dead > 0) return;
   if (P.roll > 0) { pop(P.x, P.y + 2.2, P.z, '회피', '#bfeaff'); return; }
   const d = hurt(n); S.hp -= d; P.hurtT = 0; pop(P.x, P.y + 2.2, P.z, d, '#ff7a7a', 'hit'); sfx('hurt'); hud();
   if (P.atk <= 0) animOnce(player, 'hit', 0.4);
   shake = Math.max(shake, 0.55); hitStop = Math.max(hitStop, 0.05); buzz(40);
   const hf = $('hurtFx'); hf.style.transition = 'none'; hf.style.opacity = 1; void hf.offsetWidth; hf.style.transition = 'opacity 0.5s'; hf.style.opacity = 0;
-  if (S.hp <= 0) fallen();
+  if (S.hp <= 0) die();
 }
-function jump() { if (P.roll > 0) return; if (P.onGround) { P.vy = 8.5; P.onGround = false; sfx('jump'); } }
+function jump() { if (P.roll > 0 || P.dead > 0) return; if (P.onGround) { P.vy = 8.5; P.onGround = false; sfx('jump'); } }
 function action() {
   if (B.on) { place(); return; }
-  if (P.atk > 0) return; P.atk = 0.35; sfx('swing');
+  if (P.atk > 0 || P.dead > 0) return; P.atk = 0.35; sfx('swing');
   // a quick follow-up keeps the combo going; every third swing is a heavy blow
   P.combo = now() - (P.lastSwing || 0) < 900 ? (P.combo || 0) + 1 : 0; P.lastSwing = now();
   const third = P.combo % 3 === 2;
@@ -1290,7 +1308,7 @@ function playerDmg() { return (7 + S.lv * 1.5) * (1 + S.sword * 0.6); }
 const dying = [];   // beaten monsters playing their fall before they vanish
 function defeat(m) {
   burst(m.x, m.y + 0.8, m.z, m.body, 12); mons.splice(mons.indexOf(m), 1);
-  const ft = animOnce(m.o, 'death', m.boss ? 1.6 : 1.1); if (ft > 0) { animFlash(m.o, false); dying.push({ o: m.o, t: ft + 0.5, s: m.o.scale.x }); } else world.remove(m.o);
+  const ft = animOnce(m.o, 'death', m.boss ? 1.6 : 1.1); if (ft > 0) { animFlash(m.o, false); dying.push({ o: m.o, t: ft + 0.5, s: m.o.scale.x }); } else { world.remove(m.o); freeModel(m.o); }
   if (m.boss) {
     if (slamRing) slamRing.visible = false;
     S.bossDown.push(S.dim); S.orb += 3; S.bag.meat += 5; S.gems[S.dim % 3] += 6; hud(); sfx('level'); burst(m.x, m.y + 2, m.z, m.cap, 24);
@@ -1314,7 +1332,7 @@ function captureLand(m) {
   const chance = capOdds(m);
   if (Math.random() < chance) {
     burst(m.x, m.y + 0.8, m.z, 0xcdbbff, 10); respawns.push({ t: 60, sp: m.sp, lv: m.lv });
-    world.remove(m.o); mons.splice(mons.indexOf(m), 1);
+    world.remove(m.o); freeModel(m.o); mons.splice(mons.indexOf(m), 1);
     S.pals.push({ name: m.name, lv: m.lv, kind: m.kind, body: m.body, cap: m.cap });
     if (S.mate < 0) { S.mate = S.pals.length - 1; refreshMate(); }
     toast(m.name + ' Lv.' + m.lv + ' 포획 성공'); sfx('caught'); gainXp(6);
@@ -1445,6 +1463,7 @@ let inShelter = false, shelterT = 0;
 const DAY = 480, NIGHT_C = new T.Color(0x0b0d26), fogC = new T.Color(), envC = new T.Color();
 let env = null, night = 0, fires = [], hungerWarned = false;
 const fireLight = new T.PointLight(0xffa050, 0, 16, 1.6); scene.add(fireLight);
+const lantern = new T.PointLight(0xffc890, 0, 11, 1.4); scene.add(lantern);   // the player's own glow after dark
 function nightAt(c) { const t = (c % DAY) / DAY; return t < 0.62 ? 0 : t < 0.7 ? (t - 0.62) / 0.08 : t < 0.94 ? 1 : 1 - (t - 0.94) / 0.06; }
 function applyEnv() {
   if (!env) return; const D = env.D, n = night;
@@ -1548,6 +1567,7 @@ function step(dt, now) {
   let mx = joy.x, my = joy.y;
   if (keys.KeyW || keys.ArrowUp) my -= 1; if (keys.KeyS || keys.ArrowDown) my += 1;
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
+  if (P.dead > 0) { mx = 0; my = 0; P.dead -= dt; if (P.dead <= 0) { P.dead = 0; animRevive(player); fallen(); } }
   const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   const wx = rx * mx - fx * my, wz = rz * mx - fz * my, sp = Math.min(1, ml);
@@ -1571,6 +1591,7 @@ function step(dt, now) {
     if (inShelter) { if (P.onGround) S.home = { d: S.dim, x: P.x, y: P.y, z: P.z }; if (!was) toast('쉼터에 들어왔습니다. 체력이 빨리 회복되고, 쓰러지면 여기서 일어납니다'); }
   }
   stepSurvival(dt, now);
+  lantern.position.set(P.x, P.y + 2.4, P.z); lantern.intensity = night * 1.1;
   BGM.last -= dt; if (BGM.last <= 0) { BGM.last = 1; BGM.want = musicMood(); }
   if (S.food > 0 && (inShelter ? P.hurtT > 1.5 : P.hurtT > 5) && S.hp < maxHp()) { S.hp = Math.min(maxHp(), S.hp + (inShelter ? 14 : 4) * dt); $('hpFill').style.width = S.hp / maxHp() * 100 + '%'; }
   if (inShelter && mate) { if (mate.down > 0) mate.down -= dt * 3; else mate.hp = Math.min(mate.max, mate.hp + 6 * dt); }
@@ -1687,11 +1708,15 @@ function step(dt, now) {
       let ax = dx, az = dz, ad = d, onMate = false;
       if (mate && mate.down <= 0) { const mx2 = mate.x - m.x, mz2 = mate.z - m.z, md = Math.hypot(mx2, mz2); if (mate.job === m || md < d || (mate.taunt && md < 14)) { ax = mx2; az = mz2; ad = md; onMate = true; } }
       m.dir = Math.atan2(ax, az); spd = ad > reach - 0.3 ? 3.2 : 0;
-      if (ad < reach && m.tm <= 0 && onMate) {
-        m.tm = 1.3; animOnce(m.o, 'attack', 0.6); animOnce(mate.o, 'hit', 0.45); const md2 = Math.max(1, Math.round(m.atk * (mate.taunt ? 0.55 : 0.9))); mate.hp -= md2; pop(mate.x, mate.y + 1.2, mate.z, md2, '#ff9a9a'); sfx('thump', 0.5);
-        if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; animOnce(mate.o, 'death', 1.1); sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
-      } else if (ad < reach && m.tm <= 0) { m.tm = 1.3; animOnce(m.o, 'attack', 0.6); hitPlayer(m.atk * (night > 0.5 ? 1.25 : 1)); }
-    } else if (m.tm <= 0 && !(m.boss && m.aggro)) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; if (m.boss) spd = 0; }
+      // attacks are wound up first (the monster flushes red), so a well-timed roll avoids them
+      if (ad < reach && m.tm <= 0 && !m.wu) { m.tm = 1.5; m.wu = 0.45; m.wuMate = onMate; animOnce(m.o, 'attack', 0.75); }
+      if (m.wu > 0) { spd = 0; m.wu -= dt; }
+      if (m.wu < 0 && m.wuMate) {
+        m.wu = 0; if (!(mate && mate.down <= 0 && Math.hypot(mate.x - m.x, mate.z - m.z) < reach + 0.8)) { /* it got away */ } else {
+        animOnce(mate.o, 'hit', 0.45); const md2 = Math.max(1, Math.round(m.atk * (mate.taunt ? 0.55 : 0.9))); mate.hp -= md2; pop(mate.x, mate.y + 1.2, mate.z, md2, '#ff9a9a'); sfx('thump', 0.5);
+        if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; animOnce(mate.o, 'death', 1.1); sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); } }
+      } else if (m.wu < 0) { m.wu = 0; if (d < reach + 0.8 && P.y - m.y < 2) hitPlayer(m.atk * (night > 0.5 ? 1.25 : 1)); }
+    } else if (m.wu) { m.wu = 0; } else if (m.tm <= 0 && !(m.boss && m.aggro)) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; if (m.boss) spd = 0; }
     if (m.boss && !m.aggro && Math.hypot(m.x - m.hx, m.z - m.hz) <= 1.5) spd = 0;
     if (m.kx || m.kz) { m.x += m.kx * dt; m.z += m.kz * dt; const f = Math.exp(-9 * dt); m.kx *= f; m.kz *= f; if (Math.abs(m.kx) + Math.abs(m.kz) < 0.05) m.kx = m.kz = 0; else spd = 0; }
     spd *= mv; m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
@@ -1699,9 +1724,11 @@ function step(dt, now) {
     const mh = collide(m.x, m.z, m.y, 0.6); m.x = mh[0]; m.z = mh[1];
     const r = Math.hypot(m.x, m.z); if (r > WORLD_R) { m.x *= WORLD_R / r; m.z *= WORLD_R / r; m.dir += Math.PI; }
     m.y = terrain(m.x, m.z);
+    m.o.visible = d < 90;
     if (m.o.userData.anim) {
+      m.at = (m.at || 0) + dt; const animNow = d < 30 || m.at > (d < 90 ? 0.1 : 0.5);
       m.o.position.set(m.x, m.y, m.z); m.o.rotation.y = m.dir; m.o.rotation.z = weak(m) ? Math.sin(now * 0.01) * 0.08 : 0;
-      animFlash(m.o, m.hitT > 0); animLoop(m.o, spd > 0 ? 'move' : 'idle', dt, spd > 2 ? 1.7 : weak(m) ? 1.4 : 1);
+      animFlash(m.o, m.hitT > 0 ? 1 : m.wu > 0 ? 2 : 0); if (animNow) { animLoop(m.o, spd > 0 ? 'move' : 'idle', m.at, spd > 2 ? 1.7 : weak(m) ? 1.4 : 1); m.at = 0; }
     } else {
       m.o.position.set(m.x, m.y + Math.abs(Math.sin(now * 0.004 + m.lv)) * (spd > 0 ? 0.18 : 0.04), m.z);
       const bl = (now * 0.001 + m.lv * 0.7) % 4 < 0.13 ? 0.12 : 1; for (const e of m.o.userData.eyes) e.scale.y = e.userData.sy * bl;
@@ -1711,7 +1738,7 @@ function step(dt, now) {
   for (let i = dying.length - 1; i >= 0; i--) {
     const q = dying[i]; q.t -= dt; animLoop(q.o, null, dt);
     if (q.t < 0.4) q.o.scale.setScalar(q.s * Math.max(0.01, q.t / 0.4));
-    if (q.t <= 0) { world.remove(q.o); dying.splice(i, 1); }
+    if (q.t <= 0) { world.remove(q.o); freeModel(q.o); dying.splice(i, 1); }
   }
   for (const o of objs) if (o.o.rotation.z && o.t === 'tree') o.o.rotation.z *= 0.85;
   // beaten or captured monsters come back somewhere away from the player
@@ -1795,7 +1822,7 @@ function step(dt, now) {
   saveT += dt; if (saveT > 8) { saveT = 0; save(); }
 }
 function frame(now) {
-  let dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  let dt = Math.min(0.07, (now - last) / 1000 || 0.016); last = now;
   if (hitStop > 0) { hitStop -= dt; dt *= 0.06; }
   if (running && !document.querySelector('.sheet:not([hidden])')) step(dt, now);
   renderer.render(scene, camera);
