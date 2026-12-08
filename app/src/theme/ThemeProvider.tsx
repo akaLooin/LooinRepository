@@ -32,7 +32,8 @@ export function ThemeProvider({ children, initial = null }: { children: ReactNod
   const skin = DESIGN_TRIAL && !ADMIN_APP ? skinOf(skinId) : SKINS.default;
   const scheme: Scheme = skin.scheme ?? override ?? (system === "light" ? "light" : "dark");
   // square skins: the shared radii shrink; every component reads them while drawing, and the theme change redraws
-  Object.assign(tokens.radius, skin.square ? Object.fromEntries(Object.entries(BASE_RADIUS).map(([k, v]) => [k, pixelRadius(v)])) : BASE_RADIUS);
+  Object.assign(tokens.radius, skin.square ? Object.fromEntries(Object.entries(BASE_RADIUS).map(([k, v]) => [k, pixelRadius(v)]))
+    : skin.radiusMax ? Object.fromEntries(Object.entries(BASE_RADIUS).map(([k, v]) => [k, Math.min(v as number, skin.radiusMax!)])) : BASE_RADIUS);
   const [font, setFontState] = useState<FontFace>("pretendard");
   setFontFace(font); // before the children draw with it
   // colours the admin app changed (design app only; parseConfig keeps the usual app's empty)

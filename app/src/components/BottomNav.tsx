@@ -25,7 +25,8 @@ export function BottomNav({ active, onChange, dots, items = TABS }: { active: Ta
   const { c, skin } = useTheme();
   const labelled = items !== TABS;
   // skins: a black pixel line (8비트 모험) or a thin gold lamplight line (황혼의 재즈) on top of the tab bar
-  const edge = skin.square ? { borderTopWidth: 2, borderTopColor: c.text } : skin.decor === "stars" ? { borderTopWidth: 1, borderTopColor: c.accent + "66" } : {};
+  const edge = skin.square ? { borderTopWidth: 2, borderTopColor: c.text } : skin.decor === "stars" ? { borderTopWidth: 1, borderTopColor: c.accent + "66" }
+    : skin.frame ? { borderTopWidth: 1, borderTopColor: skin.frame.color } : skin.decor === "ink" ? { borderTopWidth: 1, borderTopColor: c.text + "33" } : {};
   return (
     <View style={{ height: tokens.layout.bottomNavHeight, flexDirection: "row", alignItems: "center", backgroundColor: c.bg, ...edge }} accessibilityRole="tablist">
       {items.map(({ key, label, Icon, filled }) => {

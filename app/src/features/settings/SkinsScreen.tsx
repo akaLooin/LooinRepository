@@ -40,20 +40,41 @@ function SkinCard({ skin, active, onPick }: { skin: Skin; active: boolean; onPic
   const [bg, surface, accent, other] = skin.swatch;
   const text = skin.colors.text ?? (skin.scheme === "light" ? "#111111" : "#ffffff");
   const muted = skin.colors.textMuted ?? "#8c8c8c";
-  const r = skin.square ? 3 : 14;
+  const r = skin.square ? 3 : Math.min(14, skin.radiusMax ?? 14);
+  const edge = skin.square ? { borderWidth: 2, borderColor: text } : skin.frame ? { borderWidth: skin.frame.width, borderColor: skin.frame.color } : {};
   const font = (w: number) => (skin.font === "galmuri" ? (w >= 600 ? "Galmuri11-Bold" : "Galmuri11") : fontFamily(w));
   return (
     <Pressable onPress={onPick} accessibilityRole="radio" accessibilityState={{ checked: active }} accessibilityLabel={`${skin.name}, ${skin.desc}`}
       style={{ borderRadius: tokens.radius.lg, backgroundColor: c.surface, padding: 12, gap: 12, borderWidth: 2, borderColor: active ? c.text : "transparent" }}>
-      <View style={{ height: 120, borderRadius: r, backgroundColor: bg, padding: 12, gap: 8, overflow: "hidden", borderWidth: skin.square ? 2 : 0, borderColor: text }}>
+      <View style={{ height: 120, borderRadius: r, backgroundColor: bg, padding: 12, gap: 8, overflow: "hidden", ...edge }}>
         {skin.decor === "stars" ? [8, 22, 37, 55, 71, 86, 93].map((x, i) => (
           <View key={i} style={{ position: "absolute", left: `${x}%`, top: 6 + ((i * 13) % 30), width: 3, height: 3, borderRadius: 2, backgroundColor: i % 3 ? text : accent, opacity: 0.7 }} />
         )) : null}
         {skin.decor === "hearts" || skin.decor === "snow" ? [10, 28, 47, 66, 84].map((x, i) => (
           <AppText key={i} style={{ position: "absolute", left: `${x}%`, top: 4 + ((i * 11) % 22), fontSize: 10, color: skin.decor === "hearts" ? accent : other, opacity: 0.7 }}>{skin.decor === "hearts" ? "♥" : "❄"}</AppText>
         )) : null}
+        {skin.decor === "pixel" ? [12, 40, 70, 88].map((x, i) => (
+          <View key={i} style={{ position: "absolute", left: `${x}%`, top: 6 + ((i * 9) % 20), width: 6, height: 6, backgroundColor: i % 2 ? accent : other, opacity: 0.7 }} />
+        )) : null}
+        {skin.decor === "mecha" ? (
+          <>
+            {/* HUD corner brackets and a scan line */}
+            <View style={{ position: "absolute", left: 6, top: 6, width: 14, height: 14, borderLeftWidth: 1.5, borderTopWidth: 1.5, borderColor: other }} />
+            <View style={{ position: "absolute", right: 6, top: 6, width: 14, height: 14, borderRightWidth: 1.5, borderTopWidth: 1.5, borderColor: other }} />
+            <View style={{ position: "absolute", left: 0, right: 0, top: 60, height: 1, backgroundColor: other, opacity: 0.35 }} />
+          </>
+        ) : null}
+        {skin.decor === "ink" ? (
+          <>
+            {/* ink mountains and a seal */}
+            <View style={{ position: "absolute", left: -10, right: -10, bottom: -18, height: 40, borderTopLeftRadius: 60, borderTopRightRadius: 80, backgroundColor: text, opacity: 0.07 }} />
+            <View style={{ position: "absolute", right: 8, top: 8, width: 16, height: 16, borderWidth: 1.2, borderColor: other, borderRadius: 2, alignItems: "center", justifyContent: "center" }}>
+              <AppText style={{ fontSize: 9, color: other, fontWeight: "700" }}>仙</AppText>
+            </View>
+          </>
+        ) : null}
         <AppText style={{ fontFamily: font(700), fontSize: 15, color: text, marginTop: skin.decor ? 14 : 0 }}>오늘 할 일</AppText>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: r, backgroundColor: surface, borderWidth: skin.square ? 2 : 0, borderColor: text }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: r, backgroundColor: surface, ...edge }}>
           <View style={{ width: 16, height: 16, borderRadius: skin.square ? 1 : 5, backgroundColor: accent, transform: [{ rotate: "45deg" }] }} />
           <AppText style={{ fontFamily: font(500), fontSize: 13, color: text, flex: 1 }}>산책 30분</AppText>
           <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: skin.square ? 1 : 6, backgroundColor: other }}>

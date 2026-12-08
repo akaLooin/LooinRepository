@@ -70,7 +70,7 @@ export function BottomSheet({ visible, onClose, title, right, children, inline, 
     </View>
   );
   const body = DESIGN_TRIAL
-    ? { backgroundColor: c.surfaceRaised, borderRadius: skin.square ? 3 : 28, ...(skin.square ? { borderWidth: 2, borderColor: c.text } : {}), marginHorizontal: 8, marginBottom: 8 + insets.bottom, paddingTop: 14, paddingHorizontal: tokens.layout.gutter - 4, paddingBottom: 20 }
+    ? { backgroundColor: c.surfaceRaised, borderRadius: skin.square ? 3 : Math.min(28, skin.radiusMax ?? 28), ...(skin.square ? { borderWidth: 2, borderColor: c.text } : skin.frame ? { borderWidth: skin.frame.width, borderColor: skin.frame.color } : {}), marginHorizontal: 8, marginBottom: 8 + insets.bottom, paddingTop: 14, paddingHorizontal: tokens.layout.gutter - 4, paddingBottom: 20 }
     : { backgroundColor: c.surfaceRaised, borderTopLeftRadius: tokens.radius.sheet, borderTopRightRadius: tokens.radius.sheet, paddingTop: 12, paddingHorizontal: tokens.layout.gutter, paddingBottom: 24 + insets.bottom };
   const head = DESIGN_TRIAL ? designTop : top;
   if (inline) return <View style={body}>{head}{children}</View>; // for the design gallery
