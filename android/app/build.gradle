@@ -18,6 +18,15 @@ def prepareWebAssets = tasks.register('prepareWebAssets') {
         def cdn = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
         if (!page.contains(cdn)) throw new GradleException('three.js script tag not found in game/index.html')
         page = page.replace(cdn, 'three.min.js')
+        // model loaders and the monster models are bundled too
+        ['loaders/GLTFLoader.js', 'utils/SkeletonUtils.js'].each { js ->
+            def url = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + js
+            if (!page.contains(url)) throw new GradleException(js + ' script tag not found in game/index.html')
+            def name = js.substring(js.indexOf('/') + 1)
+            page = page.replace(url, name)
+            new File(out, name).bytes = new File(gameDir, 'vendor/' + name).bytes
+        }
+        new File(out, 'models.js').bytes = new File(gameDir, 'models.js').bytes
         // web fonts need a network; the system Korean font is used instead
         page = page.replaceAll('<link rel="stylesheet" href="https://fonts\\.googleapis\\.com[^>]*>\\s*', '')
         new File(out, 'index.html').setText('<!doctype html>\n<html lang="ko">\n' + page + '\n</html>\n', 'UTF-8')
@@ -33,8 +42,8 @@ android {
         applicationId 'com.looin.duskportal'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '0.6.0'
+        versionCode 7
+        versionName '0.7.0'
     }
 
     signingConfigs {

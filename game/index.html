@@ -241,6 +241,9 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="models.js"></script>
 <script>
 (function () {
 'use strict';
@@ -444,7 +447,79 @@ function makePlayer() {
   sw.add(mesh(new T.BoxGeometry(0.3, 0.06, 0.06), gold, 0, 0, 0.15), mesh(new T.BoxGeometry(0.05, 0.05, 0.2), leather, 0, 0, 0.03), sph(0.045, gold, 0, 0, -0.09));
   return g;
 }
+// ---------- animated monster models ----------
+// Rigged models (Quaternius, CC0) from models.js. Each kind keeps a template; every monster on screen is a
+// skeleton clone with its own toon materials, a skinned outline and an animation mixer. When the models are
+// missing (offline without the file, or an old browser) the hand-built shapes below are used instead.
+const MDL = {};
+const MDL_TOP = { moss: 1.45, fluff: 1.45, wing: 1.95, shell: 1.7, boss: 1.5 };   // height of the model's top, before per-monster scale
+function loadModels(done) {
+  const src = window.MODELS, keys = src && T.GLTFLoader && T.SkeletonUtils ? Object.keys(src) : [];
+  let left = keys.length, over = false;
+  const fin = () => { if (!over && --left <= 0) { over = true; done(); } };
+  if (!left) { done(); return; }
+  setTimeout(() => { if (!over) { over = true; done(); } }, 6000);
+  for (const k of keys) {
+    try { new T.GLTFLoader().parse(JSON.stringify(src[k].gltf), '', (g) => { try { prepModel(k, g, src[k].roles); } catch (e) { console.warn(e); } fin(); }, (e) => { console.warn(e); fin(); }); }
+    catch (e) { console.warn(e); fin(); }
+  }
+}
+function prepModel(k, g, roles) {
+  const root = g.scene; root.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(root), s = MDL_TOP[k] / Math.max(0.01, box.max.y);
+  const clips = {}; for (const r in roles) { const c = g.animations.find((a) => a.name === roles[r]); if (c) clips[r] = c; }
+  // the game's colours are not gamma-corrected, so read the atlas as plain colour data too
+  root.traverse((o) => { if (o.isMesh && o.material.map) { o.material.map.encoding = T.LinearEncoding; o.material.map.needsUpdate = true; } });
+  const ink = new T.MeshBasicMaterial({ color: 0x1a1430, side: T.BackSide, skinning: true });
+  const push = (0.028 / s).toFixed(4);
+  ink.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position) + normalize(normal) * ' + push + ';'); };
+  ink.customProgramCacheKey = () => 'ink' + push;
+  MDL[k] = { root, clips, s, ink };
+}
+function modelMonster(kind, body, scale) {
+  const M = MDL[kind]; if (!M) return null;
+  const g = new T.Group(), u = g.userData; u.eyes = [];
+  const inner = T.SkeletonUtils.clone(M.root), col = new T.Color(body).lerp(new T.Color(0xffffff), 0.5), skins = [];
+  inner.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = toon(col, { map: o.material.map, skinning: !!o.isSkinnedMesh }); o.frustumCulled = false;
+    if (o.isSkinnedMesh) skins.push(o);
+  });
+  for (const o of skins) { const line = new T.SkinnedMesh(o.geometry, M.ink); line.bind(o.skeleton, o.bindMatrix); line.frustumCulled = false; o.parent.add(line); }
+  inner.scale.setScalar(M.s); g.add(inner);
+  const mixer = new T.AnimationMixer(inner), acts = {};
+  for (const r in M.clips) acts[r] = mixer.clipAction(M.clips[r]);
+  u.anim = { mixer, acts, cur: null, one: null, oneT: 0, dead: false, col };
+  const sh = mesh(new T.CircleGeometry(0.75, 16), basic(0x06120f, { transparent: true, opacity: 0.35, depthWrite: false }), 0, 0.03, 0); sh.rotation.x = -Math.PI / 2; g.add(sh);
+  g.scale.setScalar(scale || 1); animLoop(g, 'idle', Math.random());
+  return g;
+}
+// Play a one-off clip (attack, hit, slam, death) over the looping one; fit = seconds the clip should take.
+function animOnce(o, role, fit) {
+  const a = o && o.userData.anim, act = a && a.acts[role]; if (!act || a.dead) return 0;
+  const dur = act.getClip().duration, spd = fit ? dur / fit : 1;
+  if (a.one && a.one !== act) a.one.fadeOut(0.1);
+  if (a.cur) a.cur.fadeOut(0.12); a.cur = null;
+  act.reset(); act.setLoop(T.LoopOnce, 1); act.clampWhenFinished = true; act.timeScale = spd; act.setEffectiveWeight(1); act.fadeIn(0.08).play();
+  a.one = act; a.oneT = dur / spd; if (role === 'death') a.dead = true;
+  return a.oneT;
+}
+// Advance a model's animation, settling into the given looping clip (idle or move) when nothing one-off plays.
+function animLoop(o, role, dt, spd) {
+  const a = o && o.userData.anim; if (!a) return;
+  if (a.one && a.oneT > 0) { a.oneT -= dt; if (a.oneT <= 0 && !a.dead) { a.one.fadeOut(0.2); a.one = null; } }
+  if (!a.one && !a.dead && role) {
+    const act = a.acts[role];
+    if (act && a.cur !== act) { if (a.cur) a.cur.fadeOut(0.2); act.reset(); act.setLoop(T.LoopRepeat, Infinity); act.setEffectiveWeight(1); act.fadeIn(0.2).play(); a.cur = act; }
+    if (a.cur) a.cur.timeScale = spd || 1;
+  }
+  a.mixer.update(dt);
+}
+function animRevive(o) { const a = o && o.userData.anim; if (!a) return; a.dead = false; if (a.one) a.one.fadeOut(0.25); a.one = null; a.oneT = 0; }
+// brief white flash on a model when it is struck
+function animFlash(o, on) { const a = o && o.userData.anim; if (!a || a.flash === on) return; a.flash = on; o.traverse((q) => { if (q.isMesh && q.material.isMeshToonMaterial) q.material.emissive.set(on ? 0x553333 : 0x000000); }); }
 function makeMonster(kind, body, cap, scale) {
+  const md = modelMonster(kind, body, scale); if (md) return md;
   const g = new T.Group(), u = g.userData; u.eyes = [];
   const white = basic(0xffffff), iris = basic(0x2a2f6a), pink = basic(0xff9fb8);
   const face = (ex, ey, ez, s) => {
@@ -568,6 +643,7 @@ let slamRing = null;
 function addBoss(i, sx, sz) {
   const D = DIMS[i % DIMS.length], R = rng(5000 + i), lv = 10 + i * 6;
   const m = addMon({ kind: 'moss', name: '수호자 큰' + D.mon, body: tint(D.body, -0.25), cap: D.gemC }, lv, sx + 3, sz + 3, R);
+  if (MDL.boss) { world.remove(m.o); m.o = makeMonster('boss', m.body, m.cap, 1); world.add(m.o); }
   m.o.scale.setScalar(2.4); m.max = m.hp = 160 + lv * 14; m.atk = 5 + lv * 0.7; m.boss = true; m.hx = m.x; m.hz = m.z; m.st = 4; m.wind = 0;
   slamRing = mesh(new T.RingGeometry(SLAM_R - 0.35, SLAM_R, 40), basic(0xff5a4a, { transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide }), 0, 0, 0);
   slamRing.rotation.x = -Math.PI / 2; slamRing.visible = false; world.add(slamRing);
@@ -578,7 +654,7 @@ const bossOf = () => mons.find((m) => m.boss);
 const weak = (m) => !m.boss && m.hp <= m.max * 0.3;
 const respawns = [];
 function loadDim(i) {
-  respawns.length = 0; clearFx();
+  respawns.length = 0; dying.length = 0; clearFx();
   if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   S.dim = i; const D = DIMS[i % DIMS.length]; const R = rng(1000 + i * 77); seedOff = i * 1.7;
   world = new T.Group(); scene.add(world); objs = []; mons = []; shards = [];
@@ -940,7 +1016,7 @@ function action() {
     if (d > 3.6) return; for (let i = 0; i <= S.sword && objs.includes(t); i++) hitObj(t); gainXp(1);
   } else if (d < 3.6) {
     const was = weak(t), dmg = Math.round(playerDmg() * (0.9 + Math.random() * 0.2));
-    sfx('thump'); gainXp(1); t.hp -= dmg; t.aggro = true; t.hitT = 0.2;
+    sfx('thump'); gainXp(1); t.hp -= dmg; t.aggro = true; t.hitT = 0.2; if (t.hp > 0 && !(t.boss && t.wind > 0)) animOnce(t.o, 'hit', 0.45);
     pop(t.x, t.y + 1.6, t.z, dmg, '#ffe08a'); burst(t.x, t.y + 0.8, t.z, 0xffffff, 3);
     if (!t.boss) { const k = 0.9 / (d || 1); t.x += (t.x - P.x) * k; t.z += (t.z - P.z) * k; }
     if (t.hp <= 0) defeat(t);
@@ -949,8 +1025,10 @@ function action() {
 }
 function playerDmg() { return (7 + S.lv * 1.5) * (1 + S.sword * 0.6); }
 // Beating a monster instead of capturing it: it drops a binding stone and comes back elsewhere later.
+const dying = [];   // beaten monsters playing their fall before they vanish
 function defeat(m) {
-  burst(m.x, m.y + 0.8, m.z, m.body, 12); world.remove(m.o); mons.splice(mons.indexOf(m), 1);
+  burst(m.x, m.y + 0.8, m.z, m.body, 12); mons.splice(mons.indexOf(m), 1);
+  const ft = animOnce(m.o, 'death', m.boss ? 1.6 : 1.1); if (ft > 0) { animFlash(m.o, false); dying.push({ o: m.o, t: ft + 0.5, s: m.o.scale.x }); } else world.remove(m.o);
   if (m.boss) {
     if (slamRing) slamRing.visible = false;
     S.bossDown.push(S.dim); S.orb += 3; S.bag.meat += 5; S.gems[S.dim % 3] += 6; hud(); sfx('level'); burst(m.x, m.y + 2, m.z, m.cap, 24);
@@ -1251,7 +1329,8 @@ function step(dt, now) {
   }
   if (mate && mate.down > 0) {
     mate.down -= dt; mate.job = null;
-    if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; sfx('wake'); toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
+    if (mate.down <= 0) { mate.hp = mate.max / 2; mate.o.rotation.z = 0; animRevive(mate.o); sfx('wake'); toast((S.pals[S.mate] || {}).name + '이(가) 다시 일어났습니다'); }
+    else if (mate.o.userData.anim) { animLoop(mate.o, null, dt); mate.o.position.set(mate.x, mate.y === undefined ? terrain(mate.x, mate.z) : mate.y, mate.z); }
     else { mate.o.rotation.z = 1.45; mate.o.position.set(mate.x, (mate.y === undefined ? terrain(mate.x, mate.z) : mate.y) + 0.3, mate.z); }
   } else if (mate) {
     const pal = S.pals[S.mate] || {}, K = kindOf(pal), haste = 1 / (1 + (pal.lv || 1) * 0.015);
@@ -1279,14 +1358,15 @@ function step(dt, now) {
       mate.hop += dt * 9;
     }
     else { mate.tries = 0; mate.dodge = 0; }
+    const mateMoving = d > reach;
     if (d <= reach && job) {
       mate.cd -= dt;
       if (mate.cd <= 0) {
-        mate.lunge = 0.25;
+        mate.lunge = 0.25; animOnce(mate.o, 'attack', 0.55);
         if (job.t) { mate.cd = K.work * haste; hitObj(job, pal.name); palXp(pal, 1); }
         else {
           const dmg = Math.round((3 + pal.lv * 1.1) * (pal.kind === 'moss' || !pal.kind ? 1.4 : 1));
-          mate.cd = K.fight * haste; job.hp = Math.max(1, job.hp - dmg); job.hitT = 0.2; sfx('thump', 0.5);
+          mate.cd = K.fight * haste; job.hp = Math.max(1, job.hp - dmg); job.hitT = 0.2; if (!(job.boss && job.wind > 0)) animOnce(job.o, 'hit', 0.45); sfx('thump', 0.5);
           pop(job.x, job.y + 1.6, job.z, dmg, '#9fe8b0');
           if (weak(job)) toast(pal.name + '이(가) ' + job.name + '을(를) 약하게 만들었습니다. 포획해 보세요');
           palXp(pal, 2);
@@ -1295,14 +1375,16 @@ function step(dt, now) {
     }
     mate.lunge = Math.max(0, (mate.lunge || 0) - dt);
     mate.y = groundAt(mate.x, mate.z, mate.y);
-    mate.o.position.set(mate.x, mate.y + Math.abs(Math.sin(mate.hop)) * 0.25 + Math.sin(mate.lunge * 12.6) * 0.5, mate.z);
+    if (mate.o.userData.anim) { mate.o.position.set(mate.x, mate.y, mate.z); animLoop(mate.o, mateMoving ? 'move' : 'idle', dt, mateMoving && d > 6 ? 1.6 : 1.15); }
+    else mate.o.position.set(mate.x, mate.y + Math.abs(Math.sin(mate.hop)) * 0.25 + Math.sin(mate.lunge * 12.6) * 0.5, mate.z);
     if (mate.o.userData.wings) for (const w of mate.o.userData.wings) w.rotation.z = w.userData.sx * (0.15 + Math.sin(now * 0.025) * 0.55);
   }
 
   // companions at work posts wander round their post; walking up to a post collects what it gathered
   for (const w of workers) {
     const b = w.b; w.a += dt * 0.7; const wx = b.x + Math.cos(w.a) * 1.9, wz = b.z + Math.sin(w.a) * 1.9;
-    w.o.position.set(wx, groundAt(wx, wz, b.y + 0.5) + Math.abs(Math.sin(now * 0.008 + w.a)) * 0.2, wz); w.o.rotation.y = -w.a;
+    const wa = !!w.o.userData.anim; w.o.position.set(wx, groundAt(wx, wz, b.y + 0.5) + (wa ? 0 : Math.abs(Math.sin(now * 0.008 + w.a)) * 0.2), wz); w.o.rotation.y = -w.a;
+    if (wa) animLoop(w.o, 'move', dt, 0.9);
     if (w.o.userData.wings) for (const g of w.o.userData.wings) g.rotation.z = g.userData.sx * (0.15 + Math.sin(now * 0.025) * 0.55);
     if (Math.hypot(b.x - P.x, b.z - P.z) < 2.8) collectPost(b);
   }
@@ -1328,9 +1410,9 @@ function step(dt, now) {
           slamRing.visible = false; m.st = 6; sfx('crumble'); burst(m.x, m.y + 0.4, m.z, 0xff8a6a, 16);
           const sd = Math.round(m.atk * 1.8);
           if (d < SLAM_R && P.y - m.y < 2.5) hitPlayer(sd);
-          if (mate && mate.down <= 0 && Math.hypot(mate.x - m.x, mate.z - m.z) < SLAM_R) { mate.hp -= sd; pop(mate.x, mate.y + 1.2, mate.z, sd, '#ff9a9a'); if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); } }
+          if (mate && mate.down <= 0 && Math.hypot(mate.x - m.x, mate.z - m.z) < SLAM_R) { mate.hp -= sd; pop(mate.x, mate.y + 1.2, mate.z, sd, '#ff9a9a'); if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; animOnce(mate.o, 'death', 1.1); sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); } }
         }
-      } else { m.st -= dt; if (m.st <= 0 && d < 7) { m.wind = 1.3; sfx('deny'); } }
+      } else { m.st -= dt; if (m.st <= 0 && d < 7) { m.wind = 1.3; sfx('deny'); animOnce(m.o, 'slam', 1.5); } }
     }
     if (m.boss && m.wind > 0) spd = 0;
     else if (weak(m)) { if (d < 12) m.dir = Math.atan2(-dx, -dz); spd = 1.6; }
@@ -1339,9 +1421,9 @@ function step(dt, now) {
       if (mate && mate.down <= 0) { const mx2 = mate.x - m.x, mz2 = mate.z - m.z, md = Math.hypot(mx2, mz2); if (mate.job === m || md < d || (mate.taunt && md < 14)) { ax = mx2; az = mz2; ad = md; onMate = true; } }
       m.dir = Math.atan2(ax, az); spd = ad > reach - 0.3 ? 3.2 : 0;
       if (ad < reach && m.tm <= 0 && onMate) {
-        m.tm = 1.3; const md2 = Math.max(1, Math.round(m.atk * (mate.taunt ? 0.55 : 0.9))); mate.hp -= md2; pop(mate.x, mate.y + 1.2, mate.z, md2, '#ff9a9a'); sfx('thump', 0.5);
-        if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
-      } else if (ad < reach && m.tm <= 0) { m.tm = 1.3; hitPlayer(m.atk * (night > 0.5 ? 1.25 : 1)); }
+        m.tm = 1.3; animOnce(m.o, 'attack', 0.6); animOnce(mate.o, 'hit', 0.45); const md2 = Math.max(1, Math.round(m.atk * (mate.taunt ? 0.55 : 0.9))); mate.hp -= md2; pop(mate.x, mate.y + 1.2, mate.z, md2, '#ff9a9a'); sfx('thump', 0.5);
+        if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; animOnce(mate.o, 'death', 1.1); sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
+      } else if (ad < reach && m.tm <= 0) { m.tm = 1.3; animOnce(m.o, 'attack', 0.6); hitPlayer(m.atk * (night > 0.5 ? 1.25 : 1)); }
     } else if (m.tm <= 0 && !(m.boss && m.aggro)) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; if (m.boss) spd = 0; }
     if (m.boss && !m.aggro && Math.hypot(m.x - m.hx, m.z - m.hz) <= 1.5) spd = 0;
     spd *= mv; m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
@@ -1349,9 +1431,19 @@ function step(dt, now) {
     const mh = collide(m.x, m.z, m.y, 0.6); m.x = mh[0]; m.z = mh[1];
     const r = Math.hypot(m.x, m.z); if (r > WORLD_R) { m.x *= WORLD_R / r; m.z *= WORLD_R / r; m.dir += Math.PI; }
     m.y = terrain(m.x, m.z);
-    m.o.position.set(m.x, m.y + Math.abs(Math.sin(now * 0.004 + m.lv)) * (spd > 0 ? 0.18 : 0.04), m.z);
-    const bl = (now * 0.001 + m.lv * 0.7) % 4 < 0.13 ? 0.12 : 1; for (const e of m.o.userData.eyes) e.scale.y = e.userData.sy * bl;
-    m.o.rotation.y = m.dir; m.o.rotation.z = m.hitT > 0 ? 0.3 : (weak(m) ? Math.sin(now * 0.01) * 0.12 : 0);
+    if (m.o.userData.anim) {
+      m.o.position.set(m.x, m.y, m.z); m.o.rotation.y = m.dir; m.o.rotation.z = weak(m) ? Math.sin(now * 0.01) * 0.08 : 0;
+      animFlash(m.o, m.hitT > 0); animLoop(m.o, spd > 0 ? 'move' : 'idle', dt, spd > 2 ? 1.7 : weak(m) ? 1.4 : 1);
+    } else {
+      m.o.position.set(m.x, m.y + Math.abs(Math.sin(now * 0.004 + m.lv)) * (spd > 0 ? 0.18 : 0.04), m.z);
+      const bl = (now * 0.001 + m.lv * 0.7) % 4 < 0.13 ? 0.12 : 1; for (const e of m.o.userData.eyes) e.scale.y = e.userData.sy * bl;
+      m.o.rotation.y = m.dir; m.o.rotation.z = m.hitT > 0 ? 0.3 : (weak(m) ? Math.sin(now * 0.01) * 0.12 : 0);
+    }
+  }
+  for (let i = dying.length - 1; i >= 0; i--) {
+    const q = dying[i]; q.t -= dt; animLoop(q.o, null, dt);
+    if (q.t < 0.4) q.o.scale.setScalar(q.s * Math.max(0.01, q.t / 0.4));
+    if (q.t <= 0) { world.remove(q.o); dying.splice(i, 1); }
   }
   for (const o of objs) if (o.o.rotation.z && o.t === 'tree') o.o.rotation.z *= 0.85;
   // beaten or captured monsters come back somewhere away from the player
@@ -1476,6 +1568,6 @@ if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) save(); });
 window.addEventListener('pagehide', () => { if (running) save(); });
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+loadModels(() => { if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {}); });
 })();
 </script>
