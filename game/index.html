@@ -317,6 +317,10 @@ const PIECES = {
   swall: { name: '돌 벽', wood: 0, stone: 6 },
   post: { name: '일터', wood: 8, stone: 4 },
   fire: { name: '모닥불', wood: 4, stone: 2 },
+  bed: { name: '침대', wood: 8, stone: 0 },
+  farm: { name: '열매 텃밭', wood: 4, stone: 2 },
+  fence: { name: '울타리', wood: 2, stone: 0 },
+  pot: { name: '꽃 화분', wood: 1, stone: 1 },
   // pieces that need a crystal found only in one dimension: gem = [dimension index, amount]
   lamp: { name: '황혼 등불', wood: 2, stone: 0, gem: [0, 2] },
   glass: { name: '별빛 창', wood: 2, stone: 0, gem: [1, 3] },
@@ -420,7 +424,7 @@ function groundAt(x, z, py) {
 }
 
 // Push a walker of radius rad at height y out of trees, rocks and walls. Returns [x, z].
-const SEGS = { wall: [[0, 2, 0.125]], swall: [[0, 2, 0.2]], door: [[-1.4, 0.6, 0.125], [1.4, 0.6, 0.125]], glass: [[0, 2, 0.1]], lamp: [[0, 0.15, 0.15]], post: [[0, 0.5, 0.5]], fire: [[0, 0.5, 0.5]], forge: [[0, 0.65, 0.65]] };
+const SEGS = { wall: [[0, 2, 0.125]], swall: [[0, 2, 0.2]], door: [[-1.4, 0.6, 0.125], [1.4, 0.6, 0.125]], glass: [[0, 2, 0.1]], lamp: [[0, 0.15, 0.15]], fence: [[0, 2, 0.1]], bed: [[0, 0.6, 0.5]], post: [[0, 0.5, 0.5]], fire: [[0, 0.5, 0.5]], forge: [[0, 0.65, 0.65]] };
 function collide(x, z, y, rad) {
   for (const o of solids) {
     const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), min = o.r + rad;
@@ -877,8 +881,60 @@ function makePiece(type, ghost) {
     g.add(mesh(new T.ConeGeometry(0.38, 0.95, 6), ghost ? mat() : basic(0xff8a3a), 0, 1.35, 0));
     if (!ghost) { g.add(mesh(new T.ConeGeometry(0.2, 0.6, 6), basic(0xffe08a), 0, 1.25, 0)); g.add(mesh(new T.SphereGeometry(0.9, 10, 8), basic(0xff7a3a, { transparent: true, opacity: 0.2, depthWrite: false }), 0, 1.3, 0)); }
   }
+  else if (type === 'bed') {
+    box(1.3, 0.35, 2.4, WOOD, 0, 0.25, 0); box(1.3, 0.9, 0.18, 0x6b4530, 0, 0.45, -1.15);
+    box(1.15, 0.18, 2.1, 0xf4e9f5, 0, 0.5, 0.05); box(0.8, 0.16, 0.45, 0xffffff, 0, 0.66, -0.8); box(1.2, 0.08, 1.2, 0x8a6ad0, 0, 0.62, 0.45);
+  }
+  else if (type === 'farm') {
+    box(2.6, 0.3, 2.6, 0x6b4530, 0, 0.15, 0); box(2.3, 0.1, 2.3, 0x4a3022, 0, 0.32, 0);
+    if (!ghost) { const sp = []; for (let i = 0; i < 9; i++) { const x = (i % 3 - 1) * 0.72, z = (Math.floor(i / 3) - 1) * 0.72, pl = new T.Group(); pl.position.set(x, 0.37, z);
+      pl.add(mesh(new T.IcosahedronGeometry(0.22, 0), toon(0x49b86a), 0, 0.18, 0)); const br = mesh(new T.SphereGeometry(0.09, 6, 4), basic(0xe0405a), 0.12, 0.3, 0.05); br.visible = false; pl.add(br); pl.userData.berry = br; g.add(pl); sp.push(pl); }
+      g.userData.sprouts = sp; }
+  }
+  else if (type === 'fence') { for (const x of [-1.9, 0, 1.9]) box(0.16, 1.1, 0.16, 0x6b4530, x, 0.55, 0); box(4, 0.12, 0.08, WOOD, 0, 0.8, 0); box(4, 0.12, 0.08, WOOD, 0, 0.4, 0); }
+  else if (type === 'pot') {
+    box(0.55, 0.45, 0.55, 0xb06a4a, 0, 0.22, 0);
+    if (!ghost) for (let i = 0; i < 5; i++) { const a = i * 1.26; g.add(mesh(new T.IcosahedronGeometry(0.11, 0), basic([0xff9fd0, 0xffe08a, 0xbfeaff, 0xffffff, 0xff8a5a][i]), Math.cos(a) * 0.16, 0.62 + (i % 2) * 0.1, Math.sin(a) * 0.16)); g.add(mesh(new T.CylinderGeometry(0.02, 0.02, 0.2, 4), toon(0x49b86a), Math.cos(a) * 0.16, 0.5, Math.sin(a) * 0.16)); }
+  }
   else if (type === 'stair') for (let i = 0; i < 6; i++) box(4, (i + 1) * 0.5, 0.667, WOOD, 0, (i + 1) * 0.25, -2 + 0.333 + i * 0.667);
   return g;
+}
+
+// ---------- home life: bed, berry patch ----------
+// A bed lets you sleep through the night (from dusk on, with no monster after you): you wake at dawn
+// fully healed, a little hungry, and the bed is where you get up after fainting. A berry patch ripens
+// three minutes after planting or picking, real time, even while the game is closed.
+const FARM_MS = 180000;
+function nearBuild(t, r) { let best = null, bd = r; for (const b of S.builds) if (b.d === S.dim && b.t === t) { const d = Math.hypot(b.x - P.x, b.z - P.z); if (d < bd && Math.abs(b.y - P.y) < 2.5) { bd = d; best = b; } } return best; }
+function homeUse() {
+  if (B.on || P.ride) return null;
+  const tg = target && !target.t ? Math.hypot(target.x - P.x, target.z - P.z) : 99; if (tg < 4) return null;
+  const f = nearBuild('farm', 2.6); if (f && Date.now() - (f.t0 || 0) >= FARM_MS) return f;
+  return nearBuild('bed', 2.4);
+}
+function sleep(b) {
+  const t = (S.clock % DAY) / DAY;
+  if (t < 0.55) { toast('아직 졸리지 않습니다. 해 질 무렵부터 잘 수 있습니다'); return; }
+  if (mons.some((m) => m.aggro && Math.hypot(m.x - P.x, m.z - P.z) < 18)) { toast('몬스터가 노리고 있어 잘 수 없습니다'); sfx('deny'); return; }
+  running = false; $('fade').style.opacity = 1; sfx('wake');
+  setTimeout(() => {
+    S.clock = DAY * 0.02; S.hp = maxHp(); S.food = Math.max(0, S.food - 15); S.home = { d: S.dim, x: b.x, y: b.y + 0.6, z: b.z };
+    if (mate) { mate.down = 0; mate.hp = mate.max; } hud(); save();
+    $('fade').style.opacity = 0; running = true; setTimeout(() => toast('푹 잤습니다. 아침이 밝았습니다 · 체력 회복 · 쓰러지면 여기서 일어납니다'), 500);
+  }, 1100);
+}
+function harvest(b) {
+  b.t0 = Date.now(); S.bag.berry += 6; stat('berry'); sfx('coins'); toast('열매 텃밭 수확 · 열매 +6 · 3분 뒤에 다시 익습니다');
+  burst(b.x, b.y + 0.6, b.z, 0xe0405a, 8); hud(); save();
+}
+let farmT = 0;
+function stepFarms(dt) {
+  farmT -= dt; if (farmT > 0) return; farmT = 1;
+  for (const b of S.builds) {
+    if (b.d !== S.dim || b.t !== 'farm' || !b.o || !b.o.userData.sprouts) continue;
+    const k = Math.min(1, (Date.now() - (b.t0 || 0)) / FARM_MS);
+    for (const pl of b.o.userData.sprouts) { pl.scale.setScalar(0.35 + 0.65 * k); pl.userData.berry.visible = k >= 1; }
+  }
 }
 
 // ---------- guardian moves ----------
@@ -2060,6 +2116,7 @@ function jump() { if (P.roll > 0 || P.dead > 0) return; if (P.onGround) { P.vy =
 function action() {
   if (B.on) { place(); return; }
   if (target && target.t === 'npc' && Math.hypot(target.x - P.x, target.z - P.z) < 3.6) { talk(); return; }
+  const hb = homeUse(); if (hb) { if (hb.t === 'bed') sleep(hb); else harvest(hb); return; }
   if (P.atk > 0 || P.dead > 0) return; P.atk = 0.35; sfx('swing');
   // a quick follow-up keeps the combo going; every third swing is a heavy blow
   P.combo = now() - (P.lastSwing || 0) < 900 ? (P.combo || 0) + 1 : 0; P.lastSwing = now();
@@ -2147,7 +2204,7 @@ function drawPieces() {
 }
 // Snapping to what is already built. For the piece being placed, list the spots where it would sit flush
 // against nearby floors and walls, and return the one closest to where the player is aiming.
-const WALLS = { wall: 1, swall: 1, door: 1, glass: 1 };
+const WALLS = { wall: 1, swall: 1, door: 1, glass: 1, fence: 1 };
 function snapTo(type, ax, ay, az) {
   if (!WALLS[type] && type !== 'floor' && type !== 'roof' && type !== 'stair') return null;
   const H = Math.PI / 2; let best = null, bd = 3.2;
@@ -2199,7 +2256,7 @@ function place() {
   if (S.wood < p.wood || S.stone < p.stone) { sfx('deny'); toast('재료가 부족합니다. 나무나 바위를 더 모으세요'); return; }
   if (p.gem && S.gems[p.gem[0]] < p.gem[1]) { toast(DIMS[p.gem[0]].gem + '이(가) ' + p.gem[1] + '개 필요합니다. ' + DIMS[p.gem[0]].name + '에서 캘 수 있습니다'); return; }
   S.wood -= p.wood; S.stone -= p.stone; if (p.gem) S.gems[p.gem[0]] -= p.gem[1];
-  const b = { d: S.dim, t: B.type, x: B.x, y: B.y, z: B.z, r: B.fit ? B.fit.r : B.rot }; S.builds.push(b); addBuildMesh(b); stat('build'); hud(); save(); sfx('place');
+  const b = { d: S.dim, t: B.type, x: B.x, y: B.y, z: B.z, r: B.fit ? B.fit.r : B.rot }; if (b.t === 'farm') b.t0 = Date.now(); S.builds.push(b); addBuildMesh(b); stat('build'); hud(); save(); sfx('place');
 }
 function demolish() {
   let best = null, bd = 5;
@@ -2382,7 +2439,7 @@ function step(dt, now) {
     if (inShelter) { if (P.onGround) S.home = { d: S.dim, x: P.x, y: P.y, z: P.z }; if (!was) toast('쉼터에 들어왔습니다. 체력이 빨리 회복되고, 쓰러지면 여기서 일어납니다'); }
   }
   stepSurvival(dt, now);
-  stepSights(dt, now); stepCamp(dt, now); stepWeather(dt, now); stepLiquid(dt, now);
+  stepSights(dt, now); stepCamp(dt, now); stepFarms(dt); stepWeather(dt, now); stepLiquid(dt, now);
   lantern.position.set(P.x, P.y + 2.4, P.z); lantern.intensity = night * 1.1;
   BGM.last -= dt; if (BGM.last <= 0) { BGM.last = 1; BGM.want = musicMood(); }
   if (S.food > 0 && (inShelter ? P.hurtT > 1.5 : P.hurtT > 5) && S.hp < maxHp()) { S.hp = Math.min(maxHp(), S.hp + (inShelter ? 14 : 4) * dt); $('hpFill').style.width = S.hp / maxHp() * 100 + '%'; }
@@ -2626,7 +2683,8 @@ function step(dt, now) {
     $('tagNote').textContent = target.t ? '' : (weak(target) ? '약해짐 · 포획하기 좋음' : target.aggro ? '덤벼드는 중' : '');
   } else tag.hidden = true;
   $('bCap').innerHTML = '포획<br>' + (target && !target.t && !target.boss ? capChance() + '%' : '-');
-  $('bAtk').textContent = target && target.t === 'npc' ? '대화' : target && target.t === 'chest' ? '열기' : target && target.t ? '채집' : '공격';
+  const hu = homeUse();
+  $('bAtk').textContent = hu ? (hu.t === 'bed' ? '잠자기' : '수확') : target && target.t === 'npc' ? '대화' : target && target.t === 'chest' ? '열기' : target && target.t ? '채집' : '공격';
 
   // build ghost
   if (B.on && B.ghost) {
@@ -2687,7 +2745,7 @@ $('bReset').addEventListener('click', () => {
   Object.assign(S, { tut: 0, quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { bossStart: (m, d, dx, dz) => bossStart(m, d, dx, dz), mount, evolve, palXp: (p, n) => palXp(p, n), canRide, MDL, setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
+window.__game = { sleep, harvest, homeUse, bossStart: (m, d, dx, dz) => bossStart(m, d, dx, dz), mount, evolve, palXp: (p, n) => palXp(p, n), canRide, MDL, setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away
