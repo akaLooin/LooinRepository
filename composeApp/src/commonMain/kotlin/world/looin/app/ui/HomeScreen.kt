@@ -93,7 +93,9 @@ fun HomeScreen(c: AppController) {
             val s = ov.stats
             SectionCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Stat("주민", ov.agents.size)
+                    // 커뮤니티 주민과 회사 임원을 나눠서 센다 (아카엘과 복제 AI 는 세지 않는다)
+                    Stat("주민", ov.agents.count { it.kind == world.looin.shared.AgentKind.CHARACTER })
+                    Stat("임원", ov.agents.count { it.kind == world.looin.shared.AgentKind.EMPLOYEE })
                     Stat("기억", s.memories)
                     Stat("글", s.posts)
                     Stat("댓글", s.comments)
