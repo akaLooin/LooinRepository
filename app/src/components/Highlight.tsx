@@ -33,16 +33,17 @@ export const GLOW_RANGE: [number, number] = [0.35, 1];
  * stops for good once the views it drove are gone (calendar pages swiped away), which is why the flames froze
  * after a while (user, 2026-11-20).
  */
-function sharedLoop(build: (v: Animated.Value) => Animated.CompositeAnimation) {
+function sharedLoop(build: (v: Animated.Value, from: number) => Animated.CompositeAnimation) {
   const v = new Animated.Value(0);
   let users = 0;
   let anim: Animated.CompositeAnimation | null = null;
   let lastStart = 0;
+  // started again from where it is now, not from the beginning: a new glowing item (a tapped day's list) restarted
+  // every glow and ember on screen at once (user, 2026-12-08)
   const start = () => {
     lastStart = Date.now();
-    anim?.stop();
-    anim = build(v);
-    anim.start();
+    const run = (from: number) => { anim = build(v, from); anim.start(); };
+    if (anim) { anim.stop(); v.stopAnimation((from) => run(typeof from === "number" ? from : 0)); } else run(0);
   };
   AppState.addEventListener("change", (st) => { if (st === "active" && users > 0) start(); });
   return function useLoop() {
@@ -56,13 +57,30 @@ function sharedLoop(build: (v: Animated.Value) => Animated.CompositeAnimation) {
   };
 }
 
-export const usePulse = sharedLoop((v) => Animated.loop(Animated.sequence([
-  Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-  Animated.timing(v, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-])));
+/** 0 → 1 → 0 … carried on from `from` (going up first). */
+export const usePulse = sharedLoop((v, from) => Animated.sequence([
+  Animated.timing(v, { toValue: 1, duration: Math.max(120, 1400 * (1 - from)), easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+  Animated.loop(Animated.sequence([
+    Animated.timing(v, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+  ]), { iterations: -1, resetBeforeIteration: false }),
+]));
 export const useGlowOpacity = () => usePulse().interpolate({ inputRange: [0, 1], outputRange: GLOW_RANGE });
 
-const useEmberClock = sharedLoop((v) => { v.setValue(0); return Animated.loop(Animated.timing(v, { toValue: 1, duration: 2400, easing: Easing.linear, useNativeDriver: true })); });
+/** 0 → 1, then again from 0, carried on from `from`: the rest of this round first, then whole rounds. */
+const useEmberClock = sharedLoop((v, from) => {
+  let current: Animated.CompositeAnimation | null = null;
+  let stopped = false;
+  const rounds = () => { v.setValue(0); current = Animated.loop(Animated.timing(v, { toValue: 1, duration: 2400, easing: Easing.linear, useNativeDriver: true })); current.start(); };
+  return {
+    start: () => {
+      current = Animated.timing(v, { toValue: 1, duration: Math.max(60, 2400 * (1 - from)), easing: Easing.linear, useNativeDriver: true });
+      current.start(({ finished }) => { if (finished && !stopped) rounds(); });
+    },
+    stop: () => { stopped = true; current?.stop(); },
+    reset: () => { stopped = true; current?.reset(); },
+  } as Animated.CompositeAnimation;
+});
 
 // fixed "random" values per ember, so every glowing item burns the same way (and nothing changes between renders)
 const R = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
