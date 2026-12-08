@@ -58,9 +58,9 @@ Supabase 웹 → 프로젝트 → SQL Editor → New query → 파일 내용 전
 25. ✅ (12-08, 서버 올림·지금 맞추기) (12-08) 구글에서 지운 캘린더의 일정 카테고리가 공개 범위·순서 목록에 남음 → 서버 올리기 `git pull` → `npx.cmd supabase functions deploy google-calendar --no-verify-jwt --project-ref <ref>` → 설정 → 구글 캘린더 → 지금 맞추기 → 남아 있던 카테고리가 사라졌는지 확인 (23번과 한 번에)
 26. ✅ (12-08, SQL 실행) (12-08, 폰으로도 가능) 하이브리드 모드: **SQL** `alter table events add column if not exists done_dates jsonb not null default '[]';` (파일 `supabase\migrations\20261201000000_event_done.sql`) — 하이브리드 모드를 켜고 일정을 체크하기 **전에** 실행(안 하면 체크한 일정은 폰에서 기다림)
 27. ✅ (12-08, 서버 올림·지금 맞추기) (12-08, SQL은 실행함 → 서버 올리기만 남음) 립마크에만 있는 변경(하이브리드 모드 체크 등)은 구글에 다시 쓰지 않게: **SQL** `alter table google_event_links add column if not exists fields_hash text;` → 서버 올리기(23·25번과 한 번에)
-28. [ ] (12-08) 지운 구글 캘린더의 카테고리가 아직 보기 설정에 남음 → 정리 규칙 완화한 서버 올리기 `git pull` → `npx.cmd supabase functions deploy google-calendar --no-verify-jwt --project-ref <ref>` → 지금 맞추기. 그래도 남으면 SQL 진단 결과를 Claude에게 — 진단 결과(12-08): "Talestoipia 소설"은 일정이 하나도 없던 카테고리라 서버 규칙(일정 있던 것만 지움)으로는 안 지워짐 → 폰에서 SQL 한 줄로 지움(Claude가 채팅에 줌). 서버 배포는 다른 경우를 위해 그대로 해 둠
+28. ✅ (12-08 서버 올림) (12-08) 지운 구글 캘린더의 카테고리가 아직 보기 설정에 남음 → 정리 규칙 완화한 서버 올리기 `git pull` → `npx.cmd supabase functions deploy google-calendar --no-verify-jwt --project-ref <ref>` → 지금 맞추기. 그래도 남으면 SQL 진단 결과를 Claude에게 — 진단 결과(12-08): "Talestoipia 소설"은 일정이 하나도 없던 카테고리라 서버 규칙(일정 있던 것만 지움)으로는 안 지워짐 → 폰에서 SQL 한 줄로 지움(Claude가 채팅에 줌). 서버 배포는 다른 경우를 위해 그대로 해 둠
 
 ## E. 나중에 (선택)
 - [ ] 구글 앱 인증(검증) 신청: 지금은 연결할 때 "확인되지 않은 앱" 경고가 한 번 뜸(혼자·100명 이하는 그대로 써도 됨). 없애려면 내 도메인, 그 도메인의 홈페이지·개인정보처리방침, 사용 영상 등을 내고 구글 심사(몇 주)를 받아야 함. 다른 사람에게 앱을 공개할 때 진행
 29. ✅ (12-08 실행 완료) (12-08) 하이브리드 모드 "날마다 따로 체크" 저장 칸: **SQL** `supabase\migrations\20261203000000_event_done_each_day.sql` (한 줄, 폰 브라우저 SQL Editor로도 됨). 실행 전엔 이 스위치를 켠 일정만 폰에 머물다 실행 후 올라감
-30. [ ] (12-08) 구글 라벨 이름 표시: 28번과 같은 서버 올리기 한 번으로 됨 → 폰에서 앱을 껐다 켜기(자동으로 라벨을 새로 받음) → 구글 캘린더에 올리는 일정의 색에서 라벨 이름 확인. 이름이 안 나오면 Claude가 labels-probe로 구글의 이름 항목을 찾음
+30. [ ] (12-08 서버 올림, 폰 확인 남음) 구글 라벨 이름 표시: 28번과 같은 서버 올리기 한 번으로 됨 → 폰에서 앱을 껐다 켜기(자동으로 라벨을 새로 받음) → 구글 캘린더에 올리는 일정의 색에서 라벨 이름 확인. 이름이 안 나오면 Claude가 labels-probe로 구글의 이름 항목을 찾음
