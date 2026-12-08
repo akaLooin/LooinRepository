@@ -94,6 +94,7 @@ export async function syncGoogle(): Promise<{ pulled?: number; pushed?: number; 
     lastSync = Date.now();
     await googleCalendars();
     await googleColors().catch(() => {});
+    listsAt = Date.now();
     if (r.changed) await syncNow();
     return r;
   })();
@@ -108,6 +109,19 @@ export async function disconnectGoogle() {
   setPref("googleEmail", null);
   setPref("googleEventColors", []);
   await syncNow();
+}
+
+/**
+ * The account's calendars and each calendar's event labels (with their names), refreshed on their own: on the first
+ * automatic sync after the app opens, then at most every 10 minutes (user, 2026-12-08: a label made in Google showed
+ * only after 지금 맞추기). The events' colours need no refresh: the server reads the labels when it syncs.
+ */
+let listsAt = 0;
+async function refreshLists() {
+  if (Date.now() - listsAt < 10 * 60000) return;
+  listsAt = Date.now();
+  await googleCalendars().catch(() => {});
+  await googleColors().catch(() => {});
 }
 
 /** After the app's own sync: if connected, let the server sync with Google when events changed or a while passed. */
@@ -125,7 +139,7 @@ export function startGoogleAutoSync() {
     lastSync = Date.now();
     const quick = quickNext;
     quickNext = false;
-    syncing = call("sync", quick ? { quick: true } : {}).then((r) => (r.changed ? syncNow() : undefined)).catch(() => {}).finally(() => {
+    syncing = call("sync", quick ? { quick: true } : {}).then((r) => (r.changed ? syncNow() : undefined)).then(refreshLists).catch(() => {}).finally(() => {
       syncing = null;
       if (again) { again = false; run(); }
     });
