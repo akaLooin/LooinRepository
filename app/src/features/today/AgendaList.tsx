@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
-import { AppText, BottomSheet, Button, ChevronDown, Clover, ChevronUp, Ellipsis, MoodMark, MemoInput, ReorderableList, TitleInput, TodoRow, CalendarPlus, CalendarDays, NotebookPen, useGlowOf, GlowTint, VisibilityIcon, type DragHandle } from "../../components";
+import { AppText, BottomSheet, Button, ChevronDown, ChevronUp, Ellipsis, MoodMark, MemoInput, ReorderableList, TitleInput, TodoRow, CalendarPlus, CalendarDays, NotebookPen, useGlowOf, GlowTint, VisibilityIcon, type DragHandle } from "../../components";
 import { reactionsOnMine, type Received } from "../../data/social";
 import { ReactionLine } from "../social/FriendHome";
 import { smoothLayout } from "../../lib/motion";
@@ -9,6 +9,7 @@ import { arrangeByHeaders } from "../../lib/arrange";
 import { useFeature, useT } from "../../lib/appConfig";
 import { EventEditor, newDraft, type EventDraft } from "../events/EventSheets";
 import { ViewSettings } from "../home/HomeMenu";
+import { EventCheck } from "../events/EventCheck";
 import { useCalendarEvents } from "../../lib/calendarView";
 import { isReadOnlyEvent } from "../../lib/googleColors";
 import { formatTime, setPref, usePrefs } from "../../data/prefs";
@@ -180,28 +181,22 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
   };
   // 하이브리드 모드 (실험실): an event has the star check of a to-do and can be checked off (user, 2026-12-08)
   const hybrid = DESIGN_TRIAL && prefs.hybridMode;
-  const eventCheck = (e: CalEvent, size: number) => {
-    const done = eventDone(e);
-    return (
-      <Clover size={size} state={done ? { kind: "todoDone", color: e.color } : { kind: "todoOpen" }} label={done ? `${e.title} 끝냄 취소` : `${e.title} 끝냄`}
-        onPress={() => { if (!toggleEventDone(e)) notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요"); }} />
-    );
-  };
-  const eventCard = (e: CalEvent, from: number, to: number) => hybrid ? (
-    <View key={e.id} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, opacity: eventDone(e) ? 0.55 : 1 }}>
-      {eventCheck(e, tokens.size.cloverTodo)}
-      {eventCardBody(e, from, to)}
-    </View>
-  ) : eventCardBody(e, from, to);
-  const eventCardBody = (e: CalEvent, from: number, to: number) => (
+  const eventCheck = (e: CalEvent, size: number, on?: string) => (
+    <EventCheck e={e} size={size} on={on} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} />
+  );
+  const eventCard = (e: CalEvent, from: number, to: number) => (
     <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조"
       accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, parseDay(day).y)}${e.important ? ", 강조" : ""}`}
-      style={{ flex: 1, paddingVertical: 9, paddingHorizontal: 12, borderRadius: tokens.radius.md, backgroundColor: e.color + "26", borderLeftWidth: 3, borderLeftColor: colours.stripe(e) ?? e.color, marginVertical: 4 }}>
+      style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: tokens.radius.md, backgroundColor: e.color + "26", borderLeftWidth: 3, borderLeftColor: colours.stripe(e) ?? e.color, marginVertical: 4 }}>
       {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.md} inset={4} embers={{ count: 6, rise: 18, size: 3 }} /></GlowTint> : null}
-      <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
-      <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
-      {/* the event's 설명 (also Google's description) shown like a to-do's memo (user, 2026-12-08) */}
-      {e.memo.trim() ? <AppText variant={prefs.smallTodoMemo ? "small" : "helper"} color="textSecondary" style={{ marginTop: 4 }}>{e.memo.trim()}</AppText> : null}
+      <View style={{ flex: 1, opacity: hybrid && eventDone(e) ? 0.55 : 1 }}>
+        <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
+        <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
+        {/* the event's 설명 (also Google's description) shown like a to-do's memo (user, 2026-12-08) */}
+        {e.memo.trim() ? <AppText variant={prefs.smallTodoMemo ? "small" : "helper"} color="textSecondary" style={{ marginTop: 4 }}>{e.memo.trim()}</AppText> : null}
+      </View>
+      {/* 하이브리드 모드: the star check inside the card, on the right (user, 2026-12-08) */}
+      {hybrid ? eventCheck(e, tokens.size.cloverTodo) : null}
     </Pressable>
   );
   const heading = (text: string, right?: React.ReactNode) => (
@@ -307,12 +302,13 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
                 <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
                   style={{ alignSelf: "flex-start", backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5, ...(colours.stripe(e) ? { borderLeftWidth: 4, borderLeftColor: colours.stripe(e) } : {}) }}>
                   {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
-                  <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e) ? { textDecorationLine: "line-through" } : undefined}>{e.title}</AppText>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e) ? { textDecorationLine: "line-through", opacity: 0.7 } : undefined}>{e.title}</AppText>
+                    {hybrid ? eventCheck(e, 18, e.color) : null}
+                  </View>
                 </Pressable>
               );
-              const withCheck = hybrid ? (
-                <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: eventDone(e) ? 0.55 : 1 }}>{eventCheck(e, 22)}{chip}</View>
-              ) : chip;
+              const withCheck = chip;
               // with a 설명: a line of its own, the 설명 under the chip like a to-do's memo (user, 2026-12-08)
               return e.memo.trim() ? (
                 <View key={e.id} style={{ width: "100%", gap: 4 }}>

@@ -194,8 +194,8 @@ export function EventDayScreen() {
                 style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5, ...(colours.stripe(e) ? { borderLeftWidth: 4, borderLeftColor: colours.stripe(e) } : {}) }}>
                 {e.important ? <GlowTint color={colours.ownColour(e) ? e.color : glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={6} embers={{ count: 7, rise: 20, size: 3.5 }} /></GlowTint> : null}
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: hybrid && eventDone(e) ? 0.6 : 1 }}>
-                  {hybrid ? <EventCheck e={e} on={e.color} size={18} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
                   <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
+                  {hybrid ? <EventCheck e={e} on={e.color} size={18} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
                 </View>
               </Pressable>
             ))}
@@ -401,9 +401,9 @@ function EventBlock({ onLater, b, day, hour: H, drag, selected, scale, use24h, o
         accessibilityHint={selected ? "다시 누르면 선택 해제, 길게 눌러 옮기기" : "눌러서 선택, 길게 눌러 옮기기"}
         style={{ flex: 1, borderRadius: tokens.radius.sm, backgroundColor: b.e.color, paddingHorizontal: 6, paddingVertical: 3, overflow: "hidden", ...(stripe ? { borderLeftWidth: 4, borderLeftColor: stripe } : {}),
           borderWidth: selected ? 2 : 0, borderColor: c.text, opacity: drag ? 0.85 : 1 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 5, opacity: hybrid && eventDone(b.e) ? 0.6 : 1 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+          <AppText variant="small" weight={700} raw={onColor(b.e.color)} numberOfLines={1} style={{ flex: 1, opacity: hybrid && eventDone(b.e) ? 0.6 : 1 }}>{b.e.title}</AppText>
           {hybrid ? <EventCheck e={b.e} on={b.e.color} size={16} onLater={onLater} /> : null}
-          <AppText variant="small" weight={700} raw={onColor(b.e.color)} numberOfLines={1} style={{ flexShrink: 1 }}>{b.e.title}</AppText>
         </View>
         {bottom - top >= 50 || drag ? <AppText variant="spanLabel" raw={onColor(b.e.color)} numberOfLines={2}>
           {partial ? eventTimeLabel(b.e, use24h, 0) : `${clock(fromMinutes(top), use24h)}~${clock(fromMinutes(bottom), use24h)}`}</AppText> : null}
