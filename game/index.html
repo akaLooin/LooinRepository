@@ -44,7 +44,20 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #stat { left: 0; top: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .bar { width: 150px; height: 12px; border-radius: 6px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--hp); width: 100%; }
-.chips { display: flex; gap: 5px; flex-wrap: wrap; max-width: 220px; }
+.chips { display: flex; gap: 4px; flex-wrap: nowrap; }
+.chips .chip { padding: 3px 7px; gap: 3px; font-size: 11px; }
+.chips small { font-size: 9px; color: var(--muted); font-weight: 600; }
+#quest { max-width: 230px; cursor: pointer; pointer-events: auto; }
+#quest.fold span, #quest.fold #pips { display: none; }
+#quest #questTitle::after { content: ' ▾'; color: var(--muted); font-size: 9px; }
+#quest.fold #questTitle::after { content: ' ▸'; }
+#bLock { right: 160px; bottom: 20px; width: 50px; height: 50px; border-radius: 50%; font-size: 12px; font-weight: 700; }
+#bLock.on { border: 2px solid #ff8a7a; color: #ffb0a0; }
+#tut { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(330px, 46vw); padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; gap: 8px; align-items: center; pointer-events: auto; }
+#tut b { color: var(--gold); white-space: nowrap; }
+#tut button { background: none; border: 1px solid rgba(255,255,255,.3); color: var(--muted); border-radius: 8px; font-size: 10px; padding: 3px 6px; white-space: nowrap; }
+.hint { animation: hintPulse 1s ease-in-out infinite; }
+@keyframes hintPulse { 50% { box-shadow: 0 0 0 5px rgba(255, 211, 74, .55); } }
 .chip { border-radius: 12px; padding: 3px 9px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
 .dot { width: 9px; height: 9px; border-radius: 3px; }
 #quest { border-radius: 12px; padding: 7px 11px; display: flex; flex-direction: column; gap: 3px; }
@@ -72,7 +85,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #stick { left: 14px; bottom: 14px; width: 108px; height: 108px; border-radius: 50%; background: rgba(18, 14, 40, .3); border: 1.5px solid rgba(255, 255, 255, .45); box-sizing: border-box; }
 #knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 255, 255, .85); }
 
-#act { right: 0; bottom: 0; width: 190px; height: 160px; }
+#act { right: 0; bottom: 0; width: 215px; height: 160px; }
 #act button { position: absolute; }
 #bAtk { right: 0; bottom: 0; width: 84px; height: 84px; border-radius: 50%; background: rgba(18, 14, 40, .55); border: 2px solid var(--gold); color: var(--gold); font-size: 16px; font-weight: 900; }
 #bJump { right: 94px; bottom: 0; width: 56px; height: 56px; border-radius: 50%; font-size: 13px; font-weight: 700; }
@@ -151,14 +164,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       <div style="display:flex;align-items:center;gap:6px"><span id="clock"></span><b id="pLv" style="font-size:12px;text-shadow:0 1px 4px #0a0820"></b><div class="bar glass" role="img" aria-label="체력"><i id="hpFill"></i></div></div>
       <div class="bar glass" id="food" role="img" aria-label="허기"><i id="foodFill"></i></div>
       <div class="chips">
-        <span class="chip glass"><i class="dot" style="background:#d9935a"></i>나무 <b id="nWood">0</b></span>
-        <span class="chip glass"><i class="dot" style="background:#b0aacb"></i>돌 <b id="nStone">0</b></span>
-        <span class="chip glass"><i class="dot" style="background:#b9a0ff"></i>결속석 <b id="nOrb">0</b></span>
-        <span class="chip glass"><i class="dot" id="gemDot"></i><span id="gemName"></span> <b id="nGem">0</b></span>
+        <span class="chip glass" title="나무" aria-label="나무"><i class="dot" style="background:#d9935a"></i><small>나무</small><b id="nWood">0</b></span>
+        <span class="chip glass" title="돌" aria-label="돌"><i class="dot" style="background:#b0aacb"></i><small>돌</small><b id="nStone">0</b></span>
+        <span class="chip glass" title="결속석" aria-label="결속석"><i class="dot" style="background:#b9a0ff"></i><small>결속</small><b id="nOrb">0</b></span>
+        <span class="chip glass"><i class="dot" id="gemDot"></i><small id="gemName"></small><b id="nGem">0</b></span>
       </div>
       <div id="mateChip" class="chip glass" hidden><i class="dot" style="background:#ffb347"></i><span id="mateName"></span><span class="bar glass" style="width:56px;height:7px;display:block"><i id="mateFill" style="background:var(--go)"></i></span></div>
       <div id="shelter" class="chip glass" hidden><i class="dot" style="background:#7fe0a0"></i>쉼터 · 회복 중</div>
-      <div id="quest" class="glass"><b id="questTitle">주요 목표</b><span id="questText">차원석 조각을 모아라</span><div id="pips"></div><span id="shardText"></span></div>
+      <div id="quest" class="glass" role="button" aria-label="목표 창 접기와 펴기"><b id="questTitle">주요 목표</b><span id="questText">차원석 조각을 모아라</span><div id="pips"></div><span id="shardText"></span></div>
     </div>
     <div id="top">
       <div id="dimname"></div>
@@ -173,6 +186,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       <button id="bBuild" class="round glass" aria-label="건축 모드">건축</button>
     </div>
     <div id="toast" class="glass" role="status"></div>
+    <div id="tut" class="glass" hidden><b>익히기</b><span id="tutText"></span><button id="bTutSkip">건너뛰기</button></div>
     <div id="tag" hidden><div id="tagName"></div><div id="tagBar" class="glass"><i id="tagFill"></i></div><div id="tagNote"></div></div>
     <div id="stick" aria-hidden="true"><div id="knob"></div></div>
     <div id="act">
@@ -180,6 +194,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       <button id="bJump" class="glass" aria-label="점프">점프</button>
       <button id="bRoll" class="glass" aria-label="구르기 회피">회피</button>
       <button id="bCap" aria-label="결속석을 던져 포획">포획</button>
+      <button id="bLock" class="glass" aria-label="가까운 몬스터에 시선 고정">고정</button>
     </div>
     <div id="bmode" hidden>
       <div id="bInfo" class="glass"></div>
@@ -329,7 +344,7 @@ const SHELL = [{ name: '이끼등', body: 0xd9c9a0, cap: 0x4f9a6a }, { name: '�
 const kindOf = (p) => KIND[p && p.kind] || KIND.moss;
 const SAVE_KEY = 'dusk-portal-save-v1';
 const WORLD_R = 125;
-const S = { quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], bgm: true, hero: 'm', clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: 1, bossDown: [], home: null, q: 2, mute: false, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
+const S = { tut: 0, quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], bgm: true, hero: 'm', clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: 1, bossDown: [], home: null, q: 2, mute: false, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
 
 // ---------- renderer ----------
 const canvas = $('view');
@@ -821,6 +836,44 @@ function makePiece(type, ghost) {
   }
   else if (type === 'stair') for (let i = 0; i < 6; i++) box(4, (i + 1) * 0.5, 0.667, WOOD, 0, (i + 1) * 0.25, -2 + 0.333 + i * 0.667);
   return g;
+}
+
+// ---------- lock-on and first steps ----------
+// Lock-on keeps one monster as the target and turns the camera to keep it in view; a ring marks it.
+let lock = null;
+const lockRing = mesh(new T.RingGeometry(0.95, 1.2, 28), basic(0xff8a7a, { transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }));
+lockRing.rotation.x = -Math.PI / 2; lockRing.visible = false; scene.add(lockRing);
+function nearestFoe() { let b = null, bd = 18; for (const m of mons) { const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < bd) { bd = d; b = m; } } if (!b) toast('가까이에 고정할 몬스터가 없습니다'); return b; }
+function setLock(m) { lock = m; $('bLock').classList.toggle('on', !!m); $('bLock').textContent = m ? '해제' : '고정'; if (m) { sfx('tap'); tutDo('lock'); } }
+function stepLockRing(now) {
+  const m = lock || (target && !target.t ? target : null); lockRing.visible = !!m;
+  if (m) { const s = (m.boss ? 2.6 : 1) * (lock ? 1 + Math.sin(now * 0.008) * 0.06 : 0.8); lockRing.position.set(m.x, m.y + 0.06, m.z); lockRing.scale.setScalar(s); lockRing.material.opacity = lock ? 0.85 : 0.35; lockRing.material.color.set(lock ? 0xff8a7a : 0xffffff); }
+}
+// First steps: short hints shown one at a time until the player has done each thing once.
+const TUT = [
+  { k: 'move', say: '왼쪽 아래를 끌어서 걸어 보세요', el: 'stick' },
+  { k: 'look', say: '화면 오른쪽을 끌면 주위를 둘러볼 수 있어요' },
+  { k: 'gather', say: '나무나 바위 앞에서 채집 버튼을 누르세요', el: 'bAtk' },
+  { k: 'fight', say: '몬스터 가까이에서 공격하세요. 몇 걸음 거리면 알아서 다가가 칩니다', el: 'bAtk' },
+  { k: 'roll', say: '몬스터가 붉게 달아오르면 회피 버튼으로 굴러 피하세요', el: 'bRoll' },
+  { k: 'lock', say: '고정 버튼을 누르면 가까운 몬스터에 시선이 고정됩니다', el: 'bLock' },
+  { k: 'cap', say: '약해진 몬스터에게 포획 버튼으로 결속석을 던지세요', el: 'bCap' },
+  { k: 'talk', say: '모닥불 곁의 길잡이 노을에게 가서 대화하세요' }
+];
+let tutLook = 0, tutMoved = 0, tutLit = null;
+function tutDo(k) { const t = TUT[S.tut]; if (!t || t.k !== k) return; S.tut++; sfx('shard'); if (S.tut >= TUT.length) { S.tut = 99; toast('기초 익히기 완료! 이제 길잡이의 목표를 따라가 보세요'); } tutShow(); save(); }
+function tutShow() {
+  const t = TUT[S.tut]; $('tut').hidden = !t || !running; if (tutLit) { tutLit.classList.remove('hint'); tutLit = null; }
+  if (!t) return; $('tutText').textContent = (S.tut + 1) + '/' + TUT.length + ' · ' + t.say;
+  if (t.el) { tutLit = $(t.el); tutLit.classList.add('hint'); }
+}
+function stepTut(dt) {
+  const t = TUT[S.tut]; if (!t) return;
+  if ($('tut').hidden && running) tutShow();
+  if (t.k === 'move') { tutMoved += Math.hypot(lastMove.x, lastMove.z) * 6 * dt; if (tutMoved > 5) tutDo('move'); }
+  if (t.k === 'look' && tutLook > 1.2) tutDo('look');
+  if (t.k === 'talk' && S.st.talk) tutDo('talk');
+  if (t.k === 'lock' && !mons.some((m) => Math.hypot(m.x - P.x, m.z - P.z) < 18)) return;
 }
 
 // ---------- companion skills ----------
@@ -1777,7 +1830,7 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: play continues without saving */ }
 }
 function snapshot() {
-  return { quest: S.quest, qb: S.qb, st: S.st, talkQ: S.talkQ, chests: S.chests, seen: S.seen, bgm: S.bgm, hero: S.hero, clock: S.clock, food: S.food, bag: S.bag, sens: S.sens, bossDown: S.bossDown, home: S.home, q: S.q, mute: S.mute, max: S.max, front: S.front, lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r, pal: b.pal, t0: b.t0 })), px: P.x, pz: P.z };
+  return { tut: S.tut, quest: S.quest, qb: S.qb, st: S.st, talkQ: S.talkQ, chests: S.chests, seen: S.seen, bgm: S.bgm, hero: S.hero, clock: S.clock, food: S.food, bag: S.bag, sens: S.sens, bossDown: S.bossDown, home: S.home, q: S.q, mute: S.mute, max: S.max, front: S.front, lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r, pal: b.pal, t0: b.t0 })), px: P.x, pz: P.z };
 }
 
 // ---------- input ----------
@@ -1792,7 +1845,7 @@ canvas.addEventListener('pointermove', (e) => {
     let dx = (e.clientX - joy.sx) / 46, dy = (e.clientY - joy.sy) / 46; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
     joy.x = dx; joy.y = dy; $('knob').style.transform = 'translate(' + dx * 30 + 'px,' + dy * 30 + 'px)';
   } else if (e.pointerId === look.id) {
-    const sv = SENS[S.sens][1]; cam.yaw -= (e.clientX - look.x) * 0.006 * sv; cam.pitch = Math.min(1.25, Math.max(0.05, cam.pitch + (e.clientY - look.y) * 0.004 * sv));
+    const sv = SENS[S.sens][1]; cam.yaw -= (e.clientX - look.x) * 0.006 * sv; tutLook += Math.abs(e.clientX - look.x) * 0.006 * sv; cam.pitch = Math.min(1.25, Math.max(0.05, cam.pitch + (e.clientY - look.y) * 0.004 * sv));
     look.x = e.clientX; look.y = e.clientY;
   }
 });
@@ -1803,7 +1856,7 @@ const up = (e) => {
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (e.code === 'Space') jump(); if (e.code === 'ShiftLeft' || e.code === 'KeyL') roll(); if (e.code === 'KeyJ' || e.code === 'KeyE') action(); if (e.code === 'KeyK' || e.code === 'KeyQ') capture();
+  if (e.code === 'Space') jump(); if (e.code === 'ShiftLeft' || e.code === 'KeyL') roll(); if (e.code === 'KeyJ' || e.code === 'KeyE') action(); if (e.code === 'KeyK' || e.code === 'KeyQ') capture(); if (e.code === 'Tab') { e.preventDefault(); setLock(lock ? null : nearestFoe()); }
   if (e.code === 'KeyB') toggleBuild(); if (e.code === 'KeyR') rotate(1); if (e.code === 'Enter' && B.on) place();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -1812,6 +1865,7 @@ const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.prevent
 // ---------- actions ----------
 let target = null;
 function findTarget() {
+  if (lock) { if (mons.includes(lock) && Math.hypot(lock.x - P.x, lock.z - P.z) < 26) return lock; setLock(null); }
   let best = null, bd = 4.2;
   const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
   for (const m of mons) { const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d < 11 && d - 5 < bd && (dx * fx + dz * fz) / (d || 1) > -0.2) { if (d < bd || !best || best.t) { best = m; bd = Math.min(bd, d); } } }
@@ -1837,7 +1891,7 @@ function roll() {
   if (P.roll > 0 || P.rollCd > 0 || B.on || P.dead > 0) return;
   let dx = Math.sin(P.yaw), dz = Math.cos(P.yaw);
   if (Math.hypot(lastMove.x, lastMove.z) > 0.1) { dx = lastMove.x; dz = lastMove.z; const l = Math.hypot(dx, dz); dx /= l; dz /= l; }
-  P.rdx = dx; P.rdz = dz; P.yaw = Math.atan2(dx, dz); P.roll = ROLL_T; P.rollCd = 0.85; sfx('toss'); animOnce(player, 'roll', ROLL_T + 0.1);
+  tutDo('roll'); P.rdx = dx; P.rdz = dz; P.yaw = Math.atan2(dx, dz); P.roll = ROLL_T; P.rollCd = 0.85; sfx('toss'); animOnce(player, 'roll', ROLL_T + 0.1);
 }
 const lastMove = { x: 0, z: 0 };
 // every source of damage to the player goes through here so a roll can cancel it
@@ -1867,7 +1921,10 @@ function action() {
   const third = P.combo % 3 === 2;
   animOnce(player, P.combo % 2 ? 'attack2' : 'attack', 0.42); slash(P.combo % 2, third);
   const t = target; if (!t) return;
-  const d = Math.hypot(t.x - P.x, t.z - P.z); P.yaw = Math.atan2(t.x - P.x, t.z - P.z);
+  let d = Math.hypot(t.x - P.x, t.z - P.z); P.yaw = Math.atan2(t.x - P.x, t.z - P.z);
+  // a monster a few steps away: close the gap in a quick step so the swing lands
+  if (!t.t && d >= 3.2 && d < 7 && P.onGround) { const k = (d - 2.2) / d; P.x += (t.x - P.x) * k; P.z += (t.z - P.z) * k; d = 2.2; spark(P.x, P.y + 0.3, P.z, 0xffffff, 0.5); }
+  tutDo(t.t ? 'gather' : 'fight');
   if (t.t) {
     if (d > 3.6) return; spark(t.x, terrain(t.x, t.z) + 1.1, t.z, 0xfff0c0, 0.8); shake = Math.max(shake, 0.18); hitStop = Math.max(hitStop, 0.03);
     for (let i = 0; i <= S.sword && objs.includes(t); i++) hitObj(t); gainXp(1);
@@ -1904,7 +1961,7 @@ function capture() {
   const t = target; if (!t || t.t) { toast('가까이에 조준된 몬스터가 없습니다'); return; }
   if (t.boss) { sfx('deny'); toast('수호자는 포획할 수 없습니다. 쓰러뜨려야 합니다'); return; }
   if (S.orb <= 0) { toast('결속석이 없습니다. 바위를 캐면 얻습니다'); return; }
-  S.orb--; hud();
+  S.orb--; hud(); tutDo('cap');
   const o = mesh(new T.OctahedronGeometry(0.28, 0), basic(0xcdbbff), P.x, P.y + 1.6, P.z); scene.add(o);
   sfx('toss'); orbs.push({ o, t, k: 0, sx: P.x, sy: P.y + 1.6, sz: P.z });
 }
@@ -2378,6 +2435,8 @@ function step(dt, now) {
   }
 
   // camera
+  if (lock && look.id === null) { let dy = Math.atan2(P.x - lock.x, P.z - lock.z) + 0.32 - cam.yaw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; cam.yaw += dy * Math.min(1, dt * 4); }
+  stepLockRing(now); stepTut(dt);
   const cp = Math.cos(cam.pitch), tx = P.x, ty = P.y + 1.7, tz = P.z;
   // pull the camera in front of whatever blocks the line from the player to it
   camFrom.set(tx, ty + 0.4, tz); camDir.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
@@ -2436,13 +2495,14 @@ function start(data) {
   let saved = data && data.save;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; } }
   if (saved && typeof saved.dim === 'number') {
-    Object.assign(S, { quest: saved.quest | 0, qb: saved.qb || {}, st: saved.st || {}, talkQ: typeof saved.talkQ === 'number' ? saved.talkQ : -1, chests: Array.isArray(saved.chests) ? saved.chests : [], seen: Array.isArray(saved.seen) ? saved.seen : [], bgm: saved.bgm !== false, hero: saved.hero === 'f' ? 'f' : 'm', clock: typeof saved.clock === 'number' ? saved.clock : 40, food: typeof saved.food === 'number' ? saved.food : 100, bag: Object.assign({ berry: 0, meat: 0, cooked: 0 }, saved.bag), sens: [0, 1, 2].includes(saved.sens) ? saved.sens : 1, bossDown: Array.isArray(saved.bossDown) ? saved.bossDown : [], home: saved.home || null, q: saved.q === 0 || saved.q === 1 ? saved.q : 2, mute: !!saved.mute, max: Math.max(saved.dim, saved.max | 0), front: Array.isArray(saved.front) ? saved.front : (saved.got || []), lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
+    Object.assign(S, { tut: typeof saved.tut === 'number' ? saved.tut : (saved.quest > 0 || (saved.pals || []).length ? 99 : 0), quest: saved.quest | 0, qb: saved.qb || {}, st: saved.st || {}, talkQ: typeof saved.talkQ === 'number' ? saved.talkQ : -1, chests: Array.isArray(saved.chests) ? saved.chests : [], seen: Array.isArray(saved.seen) ? saved.seen : [], bgm: saved.bgm !== false, hero: saved.hero === 'f' ? 'f' : 'm', clock: typeof saved.clock === 'number' ? saved.clock : 40, food: typeof saved.food === 'number' ? saved.food : 100, bag: Object.assign({ berry: 0, meat: 0, cooked: 0 }, saved.bag), sens: [0, 1, 2].includes(saved.sens) ? saved.sens : 1, bossDown: Array.isArray(saved.bossDown) ? saved.bossDown : [], home: saved.home || null, q: saved.q === 0 || saved.q === 1 ? saved.q : 2, mute: !!saved.mute, max: Math.max(saved.dim, saved.max | 0), front: Array.isArray(saved.front) ? saved.front : (saved.got || []), lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
     if (typeof saved.px === 'number') { P.x = saved.px; P.z = saved.pz; }
   }
   loadDim(S.dim); P.y = terrain(P.x, P.z); setHero(); applyGear(); soundLabel(); applyQuality(); sensLabel();
   camera.position.set(P.x, P.y + 4, P.z + 8); camera.lookAt(P.x, P.y + 2, P.z);
   step(0.016, 0); requestAnimationFrame(frame);
 }
+tap('bLock', () => setLock(lock ? null : nearestFoe())); $('quest').addEventListener('click', () => $('quest').classList.toggle('fold')); $('bTutSkip').addEventListener('click', () => { S.tut = 99; tutShow(); save(); });
 tap('bAtk', action); tap('bJump', jump); tap('bRoll', roll); tap('bCap', capture); tap('bBuild', toggleBuild); tap('bExit', toggleBuild);
 tap('bRotL', () => rotate(-1)); tap('bRotR', () => rotate(1)); tap('bUp', () => lift(1)); tap('bDown', () => lift(-1));
 tap('bSnap', () => { B.snap = !B.snap; if (B.snap) { rotate(0); B.yoff = Math.round(B.yoff / 1.5) * 1.5; } drawPieces(); });
@@ -2462,10 +2522,10 @@ $('bTalk').addEventListener('click', () => { $('talk').hidden = true; if (S.ques
 $('bStart').addEventListener('click', () => { $('intro').hidden = true; running = true; if (S.bgm) musicInit(); toast('빛기둥이 서 있는 곳에 차원석 조각이 있습니다'); });
 $('bReset').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ }
-  Object.assign(S, { quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
+  Object.assign(S, { tut: 0, quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
+window.__game = { setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away
