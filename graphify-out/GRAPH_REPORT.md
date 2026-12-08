@@ -1,17 +1,17 @@
-# Graph Report - LooinRepository  (2026-12-07)
+# Graph Report - LooinRepository  (2026-12-08)
 
 ## Corpus Check
-- 43 files · ~30,507 words
+- 43 files · ~30,578 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .csv 1)
 
 ## Summary
-- 498 nodes · 1012 edges · 30 communities (24 shown, 6 thin omitted)
+- 498 nodes · 1009 edges · 30 communities (24 shown, 6 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 51 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `41fcde65`
+- Built from commit: `312fc901`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -50,8 +50,8 @@
 2. `loadTextures()` - 26 edges
 3. `GameState` - 25 edges
 4. `Ui` - 19 edges
-5. `stratumOf()` - 14 edges
-6. `cx()` - 13 edges
+5. `cx()` - 13 edges
+6. `stratumOf()` - 12 edges
 7. `replica-recon` - 12 edges
 8. `maxOxygen()` - 11 edges
 9. `cy()` - 10 edges
@@ -83,7 +83,7 @@ Cohesion: 0.06
 Nodes (40): build_patterns(), is_binary(), main(), norm_hex(), render(), sweep(), check(), colours() (+32 more)
 
 ### Community 2 - "MineScene"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (10): Sfx, biomeOf(), stratumOf(), cx(), cy(), darken(), MineScene, put() (+2 more)
 
 ### Community 3 - "imgdiff.py"
@@ -189,4 +189,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Ui` connect `Ui` to `config.ts`, `MineScene`, `MineScene.ts`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `MineScene` be split into smaller, more focused modules?**
-  _Cohesion score 0.11554748941318814 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11433756805807622 - nodes in this community are weakly interconnected._
