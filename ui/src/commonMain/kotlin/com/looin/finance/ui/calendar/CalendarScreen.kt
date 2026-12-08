@@ -286,8 +286,9 @@ fun CalendarGrid(
                     val krw = list.filter { it.krwAmount() != null && it.isCompleted }
                     val inc = krw.filter { it.type == TransactionType.INCOME }.sumOf { it.krwAmount()!! }
                     val exp = krw.filter { it.type == TransactionType.EXPENSE }.sumOf { it.krwAmount()!! }
-                    val isToday = date == today
-                    val isSel = date == selected && !isToday
+                    // 선택한 날이 진한 칸(오늘을 고르고 있으면 오늘도 진한 칸), 고르지 않은 오늘은 옅은 칸
+                    val isSel = date == selected
+                    val isToday = date == today && !isSel
                     val dayColor = when (col) { 0 -> c.sunday; 6 -> c.saturday; else -> c.text }
                     Column(
                         Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).clickable { onSelect(date) }
@@ -295,15 +296,15 @@ fun CalendarGrid(
                             .padding(vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        // 날짜: 오늘 = 주 색 칸, 선택한 날 = 옅은 주 색 칸
+                        // 날짜: 선택한 날 = 주 색 칸, 오늘 = 옅은 주 색 칸
                         Box(
                             Modifier.size(32.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(
-                                when { isToday -> c.primary; isSel -> c.primarySoft; else -> Color.Transparent },
+                                when { isSel -> c.primary; isToday -> c.primarySoft; else -> Color.Transparent },
                             ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text("${date.day}", style = LooinType.date.copy(fontWeight = if (isToday || isSel) FontWeight.Bold else FontWeight.Medium),
-                                color = when { isToday -> c.onPrimary; isSel -> c.primary; else -> dayColor })
+                                color = when { isSel -> c.onPrimary; isToday -> c.primary; else -> dayColor })
                         }
                         // 상태 표시: 완료 = 강조 점, 남은 예정 = 예정 색 점 + 개수, 반복 = ↻
                         Row(Modifier.height(12.dp), verticalAlignment = Alignment.CenterVertically) {
