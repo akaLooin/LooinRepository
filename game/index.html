@@ -549,6 +549,45 @@ function prepModel(k, g, roles) {
   ink.customProgramCacheKey = () => 'ink' + push; ink.userData.shared = true;
   MDL[k] = { root, clips, s, ink, clipsFrom: k === 'hero_f' || k === 'npc' ? 'hero_m' : null };
   if (k === 'hero_m' || k === 'hero_f') { MDL[k].face = faceSpots(root); MDL[k].cape = capeSpot(root); }
+  if (k === 'hero_m') try { Object.assign(clips, heroMoves(MDL[k])); } catch (e) { console.warn(e); }
+}
+// The hero pack has no jump or throw, so these are composed here: whole-body poses are sampled from the
+// clips it does have (the start of the roll is a crouch, the punch begins with both arms raised and ends
+// reaching forward, the sword swing begins with the arm drawn back), legs, arms and body are taken from
+// different poses where that reads better, and the poses are keyed into new clips.
+function heroMoves(M) {
+  const part = (n) => /Leg|Foot|PoleTarget/.test(n) ? 'legs' : /Arm|Shoulder|Fist|Thumb|Weapon/.test(n) ? 'arms' : 'core';
+  const o = T.SkeletonUtils.clone(M.root), mx = new T.AnimationMixer(o), bones = []; o.traverse((b) => { if (b.isBone) bones.push(b); });
+  const sample = (role, t) => {
+    mx.stopAllAction(); const a = mx.clipAction(M.clips[role]); a.reset(); a.play(); a.time = t; mx.update(0);
+    const ps = {}; for (const b of bones) ps[b.name] = { q: b.quaternion.clone(), p: b.position.clone() }; return ps;
+  };
+  const pose = (pick) => { const src = {}, out = {}; for (const g of ['legs', 'arms', 'core']) { const [r, t] = pick[g] || pick.all; src[g] = sample(r, t); } for (const b of bones) out[b.name] = src[part(b.name)][b.name]; return out; };
+  const mix = (a, b, k) => { const out = {}; for (const n in a) out[n] = { q: a[n].q.clone().slerp(b[n].q, k), p: a[n].p.clone().lerp(b[n].p, k) }; return out; };
+  const clip = (name, keys) => {
+    const tracks = [];
+    for (const b of bones) {
+      const times = [], q = [], pv = []; let prev = null;
+      for (const [t, ps] of keys) {
+        const v = ps[b.name].q.clone(); if (prev && prev.dot(v) < 0) v.set(-v.x, -v.y, -v.z, -v.w); prev = v;
+        times.push(t); q.push(v.x, v.y, v.z, v.w); const pp = ps[b.name].p; pv.push(pp.x, pp.y, pp.z);
+      }
+      tracks.push(new T.QuaternionKeyframeTrack(b.name + '.quaternion', times, q));
+      if (b.name === 'Hips') tracks.push(new T.VectorKeyframeTrack(b.name + '.position', times, pv));
+    }
+    return new T.AnimationClip(name, -1, tracks);
+  };
+  const idle = pose({ all: ['idle', 0] }), crouch = pose({ all: ['roll', 0.1] });
+  const reach = pose({ legs: ['idle', 0], arms: ['punch', 0.1], core: ['idle', 0] });
+  const tuck = mix(pose({ legs: ['roll', 0.25], arms: ['punch', 0.1], core: ['idle', 0] }), idle, 0.3);
+  const windup = pose({ legs: ['idle', 0], arms: ['attack', 0.1], core: ['attack', 0.1] }), release = pose({ legs: ['idle', 0], arms: ['punch', 0.4], core: ['punch', 0.4] });
+  mx.stopAllAction();
+  return {
+    jump: clip('Jump', [[0, mix(idle, crouch, 0.6)], [0.08, crouch], [0.2, reach], [0.36, tuck]]),
+    air: clip('Air', [[0, tuck], [0.5, mix(tuck, reach, 0.3)], [1, tuck]]),
+    land: clip('Land', [[0, mix(crouch, idle, 0.35)], [0.28, idle]]),
+    throw: clip('Throw', [[0, idle], [0.14, windup], [0.27, release], [0.5, idle]])
+  };
 }
 // Anime face for the player characters. The models come with blank faces, so painted eyes, cheeks and a
 // mouth are fitted onto the front of the head (found by casting rays at the unanimated template) and
@@ -868,7 +907,7 @@ function tutShow() {
   if (t.el) { tutLit = $(t.el); tutLit.classList.add('hint'); }
 }
 function stepTut(dt) {
-  const t = TUT[S.tut]; if (!t) return;
+  const t = TUT[S.tut]; if (!t) { if (!$('tut').hidden) tutShow(); return; }
   if ($('tut').hidden && running) tutShow();
   if (t.k === 'move') { tutMoved += Math.hypot(lastMove.x, lastMove.z) * 6 * dt; if (tutMoved > 5) tutDo('move'); }
   if (t.k === 'look' && tutLook > 1.2) tutDo('look');
@@ -1911,7 +1950,7 @@ function hitPlayer(n) {
   const hf = $('hurtFx'); hf.style.transition = 'none'; hf.style.opacity = 1; void hf.offsetWidth; hf.style.transition = 'opacity 0.5s'; hf.style.opacity = 0;
   if (S.hp <= 0) die();
 }
-function jump() { if (P.roll > 0 || P.dead > 0) return; if (P.onGround) { P.vy = 8.5; P.onGround = false; sfx('jump'); } }
+function jump() { if (P.roll > 0 || P.dead > 0) return; if (P.onGround) { P.vy = 8.5; P.onGround = false; P.airT = 0; sfx('jump'); animOnce(player, 'jump', 0.3); } }
 function action() {
   if (B.on) { place(); return; }
   if (target && target.t === 'npc' && Math.hypot(target.x - P.x, target.z - P.z) < 3.6) { talk(); return; }
@@ -1961,7 +2000,7 @@ function capture() {
   const t = target; if (!t || t.t) { toast('가까이에 조준된 몬스터가 없습니다'); return; }
   if (t.boss) { sfx('deny'); toast('수호자는 포획할 수 없습니다. 쓰러뜨려야 합니다'); return; }
   if (S.orb <= 0) { toast('결속석이 없습니다. 바위를 캐면 얻습니다'); return; }
-  S.orb--; hud(); tutDo('cap');
+  S.orb--; hud(); tutDo('cap'); if (t) P.yaw = Math.atan2(t.x - P.x, t.z - P.z); animOnce(player, 'throw', 0.42);
   const o = mesh(new T.OctahedronGeometry(0.28, 0), basic(0xcdbbff), P.x, P.y + 1.6, P.z); scene.add(o);
   sfx('toss'); orbs.push({ o, t, k: 0, sx: P.x, sy: P.y + 1.6, sz: P.z });
 }
@@ -2242,7 +2281,8 @@ function step(dt, now) {
   player.position.set(P.x, P.y, P.z); player.rotation.y = P.yaw;
   if (player.userData.heroEyes) { const bl = (now * 0.001) % 3.7 < 0.12 ? 0.1 : 1; for (const e of player.userData.heroEyes) e.scale.y = e.userData.sy * bl; }
   if (player.userData.capeSwing) { const cs = player.userData.capeSwing; cs.rotation.x += ((P.roll > 0 ? 0.2 : sp * 0.55 + (P.onGround ? 0 : 0.5)) + Math.sin(now * 0.004) * 0.05 - cs.rotation.x) * Math.min(1, dt * 6); }
-  if (player.userData.anim) animLoop(player, !P.onGround ? 'move' : sp > 0.55 ? 'move' : sp > 0.08 ? 'walk' : 'idle', dt, !P.onGround ? 0.4 : sp > 0.55 ? 1.05 : 1.3);
+  if (!P.onGround) P.airT = (P.airT || 0) + dt; else { if (P.airT > 0.3 && P.roll <= 0) animOnce(player, 'land', 0.22); P.airT = 0; }
+  if (player.userData.anim) animLoop(player, !P.onGround ? (P.airT > 0.12 && player.userData.anim.acts.air ? 'air' : 'move') : sp > 0.55 ? 'move' : sp > 0.08 ? 'walk' : 'idle', dt, !P.onGround ? 0.4 : sp > 0.55 ? 1.05 : 1.3);
   else {
   // somersault round the body's middle rather than the feet
   const ra = P.roll > 0 ? (1 - P.roll / ROLL_T) * Math.PI * 2 : 0, rh = 0.8;
@@ -2525,7 +2565,7 @@ $('bReset').addEventListener('click', () => {
   Object.assign(S, { tut: 0, quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
+window.__game = { MDL, setLock, get lock() { return lock; }, tutDo, TUT, get target() { return target; }, useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away

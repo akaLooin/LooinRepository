@@ -35,7 +35,8 @@ PICK = {
     # player characters (Quaternius "RPG Characters", CC0). Both share one rig, so the heroine plays the
     # hero's clips and gets a copy of his sword instead of her bow.
     'hero_m': ('Warrior', {'idle': 'Idle_Weapon', 'move': 'Run_Weapon', 'walk': 'Walk', 'attack': 'Sword_Attack', 'attack2': 'Sword_Attack2',
-                           'hit': 'RecieveHit', 'death': 'Death', 'roll': 'Roll'}),
+                           'hit': 'RecieveHit', 'death': 'Death', 'roll': 'Roll',
+                           'pickup': 'PickUp', 'punch': 'Punch'}),   # pose sources for the jump and throw
     'hero_f': ('Ranger', {}),
     'npc':    ('Rogue', {}),   # the guide; borrows the hero's clips too
 }
