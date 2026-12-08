@@ -73,6 +73,7 @@ object Seed {
             residents.forEach { repo.addMember(s.id, it.id) }
             repo.addMember(s.id, clone.id)
         }
+        repo.setMeta(w, "roster", Residents.ROSTER_VERSION)
 
         // --- AI 컴퍼니 ---
         val company = repo.createSpace(
@@ -118,17 +119,26 @@ object Seed {
         upgradeResidents(repo, w)
     }
 
-    /** 주민 명부를 최신으로: 기본 주민의 짧은 성격은 입체적인 새 성격으로, 없는 주민은 새로 입주시킨다. */
+    /**
+     * 주민 명부를 최신으로. 명부 버전이 바뀌었을 때 한 번만 실행된다:
+     *  - 예전 기본 주민은 내보낸다. 단, 나와 나눈 대화가 있는 주민은 대화가 사라지지 않게 지우지 않고 커뮤니티에서만 뺀다.
+     *  - 새 명부의 주민을 입주시킨다. 사용자가 직접 만든 캐릭터는 건드리지 않는다.
+     * 그 뒤로는 사용자가 지운 주민을 다시 만들지 않는다.
+     */
     fun upgradeResidents(repo: Repository, w: World) {
+        if (repo.meta(w.id, "roster") == Residents.ROSTER_VERSION) return
         val agents = repo.agents(w.id)
-        agents.filter { it.kind == AgentKind.CHARACTER }.forEach { a ->
-            Residents.upgradeFor(a.name, a.persona)?.let { repo.updateAgentPersona(a.id, it.role, it.persona) }
+        agents.filter { it.kind == AgentKind.CHARACTER && it.name in Residents.RETIRED }.forEach { a ->
+            repo.closeProjectsLedBy(a.id)
+            if (repo.conversations(w.id, a.id).isEmpty()) repo.deleteAgent(w.id, a.id)
+            else { repo.removeFromAllSpaces(a.id); repo.updateAgentPersona(a.id, a.role + " (은퇴)", a.persona) }
         }
-        val names = agents.map { it.name }.toSet()
+        val names = repo.agents(w.id).map { it.name }.toSet()
         val communities = repo.spaces(w.id).filter { it.type == SpaceType.COMMUNITY }
         Residents.ALL.filter { it.name !in names }.forEach { r ->
             val a = repo.createAgent(w.id, AgentKind.CHARACTER, r.name, r.role, r.persona, r.avatar)
             communities.forEach { repo.addMember(it.id, a.id) }
         }
+        repo.setMeta(w.id, "roster", Residents.ROSTER_VERSION)
     }
 }

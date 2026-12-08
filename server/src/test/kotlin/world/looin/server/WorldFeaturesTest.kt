@@ -82,7 +82,7 @@ class WorldFeaturesTest {
         repo.spaces(w.id).filter { it.type == SpaceType.COMMUNITY }.forEach { repo.deleteSpace(it.id) }
         val lounge = repo.createSpace(w.id, SpaceType.COMMUNITY, "루인 라운지", "old")
         val forum = repo.createSpace(w.id, SpaceType.FORUM, "관점의 광장", "old")
-        val philosopher = repo.createAgent(w.id, AgentKind.CHARACTER, "소크라", "철학자", "p", "🏛️")
+        val philosopher = repo.createAgent(w.id, AgentKind.CHARACTER, "광장 철학자", "철학자", "p", "🏛️")
         repo.addMember(forum.id, philosopher.id)
         Seed.migrate(repo, w)
         Seed.migrate(repo, w) // 두 번 돌려도 같아야 한다

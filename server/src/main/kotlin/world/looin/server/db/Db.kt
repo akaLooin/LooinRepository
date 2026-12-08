@@ -155,6 +155,8 @@ class Db(file: File) {
               id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
               author_agent_id TEXT, author_name TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL,
               body TEXT NOT NULL, created_at INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS meta (
+              world_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (world_id, key));
             CREATE TABLE IF NOT EXISTS sync_log (
               world_id TEXT NOT NULL, source TEXT NOT NULL, saved INTEGER NOT NULL, skipped INTEGER NOT NULL,
               created_at INTEGER NOT NULL);

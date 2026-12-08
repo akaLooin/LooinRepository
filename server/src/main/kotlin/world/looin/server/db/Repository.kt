@@ -231,6 +231,20 @@ class Repository(val db: Db) : world.looin.server.ai.UsageLedger {
         "SELECT * FROM project_entries WHERE project_id = ? ORDER BY created_at", projectId,
     ) { ProjectEntry(it.getString("id"), it.getString("project_id"), it.getString("author_name"), it.getString("kind"), it.getString("title"), it.getString("body"), it.getLong("created_at")) }
 
+    // ---------- 세계별 설정값 ----------
+    fun meta(worldId: String, key: String): String? =
+        db.one("SELECT value FROM meta WHERE world_id = ? AND key = ?", worldId, key) { it.getString(1) }
+
+    fun setMeta(worldId: String, key: String, value: String) = db.exec(
+        "INSERT INTO meta(world_id, key, value) VALUES (?,?,?) ON CONFLICT(world_id, key) DO UPDATE SET value = excluded.value", worldId, key, value,
+    )
+
+    fun removeFromAllSpaces(agentId: String) = db.exec("DELETE FROM space_members WHERE agent_id = ?", agentId)
+
+    /** 리더가 떠난 진행 중 프로젝트는 마무리 처리한다. */
+    fun closeProjectsLedBy(agentId: String) =
+        db.exec("UPDATE projects SET status = 'DONE', updated_at = ? WHERE lead_agent_id = ? AND status = 'ACTIVE'", now(), agentId)
+
     fun updateAgentPersona(agentId: String, role: String, persona: String) =
         db.exec("UPDATE agents SET role = ?, persona = ? WHERE id = ?", role, persona, agentId)
 

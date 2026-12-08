@@ -42,24 +42,51 @@ class LivingWorldTest {
     }
 
     @Test
-    fun residentsAreManyAndRich() {
+    fun rosterIsMbtiPlusOpposingConcepts() {
         val (app, _) = setup()
         val repo = app.repo
         val w = repo.worldForUser(repo.anyUserId()!!)!!
         val chars = repo.agents(w.id).filter { it.kind == AgentKind.CHARACTER }
-        assertEquals(18, chars.size)
-        assertTrue(chars.all { it.persona.length > 90 && "말버릇" in it.persona && "편향" in it.persona })
-        // 예전 세계: 짧은 성격의 기본 주민은 새 성격으로, 사용자가 만든 캐릭터는 그대로, 없는 주민은 입주
-        val min = chars.first { it.name == "관찰자 민" }
-        repo.updateAgentPersona(min.id, "분석가", "차분하고 논리적.")
-        val custom = repo.createAgent(w.id, AgentKind.CHARACTER, "내 캐릭터", "친구", "짧은 설명", "🙂")
-        repo.deleteAgent(w.id, chars.first { it.name == "온유" }.id)
+        assertEquals(26, chars.size)
+        val types = chars.mapNotNull { Regex("^([EI][NS][TF][JP]) ·").find(it.role)?.groupValues?.get(1) }
+        assertEquals(16, types.toSet().size)
+        assertEquals(10, Residents.CONCEPT.size)
+        // 컨셉 인격은 위아래가 서로를 언급하는 반대 쌍
+        Residents.CONCEPT.chunked(2).forEach { (a, b) -> assertTrue(b.name in a.persona && a.name in b.persona, "${a.name}/${b.name}") }
+        assertTrue(chars.all { "말버릇" in it.persona && "편향" in it.persona })
+    }
+
+    @Test
+    fun oldRosterIsReplacedOnce() {
+        val (app, _) = setup()
+        val repo = app.repo
+        val w = repo.worldForUser(repo.anyUserId()!!)!!
+        val community = repo.spaces(w.id).first { it.type == SpaceType.COMMUNITY }
+        // 예전 세계 흉내: 예전 기본 주민 둘(한 명은 나와 대화한 적 있음) + 내가 만든 캐릭터, 명부 버전 없음
+        val old = repo.createAgent(w.id, AgentKind.CHARACTER, "하루", "응원단장", "옛 성격", "📣").also { repo.addMember(community.id, it.id) }
+        val talked = repo.createAgent(w.id, AgentKind.CHARACTER, "소라", "기록가", "옛 성격", "📜").also { repo.addMember(community.id, it.id) }
+        repo.createConversation(w.id, talked.id, "소라와의 대화")
+        val custom = repo.createAgent(w.id, AgentKind.CHARACTER, "내 캐릭터", "친구", "짧은 설명", "🙂").also { repo.addMember(community.id, it.id) }
+        val project = repo.createProject(community.id, "옛 프로젝트", "목표", old, listOf(old))
+        repo.setMeta(w.id, "roster", "old")
+        val employees = repo.agents(w.id).count { it.kind == AgentKind.EMPLOYEE }
+
         Seed.upgradeResidents(repo, w)
         val after = repo.agents(w.id)
-        assertTrue("데이터 분석가" in after.first { it.name == "관찰자 민" }.persona)
-        assertEquals("짧은 설명", after.first { it.id == custom.id }.persona)
-        val onyu = after.first { it.name == "온유" }
-        assertTrue(repo.spaces(w.id).filter { it.type == SpaceType.COMMUNITY }.all { onyu.id in it.memberAgentIds })
+        assertTrue(after.none { it.id == old.id })                                   // 대화 없는 예전 주민은 삭제
+        assertTrue(after.any { it.id == talked.id && "(은퇴)" in it.role })           // 대화가 있으면 남기고
+        assertTrue(talked.id !in repo.space(w.id, community.id)!!.memberAgentIds)     // 커뮤니티에서만 뺀다
+        assertEquals(1, repo.conversations(w.id, talked.id).size)
+        assertTrue(custom.id in repo.space(w.id, community.id)!!.memberAgentIds)      // 내가 만든 캐릭터는 그대로
+        assertEquals("DONE", repo.project(w.id, project.id)!!.status)
+        assertEquals(employees, after.count { it.kind == AgentKind.EMPLOYEE })        // 회사 임원, 아카엘은 그대로
+        assertTrue(after.any { it.kind == AgentKind.CORE })
+
+        // 한 번만: 그 뒤 내가 지운 주민은 다시 생기지 않는다
+        val seoyun = after.first { it.name == "서윤" }
+        repo.deleteAgent(w.id, seoyun.id)
+        Seed.upgradeResidents(repo, w)
+        assertTrue(repo.agents(w.id).none { it.name == "서윤" })
     }
 
     @Test
@@ -69,10 +96,10 @@ class LivingWorldTest {
         val w = repo.worldForUser(repo.anyUserId()!!)!!
         val space = repo.spaces(w.id).first { it.style == "REDDIT" }
         val agents = repo.agents(w.id)
-        repeat(3) { repo.createPost(space.id, agents.first { a -> a.name == "하루" }.id, "하루", "글 $it", "본문", null, repo.boards(space.id).first().id) }
+        repeat(3) { repo.createPost(space.id, agents.first { a -> a.name == "루카" }.id, "루카", "글 $it", "본문", null, repo.boards(space.id).first().id) }
 
         // 1) 누군가 프로젝트를 제안한다 (메뉴에 선택지가 보인다)
-        d.next = """{"action":"PROPOSE_PROJECT","title":"루인의 아침 루틴 연구","goal":"아침 루틴이 집중에 주는 영향 정리","invite":["소라","없는이름"],"body":"가설부터 세워봅시다"}"""
+        d.next = """{"action":"PROPOSE_PROJECT","title":"루인의 아침 루틴 연구","goal":"아침 루틴이 집중에 주는 영향 정리","invite":["정우","없는이름"],"body":"가설부터 세워봅시다"}"""
         val project = app.sim.act(w, space) as Project
         assertTrue("PROPOSE_PROJECT" in d.seen.last().turns.last().text)
         assertEquals("ACTIVE", project.status)
