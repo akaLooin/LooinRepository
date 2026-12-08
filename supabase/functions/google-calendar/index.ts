@@ -257,7 +257,7 @@ async function callback(url: URL): Promise<Response> {
 }
 
 type Cal = { calendar_id: string; summary: string; color: string; time_zone: string; can_write: boolean; selected: boolean; is_default: boolean; sync_token: string | null; category_id: string | null };
-type Link = { event_id: string; calendar_id: string; google_id: string; origin: string; lossy: boolean; google_updated: string | null; synced_at: string };
+type Link = { event_id: string; calendar_id: string; google_id: string; origin: string; lossy: boolean; google_updated: string | null; synced_at: string; fields_hash?: string | null };
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
 
@@ -547,10 +547,19 @@ async function syncOnce(db: SupabaseClient, uid: string, quick = false) {
         const mv = await g(token, `/calendars/${enc(l.calendar_id)}/events/${enc(gid)}/move?destination=${enc(target.calendar_id)}`, { method: "POST" });
         if (mv.ok) gid = mv.body.id;
       }
-      const r = await write(`/calendars/${enc(target.calendar_id)}/events/${enc(gid)}`, "PATCH", toGoogle(fieldsOf(e), target.time_zone, palette, target.color, new Set([...exceptionDays([...byGoogle.values()], l), ...changedDays(e.id)]), labels.get(target.calendar_id)));
+      const body = toGoogle(fieldsOf(e), target.time_zone, palette, target.color, new Set([...exceptionDays([...byGoogle.values()], l), ...changedDays(e.id)]), labels.get(target.calendar_id));
+      // nothing Google has changed (a change only 립마크 keeps, such as 하이브리드 모드's check, user 2026-12-08): no
+      // write to Google, the link is just brought up to date (only once the SQL that keeps the hash is in)
+      const hash = "fields_hash" in l ? await sha1(JSON.stringify(body)) : null;
+      if (hash && l.fields_hash === hash && gid === l.google_id) {
+        await db.from("google_event_links").update({ synced_at: e.updated_at }).eq("event_id", e.id);
+        l.synced_at = e.updated_at;
+        continue;
+      }
+      const r = await write(`/calendars/${enc(target.calendar_id)}/events/${enc(gid)}`, "PATCH", body);
       if (r.ok) {
         const synced = await afterPush(e, r.body, target);
-        await db.from("google_event_links").update({ calendar_id: target.calendar_id, google_id: r.body.id, google_updated: r.body.updated, synced_at: synced }).eq("event_id", e.id);
+        await db.from("google_event_links").update({ calendar_id: target.calendar_id, google_id: r.body.id, google_updated: r.body.updated, synced_at: synced, ...(hash ? { fields_hash: hash } : {}) }).eq("event_id", e.id);
         stats.pushed++;
       }
     // made after connecting, or (made before) changed after connecting with a Google calendar picked for it in the
@@ -584,6 +593,12 @@ async function syncOnce(db: SupabaseClient, uid: string, quick = false) {
  */
 /** The alarms an event really has: its list, or (stored before the list existed) its one alarm time. */
 const alarmList = (e: Row) => JSON.stringify(Array.isArray(e.alarms) && e.alarms.length ? [...new Set(e.alarms as number[])].sort((x, y) => x - y) : e.alarm_minutes != null ? [e.alarm_minutes] : []);
+
+/** A short fingerprint of what was last sent to Google for an event. */
+async function sha1(text: string): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text)));
+  return [...d].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 /** Every row of a query, page by page (a select alone returns at most 1000). */
 // deno-lint-ignore no-explicit-any
