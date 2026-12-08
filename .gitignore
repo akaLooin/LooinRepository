@@ -3,3 +3,4 @@ graphify-out/.graphify_*
 !graphify-out/.graphify_labels.json
 graphify-out/.needs_update
 graphify-out/cache/stat-index.json
+local.properties
