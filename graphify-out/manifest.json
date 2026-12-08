@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/calendar/CalendarScreen.kt": {
-    "mtime": 1794872256.8846521,
-    "seen": 1794872921.9499118,
-    "ast_hash": "b14d191dcfee085f1fc1ce55e69755aa",
+    "mtime": 1796694572.2782795,
+    "seen": 1796695044.2896216,
+    "ast_hash": "f568e754303d8090f5be64fd98312d3e",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/components/Adaptive.kt": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "docs/PHASE2_NOTES.md": {
-    "mtime": 1795185571.723051,
-    "seen": 1795185582.320578,
-    "ast_hash": "c2f7ebba275c440a78e26e351c06ab0c",
+    "mtime": 1796695031.7131262,
+    "seen": 1796695044.2896771,
+    "ast_hash": "19d6ddfe682d118eaced34f262b9793d",
     "semantic_hash": ""
   },
   "docs/licenses/FONTS.md": {
