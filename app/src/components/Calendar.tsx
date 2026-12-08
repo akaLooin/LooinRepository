@@ -235,8 +235,8 @@ export function Calendar({ year, month, today, selected, onSelect, state, picker
                       <GlowTint color={b.glow}><GlowFrame radius={4} inset={6} left={b.opensLeft ? 0 : 4} right={b.opensRight ? 0 : 4} embers={{ count: 4 * (b.to - b.from + 1), rise: 20, size: 3.5 }} /></GlowTint>
                     ) : null}
                     {/* the calendar's colour on the bar's own left end when the event has its own (user, 2026-12-08) */}
-                    <HeadBox head={b.stripe && !b.done && !b.opensLeft ? b.stripe : null} bg={fill} radius={b.opensLeft ? 0 : 4} rightRadius={b.opensRight ? 0 : 4} headWidth={4}
-                      outer={{ flex: 1, ...ends }} style={{ justifyContent: "center", paddingHorizontal: 4, overflow: "hidden", ...(b.stripe && !b.done && !b.opensLeft ? { paddingLeft: 3 } : {}) }}>
+                    <HeadBox head={b.stripe && !b.done && !b.opensLeft ? b.stripe : null} bg={fill} radius={b.opensLeft ? 0 : 4} rightRadius={b.opensRight ? 0 : 4} headWidth={3}
+                      outer={{ flex: 1, ...ends }} style={{ justifyContent: "center", paddingHorizontal: 4, overflow: "hidden", ...(b.stripe && !b.done && !b.opensLeft ? { paddingLeft: 4 } : {}) }}>
                       {!b.opensLeft || b.from === row.findIndex(Boolean) ? (
                         <AppText variant="spanLabel" raw={onColor(fill)} numberOfLines={1}>{b.title}</AppText>
                       ) : null}

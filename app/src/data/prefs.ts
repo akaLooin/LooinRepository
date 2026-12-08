@@ -69,7 +69,7 @@ export type Prefs = {
   // Google calendars that can only be read: their events are shown, never changed in 립마크 (user, 2026-11-23)
   googleReadOnlyCalendarIds: string[];
   // every calendar of the connected account (all are synced, user 2026-11-23), for 보기 설정
-  googleAllCalendars: { id: string; summary: string; color: string }[];
+  googleAllCalendars: { id: string; summary: string; color: string; categoryId?: string | null }[];
   // 보기 설정 (달력 탭): Google calendars whose events the 달력 tab hides; the editor still offers them; this phone
   hiddenGoogleCalendarIds: string[];
   // 오늘 (design app): the category the input bar adds to; this phone only

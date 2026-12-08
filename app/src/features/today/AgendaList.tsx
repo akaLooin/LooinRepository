@@ -190,7 +190,7 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
       {/* the card's left end in the calendar's colour, part of the card's own outline; drawn over the glow so 강조
           never hides it (user, 2026-12-08) */}
       <HeadBox head={colours.stripe(e) ?? e.color} bg={e.color + "26"} radius={tokens.radius.md} outer={{ flex: 1 }}
-        style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingLeft: 10, paddingRight: 12 }}>
+        style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingLeft: 8, paddingRight: 12 }}>
       <View style={{ flex: 1, opacity: hybrid && eventDone(e, day) ? 0.55 : 1 }}>
         <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
         <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
@@ -296,7 +296,7 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
                 <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
                   style={{ alignSelf: "flex-start", borderRadius: tokens.radius.sm }}>
                   {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
-                  <HeadBox head={colours.stripe(e)} bg={e.color} radius={tokens.radius.sm} style={{ paddingRight: 10, paddingLeft: colours.stripe(e) ? 8 : 10, paddingVertical: 5 }}>
+                  <HeadBox head={colours.stripe(e)} bg={e.color} radius={tokens.radius.sm} style={{ paddingRight: 10, paddingLeft: 10, paddingVertical: 5 }}>
                     <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e, day) ? { textDecorationLine: "line-through", opacity: 0.7 } : undefined}>{e.title}</AppText>
                   </HeadBox>
                 </Pressable>

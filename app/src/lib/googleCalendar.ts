@@ -49,7 +49,8 @@ export async function googleCalendars(): Promise<GoogleCalendar[]> {
     list = list.map((k) => ({ ...k, selected: true }));
     setTimeout(() => { syncGoogle().catch(() => {}); }, 0);
   }
-  setPref("googleAllCalendars", list.map((k) => ({ id: k.calendar_id, summary: k.summary, color: k.color })));
+  // with its 일정 카테고리, read-only ones too (보기 설정 showed such a calendar twice, user 2026-12-08)
+  setPref("googleAllCalendars", list.map((k) => ({ id: k.calendar_id, summary: k.summary, color: k.color, categoryId: k.category_id ?? null })));
   // the event editor offers the picked ones it can write to
   setPref("googleCalendars", list.filter((k) => k.selected && k.can_write).map((k) => ({ id: k.calendar_id, summary: k.summary, color: k.color, categoryId: k.category_id ?? null })));
   setPref("googleReadOnlyCategoryIds", list.filter((k) => !k.can_write && k.category_id).map((k) => k.category_id!));

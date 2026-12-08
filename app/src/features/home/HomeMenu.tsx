@@ -101,8 +101,11 @@ export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose
   const cals = prefs.googleLinked ? (prefs.googleAllCalendars.length ? prefs.googleAllCalendars : prefs.googleCalendars) : [];
   // 공개 범위 (2026-11-26): per 일정 카테고리 (a Google calendar is one too); 나만 unless changed
   const eventCats = useDB(selectEventCategories);
+  // each calendar's 일정 카테고리: the one the server gave it (read-only calendars too), else one of the same name
+  // (an older saved list had no category for a read-only calendar, so it showed twice, user 2026-12-08)
   const googleCatIds = new Map(cals.flatMap((k) => {
-    const cat = prefs.googleCalendars.find((g) => g.id === k.id)?.categoryId;
+    const cat = ("categoryId" in k ? k.categoryId : null) ?? prefs.googleCalendars.find((g) => g.id === k.id)?.categoryId
+      ?? eventCats.find((x) => x.title === k.summary)?.id;
     return cat ? [[cat, k.id] as const] : [];
   }));
   // in their order: the top ones' events show first on the 달력 (user, 2026-12-08: change the order right here)

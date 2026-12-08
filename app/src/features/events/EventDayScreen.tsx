@@ -193,7 +193,7 @@ export function EventDayScreen() {
               <Pressable key={e.id} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, 0)}${e.important ? ", 강조" : ""}`}
                 style={{ borderRadius: tokens.radius.sm }}>
                 {e.important ? <GlowTint color={colours.ownColour(e) ? e.color : glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={6} embers={{ count: 7, rise: 20, size: 3.5 }} /></GlowTint> : null}
-                <HeadBox head={colours.stripe(e)} bg={e.color} radius={tokens.radius.sm} style={{ paddingRight: 10, paddingLeft: colours.stripe(e) ? 8 : 10, paddingVertical: 5 }}>
+                <HeadBox head={colours.stripe(e)} bg={e.color} radius={tokens.radius.sm} style={{ paddingRight: 10, paddingLeft: 10, paddingVertical: 5 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: hybrid && eventDone(e, d) ? 0.6 : 1 }}>
                   {/* 종일: the check on the left (user, 2026-12-08) */}
                   {hybrid ? <EventCheck e={e} day={d} on={e.color} size={18} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
@@ -404,7 +404,7 @@ function EventBlock({ onLater, b, day, hour: H, drag, selected, scale, use24h, o
         accessibilityHint={selected ? "다시 누르면 선택 해제, 길게 눌러 옮기기" : "눌러서 선택, 길게 눌러 옮기기"}
         style={{ flex: 1, opacity: drag ? 0.85 : 1 }}>
         {/* the block's left end in the calendar's colour, part of the block's own outline (user, 2026-12-08) */}
-        <HeadBox head={stripe} bg={b.e.color} radius={tokens.radius.sm} outer={{ flex: 1 }} style={{ paddingHorizontal: 6, paddingVertical: 3, overflow: "hidden", ...(stripe ? { paddingLeft: 5 } : {}) }}>
+        <HeadBox head={stripe} bg={b.e.color} radius={tokens.radius.sm} outer={{ flex: 1 }} style={{ paddingHorizontal: 6, paddingVertical: 3, overflow: "hidden", ...(stripe ? { paddingLeft: 6 } : {}) }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
           <AppText variant="small" weight={700} raw={onColor(b.e.color)} numberOfLines={1} style={{ flex: 1, opacity: hybrid && eventDone(b.e, day) ? 0.6 : 1 }}>{b.e.title}</AppText>
           {hybrid ? <EventCheck e={b.e} day={day} on={b.e.color} size={16} onLater={onLater} /> : null}
