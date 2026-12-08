@@ -58,7 +58,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
   // 알림 여러 개: which alarm the alarm page changes (-1 = a new one)
   const [alarmSlot, setAlarmSlot] = useState(-1);
   const [guest, setGuest] = useState("");
-  // the Google colour page: only the calendar's custom labels (user, 2026-12-08)
+  // the Google colour page: 이벤트 라벨 = the calendar's colour and its custom labels (user, 2026-12-08)
   const [customOnly, setCustomOnly] = useState(false);
   const [formKey, setFormKey] = useState(0); // a new draft: the title field starts afresh
   const eventCats = useDB(selectEventCategories);
@@ -196,9 +196,9 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
         <AppText variant="bodyLg" weight={700}>색</AppText>
         <AppText variant="small" color="textMuted">구글 캘린더에 올리는 일정이라 구글 캘린더에 있는 색만 고를 수 있어요</AppText>
         {hasCustom ? (
-          // 커스텀만: only the labels made in Google for this calendar
+          // 이벤트 라벨: the calendar's colour and the labels made in Google for this calendar
           <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="radiogroup">
-            {([[false, "전체"], [true, "커스텀만"]] as const).map(([v, label]) => (
+            {([[false, "전체"], [true, "이벤트 라벨"]] as const).map(([v, label]) => (
               <Pressable key={label} onPress={() => setCustomOnly(v)} accessibilityRole="radio" accessibilityState={{ checked: customOnly === v }} accessibilityLabel={`색 ${label}`}
                 style={{ height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: "center", backgroundColor: customOnly === v ? c.selectedBg : c.surface }}>
                 <AppText variant="small" weight={600} color={customOnly === v ? "onSelected" : "text"}>{label}</AppText>
@@ -207,14 +207,11 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
           </View>
         ) : null}
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {/* custom labels first, then the calendar's colour and its 24 (Google's newer colours), else the event palette */}
+          {/* the calendar's colour always first, then the custom labels, then the 24 (Google's newer colours) or the
+              event palette; 이벤트 라벨 keeps the calendar's colour and the custom labels (user, 2026-12-08) */}
+          {option(gcal.color, "캘린더 색")}
           {labels ? labels.filter((k) => k.custom).map((k) => option(k.hex, k.name, true)) : null}
-          {hasCustom && customOnly ? null : (
-            <>
-              {option(gcal.color, "캘린더 색")}
-              {(labels ? labels.filter((k) => !k.custom) : googleColorChoices(prefs.googleEventColors)).map((k) => option(k.hex, k.name))}
-            </>
-          )}
+          {hasCustom && customOnly ? null : (labels ? labels.filter((k) => !k.custom) : googleColorChoices(prefs.googleEventColors)).map((k) => option(k.hex, k.name))}
         </View>
         <Button kind="sheetPrimary" label="완료" onPress={back} />
       </View>
