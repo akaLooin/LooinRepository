@@ -1,24 +1,24 @@
 # Graph Report - LooinRepository  (2026-12-08)
 
 ## Corpus Check
-- 82 files · ~53,688 words
+- 82 files · ~55,202 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: .xml 10, (none) 3, .properties 2)
 
 ## Summary
-- 1257 nodes · 3170 edges · 68 communities (41 shown, 27 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 88 edges (avg confidence: 0.85)
+- 1271 nodes · 3279 edges · 76 communities (47 shown, 29 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 94 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4038b43e`
+- Built from commit: `156fe38c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- MemoViewModel
+- EditorScreen
 - reviews.py
-- Note
+- MemoDao
 - imgdiff.py
 - BackupManager
 - Theme.kt
@@ -54,28 +54,39 @@
 - FolderDialogKind
 - json
 - listing.py
-- MemoViewModel.kt
-- NoteTextTest.kt
+- MemoApp
+- InkTest.kt
 - ExportTest
 - Motion.kt
-- ExportRequest
+- plainLines
 - argparse
 - app-icon-gen.py
 - NoteRepository
-- ExportFormat
-- BackupZip.kt
-- BlockEditor.kt
-- AttachmentImage
+- Note
+- BackupTest.kt
+- BackupManager.kt
+- VersionSheet
+- BlankNoteTest.kt
 - TextPrefs
-- Attachments
+- MemoViewModel
+- Folder
+- NoteVersion
+- Text
+- Attachments.kt
+- .flush
+- .newNote
+- BackupScreen
 - .write
 - color
 - Xlsx
+- DatabaseTest
+- DrawingScreen
+- Discard
 
 ## God Nodes (most connected - your core abstractions)
-1. `MemoViewModel` - 68 edges
-2. `BlockEditor` - 61 edges
-3. `EditorScreen()` - 45 edges
+1. `BlockEditor` - 69 edges
+2. `MemoViewModel` - 68 edges
+3. `EditorScreen()` - 47 edges
 4. `Block` - 42 edges
 5. `Note` - 40 edges
 6. `MemoDao` - 37 edges
@@ -87,43 +98,39 @@
 ## Surprising Connections (you probably didn't know these)
 - `AttachmentImage()` --calls--> `Image`  [INFERRED]
   app/src/main/java/com/looin/memo/ui/BlockViews.kt → app/src/main/java/com/looin/memo/data/Blocks.kt
+- `hasAttachments()` --references--> `Block`  [EXTRACTED]
+  app/src/main/java/com/looin/memo/export/ExportText.kt → app/src/main/java/com/looin/memo/data/Blocks.kt
 - `parseLine()` --calls--> `parseStyled()`  [INFERRED]
   app/src/main/java/com/looin/memo/data/Blocks.kt → app/src/main/java/com/looin/memo/data/Spans.kt
-- `isBlankNote()` --calls--> `parseBlocks()`  [INFERRED]
-  app/src/main/java/com/looin/memo/data/NoteText.kt → app/src/main/java/com/looin/memo/data/Blocks.kt
-- `serializeBlocks()` --calls--> `styledText()`  [INFERRED]
+- `parseBlocks()` --calls--> `styledText()`  [INFERRED]
   app/src/main/java/com/looin/memo/data/Blocks.kt → app/src/main/java/com/looin/memo/data/Spans.kt
-- `matches()` --calls--> `plainLines()`  [INFERRED]
+- `isBlankNote()` --calls--> `parseBlocks()`  [INFERRED]
   app/src/main/java/com/looin/memo/data/NoteText.kt → app/src/main/java/com/looin/memo/data/Blocks.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (68 total, 27 thin omitted)
+## Communities (76 total, 29 thin omitted)
 
-### Community 0 - "MemoViewModel"
-Cohesion: 0.05
-Nodes (43): Text, depth(), MainActivity, MemoViewModel, Notice, Screen, Backup, Editor (+35 more)
+### Community 0 - "EditorScreen"
+Cohesion: 0.17
+Nodes (13): Notice, AddTagDialog(), Crumb(), EditorScreen(), ExportSheet(), FolderChoice(), FolderDialog(), FontSheet() (+5 more)
 
 ### Community 1 - "reviews.py"
 Cohesion: 0.20
 Nodes (12): analyse(), FeedbackError, _host(), load_reviews(), load_themes(), main(), parse_date(), parse_rating() (+4 more)
 
-### Community 2 - "Note"
-Cohesion: 0.06
-Nodes (17): BackupData, BackupException, BackupJson, backupsToDelete(), MergePlan, planMerge(), sameState(), stamp() (+9 more)
+### Community 2 - "MemoDao"
+Cohesion: 0.10
+Nodes (3): MemoDao, NoteLink, NoteMeta
 
 ### Community 3 - "imgdiff.py"
 Cohesion: 0.12
 Nodes (17): compare(), edges(), gray(), main(), _over_white(), _paeth(), PngError, read_png() (+9 more)
 
-### Community 4 - "BackupManager"
-Cohesion: 0.06
-Nodes (6): BackupManager, RestoreResult, BackupZip, BackupTest, DatabaseTest, ScreenshotTest
-
 ### Community 8 - "BlockEditor"
-Cohesion: 0.07
-Nodes (11): BlockEditor, LinkHighlight, MediaBlock(), MenuItem(), placeholderFor(), SmallAction(), TableBlock(), TextBlock() (+3 more)
+Cohesion: 0.05
+Nodes (29): extractLinks(), applySize(), escape(), escapePlain(), normalizeSpans(), parseStyled(), remapSpans(), shiftSpans() (+21 more)
 
 ### Community 9 - "replica-recon"
 Cohesion: 0.15
@@ -134,7 +141,7 @@ Cohesion: 0.18
 Nodes (10): Components, Core loop, Feature matrix, Flows, Inferred data model, Out of scope (cannot or should not be cloned), Recon map: {{app}} ({{platform}}), Screens (+2 more)
 
 ### Community 11 - "BlockType"
-Cohesion: 0.17
+Cohesion: 0.13
 Nodes (12): BlockType, Bullet, Divider, File, H1, H2, H3, Numbered (+4 more)
 
 ### Community 12 - "replica-backend"
@@ -189,16 +196,20 @@ Nodes (5): Deploy checklist: {{your app}}, Domain, Preflight (all must pass), Pr
 Cohesion: 0.25
 Nodes (8): Sheet, AddTag, ConfirmTrash, Export, Folder, Font, Parent, Versions
 
+### Community 34 - "BlockViews.kt"
+Cohesion: 0.06
+Nodes (3): fitSizes(), styleFor(), thinCursor()
+
 ### Community 35 - "parseBlocks"
-Cohesion: 0.16
-Nodes (17): Block, cleanName(), isSeparator(), isTableRow(), listNumbers(), parseBlocks(), parseLine(), parseMarks() (+9 more)
+Cohesion: 0.21
+Nodes (12): Block, cleanName(), isSeparator(), isTableRow(), listNumbers(), parseBlocks(), parseLine(), parseMarks() (+4 more)
 
 ### Community 36 - "TagsTest.kt"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (9): clean(), extractTags(), hasTag(), isTagLine(), normalizeTag(), renameTagIn(), tagCounts(), tagQueryAt() (+1 more)
 
 ### Community 37 - "contrast.py"
-Cohesion: 0.23
+Cohesion: 0.26
 Nodes (9): check(), colours(), default_pairs(), flatten(), luminance(), main(), parse_hex(), ratio() (+1 more)
 
 ### Community 39 - "MainActivity.kt"
@@ -206,8 +217,8 @@ Cohesion: 0.08
 Nodes (4): InkTool, Eraser, Highlighter, Pen
 
 ### Community 40 - "InkStroke"
-Cohesion: 0.05
-Nodes (25): DrawingSession, distanceToSegment(), fitInk(), Ink, inkBounds(), InkJson, inkRefFor(), inkSamples() (+17 more)
+Cohesion: 0.06
+Nodes (22): DrawingSession, distanceToSegment(), fitInk(), Ink, inkBounds(), InkJson, inkRefFor(), inkSamples() (+14 more)
 
 ### Community 41 - "FolderDialogKind"
 Cohesion: 0.40
@@ -221,69 +232,93 @@ Nodes (7): combine(), load(), main(), MatrixError, render(), score(), visual_sco
 Cohesion: 0.33
 Nodes (6): has_emoji(), length(), lint(), main(), render(), words()
 
-### Community 45 - "MemoViewModel.kt"
-Cohesion: 0.14
-Nodes (3): AutoBackup, MemoApp, shareBackup()
-
-### Community 46 - "NoteTextTest.kt"
+### Community 51 - "plainLines"
 Cohesion: 0.22
-Nodes (5): backlinksTo(), extractLinks(), matches(), preview(), NoteTextTest
-
-### Community 51 - "ExportRequest"
-Cohesion: 0.36
-Nodes (3): Exporter, ExportRequest, safeFileName()
+Nodes (8): cellText(), plainLines(), matches(), preview(), hasAttachments(), safeFileName(), toMarkdown(), toPlainText()
 
 ### Community 53 - "argparse"
 Cohesion: 0.36
 Nodes (6): build_patterns(), is_binary(), main(), norm_hex(), render(), sweep()
 
 ### Community 54 - "app-icon-gen.py"
-Cohesion: 0.38
+Cohesion: 0.32
 Nodes (4): full(), svg_items(), vd(), vd_items()
 
 ### Community 55 - "NoteRepository"
-Cohesion: 0.06
-Nodes (14): Discard, Deleted, Kept, Trashed, NoteRepository, isBlankNote(), ancestorIds(), childFolders() (+6 more)
+Cohesion: 0.11
+Nodes (3): NoteRepository, isBlankNote(), descendantIds()
 
-### Community 56 - "ExportFormat"
-Cohesion: 0.40
-Nodes (5): ExportFormat, Docx, Markdown, Pdf, Xlsx
+### Community 56 - "Note"
+Cohesion: 0.24
+Nodes (9): BackupData, backupsToDelete(), MergePlan, planMerge(), sameState(), stamp(), versionKey(), Note (+1 more)
 
-### Community 59 - "BlockEditor.kt"
-Cohesion: 0.20
-Nodes (13): applySize(), escape(), normalizeSpans(), parseStyled(), remapSpans(), shiftSpans(), sizeAt(), sizeOfRange() (+5 more)
+### Community 57 - "BackupTest.kt"
+Cohesion: 0.12
+Nodes (5): BackupException, BackupJson, BackupContents, BackupZip, BackupTest
 
-### Community 60 - "AttachmentImage"
-Cohesion: 0.22
-Nodes (6): Image, AttachmentImage(), ImageLoad, Loading, Missing, Ready
+### Community 58 - "BackupManager.kt"
+Cohesion: 0.09
+Nodes (3): AutoBackup, RestoreResult, shareBackup()
+
+### Community 59 - "VersionSheet"
+Cohesion: 0.33
+Nodes (3): stripSpans(), VersionSheet(), formatWhen()
 
 ### Community 61 - "TextPrefs"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (10): LineSpacing, Normal, Tight, Wide, NoteFont, Default, Mono, Serif (+2 more)
+
+### Community 63 - "Folder"
+Cohesion: 0.28
+Nodes (7): Folder, ancestorIds(), childFolders(), flattenFolders(), folderPath(), topLevel(), TreeTest
+
+### Community 65 - "Text"
+Cohesion: 0.31
+Nodes (12): Text, Crumb(), HomeScreen(), NameDialog(), NewNoteButton(), NoteRow(), Pill(), SearchField() (+4 more)
+
+### Community 66 - "Attachments.kt"
+Cohesion: 0.07
+Nodes (15): isSafeRef(), Attachments, Image, Exporter, ExportFormat, Docx, Markdown, Pdf (+7 more)
+
+### Community 68 - ".newNote"
+Cohesion: 0.22
+Nodes (6): depth(), Screen, Backup, Editor, Home, Trash
+
+### Community 69 - "BackupScreen"
+Cohesion: 0.25
+Nodes (8): BackupScreen(), Card(), PrimaryButton(), RestoreSource, FromAuto, FromUri, SecondaryButton(), sizeText()
 
 ### Community 72 - "Xlsx"
 Cohesion: 0.31
 Nodes (3): entry(), xml(), Xlsx
 
+### Community 74 - "DrawingScreen"
+Cohesion: 0.36
+Nodes (5): DrawingScreen(), object@L146, ToolPill(), BarIcon(), TopBar()
+
+### Community 75 - "Discard"
+Cohesion: 0.40
+Nodes (4): Discard, Deleted, Kept, Trashed
+
 ## Knowledge Gaps
 - **43 isolated node(s):** `Paragraph`, `H1`, `H2`, `H3`, `Bullet` (+38 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 342 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 340 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MemoViewModel` connect `MemoViewModel` to `BackupManager`, `TagsTest.kt`, `EditorScreen.kt`, `EditorScreen.kt`, `BlockEditor`, `InkStroke`, `MemoViewModel.kt`, `DrawingScreen.kt`, `ExportRequest`, `TextPrefs`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
-- **Are the 8 inferred relationships involving `EditorScreen()` (e.g. with `Text` and `MediaBlock()`) actually correct?**
-  _`EditorScreen()` has 8 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `MemoViewModel` connect `MemoViewModel` to `EditorScreen`, `Text`, `Attachments.kt`, `.flush`, `TagsTest.kt`, `BackupManager`, `.newNote`, `EditorScreen.kt`, `BlockEditor`, `BackupScreen`, `DrawingScreen`, `EditorScreen.kt`, `InkTest.kt`, `DrawingScreen.kt`, `BackupManager.kt`, `VersionSheet`, `TextPrefs`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+- **Are the 9 inferred relationships involving `EditorScreen()` (e.g. with `Text` and `MediaBlock()`) actually correct?**
+  _`EditorScreen()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Paragraph`, `H1`, `H2` to the rest of the system?**
   _43 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `MemoViewModel` be split into smaller, more focused modules?**
-  _Cohesion score 0.05322953923837576 - nodes in this community are weakly interconnected._
-- **Why does `BlockEditor` connect `BlockEditor` to `MemoViewModel`, `BlockViews.kt`, `parseBlocks`, `TagsTest.kt`, `MemoViewModel.kt`, `BlockEditor.kt`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
-- **Should `Note` be split into smaller, more focused modules?**
-  _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
-- **Why does `Note` connect `Note` to `MemoViewModel`, `TagsTest.kt`, `EditorScreen.kt`, `BackupManager`, `BlockEditor`, `MemoViewModel.kt`, `NoteTextTest.kt`, `NoteRepository`, `BlockEditor.kt`?**
+- **Should `MemoDao` be split into smaller, more focused modules?**
+  _Cohesion score 0.09581646423751687 - nodes in this community are weakly interconnected._
+- **Why does `Note` connect `Note` to `NoteVersion`, `EditorScreen`, `MemoDao`, `Text`, `TagsTest.kt`, `.newNote`, `EditorScreen.kt`, `BlockEditor`, `InkTest.kt`, `BackupTest.kt`, `BackupManager.kt`, `MemoViewModel`, `Folder`?**
   _High betweenness centrality (0.066) - this node is a cross-community bridge._
+- **Should `imgdiff.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
+- **Why does `BlockEditor` connect `BlockEditor` to `BackupManager.kt`, `TagsTest.kt`, `BlockViews.kt`, `MemoViewModel`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
