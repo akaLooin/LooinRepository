@@ -56,6 +56,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 #top { left: 50%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; text-shadow: 0 1px 4px #0a0820; }
 #dimname { font-size: 13px; font-weight: 900; }
+#bossBar { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 900; color: #ffd0c8; }
 #guide { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #efe6ff; }
 #arrow { width: 16px; height: 16px; }
 
@@ -139,6 +140,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     </div>
     <div id="top">
       <div id="dimname"></div>
+      <div id="bossBar" hidden><span id="bossName"></span><div class="bar glass" style="width:220px"><i id="bossFill" style="background:#ff6a5a"></i></div></div>
       <div id="guide"><svg id="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5 12-5-3-5 3z" fill="#efe6ff"/></svg><span id="guideText"></span></div>
     </div>
     <div id="menu">
@@ -270,7 +272,7 @@ const SHELL = [{ name: '이끼등', body: 0xd9c9a0, cap: 0x4f9a6a }, { name: '�
 const kindOf = (p) => KIND[p && p.kind] || KIND.moss;
 const SAVE_KEY = 'dusk-portal-save-v1';
 const WORLD_R = 125;
-const S = { home: null, q: 2, mute: false, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
+const S = { bossDown: [], home: null, q: 2, mute: false, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] };
 
 // ---------- renderer ----------
 const canvas = $('view');
@@ -528,9 +530,24 @@ const camRay = new T.Raycaster(), camFrom = new T.Vector3(), camDir = new T.Vect
 // A wild monster. Health and attack grow with its level; below 30% health it is "weak" and tries to flee.
 function addMon(sp, lv, x, z, R) {
   const g = makeMonster(sp.kind, sp.body, sp.cap, 0.85 + R() * 0.4), max = 18 + lv * 4;
-  world.add(g); mons.push({ o: g, x, z, y: terrain(x, z), hp: max, max, atk: 4 + lv * 0.7, lv, dir: R() * 6.283, tm: R() * 3, aggro: false, hitT: 0, sp, name: sp.name, kind: sp.kind, body: sp.body, cap: sp.cap });
+  const m = { o: g, x, z, y: terrain(x, z), hp: max, max, atk: 4 + lv * 0.7, lv, dir: R() * 6.283, tm: R() * 3, aggro: false, hitT: 0, sp, name: sp.name, kind: sp.kind, body: sp.body, cap: sp.cap };
+  world.add(g); mons.push(m); return m;
 }
-const weak = (m) => m.hp <= m.max * 0.3;
+// The guardian: one oversized monster per dimension that stands over the last shard. It cannot be captured,
+// does not flee, stays near its post, and every few seconds winds up a ground slam that is dodged by running clear.
+const SLAM_R = 5.5;
+let slamRing = null;
+function addBoss(i, sx, sz) {
+  const D = DIMS[i % DIMS.length], R = rng(5000 + i), lv = 10 + i * 6;
+  const m = addMon({ kind: 'moss', name: '수호자 큰' + D.mon, body: tint(D.body, -0.25), cap: D.gemC }, lv, sx + 3, sz + 3, R);
+  m.o.scale.setScalar(2.4); m.max = m.hp = 160 + lv * 14; m.atk = 5 + lv * 0.7; m.boss = true; m.hx = m.x; m.hz = m.z; m.st = 4; m.wind = 0;
+  slamRing = mesh(new T.RingGeometry(SLAM_R - 0.35, SLAM_R, 40), basic(0xff5a4a, { transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide }), 0, 0, 0);
+  slamRing.rotation.x = -Math.PI / 2; slamRing.visible = false; world.add(slamRing);
+  return m;
+}
+function fallen() { const hm = S.home && S.home.d === S.dim ? S.home : null; S.hp = maxHp(); P.x = hm ? hm.x : 0; P.z = hm ? hm.z : 14; P.y = hm ? hm.y + 0.1 : terrain(P.x, P.z); P.vy = 0; for (const q of mons) q.aggro = false; toast(hm ? '쓰러졌습니다. 쉼터에서 다시 일어납니다' : '쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); }
+const bossOf = () => mons.find((m) => m.boss);
+const weak = (m) => !m.boss && m.hp <= m.max * 0.3;
 const respawns = [];
 function loadDim(i) {
   respawns.length = 0; clearFx();
@@ -607,6 +624,8 @@ function loadDim(i) {
     const sp = [{ kind: 'moss', name: D.mon, body: D.body, cap: D.cap }, { kind: 'fluff', name: F.name, body: F.body, cap: F.cap }, { kind: 'wing', name: W.name, body: W.body, cap: W.cap }, { kind: 'shell', name: H.name, body: H.body, cap: H.cap }][k % 4];
     addMon(sp, lv, x, z, R);
   }
+  slamRing = null;
+  if (!S.bossDown.includes(i) && !S.got.includes(4)) { const s4 = shards[4]; addBoss(i, s4.x, s4.z); s4.o.children[1].material.color.set(0xff6a5a); }
 
   // portal
   const pg = new T.Group(), stone = toon(0x3a3160), py = terrain(0, -34);
@@ -630,7 +649,7 @@ function refreshPortal() {
   portal.pips.forEach((m, k) => m.material.color.set(k < n ? 0xefe6ff : 0x4a4070));
   const pips = $('pips'); pips.innerHTML = '';
   for (let k = 0; k < 5; k++) { const e = document.createElement('i'); if (k < n) e.className = 'on'; pips.appendChild(e); }
-  $('questText').textContent = S.dim < S.max ? '차원문으로 다른 차원에 갈 수 있다' : n >= 5 ? '열린 차원문으로 들어가라' : '차원석 조각 ' + n + ' / 5';
+  $('questText').textContent = S.dim < S.max ? '차원문으로 다른 차원에 갈 수 있다' : n === 4 && bossOf() ? '수호자를 쓰러뜨리고 마지막 조각을 얻어라' : n >= 5 ? '열린 차원문으로 들어가라' : '차원석 조각 ' + n + ' / 5';
 }
 // Raising: companions earn experience by fighting and gathering. Levels add health, speed and a little size.
 function palMax(p) { return kindOf(p).hp + p.lv * 3; }
@@ -808,7 +827,7 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: play continues without saving */ }
 }
 function snapshot() {
-  return { home: S.home, q: S.q, mute: S.mute, max: S.max, front: S.front, lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r, pal: b.pal, t0: b.t0 })), px: P.x, pz: P.z };
+  return { bossDown: S.bossDown, home: S.home, q: S.q, mute: S.mute, max: S.max, front: S.front, lv: S.lv, xp: S.xp, sword: S.sword, armor: S.armor, dim: S.dim, hp: S.hp, wood: S.wood, stone: S.stone, orb: S.orb, got: S.got, pals: S.pals, mate: S.mate, work: S.work, gems: S.gems, builds: S.builds.map((b) => ({ d: b.d, t: b.t, x: b.x, y: b.y, z: b.z, r: b.r, pal: b.pal, t0: b.t0 })), px: P.x, pz: P.z };
 }
 
 // ---------- input ----------
@@ -873,7 +892,7 @@ function action() {
     const was = weak(t), dmg = Math.round(playerDmg() * (0.9 + Math.random() * 0.2));
     sfx('thump'); gainXp(1); t.hp -= dmg; t.aggro = true; t.hitT = 0.2;
     pop(t.x, t.y + 1.6, t.z, dmg, '#ffe08a'); burst(t.x, t.y + 0.8, t.z, 0xffffff, 3);
-    const k = 0.9 / (d || 1); t.x += (t.x - P.x) * k; t.z += (t.z - P.z) * k;
+    if (!t.boss) { const k = 0.9 / (d || 1); t.x += (t.x - P.x) * k; t.z += (t.z - P.z) * k; }
     if (t.hp <= 0) defeat(t);
     else if (!was && weak(t)) toast(t.name + '이(가) 약해졌습니다. 지금 포획하면 잘 잡힙니다');
   }
@@ -882,12 +901,19 @@ function playerDmg() { return (7 + S.lv * 1.5) * (1 + S.sword * 0.6); }
 // Beating a monster instead of capturing it: it drops a binding stone and comes back elsewhere later.
 function defeat(m) {
   burst(m.x, m.y + 0.8, m.z, m.body, 12); world.remove(m.o); mons.splice(mons.indexOf(m), 1);
+  if (m.boss) {
+    if (slamRing) slamRing.visible = false;
+    S.bossDown.push(S.dim); S.orb += 3; S.gems[S.dim % 3] += 6; hud(); sfx('level'); burst(m.x, m.y + 2, m.z, m.cap, 24);
+    shards[4].o.children[1].material.color.set(0xb9a0ff); refreshPortal();
+    toast(m.name + '을(를) 쓰러뜨렸습니다 · 결속석 +3 · ' + DIMS[S.dim % 3].gem + ' +6'); gainXp(20 + m.lv); save(); return;
+  }
   S.orb++; hud(); sfx('crumble'); toast(m.name + '을(를) 쓰러뜨렸습니다 · 결속석 +1'); gainXp(4 + Math.floor(m.lv / 2));
   respawns.push({ t: 45, sp: m.sp, lv: m.lv }); save();
 }
 const orbs = [];
 function capture() {
   const t = target; if (!t || t.t) { toast('가까이에 조준된 몬스터가 없습니다'); return; }
+  if (t.boss) { sfx('deny'); toast('수호자는 포획할 수 없습니다. 쓰러뜨려야 합니다'); return; }
   if (S.orb <= 0) { toast('결속석이 없습니다. 바위를 캐면 얻습니다'); return; }
   S.orb--; hud();
   const o = mesh(new T.OctahedronGeometry(0.28, 0), basic(0xcdbbff), P.x, P.y + 1.6, P.z); scene.add(o);
@@ -907,7 +933,7 @@ function captureLand(m) {
 }
 // a winged companion that is still standing makes captures easier
 function capOdds(m) { const wing = mate && mate.down <= 0 && (S.pals[S.mate] || {}).kind === 'wing'; return Math.max(0.03, Math.min(0.97, 0.95 - Math.max(0, m.hp) / m.max * 0.9 - Math.max(0, m.lv - S.lv - 3) * 0.03 + (wing ? 0.15 : 0))); }
-function capChance() { return target && !target.t ? Math.round(capOdds(target) * 100) : 0; }
+function capChance() { return target && !target.t && !target.boss ? Math.round(capOdds(target) * 100) : 0; }
 
 // ---------- build ----------
 const B = { on: false, type: 'floor', rot: 0, yoff: 0, snap: false, ghost: null, x: 0, y: 0, z: 0 };
@@ -1150,17 +1176,35 @@ function step(dt, now) {
     const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz); const mv = m.kind === 'wing' ? 1.5 : m.kind === 'shell' ? 0.6 : 1; let spd = 1.1;
     m.tm -= dt; m.hitT = Math.max(0, m.hitT - dt);
     // horned monsters guard their ground: they come at the player on sight
-    if (m.kind === 'moss' && !m.aggro && d < 8 && running) m.aggro = true;
-    if (weak(m)) { if (d < 12) m.dir = Math.atan2(-dx, -dz); spd = 1.6; }
+    if (m.kind === 'moss' && !m.aggro && d < (m.boss ? 13 : 8) && running) m.aggro = true;
+    const reach = m.boss ? 3.4 : 2;
+    if (m.boss) {
+      const hd = Math.hypot(m.x - m.hx, m.z - m.hz);
+      if (m.aggro && (hd > 24 || d > 34)) { m.aggro = false; m.wind = 0; slamRing.visible = false; }
+      if (!m.aggro) { if (hd > 1.5) { m.dir = Math.atan2(m.hx - m.x, m.hz - m.z); m.tm = 1; } m.hp = Math.min(m.max, m.hp + m.max * 0.08 * dt); }
+      else if (m.wind > 0) {
+        // winding up: stand still inside the warning ring, then hit everything still inside it
+        m.wind -= dt; slamRing.position.set(m.x, m.y + 0.12, m.z); slamRing.visible = true; slamRing.material.opacity = 0.45 + 0.4 * Math.abs(Math.sin(now * 0.02));
+        if (m.wind <= 0) {
+          slamRing.visible = false; m.st = 6; sfx('crumble'); burst(m.x, m.y + 0.4, m.z, 0xff8a6a, 16);
+          const sd = Math.round(m.atk * 1.8);
+          if (d < SLAM_R && P.y - m.y < 2.5) { const pd3 = hurt(sd); S.hp -= pd3; P.hurtT = 0; pop(P.x, P.y + 2.2, P.z, pd3, '#ff7a7a'); sfx('hurt'); hud(); if (S.hp <= 0) fallen(); }
+          if (mate && mate.down <= 0 && Math.hypot(mate.x - m.x, mate.z - m.z) < SLAM_R) { mate.hp -= sd; pop(mate.x, mate.y + 1.2, mate.z, sd, '#ff9a9a'); if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); } }
+        }
+      } else { m.st -= dt; if (m.st <= 0 && d < 7) { m.wind = 1.3; sfx('deny'); } }
+    }
+    if (m.boss && m.wind > 0) spd = 0;
+    else if (weak(m)) { if (d < 12) m.dir = Math.atan2(-dx, -dz); spd = 1.6; }
     else if (m.aggro && d < 28) {
       let ax = dx, az = dz, ad = d, onMate = false;
       if (mate && mate.down <= 0) { const mx2 = mate.x - m.x, mz2 = mate.z - m.z, md = Math.hypot(mx2, mz2); if (mate.job === m || md < d || (mate.taunt && md < 14)) { ax = mx2; az = mz2; ad = md; onMate = true; } }
-      m.dir = Math.atan2(ax, az); spd = ad > 1.7 ? 3.2 : 0;
-      if (ad < 2 && m.tm <= 0 && onMate) {
+      m.dir = Math.atan2(ax, az); spd = ad > reach - 0.3 ? 3.2 : 0;
+      if (ad < reach && m.tm <= 0 && onMate) {
         m.tm = 1.3; const md2 = Math.max(1, Math.round(m.atk * (mate.taunt ? 0.55 : 0.9))); mate.hp -= md2; pop(mate.x, mate.y + 1.2, mate.z, md2, '#ff9a9a'); sfx('thump', 0.5);
         if (mate.hp <= 0) { mate.hp = 0; mate.down = 20; sfx('faint'); toast((S.pals[S.mate] || {}).name + '이(가) 쓰러졌습니다. 20초 뒤에 일어납니다'); }
-      } else if (ad < 2 && m.tm <= 0) { m.tm = 1.3; const pd2 = hurt(m.atk); S.hp -= pd2; P.hurtT = 0; pop(P.x, P.y + 2.2, P.z, pd2, '#ff7a7a'); sfx('hurt'); hud(); if (S.hp <= 0) { const hm = S.home && S.home.d === S.dim ? S.home : null; S.hp = maxHp(); P.x = hm ? hm.x : 0; P.z = hm ? hm.z : 14; P.y = hm ? hm.y + 0.1 : terrain(P.x, P.z); P.vy = 0; for (const q of mons) q.aggro = false; toast(hm ? '쓰러졌습니다. 쉼터에서 다시 일어납니다' : '쓰러졌습니다. 시작 지점에서 다시 일어납니다'); hud(); } }
-    } else if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; }
+      } else if (ad < reach && m.tm <= 0) { m.tm = 1.3; const pd2 = hurt(m.atk); S.hp -= pd2; P.hurtT = 0; pop(P.x, P.y + 2.2, P.z, pd2, '#ff7a7a'); sfx('hurt'); hud(); if (S.hp <= 0) fallen(); }
+    } else if (m.tm <= 0 && !(m.boss && m.aggro)) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; if (m.boss) spd = 0; }
+    if (m.boss && !m.aggro && Math.hypot(m.x - m.hx, m.z - m.hz) <= 1.5) spd = 0;
     spd *= mv; m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
     if (m.o.userData.wings) for (const w of m.o.userData.wings) w.rotation.z = w.userData.sx * (0.15 + Math.sin(now * 0.025 + m.lv) * 0.55);
     const mh = collide(m.x, m.z, m.y, 0.6); m.x = mh[0]; m.z = mh[1];
@@ -1192,7 +1236,8 @@ function step(dt, now) {
   for (const s of shards) {
     if (!s.o.visible) continue; s.o.children[0].rotation.y += dt * 2; s.o.children[0].position.y = 1.4 + Math.sin(now * 0.003 + s.k) * 0.25;
     const d = Math.hypot(s.x - P.x, s.z - P.z);
-    if (d < 2) { s.o.visible = false; S.got.push(s.k); sfx('shard'); gainXp(5); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
+    if (d < 2 && s.k === 4 && bossOf()) { if (!s.warned) { s.warned = true; toast('수호자가 이 조각을 지키고 있습니다. 쓰러뜨려야 얻을 수 있습니다'); } }
+    else if (d < 2) { s.o.visible = false; S.got.push(s.k); sfx('shard'); gainXp(5); refreshPortal(); toast(S.got.length >= 5 ? '조각을 모두 모았습니다. 차원문이 열렸습니다' : '차원석 조각 ' + S.got.length + ' / 5'); save(); }
     else if (d < gd) { gd = d; goal = s; }
   }
   if (S.got.length >= 5) { goal = portal; gd = Math.hypot(portal.x - P.x, portal.z - P.z); portal.gate.material.opacity = 0.7 + Math.sin(now * 0.004) * 0.2; }
@@ -1217,17 +1262,20 @@ function step(dt, now) {
   cy = Math.max(cy, terrain(cx, cz) + 0.6);
   camera.position.set(cx, cy, cz); camera.lookAt(tx, ty + 0.4, tz);
 
+  const bs = bossOf(), bsOn = !!bs && (bs.aggro || Math.hypot(bs.x - P.x, bs.z - P.z) < 26);
+  $('bossBar').hidden = !bsOn; if (bsOn) { $('bossName').textContent = bs.name + ' Lv.' + bs.lv; $('bossFill').style.width = Math.max(0, bs.hp / bs.max * 100) + '%'; }
+
   // target tag
   target = B.on ? null : findTarget(); const tag = $('tag');
   if (target) {
-    v.set(target.x, (target.t ? terrain(target.x, target.z) + (target.t === 'tree' ? 5.5 : 2) : target.y + 2.2), target.z).project(camera);
+    v.set(target.x, (target.t ? terrain(target.x, target.z) + (target.t === 'tree' ? 5.5 : 2) : target.y + (target.boss ? 4.6 : 2.2)), target.z).project(camera);
     const hudBox = $('hud').getBoundingClientRect();
-    tag.hidden = v.z > 1; tag.style.left = ((v.x + 1) / 2 * window.innerWidth - hudBox.left) + 'px'; tag.style.top = ((1 - v.y) / 2 * window.innerHeight - hudBox.top) + 'px';
+    tag.hidden = v.z > 1 || !!target.boss; tag.style.left = ((v.x + 1) / 2 * window.innerWidth - hudBox.left) + 'px'; tag.style.top = ((1 - v.y) / 2 * window.innerHeight - hudBox.top) + 'px';
     $('tagName').textContent = target.t ? target.name : target.name + ' Lv.' + target.lv;
     $('tagFill').style.width = Math.max(0, target.hp / (target.max || 3) * 100) + '%';
     $('tagNote').textContent = target.t ? '' : (weak(target) ? '약해짐 · 포획하기 좋음' : target.aggro ? '덤벼드는 중' : '');
   } else tag.hidden = true;
-  $('bCap').innerHTML = '포획<br>' + (target && !target.t ? capChance() + '%' : '-');
+  $('bCap').innerHTML = '포획<br>' + (target && !target.t && !target.boss ? capChance() + '%' : '-');
   $('bAtk').textContent = target && target.t ? '채집' : '공격';
 
   // build ghost
@@ -1257,7 +1305,7 @@ function start(data) {
   let saved = data && data.save;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; } }
   if (saved && typeof saved.dim === 'number') {
-    Object.assign(S, { home: saved.home || null, q: saved.q === 0 || saved.q === 1 ? saved.q : 2, mute: !!saved.mute, max: Math.max(saved.dim, saved.max | 0), front: Array.isArray(saved.front) ? saved.front : (saved.got || []), lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
+    Object.assign(S, { bossDown: Array.isArray(saved.bossDown) ? saved.bossDown : [], home: saved.home || null, q: saved.q === 0 || saved.q === 1 ? saved.q : 2, mute: !!saved.mute, max: Math.max(saved.dim, saved.max | 0), front: Array.isArray(saved.front) ? saved.front : (saved.got || []), lv: saved.lv || 1, xp: saved.xp || 0, sword: Math.min(3, saved.sword || 0), armor: Math.min(3, saved.armor || 0), dim: saved.dim, hp: saved.hp || 100, wood: saved.wood | 0, stone: saved.stone | 0, orb: saved.orb | 0, got: saved.got || [], pals: saved.pals || [], mate: typeof saved.mate === 'number' ? saved.mate : -1, builds: saved.builds || [], work: saved.work !== false, gems: Array.isArray(saved.gems) ? saved.gems : [0, 0, 0] });
     if (typeof saved.px === 'number') { P.x = saved.px; P.z = saved.pz; }
   }
   loadDim(S.dim); P.y = terrain(P.x, P.z); applyGear(); soundLabel(); applyQuality();
@@ -1277,7 +1325,7 @@ $('bPals').addEventListener('click', openPals); $('bWork').addEventListener('cli
 $('bStart').addEventListener('click', () => { $('intro').hidden = true; running = true; toast('빛기둥이 서 있는 곳에 차원석 조각이 있습니다'); });
 $('bReset').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ }
-  Object.assign(S, { home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
+  Object.assign(S, { bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
 window.__game = { P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
