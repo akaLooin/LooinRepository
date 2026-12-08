@@ -31,6 +31,10 @@ object Docx {
                     BlockType.H2 -> para(b.text, style = "Heading2", sizes = b.sizes)
                     BlockType.H3 -> para(b.text, style = "Heading3", sizes = b.sizes)
                     BlockType.Quote -> para(b.text, style = "Quote", sizes = b.sizes)
+                    BlockType.Callout -> para("💡 " + b.text, extra = SHADE, sizes = shiftSpans(b.sizes, 3))
+                    BlockType.Code -> b.text.split('\n').joinToString("") { line ->
+                        """<w:p><w:pPr>$SHADE<w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">${xml(line)}</w:t></w:r></w:p>"""
+                    } + "<w:p/>"
                     BlockType.Bullet -> para("• " + b.text, extra = ind, sizes = shiftSpans(b.sizes, 2))
                     BlockType.Numbered -> "${numbers[i]}. ".let { pre -> para(pre + b.text, extra = ind, sizes = shiftSpans(b.sizes, pre.length)) }
                     BlockType.Todo -> para((if (b.checked) "☑ " else "☐ ") + b.text, extra = ind, strike = b.checked, sizes = shiftSpans(b.sizes, 2))
@@ -199,3 +203,6 @@ internal fun ZipOutputStream.entry(name: String, text: String) {
 /** 앱 기본 글자 크기와 내보낸 문서의 본문 크기. 단어별 크기는 이 비율로 옮긴다. */
 internal const val APP_BODY_PT = 16f
 internal const val BODY_PT = 11f
+
+/** 콜아웃·코드 칸의 옅은 회색 바탕. */
+private const val SHADE = """<w:shd w:val="clear" w:color="auto" w:fill="F2F2F0"/>"""

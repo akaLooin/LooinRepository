@@ -1,5 +1,6 @@
 package com.looin.memo.export
 
+import com.looin.memo.data.shiftSpans
 import com.looin.memo.data.SizeSpan
 import com.looin.memo.data.parseStyled
 import android.text.SpannableString
@@ -44,6 +45,7 @@ class PdfWriter(private val ctx: Context) {
 
     private val body = paint(11f)
     private val muted = paint(11f, color = MUTED)
+    private val mono = paint(9.5f).apply { typeface = Typeface.MONOSPACE }
     private val done = paint(11f, color = MUTED).apply { isStrikeThruText = true }
     private val cell = paint(9.5f)
     private val cellHead = paint(9.5f, bold = true)
@@ -73,6 +75,18 @@ class PdfWriter(private val ctx: Context) {
             BlockType.Quote -> text(sized(b), muted, x = margin + 14f) { c, _, top, h ->
                 c.drawRect(margin, top, margin + 3f, top + h, fill.apply { color = LINE })
                 fill.color = HEAD_FILL
+            }
+            BlockType.Callout -> {
+                y += 3f
+                text(sized("💡 " + b.text, shiftSpans(b.sizes, 3)), body, x = margin + 10f, after = 7f) { c, _, top, h ->
+                    c.drawRect(margin, top, margin + contentW, top + h, fill.apply { color = HEAD_FILL })
+                }
+            }
+            BlockType.Code -> {
+                y += 3f
+                text(b.text, mono, x = margin + 10f, after = 7f) { c, _, top, h ->
+                    c.drawRect(margin, top, margin + contentW, top + h, fill.apply { color = HEAD_FILL })
+                }
             }
             BlockType.Bullet, BlockType.Numbered, BlockType.Todo -> {
                 val x = margin + 16f * b.indent

@@ -5,6 +5,12 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.roundToInt
 import android.app.Activity
+import java.util.Locale
+import java.time.format.DateTimeFormatter
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.LocalDate
+import com.looin.memo.editor.SlashCommand
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.TextFieldValue
@@ -198,6 +204,35 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
     }
 
     val focusManager = LocalFocusManager.current
+
+    // '/' 메뉴에서 고른 명령을 실행한다.
+    LaunchedEffect(ed.command) {
+        val cmd = ed.command ?: return@LaunchedEffect
+        ed.command = null
+        val here = ed.focusedId
+        when (cmd) {
+            SlashCommand.Drawing -> vm.startDrawing()
+            SlashCommand.SubPage -> vm.newChildPage()
+            SlashCommand.Link -> ed.insertLink()
+            SlashCommand.Date -> ed.insertText(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy. M. d. (E)", Locale.KOREAN)))
+            SlashCommand.Time -> ed.insertText(LocalTime.now().format(DateTimeFormatter.ofPattern("a h:mm", Locale.KOREAN)))
+            SlashCommand.DateTime -> ed.insertText(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy. M. d. (E) a h:mm", Locale.KOREAN)))
+            SlashCommand.Tag -> ed.insertText("#")
+            SlashCommand.Big -> ed.setSize(24)
+            SlashCommand.Huge -> ed.setSize(32)
+            SlashCommand.Small -> ed.setSize(12)
+            SlashCommand.NormalSize -> ed.setSize(null)
+            SlashCommand.Duplicate -> here?.let(ed::duplicate)
+            SlashCommand.MoveUp -> here?.let { ed.move(it, -1); ed.pendingFocus = it }
+            SlashCommand.MoveDown -> here?.let { ed.move(it, 1); ed.pendingFocus = it }
+            SlashCommand.Delete -> here?.let { ed.delete(it); onDeleted() }
+            SlashCommand.ReadMode -> { focusManager.clearFocus(); vm.readMode = true }
+            SlashCommand.Font -> sheet = Sheet.Font
+            SlashCommand.Export -> sheet = Sheet.Export
+            SlashCommand.Versions -> sheet = Sheet.Versions
+            else -> cmd.type?.let(choose)
+        }
+    }
     val read = vm.readMode
     var insertMenu by remember { mutableStateOf(false) }
 

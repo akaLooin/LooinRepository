@@ -10,6 +10,8 @@ package com.looin.memo.data
  *   번호 목록       1. 항목
  *   체크리스트      - [ ] 할 일 / - [x] 한 일
  *   인용            > 문장
+ *   콜아웃          > [!NOTE] 강조할 내용     (GitHub 알림 문법)
+ *   코드            ```  여러 줄  ```       (줄바꿈이 블록 안에 들어간다)
  *   구분선          ---
  *   표              | 칸 | 칸 |  다음 줄에 | --- | --- |
  *   이미지          ![이름](attachment://파일)
@@ -17,10 +19,10 @@ package com.looin.memo.data
  *   글자 크기       <span style="font-size:24pt">단어</span>   (Spans.kt)
  */
 enum class BlockType {
-    Paragraph, H1, H2, H3, Bullet, Numbered, Todo, Quote, Divider, Table, Image, File;
+    Paragraph, H1, H2, H3, Bullet, Numbered, Todo, Quote, Callout, Code, Divider, Table, Image, File;
 
     /** 글자를 직접 입력하는 블록. */
-    val isText: Boolean get() = ordinal <= Quote.ordinal
+    val isText: Boolean get() = ordinal <= Code.ordinal
     val isList: Boolean get() = this == Bullet || this == Numbered || this == Todo
 }
 
@@ -47,6 +49,8 @@ private val TODO = Regex("""- \[([ xX])](?: (.*))?""")
 private val BULLET = Regex("""[-*+] (.*)""")
 private val NUMBERED = Regex("""\d{1,9}[.)] (.*)""")
 private val SEPARATOR_CELL = Regex(""":?-+:?""")
+private val CALLOUT = Regex("""> \[!([A-Za-z]+)](?: (.*))?""")
+private val FENCE = Regex("""(`{3,})([^`]*)""")
 
 /** 한 줄을 블록 하나로. 표는 여러 줄이라 [parseBlocks]가 따로 처리한다. 글자 크기 표시는 [Block.sizes]로 뺀다. */
 fun parseLine(line: String, styled: Boolean = true): Block {
@@ -63,6 +67,7 @@ private fun parseMarks(line: String): Block {
     if (line.startsWith("### ")) return Block(BlockType.H3, line.substring(4))
     if (line.startsWith("## ")) return Block(BlockType.H2, line.substring(3))
     if (line.startsWith("# ")) return Block(BlockType.H1, line.substring(2))
+    CALLOUT.matchEntire(line)?.let { return Block(BlockType.Callout, it.groupValues[2], ref = it.groupValues[1].uppercase()) }
     if (line.startsWith("> ")) return Block(BlockType.Quote, line.substring(2))
     val spaces = line.length - line.trimStart(' ').length
     if (spaces % 2 == 0 && spaces / 2 <= MAX_INDENT) {
@@ -87,6 +92,20 @@ fun parseBlocks(body: String, styled: Boolean = true): List<Block> {
     var i = 0
     while (i < lines.size) {
         val line = lines[i]
+        // 코드 블록: 같은 길이 이상의 ``` 줄이 나올 때까지(없으면 끝까지)
+        val fenceMatch = FENCE.matchEntire(line)
+        if (fenceMatch != null) {
+            val fence = fenceMatch.groupValues[1]
+            val code = mutableListOf<String>()
+            i++
+            while (i < lines.size && !isFenceEnd(lines[i], fence)) {
+                code += lines[i]
+                i++
+            }
+            if (i < lines.size) i++ // 닫는 줄
+            out += Block(BlockType.Code, code.joinToString("\n"), ref = fenceMatch.groupValues[2].trim())
+            continue
+        }
         if (isTableRow(line) && i + 1 < lines.size && isSeparator(lines[i + 1])) {
             val rows = mutableListOf(splitRow(line))
             i += 2
@@ -109,13 +128,15 @@ fun serializeBlocks(blocks: List<Block>): String {
     val numbers = listNumbers(blocks)
     return blocks.mapIndexed { i, b ->
         val pad = "  ".repeat(b.indent)
-        val t = if (b.type.isText) styledText(b.text, b.sizes) else b.text
+        val t = if (b.type.isText && b.type != BlockType.Code) styledText(b.text, b.sizes) else b.text
         when (b.type) {
             BlockType.Paragraph -> t
             BlockType.H1 -> "# $t"
             BlockType.H2 -> "## $t"
             BlockType.H3 -> "### $t"
             BlockType.Quote -> "> $t"
+            BlockType.Callout -> "> [!${b.ref.ifEmpty { "NOTE" }}] $t".trimEnd()
+            BlockType.Code -> codeFence(b.text).let { f -> "$f${b.ref}\n${b.text}\n$f" }
             BlockType.Bullet -> "$pad- $t"
             BlockType.Numbered -> "$pad${numbers[i]}. $t"
             BlockType.Todo -> "$pad- [${if (b.checked) "x" else " "}] $t"
@@ -205,3 +226,19 @@ fun plainLines(body: String): List<String> = parseBlocks(body).mapNotNull { b ->
 
 /** 표 칸(저장 형식)의 글자만. */
 fun cellText(raw: String): String = parseStyled(raw).first
+
+/** 코드 안에 ``` 줄이 있어도 끝나지 않게, 안에 있는 것보다 긴 울타리를 쓴다. */
+private fun codeFence(code: String): String {
+    val longest = Regex("`+").findAll(code).maxOfOrNull { it.value.length } ?: 0
+    return "`".repeat(maxOf(3, longest + 1))
+}
+
+/** 태그·링크를 찾을 본문: 크기 표시를 걷어내고 코드 블록은 뺀다(코드의 #include 같은 건 태그가 아님). */
+fun searchableText(body: String): String = stripSpans(
+    parseBlocks(body).filter { it.type != BlockType.Code }.let { serializeBlocks(it) },
+)
+
+private fun isFenceEnd(line: String, fence: String): Boolean {
+    val t = line.trimEnd()
+    return t.length >= fence.length && t.all { it == '`' }
+}

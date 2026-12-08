@@ -23,7 +23,7 @@ fun extractTags(text: String): List<String> {
     return TAG.findAll(text).mapNotNull { clean(it.groupValues[1]) }.filter { seen.add(it.lowercase()) }.toList()
 }
 
-val Note.tags: List<String> get() = extractTags(title + "\n" + stripSpans(body))
+val Note.tags: List<String> get() = extractTags(title + "\n" + searchableText(body))
 
 /** [tag]가 붙었거나 그 하위 태그(#tag/…)가 붙은 메모인지. */
 fun Note.hasTag(tag: String): Boolean {

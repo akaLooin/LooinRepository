@@ -36,6 +36,8 @@ object Xlsx {
         BlockType.Numbered -> "번호 목록"
         BlockType.Todo -> "체크리스트"
         BlockType.Quote -> "인용"
+        BlockType.Callout -> "콜아웃"
+        BlockType.Code -> "코드"
         BlockType.Image -> "이미지"
         BlockType.File -> "파일"
         else -> "본문"

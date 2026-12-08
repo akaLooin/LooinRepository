@@ -39,10 +39,27 @@ class ScreenshotTest {
         rule.waitForIdle()
         val view = rule.activity.window.decorView
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val canvas = android.graphics.Canvas(bmp)
+        view.draw(canvas)
+        // 팝업(메뉴)은 따로 떠 있는 창이라 위에 겹쳐 그린다.
+        popupViews().filter { it !== view && it.isShown && it.width > 0 }.forEach { v ->
+            val at = IntArray(2).also(v::getLocationOnScreen)
+            canvas.save()
+            canvas.translate(at[0].toFloat(), at[1].toFloat())
+            v.draw(canvas)
+            canvas.restore()
+        }
         val dir = File("build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun popupViews(): List<android.view.View> = runCatching {
+        val global = Class.forName("android.view.WindowManagerGlobal")
+        val inst = global.getMethod("getInstance").invoke(null)
+        val f = global.getDeclaredField("mViews").apply { isAccessible = true }
+        (f.get(inst) as List<android.view.View>).toList()
+    }.getOrDefault(emptyList())
 
     private fun seed() = runBlocking {
         repo.addFolder("업무", null)
@@ -98,6 +115,34 @@ class ScreenshotTest {
         rule.runOnUiThread { vm.back() }
         rule.waitForIdle()
         rule.runOnUiThread { vm.back() }
+
+        // 콜아웃·코드 블록과 '/' 메뉴
+        rule.runOnUiThread { vm.newNote() }
+        rule.waitForIdle()
+        rule.runOnUiThread {
+            vm.onTitleChange("블록 모음")
+            vm.editor.load("> [!NOTE] 금요일까지 시안을 정해요\n```\nfun main() {\n    println(\"페네노트\")\n}\n```\n")
+        }
+        shot("10-blocks")
+        rule.runOnUiThread {
+            val ed = vm.editor
+            val last = ed.blocks.last()
+            ed.focusedId = last.id
+            ed.pendingFocus = last.id
+        }
+        rule.waitForIdle()
+        rule.runOnUiThread {
+            val ed = vm.editor
+            ed.onFieldChange(ed.blocks.last().id, androidx.compose.ui.text.input.TextFieldValue("\u200B/", androidx.compose.ui.text.TextRange(2)))
+        }
+        shot("11-slash")
+        rule.runOnUiThread {
+            val ed = vm.editor
+            ed.onFieldChange(ed.blocks.last().id, androidx.compose.ui.text.input.TextFieldValue("\u200B/ㅍ", androidx.compose.ui.text.TextRange(3)))
+        }
+        shot("12-slash-search")
+        rule.runOnUiThread { vm.back() }
+        rule.waitForIdle()
 
         rule.runOnUiThread { vm.openBackup() }
         shot("7-backup")

@@ -55,6 +55,8 @@ fun toPlainText(title: String, blocks: List<Block>): String {
             BlockType.Numbered -> "$pad${numbers[i]}. ${b.text}"
             BlockType.Todo -> "$pad${if (b.checked) "[x]" else "[ ]"} ${b.text}"
             BlockType.Quote -> "  ${b.text}"
+            BlockType.Callout -> "💡 ${b.text}"
+            BlockType.Code -> b.text.split('\n').joinToString("\n") { "    $it" }
             BlockType.Divider -> "----------"
             BlockType.Image -> "[이미지: ${b.text}]"
             BlockType.File -> "[파일: ${b.text}]"

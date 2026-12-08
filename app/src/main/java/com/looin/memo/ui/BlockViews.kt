@@ -1,5 +1,6 @@
 package com.looin.memo.ui
 
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import com.looin.memo.data.parseStyled
@@ -101,6 +102,8 @@ val BLOCK_CHOICES = listOf(
     "번호 목록" to BlockType.Numbered,
     "체크리스트" to BlockType.Todo,
     "인용" to BlockType.Quote,
+    "콜아웃" to BlockType.Callout,
+    "코드" to BlockType.Code,
     "구분선" to BlockType.Divider,
     "표" to BlockType.Table,
     "이미지" to BlockType.Image,
@@ -108,6 +111,7 @@ val BLOCK_CHOICES = listOf(
 )
 
 private val MARKER_W = 30.dp
+private val CODE_BG = Color(0xFFF3F3F1)
 
 /** 글자 모양은 글꼴 설정(크기·줄 간격·글꼴)을 따른다. 제목은 본문보다 비율로 크다. */
 private fun styleFor(type: BlockType, checked: Boolean, p: TextPrefs): TextStyle {
@@ -117,6 +121,7 @@ private fun styleFor(type: BlockType, checked: Boolean, p: TextPrefs): TextStyle
         BlockType.H2 -> p.style(1.3125f, FontWeight.Bold).copy(lineHeight = (p.size * 1.3125f * 1.38f).sp)
         BlockType.H3 -> p.style(1.125f, FontWeight.SemiBold).copy(lineHeight = (p.size * 1.125f * 1.45f).sp)
         BlockType.Quote -> body.copy(color = Color(0xFF3A3A3A))
+        BlockType.Code -> p.style(0.9f).copy(fontFamily = FontFamily.Monospace, lineHeight = (p.size * 0.9f * 1.5f).sp, color = Color(0xFF2B2B2B))
         BlockType.Todo -> if (checked) body.copy(color = Muted, textDecoration = TextDecoration.LineThrough) else body
         else -> body
     }
@@ -173,6 +178,8 @@ private fun placeholderFor(type: BlockType): String = when (type) {
     BlockType.H3 -> "제목 3"
     BlockType.Todo -> "할 일"
     BlockType.Quote -> "인용"
+    BlockType.Callout -> "강조할 내용"
+    BlockType.Code -> "코드"
     BlockType.Bullet, BlockType.Numbered -> "목록"
     else -> ""
 }
@@ -218,13 +225,12 @@ fun TextBlock(
 ) {
     val b = eb.block
     var focused by remember { mutableStateOf(false) }
-    var slashDismissed by remember { mutableStateOf<String?>(null) }
     var tagDismissed by remember { mutableStateOf<String?>(null) }
     val prefs = LocalTextPrefs.current
     val baseStyle = styleFor(b.type, b.checked, prefs)
     // 큰 글자가 있는 줄은 줄 높이도 그만큼 키워서 위아래 줄과 겹치지 않게 한다.
     val style = baseStyle.fitSizes(b.sizes)
-    val look = remember(b.sizes) { LinkHighlight(b.sizes) }
+    val look = remember(b.sizes, b.type) { if (b.type == BlockType.Code) VisualTransformation.None else LinkHighlight(b.sizes) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // 깜빡임: 글자를 치거나 커서를 옮기면 다시 켜진 채로 시작한다.
     val cursorOn = rememberBlink(focused && !readOnly && eb.field.selection.collapsed, eb.field.selection to eb.field.text)
@@ -232,19 +238,26 @@ fun TextBlock(
         BlockType.H1 -> 18.dp
         BlockType.H2 -> 14.dp
         BlockType.H3 -> 10.dp
+        BlockType.Callout, BlockType.Code -> 6.dp
         else -> 2.dp
     }
-    val quoteBar = if (b.type == BlockType.Quote) {
-        Modifier.drawBehind { drawRect(Line, size = Size(3.dp.toPx(), size.height)) }.padding(start = 15.dp)
-    } else Modifier
+    val bottom = if (b.type == BlockType.Callout || b.type == BlockType.Code) 6.dp else 2.dp
+    val frame = when (b.type) {
+        BlockType.Quote -> Modifier.drawBehind { drawRect(Line, size = Size(3.dp.toPx(), size.height)) }.padding(start = 15.dp)
+        // 콜아웃: 옅은 상자 + 앞에 전구. 코드: 회색 상자 + 고정폭 글씨.
+        BlockType.Callout -> Modifier.clip(RoundedCornerShape(10.dp)).background(Paper).padding(horizontal = 12.dp, vertical = 10.dp)
+        BlockType.Code -> Modifier.clip(RoundedCornerShape(8.dp)).background(CODE_BG).border(1.dp, Line, RoundedCornerShape(8.dp)).padding(12.dp)
+        else -> Modifier
+    }
 
-    Row(Modifier.fillMaxWidth().padding(top = top, bottom = 2.dp).then(quoteBar), verticalAlignment = Alignment.Top) {
+    Row(Modifier.fillMaxWidth().padding(top = top, bottom = bottom).then(frame), verticalAlignment = Alignment.Top) {
         if (b.indent > 0) Spacer(Modifier.width(22.dp * b.indent))
         when (b.type) {
             // 글머리·번호·체크 칸은 모두 같은 폭이라 글자 시작이 한 줄로 맞는다
             BlockType.Bullet -> Text("•", style = style, modifier = Modifier.width(MARKER_W).padding(start = 5.dp))
             BlockType.Numbered -> Text("$number.", style = style, modifier = Modifier.widthIn(min = MARKER_W).padding(end = 6.dp))
             BlockType.Todo -> TodoBox(b.checked) { ed.toggleChecked(eb.id) }
+            BlockType.Callout -> Text("💡", style = style.copy(fontSize = (style.fontSize.value * 1.05f).sp), modifier = Modifier.padding(end = 10.dp))
             else -> {}
         }
         Box(Modifier.weight(1f)) {
@@ -286,30 +299,22 @@ fun TextBlock(
                     }
                 },
             )
-            // '/'로 시작하면 블록 메뉴. 이어서 치는 글자로 거른다("/표").
-            val query = b.text.removePrefix("/")
-            val slash = focused && b.type == BlockType.Paragraph && b.text.startsWith("/") &&
-                b.text.length <= 8 && ' ' !in b.text && b.text != slashDismissed
-            val choices = BLOCK_CHOICES.filter { it.first.contains(query) }
-            DropdownMenu(
-                expanded = slash && choices.isNotEmpty(),
-                onDismissRequest = { slashDismissed = b.text },
-                properties = PopupProperties(focusable = false),
-            ) {
-                choices.forEach { (label, type) ->
-                    DropdownMenuItem(text = { Text(label) }, onClick = {
-                        ed.clearSlash(eb.id)
-                        onChoose(type)
-                    })
-                }
-            }
+            // '/' 명령 메뉴(노션처럼). 줄 처음이나 띄어쓰기 뒤의 '/'에서 열린다. 엔터로 맨 위 항목.
+            val slash = if (focused && !readOnly) ed.slashMenu(eb.id) else null
+            SlashMenu(
+                expanded = slash != null,
+                commands = slash?.second.orEmpty(),
+                grouped = slash != null && slash.second.size == com.looin.memo.editor.SlashCommand.entries.size,
+                onDismiss = { ed.closeSlash(eb.id) },
+                onPick = { ed.runSlash(eb.id, it) },
+            )
             // "#"을 치면 쓰던 태그를 보여준다
             val tagQuery = if (focused && eb.field.selection.collapsed) tagQueryAt(eb.field.text, eb.field.selection.end) else null
             val tagChoices = tagQuery?.let { (_, typed) ->
                 allTags.filter { it.startsWith(typed, ignoreCase = true) && !it.equals(typed, ignoreCase = true) }.take(6)
             }.orEmpty()
             DropdownMenu(
-                expanded = !slash && tagChoices.isNotEmpty() && eb.field.text != tagDismissed,
+                expanded = slash == null && tagChoices.isNotEmpty() && eb.field.text != tagDismissed,
                 onDismissRequest = { tagDismissed = eb.field.text },
                 properties = PopupProperties(focusable = false),
             ) {

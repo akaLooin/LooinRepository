@@ -62,6 +62,12 @@ class BlockEditor(private val onChange: () -> Unit) {
     var cellSelection by mutableStateOf(TextRange.Zero)
         private set
 
+    /** '/' 메뉴에서 고른 명령. 화면이 실행하고 비운다(그리기·사진 고르기처럼 화면이 해야 하는 일이 있어서). */
+    var command by mutableStateOf<SlashCommand?>(null)
+
+    /** 닫은 '/' 메뉴: (블록, '/' 위치). 같은 '/'에서는 다시 열지 않는다. */
+    private var slashClosed by mutableStateOf<Pair<Long, Int>?>(null)
+
     private var nextId = 1L
     private var undoSnapshot: List<EditBlock>? = null
 
@@ -116,6 +122,17 @@ class BlockEditor(private val onChange: () -> Unit) {
         }
         val text = v.text.substring(1)
 
+        // '/' 메뉴가 열린 채로 엔터: 맨 위 명령을 고른다(줄을 나누지 않음).
+        val enterAt = cur.field.selection.min
+        if (cur.field.selection.collapsed && v.text.length == cur.field.text.length + 1 &&
+            v.text == cur.field.text.substring(0, enterAt) + "\n" + cur.field.text.substring(enterAt)
+        ) {
+            val first = slashMenu(id)?.second?.firstOrNull()
+            if (first != null) { runSlash(id, first); return }
+        }
+
+        if (cur.block.type == BlockType.Code) { codeChange(i, text, v); return }
+
         if (text == cur.block.text) {
             blocks[i] = cur.copy(field = v) // 커서나 조합 중인 글자만 바뀜
             if (typingAt != null && typingAt != Triple(id, -1, v.selection.min - 1)) clearTyping()
@@ -131,6 +148,13 @@ class BlockEditor(private val onChange: () -> Unit) {
             splitAtNewlines(i, text, sizes)
             return
         }
+        if (cur.block.type == BlockType.Paragraph && text == "```") {
+            // ``` 를 치면 코드 블록
+            blocks[i] = cur.copy(block = Block(BlockType.Code), field = field("", 0))
+            pendingFocus = cur.id
+            onChange()
+            return
+        }
         if (cur.block.type == BlockType.Paragraph) {
             val parsed = parseLine(text, styled = false)
             if (parsed.type != BlockType.Paragraph) {
@@ -139,6 +163,35 @@ class BlockEditor(private val onChange: () -> Unit) {
             }
         }
         blocks[i] = cur.copy(block = cur.block.copy(text = text, sizes = sizes), field = v)
+        onChange()
+    }
+
+    /** 코드 블록: 줄바꿈이 블록 안에 들어간다. 맨 끝 빈 줄에서 한 번 더 엔터를 치면 코드에서 나온다. */
+    private fun codeChange(i: Int, text: String, v: TextFieldValue) {
+        val cur = blocks[i]
+        val old = cur.block.text
+        if (text == old) { blocks[i] = cur.copy(field = v); return }
+        val atEnd = v.selection.collapsed && v.selection.end == v.text.length
+        if (atEnd && text == old + "\n" && old.endsWith("\n")) {
+            val kept = old.dropLast(1)
+            blocks[i] = cur.copy(block = cur.block.copy(text = kept), field = field(kept, kept.length))
+            val eb = make(Block(BlockType.Paragraph))
+            blocks.add(i + 1, eb)
+            focus(eb.id)
+            onChange()
+            return
+        }
+        blocks[i] = cur.copy(block = cur.block.copy(text = text, sizes = emptyList()), field = v)
+        onChange()
+    }
+
+    /** 코드 블록을 다른 종류로 바꿀 때: 줄마다 블록 하나씩. */
+    private fun codeToBlocks(i: Int, type: BlockType) {
+        val cur = blocks[i]
+        val lines = cur.block.text.split('\n')
+        blocks[i] = cur.copy(block = Block(type, lines[0]), field = field(lines[0], 0))
+        blocks.addAll(i + 1, lines.drop(1).map { make(Block(type, it)) })
+        focus(cur.id)
         onChange()
     }
 
@@ -204,6 +257,7 @@ class BlockEditor(private val onChange: () -> Unit) {
         val cur = blocks[i]
         val b = cur.block
         when {
+            b.type == BlockType.Code -> { codeToBlocks(i, BlockType.Paragraph); return }
             b.type.isList && b.indent > 0 ->
                 blocks[i] = cur.copy(block = b.copy(indent = b.indent - 1), field = field(b.text, 0))
             b.type != BlockType.Paragraph ->
@@ -246,7 +300,15 @@ class BlockEditor(private val onChange: () -> Unit) {
         if (!cur.block.type.isText) { insertBlocks(listOf(Block(type))); return }
         val b = cur.block
         val t = if (b.type == type && type != BlockType.Paragraph) BlockType.Paragraph else type
-        blocks[i] = cur.copy(block = b.copy(type = t, checked = false, indent = if (t.isList) b.indent else 0))
+        if (b.type == BlockType.Code && t != BlockType.Code) { codeToBlocks(i, t); return }
+        val nb = b.copy(
+            type = t,
+            checked = false,
+            indent = if (t.isList) b.indent else 0,
+            sizes = if (t == BlockType.Code) emptyList() else b.sizes,
+            ref = if (t == BlockType.Callout) "NOTE" else "",
+        )
+        blocks[i] = cur.copy(block = nb)
         focus(cur.id)
         onChange()
     }
@@ -282,6 +344,60 @@ class BlockEditor(private val onChange: () -> Unit) {
 
     fun blockById(id: Long): Block? = blocks.firstOrNull { it.id == id }?.block
 
+    // ── '/' 명령 ─────────────────────────────────────────────
+
+    /** [id] 블록에서 열려 있어야 할 '/' 메뉴: ('/' 위치(글 기준), 맞는 명령들). 없으면 null. */
+    fun slashMenu(id: Long): Pair<Int, List<SlashCommand>>? {
+        val cur = blocks.firstOrNull { it.id == id } ?: return null
+        if (!cur.block.type.isText || cur.block.type == BlockType.Code || !cur.field.selection.collapsed) return null
+        val (at, query) = slashQueryAt(cur.field.text, cur.field.selection.end) ?: return null
+        if (slashClosed == (id to at)) return null
+        val found = filterSlash(query)
+        return if (found.isEmpty()) null else (at - 1) to found
+    }
+
+    /** '/' 메뉴를 닫는다(바깥을 눌렀을 때). */
+    fun closeSlash(id: Long) {
+        val cur = blocks.firstOrNull { it.id == id } ?: return
+        val (at, _) = slashQueryAt(cur.field.text, cur.field.selection.end) ?: return
+        slashClosed = id to at
+    }
+
+    /** 입력해 둔 '/찾는말'을 지우고 [cmd]를 화면에 넘긴다. */
+    fun runSlash(id: Long, cmd: SlashCommand) {
+        val i = indexOf(id)
+        if (i < 0) return
+        val cur = blocks[i]
+        val (at, _) = slashQueryAt(cur.field.text, cur.field.selection.end) ?: (cur.field.selection.end to "")
+        val end = cur.field.selection.end
+        val text = cur.field.text.substring(0, at) + cur.field.text.substring(end)
+        focusedId = id
+        onFieldChange(id, TextFieldValue(text, TextRange(at)))
+        slashClosed = null
+        command = cmd
+        pendingFocus = id
+    }
+
+    /** 커서 자리에 글을 넣는다(날짜·시각 등). */
+    fun insertText(s: String) {
+        val i = focusedIndex()?.takeIf { blocks[it].block.type.isText } ?: return
+        val cur = blocks[i]
+        val f = cur.field
+        val text = f.text.substring(0, f.selection.min) + s + f.text.substring(f.selection.max)
+        onFieldChange(cur.id, TextFieldValue(text, TextRange(f.selection.min + s.length)))
+        pendingFocus = cur.id
+    }
+
+    /** 블록을 바로 아래에 하나 더 만든다. */
+    fun duplicate(id: Long) {
+        val i = indexOf(id)
+        if (i < 0) return
+        val copy = make(blocks[i].block)
+        blocks.add(i + 1, copy)
+        if (copy.block.type.isText) focus(copy.id)
+        onChange()
+    }
+
     // ── 글자 크기 ─────────────────────────────────────────────
 
     /**
@@ -291,7 +407,7 @@ class BlockEditor(private val onChange: () -> Unit) {
     fun setSize(size: Int?) {
         val i = focusedIndex() ?: return
         if (blocks[i].block.type == BlockType.Table) { setCellSize(blocks[i], size); return }
-        if (!blocks[i].block.type.isText) return
+        if (!blocks[i].block.type.isText || blocks[i].block.type == BlockType.Code) return
         val cur = blocks[i]
         val b = cur.block
         val s = (cur.field.selection.min - 1).coerceIn(0, b.text.length)
