@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ddayLabel, isDDayOn, nextOccurrence } from "../src/data/dday";
+import { bySoonest, ddayLabel, isDDayOn, nextOccurrence } from "../src/data/dday";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
 t("fixed", () => {
@@ -35,4 +35,10 @@ t("the red circle falls on the D-day's dates", () => {
   assert.equal(isDDayOn(y, "2019-03-14"), false);
   const m = { type: "repeat" as const, targetDate: "2026-01-31", repeatUnit: "monthly" as const };
   assert.equal(isDDayOn(m, "2026-02-28"), true);
+});
+
+t("디데이 목록: soonest first, past ones at the end (most recent first)", () => {
+  const mk = (id: string, targetDate: string, type: "fixed" | "repeat" = "fixed", sortOrder = 0) => ({ id, title: id, type, targetDate, repeatUnit: "yearly" as const, isPrivate: false, sortOrder });
+  const list = [mk("far", "2027-01-10"), mk("past-old", "2026-01-01"), mk("soon", "2026-12-10"), mk("past-new", "2026-11-30"), mk("bday", "2000-12-20", "repeat")];
+  assert.deepEqual(bySoonest(list, "2026-12-08").map((d) => d.id), ["soon", "bday", "far", "past-new", "past-old"]);
 });

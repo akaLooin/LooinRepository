@@ -400,7 +400,25 @@ async function syncOnce(db: SupabaseClient, uid: string, quick = false) {
     if (old.category_id) await db.from("event_categories").update({ color: r.color }).eq("id", old.category_id).ilike("color", old.color);
   }
   const gone = [...had.keys()].filter((id) => !list.some((c) => c.id === id));
+  // a calendar deleted in Google: its 일정 카테고리 goes too (user, 2026-12-08: it stayed in 공개 범위 and the order list)
+  const goneCats = gone.map((id) => had.get(id)?.category_id).filter((x): x is string => !!x);
+  if (goneCats.length) await db.from("event_categories").update({ deleted_at: new Date().toISOString() }).eq("user_id", uid).in("id", goneCats).is("deleted_at", null);
   if (gone.length) await db.from("google_calendars").delete().eq("user_id", uid).in("calendar_id", gone);
+  // and the ones left from calendars deleted before this was in place: a category no calendar uses, that only held
+  // events of a calendar that is gone, with none of them left
+  {
+    const live = new Set(list.map((c) => c.id));
+    const { data: nowCals } = await db.from("google_calendars").select("category_id").eq("user_id", uid);
+    const used = new Set((nowCals ?? []).map((c) => c.category_id).filter(Boolean));
+    const { data: cats } = await db.from("event_categories").select("id").eq("user_id", uid).is("deleted_at", null);
+    for (const k of cats ?? []) {
+      if (used.has(k.id)) continue;
+      const { data: evs } = await db.from("events").select("google_calendar_id, deleted_at").eq("user_id", uid).eq("category_id", k.id).limit(500);
+      if (!evs?.length) continue; // never held events: a category made in 립마크, kept
+      const fromGone = evs.every((e) => e.google_calendar_id && !live.has(e.google_calendar_id));
+      if (fromGone && evs.every((e) => e.deleted_at)) await db.from("event_categories").update({ deleted_at: new Date().toISOString() }).eq("id", k.id);
+    }
+  }
   }
   const { data: calsNow } = await db.from("google_calendars").select("*").eq("user_id", uid);
   const cals: Cal[] = calsNow ?? [];

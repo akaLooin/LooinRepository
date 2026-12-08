@@ -1,13 +1,14 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
-import { AppText, BottomSheet, Button, ChevronDown, ChevronUp, Ellipsis, MoodMark, MemoInput, ReorderableList, TitleInput, TodoRow, CalendarPlus, NotebookPen, useGlowOf, GlowTint, VisibilityIcon, type DragHandle } from "../../components";
+import { AppText, BottomSheet, Button, ChevronDown, ChevronUp, Ellipsis, MoodMark, MemoInput, ReorderableList, TitleInput, TodoRow, CalendarPlus, CalendarDays, NotebookPen, useGlowOf, GlowTint, VisibilityIcon, type DragHandle } from "../../components";
 import { reactionsOnMine, type Received } from "../../data/social";
 import { ReactionLine } from "../social/FriendHome";
 import { smoothLayout } from "../../lib/motion";
 import { arrangeByHeaders } from "../../lib/arrange";
 import { useFeature, useT } from "../../lib/appConfig";
 import { EventEditor, newDraft, type EventDraft } from "../events/EventSheets";
+import { ViewSettings } from "../home/HomeMenu";
 import { useCalendarEvents } from "../../lib/calendarView";
 import { isReadOnlyEvent } from "../../lib/googleColors";
 import { formatTime, setPref, usePrefs } from "../../data/prefs";
@@ -21,6 +22,7 @@ import { ListMenuSheet, type ListAction } from "../home/HomeSheets";
 import { PendingRoutineRow } from "../home/PendingRoutineRow";
 import { DatePickSheet, MemoLockChip, TodoSheets } from "../home/TodoSheets";
 import { GlowFrame } from "../../components";
+import { DESIGN_TRIAL } from "../../lib/variant";
 
 const TIME_W = 50;
 
@@ -86,6 +88,7 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
 
   const todos = todosForDay(db, day);
   const shownEvents = useCalendarEvents(); // 보기 설정: hidden Google calendars left out
+  const [viewOpen, setViewOpen] = useState(false);
   const eventCats = useDB(selectEventCategories);
   const timeOf = (t: Todo) => {
     if (!t.remindAt) return null;
@@ -203,8 +206,17 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
 
   return (
     <View>
+      {/* 일정 보기 설정 at hand (user, 2026-12-08): which calendars show here and who sees them */}
+      {DESIGN_TRIAL ? (
+        <Pressable onPress={() => setViewOpen(true)} accessibilityRole="button" accessibilityLabel="일정 보기 설정"
+          style={{ alignSelf: "flex-end", flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 10, marginTop: 10, borderRadius: 14, backgroundColor: c.surface }}>
+          <CalendarDays size={14} color={c.textMuted} />
+          <AppText variant="small" weight={600} color="textSecondary">일정 보기 설정</AppText>
+        </Pressable>
+      ) : null}
+      {viewOpen ? <ViewSettings onClose={() => setViewOpen(false)} /> : null}
       {/* 일정 추가 | 일기 (user, 2026-11-23): always first, above the events and the to-dos, so they never move */}
-      <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
+      <View style={{ flexDirection: "row", gap: 10, marginTop: DESIGN_TRIAL ? 8 : 14 }}>
         <Pressable onPress={() => {
           const now = new Date();
           const h = day === today() ? Math.min(now.getHours() + 1, 23) : 9;

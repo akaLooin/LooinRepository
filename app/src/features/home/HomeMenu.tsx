@@ -2,7 +2,7 @@ import { useInsets } from "../../theme";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
-import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle } from "../../components";
+import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { saveEventCategory, selectEventCategories, useDB } from "../../data/store";
 import { EVENT_VISIBILITY, type EventVisibility } from "../../lib/events";
@@ -92,7 +92,8 @@ function ManageSheet({ open, onClose, go }: { open: boolean; onClose: () => void
 }
 
 /** 보기 설정: each calendar of the Google account, on = its events show on the 달력 tab. */
-function ViewSettings({ onBack, onClose }: { onBack: () => void; onClose: () => void }) {
+/** 보기 설정 (also opened straight from the 달력 tab, user 2026-12-08: then without the way back to 관리). */
+export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose: () => void }) {
   const { c } = useTheme();
   const prefs = usePrefs();
   const hidden = prefs.hiddenGoogleCalendarIds;
@@ -106,10 +107,16 @@ function ViewSettings({ onBack, onClose }: { onBack: () => void; onClose: () => 
   return (
     <BottomSheet visible onClose={onClose} onBack={onBack}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
-        <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로" style={{ padding: 4 }}><ChevronLeft size={26} color={c.text} /></Pressable>
-        <AppText variant="sheetTitle" accessibilityRole="header">보기 설정</AppText>
+        {onBack ? <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로" style={{ padding: 4 }}><ChevronLeft size={26} color={c.text} /></Pressable> : null}
+        <AppText variant="sheetTitle" accessibilityRole="header" style={{ flex: 1 }}>보기 설정</AppText>
+        {onBack ? null : (
+          <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="닫기"
+            style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.surfaceStrong, alignItems: "center", justifyContent: "center" }}>
+            <X size={18} color={c.text} />
+          </Pressable>
+        )}
       </View>
-      <ScrollView style={{ maxHeight: 520 }}>
+      <ScrollView style={{ maxHeight: 520, flexShrink: 1 }}>
         {cals.length ? <AppText variant="body" weight={700} style={{ marginBottom: 4 }}>달력에 보이기</AppText> : null}
         {cals.length ? <AppText variant="small" color="textMuted" style={{ marginBottom: 6 }}>{prefs.googleEmail ?? "구글 계정"}의 캘린더예요. 끄면 달력 탭에서만 가려지고, 일정을 추가할 때는 그대로 고를 수 있어요.</AppText> : null}
         {cals.length ? cals.map((k, i) => (

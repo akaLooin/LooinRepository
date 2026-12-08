@@ -26,6 +26,19 @@ export function ddayLabel(target: Day | (Pick<DDay, "type" | "targetDate" | "rep
   return n === 0 ? "D-DAY" : n > 0 ? `D-${n}` : `D+${-n}`;
 }
 
+/**
+ * Soonest first (user, 2026-12-08): upcoming D-days by their next date, then the ones already past, the most recent
+ * first. Same day: the user's order.
+ */
+export function bySoonest<T extends Pick<DDay, "type" | "targetDate" | "repeatUnit" | "sortOrder">>(list: T[], from: Day = today()): T[] {
+  return list.map((d) => ({ d, at: nextOccurrence(d, from) })).sort((a, b) => {
+    const pa = a.at < from, pb = b.at < from;
+    if (pa !== pb) return pa ? 1 : -1;
+    const by = pa ? (a.at < b.at ? 1 : a.at > b.at ? -1 : 0) : a.at < b.at ? -1 : a.at > b.at ? 1 : 0;
+    return by || a.d.sortOrder - b.d.sortOrder;
+  }).map((x) => x.d);
+}
+
 /** Is `day` one of this D-day's dates? (the red circle on the calendar) */
 export function isDDayOn(d: Pick<DDay, "type" | "targetDate" | "repeatUnit">, day: Day): boolean {
   if (d.type !== "repeat") return d.targetDate === day;
