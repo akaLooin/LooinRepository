@@ -97,6 +97,9 @@ fun decodeToken(header: String): String? =
     if (header.startsWith("b64.")) runCatching { String(java.util.Base64.getUrlDecoder().decode(header.removePrefix("b64.")), Charsets.UTF_8) }.getOrNull()
     else header
 
+/** 서버 버전 표시. 배포가 반영됐는지 /health 로 확인할 수 있게, 기능을 올릴 때마다 바꾼다. */
+const val BUILD = "2026-12-08-roster-mbti-1"
+
 fun Application.module(app: App) {
     install(ContentNegotiation) { json(LooinJson) }
     install(CallLogging) {
@@ -118,7 +121,7 @@ fun Application.module(app: App) {
         }
     }
     routing {
-        get("/health") { call.respond(mapOf("status" to "ok", "brain" to app.brain.info.provider)) }
+        get("/health") { call.respond(mapOf("status" to "ok", "brain" to app.brain.info.provider, "build" to BUILD)) }
         apiRoutes(app)
         mcpRoutes(app)
     }
