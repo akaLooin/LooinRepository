@@ -182,6 +182,8 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
       {e.important ? <GlowTint color={glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.md} inset={4} embers={{ count: 6, rise: 18, size: 3 }} /></GlowTint> : null}
       <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
       <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
+      {/* the event's 설명 (also Google's description) shown like a to-do's memo (user, 2026-12-08) */}
+      {e.memo.trim() ? <AppText variant={prefs.smallTodoMemo ? "small" : "helper"} color="textSecondary" style={{ marginTop: 4 }}>{e.memo.trim()}</AppText> : null}
     </Pressable>
   );
   const heading = (text: string, right?: React.ReactNode) => (
@@ -282,13 +284,24 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
         <>
           {heading(tx("agenda.allday"))}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 6 }}>
-            {band.map((e) => (
-              <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
-                style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5 }}>
-                {e.important ? <GlowTint color={glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
-                <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
-              </Pressable>
-            ))}
+            {band.map((e) => {
+              const chip = (
+                <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
+                  style={{ alignSelf: "flex-start", backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5 }}>
+                  {e.important ? <GlowTint color={glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
+                  <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
+                </Pressable>
+              );
+              // with a 설명: a line of its own, the 설명 under the chip like a to-do's memo (user, 2026-12-08)
+              return e.memo.trim() ? (
+                <View key={e.id} style={{ width: "100%", gap: 4 }}>
+                  {chip}
+                  <Pressable onPress={() => setEditing({ ...e })} accessibilityRole="button" accessibilityLabel={`${e.title} 설명`}>
+                    <AppText variant={prefs.smallTodoMemo ? "small" : "helper"} color="textSecondary">{e.memo.trim()}</AppText>
+                  </Pressable>
+                </View>
+              ) : chip;
+            })}
           </View>
         </>
       ) : null}
