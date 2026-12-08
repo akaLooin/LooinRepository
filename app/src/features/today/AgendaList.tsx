@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
-import { AppText, BottomSheet, Button, ChevronDown, ChevronUp, Ellipsis, MoodMark, MemoInput, ReorderableList, TitleInput, TodoRow, CalendarPlus, CalendarDays, NotebookPen, useGlowOf, GlowTint, VisibilityIcon, type DragHandle } from "../../components";
+import { AppText, HeadBox, BottomSheet, Button, ChevronDown, ChevronUp, Ellipsis, MoodMark, MemoInput, ReorderableList, TitleInput, TodoRow, CalendarPlus, CalendarDays, NotebookPen, useGlowOf, GlowTint, VisibilityIcon, type DragHandle } from "../../components";
 import { reactionsOnMine, type Received } from "../../data/social";
 import { ReactionLine } from "../social/FriendHome";
 import { smoothLayout } from "../../lib/motion";
@@ -187,10 +187,10 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
       accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, parseDay(day).y)}${e.important ? ", 강조" : ""}`}
       style={{ flex: 1, borderRadius: tokens.radius.md, marginVertical: 4 }}>
       {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.md} inset={4} embers={{ count: 6, rise: 18, size: 3 }} /></GlowTint> : null}
-      {/* the card clips its colour line, so the line follows the card's round corners exactly; drawn over the glow so
-          강조 never hides the calendar's colour (user, 2026-12-08) */}
-      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingLeft: 15, paddingRight: 12, borderRadius: tokens.radius.md, overflow: "hidden", backgroundColor: e.color + "26" }}>
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colours.stripe(e) ?? e.color }} />
+      {/* the card's left end in the calendar's colour, part of the card's own outline; drawn over the glow so 강조
+          never hides it (user, 2026-12-08) */}
+      <HeadBox head={colours.stripe(e) ?? e.color} bg={e.color + "26"} radius={tokens.radius.md} outer={{ flex: 1 }}
+        style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingLeft: 10, paddingRight: 12 }}>
       <View style={{ flex: 1, opacity: hybrid && eventDone(e) ? 0.55 : 1 }}>
         <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
         <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
@@ -199,7 +199,7 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
       </View>
       {/* 하이브리드 모드: the star check inside the card, on the right (user, 2026-12-08) */}
       {hybrid ? eventCheck(e, tokens.size.cloverTodo) : null}
-      </View>
+      </HeadBox>
     </Pressable>
   );
   const heading = (text: string, right?: React.ReactNode) => (
@@ -296,10 +296,9 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
                 <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
                   style={{ alignSelf: "flex-start", borderRadius: tokens.radius.sm }}>
                   {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
-                  <View style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, overflow: "hidden", paddingRight: 10, paddingLeft: colours.stripe(e) ? 14 : 10, paddingVertical: 5 }}>
-                    {colours.stripe(e) ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colours.stripe(e) }} /> : null}
+                  <HeadBox head={colours.stripe(e)} bg={e.color} radius={tokens.radius.sm} style={{ paddingRight: 10, paddingLeft: colours.stripe(e) ? 8 : 10, paddingVertical: 5 }}>
                     <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e) ? { textDecorationLine: "line-through", opacity: 0.7 } : undefined}>{e.title}</AppText>
-                  </View>
+                  </HeadBox>
                 </Pressable>
               );
               // 종일: the check on the left of the chip, as before (user, 2026-12-08)

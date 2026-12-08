@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { BackHandler, FlatList, PanResponder, Platform, Pressable, ScrollView, View, type FlatListInstance, type ScrollViewInstance } from "react-native";
-import { AppText, ChevronLeft, ChevronRight, Pencil, PillButton, Plus, Sparkles, Trash2, useGlowOf, GlowFrame, GlowTint, useToast } from "../../components";
+import { AppText, HeadBox, ChevronLeft, ChevronRight, Pencil, PillButton, Plus, Sparkles, Trash2, useGlowOf, GlowFrame, GlowTint, useToast } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { EventCheck, useHybrid } from "./EventCheck";
 import { deleteEvent, saveEvent, selectEventCategories, selectEvents, toggleEventImportant, useDB } from "../../data/store";
@@ -193,14 +193,13 @@ export function EventDayScreen() {
               <Pressable key={e.id} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, 0)}${e.important ? ", 강조" : ""}`}
                 style={{ borderRadius: tokens.radius.sm }}>
                 {e.important ? <GlowTint color={colours.ownColour(e) ? e.color : glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={6} embers={{ count: 7, rise: 20, size: 3.5 }} /></GlowTint> : null}
-                <View style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, overflow: "hidden", paddingRight: 10, paddingLeft: colours.stripe(e) ? 14 : 10, paddingVertical: 5 }}>
-                {colours.stripe(e) ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colours.stripe(e) }} /> : null}
+                <HeadBox head={colours.stripe(e)} bg={e.color} radius={tokens.radius.sm} style={{ paddingRight: 10, paddingLeft: colours.stripe(e) ? 8 : 10, paddingVertical: 5 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: hybrid && eventDone(e) ? 0.6 : 1 }}>
                   {/* 종일: the check on the left (user, 2026-12-08) */}
                   {hybrid ? <EventCheck e={e} on={e.color} size={18} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
                   <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
                 </View>
-                </View>
+                </HeadBox>
               </Pressable>
             ))}
           </View>
@@ -403,16 +402,18 @@ function EventBlock({ onLater, b, day, hour: H, drag, selected, scale, use24h, o
       ) : null}
       <View {...body.panHandlers} accessible accessibilityRole="button" accessibilityLabel={b.e.important ? `${label}, 강조` : label} accessibilityState={{ selected }}
         accessibilityHint={selected ? "다시 누르면 선택 해제, 길게 눌러 옮기기" : "눌러서 선택, 길게 눌러 옮기기"}
-        style={{ flex: 1, borderRadius: tokens.radius.sm, backgroundColor: b.e.color, paddingHorizontal: 6, paddingVertical: 3, overflow: "hidden", ...(stripe ? { paddingLeft: 10 } : {}),
-          borderWidth: selected ? 2 : 0, borderColor: c.text, opacity: drag ? 0.85 : 1 }}>
-        {/* the calendar's colour as a line clipped by the block's corners (user, 2026-12-08) */}
-        {stripe ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: stripe }} /> : null}
+        style={{ flex: 1, opacity: drag ? 0.85 : 1 }}>
+        {/* the block's left end in the calendar's colour, part of the block's own outline (user, 2026-12-08) */}
+        <HeadBox head={stripe} bg={b.e.color} radius={tokens.radius.sm} outer={{ flex: 1 }} style={{ paddingHorizontal: 6, paddingVertical: 3, overflow: "hidden", ...(stripe ? { paddingLeft: 5 } : {}) }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
           <AppText variant="small" weight={700} raw={onColor(b.e.color)} numberOfLines={1} style={{ flex: 1, opacity: hybrid && eventDone(b.e) ? 0.6 : 1 }}>{b.e.title}</AppText>
           {hybrid ? <EventCheck e={b.e} on={b.e.color} size={16} onLater={onLater} /> : null}
         </View>
         {bottom - top >= 50 || drag ? <AppText variant="spanLabel" raw={onColor(b.e.color)} numberOfLines={2}>
           {partial ? eventTimeLabel(b.e, use24h, 0) : `${clock(fromMinutes(top), use24h)}~${clock(fromMinutes(bottom), use24h)}`}</AppText> : null}
+        </HeadBox>
+        {/* selected: an outline over the whole block (its colour end too) */}
+        {selected ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: tokens.radius.sm, borderWidth: 2, borderColor: c.text }} /> : null}
       </View>
       {selected ? (
         <>

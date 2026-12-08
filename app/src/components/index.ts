@@ -3,6 +3,7 @@ export * from "./BottomNav";
 export * from "./BottomSheet";
 export * from "./Button";
 export * from "./Calendar";
+export * from "./HeadBox";
 export * from "./Clover";
 export * from "./Highlight";
 export * from "./ColorCodeInput";

@@ -101,7 +101,10 @@ export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose
   const cals = prefs.googleLinked ? (prefs.googleAllCalendars.length ? prefs.googleAllCalendars : prefs.googleCalendars) : [];
   // 공개 범위 (2026-11-26): per 일정 카테고리 (a Google calendar is one too); 나만 unless changed
   const eventCats = useDB(selectEventCategories);
-  const googleCatIds = new Map(prefs.googleAllCalendars.map((k) => [prefs.googleCalendars.find((g) => g.id === k.id)?.categoryId ?? "", k.id]));
+  const googleCatIds = new Map(cals.flatMap((k) => {
+    const cat = prefs.googleCalendars.find((g) => g.id === k.id)?.categoryId;
+    return cat ? [[cat, k.id] as const] : [];
+  }));
   // in their order: the top ones' events show first on the 달력 (user, 2026-12-08: change the order right here)
   const ordered = [...eventCats].sort((a, b) => a.sortOrder - b.sortOrder);
   const setVis = (id: string, title: string, color: string, visibility: EventVisibility) => saveEventCategory({ id, title, color, visibility });
@@ -118,19 +121,41 @@ export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose
         )}
       </View>
       <ScrollView style={{ maxHeight: 520, flexShrink: 1 }}>
-        {cals.length ? <AppText variant="body" weight={700} style={{ marginBottom: 4 }}>달력에 보이기</AppText> : null}
-        {cals.length ? <AppText variant="small" color="textMuted" style={{ marginBottom: 6 }}>{prefs.googleEmail ?? "구글 계정"}의 캘린더예요. 끄면 달력 탭에서만 가려지고, 일정을 추가할 때는 그대로 고를 수 있어요.</AppText> : null}
-        {cals.length ? cals.map((k, i) => (
-          <View key={k.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, borderTopWidth: i ? 1 : 0, borderTopColor: c.sectionLine }}>
+        {/* 달력에 보이기: the 일정 카테고리 (a Google calendar is one too) in their order, top first on the 달력; the order
+            changes right here (user, 2026-12-08: in this part, not under 공개 범위) and a Google calendar can be hidden */}
+        <AppText variant="body" weight={700} style={{ marginBottom: 4 }}>달력에 보이기</AppText>
+        <AppText variant="small" color="textMuted" style={{ marginBottom: 6 }}>위에 있을수록 달력에 먼저 보여요(화살표로 순서 바꾸기).{cals.length ? ` 구글 캘린더(${prefs.googleEmail ?? "구글 계정"})는 끄면 달력 탭에서만 가려지고, 일정을 추가할 때는 그대로 고를 수 있어요.` : ""}</AppText>
+        {ordered.map((k, i) => {
+          const gid = googleCatIds.get(k.id);
+          const cal = gid ? cals.find((x) => x.id === gid) : undefined;
+          return (
+            <View key={k.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, borderTopWidth: i ? 1 : 0, borderTopColor: c.sectionLine }}>
+              <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: k.color }} />
+              <AppText variant="bodyLg" numberOfLines={1} style={{ flex: 1 }}>{k.title}</AppText>
+              {gid ? <AppText variant="small" color="textMuted">구글</AppText> : null}
+              <Pressable onPress={() => moveEventCategory(k.id, -1)} disabled={i === 0} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 위로`} style={{ padding: 4, opacity: i === 0 ? 0.25 : 1 }}>
+                <ChevronUp size={20} color={c.textMuted} />
+              </Pressable>
+              <Pressable onPress={() => moveEventCategory(k.id, 1)} disabled={i === ordered.length - 1} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 아래로`} style={{ padding: 4, opacity: i === ordered.length - 1 ? 0.25 : 1 }}>
+                <ChevronDown size={20} color={c.textMuted} />
+              </Pressable>
+              {cal ? <Toggle value={!hidden.includes(cal.id)} label={`${cal.summary} 달력에 보이기`} onChange={(v) => set(cal.id, v)} /> : null}
+            </View>
+          );
+        })}
+        {/* a Google calendar with no 일정 카테고리 yet: only its switch */}
+        {cals.filter((k) => ![...googleCatIds.values()].includes(k.id)).map((k) => (
+          <View key={k.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, borderTopWidth: 1, borderTopColor: c.sectionLine }}>
             <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: k.color }} />
             <AppText variant="bodyLg" numberOfLines={1} style={{ flex: 1 }}>{k.summary}</AppText>
             <Toggle value={!hidden.includes(k.id)} label={`${k.summary} 달력에 보이기`} onChange={(v) => set(k.id, v)} />
           </View>
-        )) : prefs.googleLinked ? <AppText variant="body" color="textMuted">설정 → 구글 캘린더를 한 번 열면 캘린더 목록이 들어와요</AppText> : null}
+        ))}
+        {!ordered.length && !cals.length ? <AppText variant="body" color="textMuted">{prefs.googleLinked ? "설정 → 구글 캘린더를 한 번 열면 캘린더 목록이 들어와요" : "일정 카테고리가 아직 없어요"}</AppText> : null}
 
         {/* 공개 범위: who else sees the events of each category (user, 2026-11-26; private by default) */}
-        <AppText variant="body" weight={700} style={{ marginTop: cals.length ? 20 : 0, marginBottom: 4 }}>보이는 순서와 다른 사람에게 보이기</AppText>
-        <AppText variant="small" color="textMuted" style={{ marginBottom: 6 }}>일정 카테고리(구글 캘린더 포함)마다 정해요. 위에 있을수록 달력에 먼저 보여요(화살표로 순서 바꾸기). 공개 범위 기본은 나만이에요. 보이는 건 제목과 시간뿐이고, 메모·장소·참석자는 보이지 않아요. 카테고리 없는 일정은 늘 나만 봐요.</AppText>
+        <AppText variant="body" weight={700} style={{ marginTop: 20, marginBottom: 4 }}>다른 사람에게 보이기</AppText>
+        <AppText variant="small" color="textMuted" style={{ marginBottom: 6 }}>일정 카테고리(구글 캘린더 포함)마다 정해요. 공개 범위 기본은 나만이에요. 보이는 건 제목과 시간뿐이고, 메모·장소·참석자는 보이지 않아요. 카테고리 없는 일정은 늘 나만 봐요.</AppText>
         {ordered.length ? ordered.map((k, i) => {
           const v = k.visibility ?? "private";
           return (
@@ -139,12 +164,6 @@ export function ViewSettings({ onBack, onClose }: { onBack?: () => void; onClose
                 <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: k.color }} />
                 <AppText variant="bodyLg" numberOfLines={1} style={{ flex: 1 }}>{k.title}</AppText>
                 {googleCatIds.has(k.id) ? <AppText variant="small" color="textMuted">구글</AppText> : null}
-                <Pressable onPress={() => moveEventCategory(k.id, -1)} disabled={i === 0} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 위로`} style={{ padding: 4, opacity: i === 0 ? 0.25 : 1 }}>
-                  <ChevronUp size={20} color={c.textMuted} />
-                </Pressable>
-                <Pressable onPress={() => moveEventCategory(k.id, 1)} disabled={i === ordered.length - 1} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${k.title} 아래로`} style={{ padding: 4, opacity: i === ordered.length - 1 ? 0.25 : 1 }}>
-                  <ChevronDown size={20} color={c.textMuted} />
-                </Pressable>
               </View>
               <View style={{ flexDirection: "row", gap: 6 }} accessibilityRole="radiogroup">
                 {EVENT_VISIBILITY.map((o) => (
