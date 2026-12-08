@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 import { fontFamily, tokens, useTheme } from "../theme";
+import { DESIGN_TRIAL } from "../lib/variant";
 import { AppText } from "./AppText";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 60 }, (_, i) => i);
-const ITEM = tokens.size.wheelItem;
+// 메인 앱: a little bigger wheel (user, 2026-12-08)
+const ITEM = DESIGN_TRIAL ? tokens.size.wheelItemLg : tokens.size.wheelItem;
 const VISIBLE = 5; // rows in sight; the middle one is the value
 
 /**
@@ -30,7 +32,9 @@ function Wheel({ values, value, onChange, label, unit }: { values: number[]; val
   const commit = (y: number) => {
     const i = Math.max(0, Math.min(values.length - 1, Math.round(y / ITEM)));
     const v = values[i];
-    if (Platform.OS === "web" && Math.abs(y - i * ITEM) > 1) go(v, true);
+    // a flick can stop a little off the row (the phone snaps in whole pixels, so the error grows further down the
+    // list): the wheel is always set right on the row it stopped nearest (user, 2026-12-08)
+    if (Math.abs(y - i * ITEM) > 0.5) go(v, true);
     shown.current = v;
     if (v !== value) onChange(v);
   };
@@ -55,6 +59,8 @@ function Wheel({ values, value, onChange, label, unit }: { values: number[]; val
       <ScrollView ref={ref} showsVerticalScrollIndicator={false} snapToInterval={ITEM} decelerationRate="fast" nestedScrollEnabled
         contentContainerStyle={{ paddingVertical: ITEM * 2 }} scrollEventThrottle={32}
         onMomentumScrollEnd={(e) => commit(e.nativeEvent.contentOffset.y)}
+        // a flick goes on by itself: the drag's end is not where it stops
+        onMomentumScrollBegin={() => { if (settle.current) clearTimeout(settle.current); }}
         onScrollEndDrag={(e) => { if (Platform.OS !== "web") { const y = e.nativeEvent.contentOffset.y; if (settle.current) clearTimeout(settle.current); settle.current = setTimeout(() => commit(y), 150); } }}
         onScroll={(e) => {
           if (Date.now() < quietUntil.current) return;
@@ -68,7 +74,7 @@ function Wheel({ values, value, onChange, label, unit }: { values: number[]; val
           return (
             <Pressable key={v} onPress={() => pick(v)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${v}${unit}`}
               style={{ height: ITEM, alignItems: "center", justifyContent: "center" }}>
-              <AppText variant={on ? "sheetTitle" : "bodyLg"} weight={on ? 700 : 400} color={on ? "text" : "textMuted"} style={{ fontVariant: ["tabular-nums"] }}>
+              <AppText variant={DESIGN_TRIAL ? (on ? "monthTitle" : "sheetTitle") : on ? "sheetTitle" : "bodyLg"} weight={on ? 700 : 400} color={on ? "text" : "textMuted"} style={{ fontVariant: ["tabular-nums"] }}>
                 {String(v).padStart(2, "0")}
               </AppText>
             </Pressable>
@@ -79,7 +85,7 @@ function Wheel({ values, value, onChange, label, unit }: { values: number[]; val
         <TextInput value={typed} onChangeText={(t) => setTyped(t.replace(/[^0-9]/g, "").slice(0, 2))} autoFocus selectTextOnFocus keyboardType="number-pad" maxLength={2}
           returnKeyType="done" onSubmitEditing={doneTyping} onBlur={doneTyping} accessibilityLabel={`${label} 직접 입력`}
           style={{ position: "absolute", left: 0, right: 0, top: ITEM * 2, height: ITEM, borderRadius: tokens.radius.md, borderWidth: 2, borderColor: c.text,
-            backgroundColor: c.surfaceRow, color: c.text, textAlign: "center", fontFamily: fontFamily(700), fontSize: tokens.type.sheetTitle.size, padding: 0, outlineStyle: "none" as never }} />
+            backgroundColor: c.surfaceRow, color: c.text, textAlign: "center", fontFamily: fontFamily(700), fontSize: DESIGN_TRIAL ? tokens.type.monthTitle.size : tokens.type.sheetTitle.size, padding: 0, outlineStyle: "none" as never }} />
       ) : null}
     </View>
   );
@@ -93,7 +99,7 @@ export function TimeGrid({ hour, minute, onChange }: { hour: number; minute: num
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <Wheel values={HOURS} value={hour} onChange={(h) => onChange(h, minute)} label="시" unit="시" />
-      <AppText variant="sheetTitle" color="textMuted">:</AppText>
+      <AppText variant={DESIGN_TRIAL ? "monthTitle" : "sheetTitle"} color="textMuted">:</AppText>
       <Wheel values={MINUTES} value={minute} onChange={(m) => onChange(hour, m)} label="분" unit="분" />
     </View>
   );
