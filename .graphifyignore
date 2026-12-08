@@ -1,0 +1,2 @@
+# 코드 지도(graphify)에서 뺄 경로. 앱 코드가 아닌 Claude 스킬·도구 파일이다.
+.claude/skills/
