@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "game/index.html": {
-    "mtime": 1796706004.1223352,
-    "seen": 1796706156.860235,
-    "ast_hash": "54846e6afbbefad1151e9fb7f788a689",
+    "mtime": 1796713255.7332015,
+    "seen": 1796713403.835883,
+    "ast_hash": "8cfb8fa9bcd343b873181eb6bafadd6f",
     "semantic_hash": ""
   },
   "Logo/LooinLogo.png": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle": {
-    "mtime": 1796706104.9162934,
-    "seen": 1796706156.8602004,
-    "ast_hash": "60f7eda244e405999a45e1e872017407",
+    "mtime": 1796713351.747022,
+    "seen": 1796713403.8358402,
+    "ast_hash": "63fac471ed02bae4addb3de7bfb8a1da",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/looin/duskportal/MainActivity.java": {
