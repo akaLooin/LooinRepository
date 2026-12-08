@@ -11,14 +11,16 @@ import { GlowFrame, GlowTint, usePulse } from "./Highlight";
 import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight } from "./icons";
 import { PillButton } from "./Pill";
 import { DESIGN_TRIAL } from "../lib/variant";
+import { isHoliday } from "../lib/holidays";
 
 /** 일정 캘린더: up to four events a day, then "+n" (user) */
 const LONG_LANES = 4;
 /** 할 일 캘린더: one event line every 6 points under the dates */
 const LINE_STEP = 6;
 
-function dayColor(wd: number): ColorName {
-  return wd === 0 ? "sunday" : wd === 6 ? "saturday" : "text";
+/** 일요일 and 법정 공휴일 (user, 2026-12-08) red, 토요일 blue. */
+function dayColor(wd: number, holiday = false): ColorName {
+  return wd === 0 || holiday ? "sunday" : wd === 6 ? "saturday" : "text";
 }
 
 /** [clover ▼]  2026년 11월  [주] [‹] [›]  (S03) */
@@ -109,7 +111,8 @@ const DayCell = memo(function DayCell({ day, ring, todayDisc, picker, clover, ri
   const { c } = useTheme();
   const label = String(parseDay(day).d);
   const wd = weekday(day);
-  const numberColor = ring && wd !== 0 && wd !== 6 ? "onSelected" : dayColor(wd);
+  const holiday = isHoliday(day);
+  const numberColor = ring && wd !== 0 && wd !== 6 && !holiday ? "onSelected" : dayColor(wd, holiday);
   const inner = (
     <>
       {clover ? <GlowTint color={typeof important === "string" ? important : null}><Clover state={clover} glow={!!important} /></GlowTint> : null}
