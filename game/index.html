@@ -284,9 +284,9 @@ if (!T) { $('intro').querySelector('p').textContent = '3D 엔진을 불러오지
 
 // ---------- data ----------
 const DIMS = [
-  { name: '황혼 초원', gem: '황혼 수정', gemC: 0xff9fd0, mon: '이끼뿔', skyTop: 0x171a45, skyMid: 0xd45f8c, skyBot: 0xffc27a, fog: 0xc98496, g1: 0x6d9458, g2: 0x2f5e48, leaf: 0x2f8f5a, leaf2: 0x49b86a, trunk: 0x6b4a35, rock: 0x8a84a8, sun: 0xffe9b0, light: 0xffd0a0, amb: 0x9a8ad0, body: 0x5f79d6, cap: 0x4fae6a },
-  { name: '별무리 군도', gem: '별빛 수정', gemC: 0x8af0ff, mon: '별뿔', skyTop: 0x050a2a, skyMid: 0x1f6a9a, skyBot: 0x9af0e0, fog: 0x3f8aa6, g1: 0x58c8b0, g2: 0x245a80, leaf: 0x5fd0e0, leaf2: 0xbff8ff, trunk: 0x3a4a7a, rock: 0x6a7ad0, sun: 0xe6feff, light: 0xbff0ff, amb: 0x5a7ac0, body: 0xe85d95, cap: 0xffcf7a },
-  { name: '불씨 협곡', gem: '불씨 수정', gemC: 0xff7a3a, mon: '불씨뿔', skyTop: 0x2a0a1a, skyMid: 0xb83a2a, skyBot: 0xffb347, fog: 0xb85a3a, g1: 0xa8703a, g2: 0x5a2a2a, leaf: 0xd9534f, leaf2: 0xffb347, trunk: 0x3a2418, rock: 0x6a6480, sun: 0xfff3c4, light: 0xffc890, amb: 0xa06a7a, body: 0x7a5ad0, cap: 0xff8a5a }
+  { name: '황혼 초원', gem: '황혼 수정', gemC: 0xff9fd0, shape: 0, liq: null, mon: '이끼뿔', skyTop: 0x171a45, skyMid: 0xd45f8c, skyBot: 0xffc27a, fog: 0xc98496, g1: 0x6d9458, g2: 0x2f5e48, leaf: 0x2f8f5a, leaf2: 0x49b86a, trunk: 0x6b4a35, rock: 0x8a84a8, sun: 0xffe9b0, light: 0xffd0a0, amb: 0x9a8ad0, body: 0x5f79d6, cap: 0x4fae6a },
+  { name: '별무리 군도', gem: '별빛 수정', gemC: 0x8af0ff, shape: 1, liq: { y: -1.4, col: 0x3fc0d8, deep: 0x1d6a9a, lava: false }, mon: '별뿔', skyTop: 0x050a2a, skyMid: 0x1f6a9a, skyBot: 0x9af0e0, fog: 0x3f8aa6, g1: 0x58c8b0, g2: 0x245a80, leaf: 0x5fd0e0, leaf2: 0xbff8ff, trunk: 0x3a4a7a, rock: 0x6a7ad0, sun: 0xe6feff, light: 0xbff0ff, amb: 0x5a7ac0, body: 0xe85d95, cap: 0xffcf7a },
+  { name: '불씨 협곡', gem: '불씨 수정', gemC: 0xff7a3a, shape: 2, liq: { y: -4.5, col: 0xff7a2a, deep: 0xd8401a, lava: true }, mon: '불씨뿔', skyTop: 0x2a0a1a, skyMid: 0xb83a2a, skyBot: 0xffb347, fog: 0xb85a3a, g1: 0xa8703a, g2: 0x5a2a2a, leaf: 0xd9534f, leaf2: 0xffb347, trunk: 0x3a2418, rock: 0x6a6480, sun: 0xfff3c4, light: 0xffc890, amb: 0xa06a7a, body: 0x7a5ad0, cap: 0xff8a5a }
 ];
 const PIECES = {
   floor: { name: '바닥', wood: 4, stone: 0 },
@@ -362,9 +362,27 @@ function terrain(x, z) {
   const k = Math.min(1, Math.max(0, (d - 10) / 30));
   const f = k * k * (3 - 2 * k);
   let h = f * (2.4 * Math.sin(x * 0.05 + seedOff) * Math.cos(z * 0.045 - seedOff) + 1.1 * Math.sin(x * 0.11 + z * 0.07 + seedOff * 2));
+  if (shape) {
+    let e = shapeExtra(x, z);
+    for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r + 9) { let q = Math.max(0, (d - p.r) / 9); q = q * q * (3 - 2 * q); e = p.e + (e - p.e) * q; } }
+    h += f * e;
+  }
   for (const b of basins) { const q = 1 - Math.hypot(x - b.x, z - b.z) / b.r; if (q > 0) h -= b.dep * q * q * (3 - 2 * q); }
-  return h;
+  return liq ? Math.max(h, liq.y - (liq.lava ? 0.5 : 1.3)) : h;
 }
+// Each dimension has its own lie of the land: rolling meadow; islands parted by shallow sea channels;
+// stepped canyon terraces with lava in the lowest cracks. Pads keep the ground calm under the portal,
+// the guide's camp and each sight.
+let shape = 0, liq = null, pads = [];
+function shapeExtra(x, z) {
+  if (shape === 1) { const n = Math.sin(x * 0.027 + seedOff * 1.3) * Math.cos(z * 0.031 - seedOff) + 0.5 * Math.sin((x - z) * 0.047 + seedOff * 2); return n < -0.12 ? -Math.min(3.6, (-0.12 - n) * 7) : n * 0.9; }
+  if (shape === 2) {
+    const m = 3.4 * Math.sin(x * 0.036 + seedOff) * Math.cos(z * 0.033 - seedOff * 0.7) + 1.8 * Math.sin(x * 0.08 - z * 0.06 + seedOff);
+    const st = 2.2, t = m / st, fl = Math.floor(t), fr = t - fl, e = fr < 0.7 ? 0 : (fr - 0.7) / 0.3; return (fl + e * e * (3 - 2 * e)) * st;
+  }
+  return 0;
+}
+const dry = (x, z, m) => !liq || terrain(x, z) > liq.y + (m || 0.35);
 // Sloped pieces: [slope along local z, top height at the centre, half width, half depth, thickness].
 // Stairs are solid down to the ground; a roof is a thin slab you can walk under and on.
 const RAMP = { stair: [0.75, 1.5, 2, 2, 99], roof: [0.684, 1.51, 2.15, 2.02, 0.27] };
@@ -788,6 +806,88 @@ function makePiece(type, ghost) {
   return g;
 }
 
+// ---------- sea, lava and weather ----------
+let liqMesh = null, lavaT = 0, lavaWarn = 0;
+function liquidTexture(D) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), R = rng(77);
+  x.fillStyle = '#' + new T.Color(D.liq.deep).getHexString(); x.fillRect(0, 0, 128, 128);
+  for (let k = 0; k < 70; k++) {
+    x.fillStyle = 'rgba(' + (D.liq.lava ? '255,200,90,' : '220,250,255,') + (0.15 + R() * 0.35) + ')';
+    x.beginPath(); const px = R() * 128, py = R() * 128; x.ellipse(px, py, 3 + R() * 12, 1 + R() * 3, R() * 3, 0, 6.283); x.fill();
+  }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(40, 40); return t;
+}
+function makeLiquid(D) {
+  liqMesh = null; if (!D.liq) return;
+  const g = new T.PlaneGeometry(520, 520, 1, 1); g.rotateX(-Math.PI / 2);
+  const m = D.liq.lava ? basic(0xffffff, { map: liquidTexture(D) }) : basic(0xffffff, { map: liquidTexture(D), transparent: true, opacity: 0.78, depthWrite: false });
+  liqMesh = mesh(g, m, 0, D.liq.y, 0); liqMesh.renderOrder = 1; world.add(liqMesh);
+}
+function stepLiquid(dt, now) {
+  if (!liqMesh) return;
+  const mp = liqMesh.material.map; mp.offset.x = now * (liq.lava ? 0.000012 : 0.00002); mp.offset.y = now * 0.000008;
+  liqMesh.position.y = liq.y + Math.sin(now * 0.0012) * (liq.lava ? 0.03 : 0.07);
+  if (liq.lava) {
+    liqMesh.material.color.setRGB(1, 0.85 + 0.15 * Math.sin(now * 0.003), 0.8);
+    lavaWarn -= dt;
+    if (!(P.dead > 0) && P.y < liq.y + 0.08) {
+      lavaT -= dt; if (lavaT <= 0) { lavaT = 0.5; P.roll = 0; hitPlayer(Math.ceil(maxHp() * 0.08)); burst(P.x, P.y + 0.3, P.z, 0xff7a2a, 6); }
+      if (lavaWarn <= 0) { lavaWarn = 4; toast('용암이 뜨겁습니다! 빨리 빠져나가세요'); }
+    } else lavaT = 0;
+  }
+}
+// One kind of weather per dimension, coming and going on its own: a rain shower, falling star dust, volcanic ash.
+// The dust and ash drift; rain falls fast in streaks. Fog closes in while it lasts.
+const WXK = [
+  { msg: '소나기가 내리기 시작합니다', end: '비가 그쳤습니다', rain: true, fogC: 0x5a6280, col: 0xcfe2ff, n: 900, fall: 26, fogN: 26, fogF: 150, dim: 0.25 },
+  { msg: '하늘에서 별빛 가루가 내립니다', end: '별빛 가루가 그쳤습니다', rain: false, fogC: 0x3a6aa0, col: 0xc8fbff, n: 650, fall: 1.6, fogN: 40, fogF: 200, dim: 0 },
+  { msg: '화산재가 날리기 시작합니다', end: '화산재가 가라앉았습니다', rain: false, fogC: 0x6a4a48, col: 0x3a3036, n: 1100, fall: 2.4, fogN: 16, fogF: 110, dim: 0.15 }
+];
+const WX = { k: WXK[0], on: 0, want: 0, t: 40, obj: null, pos: null, aur: [] };
+function makeWeather(i) {
+  const k = WXK[i % 3], n = k.n, pos = new Float32Array(n * (k.rain ? 6 : 3)), g = new T.BufferGeometry();
+  for (let j = 0; j < n; j++) { const x = P.x + (Math.random() - 0.5) * 60, y = Math.random() * 30, z = P.z + (Math.random() - 0.5) * 60; const o = j * (k.rain ? 6 : 3); pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; if (k.rain) { pos[o + 3] = x + 0.12; pos[o + 4] = y + 1; pos[o + 5] = z; } }
+  g.setAttribute('position', new T.BufferAttribute(pos, 3));
+  let dot = null;
+  if (!k.rain) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(0.4, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); dot = new T.CanvasTexture(c); }
+  const mat = k.rain ? new T.LineBasicMaterial({ color: k.col, transparent: true, opacity: 0, depthWrite: false }) : new T.PointsMaterial({ color: k.col, map: dot, size: i % 3 === 1 ? 0.35 : 0.6, transparent: true, opacity: 0, depthWrite: false, blending: i % 3 === 1 ? T.AdditiveBlending : T.NormalBlending });
+  const o = k.rain ? new T.LineSegments(g, mat) : new T.Points(g, mat); o.frustumCulled = false; o.visible = false; world.add(o);
+  Object.assign(WX, { k, obj: o, pos, on: 0, want: 0, t: 25 + Math.random() * 40, aur: [] });
+  if (i % 3 === 1) {   // the islands have an aurora that wakes up at dusk
+    const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, 'rgba(120,255,200,0)'); gr.addColorStop(0.55, 'rgba(120,255,200,0.9)'); gr.addColorStop(0.8, 'rgba(160,140,255,0.6)'); gr.addColorStop(1, 'rgba(160,140,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 4, 64); const tex = new T.CanvasTexture(c);
+    for (let a = 0; a < 3; a++) {
+      const pg = new T.PlaneGeometry(360, 70, 48, 1), am = new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false });
+      const ri = new T.Mesh(pg, am); ri.position.set(-60 + a * 70, 150 + a * 18, -260 + a * 40); ri.rotation.y = 0.3 - a * 0.25; ri.userData.base = Float32Array.from(pg.attributes.position.array); world.add(ri); WX.aur.push(ri);
+    }
+  }
+}
+function stepWeather(dt, now) {
+  if (!WX.obj) return; const k = WX.k;
+  WX.t -= dt; if (WX.t <= 0) { WX.want = WX.want ? 0 : Math.random() < 0.6 ? 1 : 0; WX.t = WX.want ? 45 + Math.random() * 45 : 60 + Math.random() * 90; if (WX.want) toast(k.msg); else if (WX.on > 0.5) toast(k.end); }
+  WX.on += (WX.want - WX.on) * Math.min(1, dt * 0.35); const on = WX.on;
+  scene.fog.near = 45 + (k.fogN - 45) * on; scene.fog.far = 230 + (k.fogF - 230) * on;
+  hemi.intensity *= 1 - k.dim * on; sunLight.intensity *= 1 - k.dim * on * 1.5;
+  if (on > 0.01) { scene.fog.color.lerp(envC.set(k.fogC), on * 0.4); renderer.setClearColor(scene.fog.color); }
+  WX.obj.visible = on > 0.02; WX.obj.material.opacity = on * (k.rain ? 0.5 : 0.85);
+  if (WX.obj.visible) {
+    const p = WX.pos, st = k.rain ? 6 : 3, n = p.length / st, fall = k.fall * dt, sway = Math.sin(now * 0.0007) * dt * (k.rain ? 2 : 1.2);
+    for (let j = 0; j < n; j++) {
+      const o = j * st; let x = p[o] + sway, y = p[o + 1] - fall * (k.rain ? 1 : 0.7 + (j % 7) * 0.08), z = p[o + 2] + (k.rain ? 0 : Math.sin(now * 0.001 + j) * dt * 0.6);
+      if (y < P.y - 6) y += 34; if (x - P.x > 30) x -= 60; else if (x - P.x < -30) x += 60; if (z - P.z > 30) z -= 60; else if (z - P.z < -30) z += 60;
+      if (y > P.y + 30) y -= 34;
+      p[o] = x; p[o + 1] = y; p[o + 2] = z; if (k.rain) { p[o + 3] = x + 0.12; p[o + 4] = y + 1.1; p[o + 5] = z; }
+    }
+    WX.obj.geometry.attributes.position.needsUpdate = true;
+  }
+  for (const ri of WX.aur) {
+    ri.material.opacity = 0.12 + night * 0.6; const a = ri.geometry.attributes.position, b = ri.userData.base;
+    for (let v = 0; v < a.count; v++) a.setZ(v, b[v * 3 + 2] + Math.sin(b[v * 3] * 0.03 + now * 0.0006 + ri.position.x) * 14);
+    a.needsUpdate = true;
+  }
+}
+
 // ---------- the guide, goals and story ----------
 // The guide waits by a campfire near the start in every dimension (her camp keeps monsters away). Goals
 // come one after another; each counts only what happens after it begins, gives a reward when met, and the
@@ -898,8 +998,8 @@ const windU = { value: 0 };
 const LANDMARK = ['노을빛 고목', '별빛 첨탑', '불씨 화산석'];
 const WATER = [0x5fb8d0, 0x7ff0ff, 0xff9a4a];
 function planSights(i) {
-  const R = rng(7000 + i * 131), list = [];
-  const free = (x, z, r) => Math.hypot(x, z - 14) > r + 16 && Math.hypot(x, z + 34) > r + 14 && list.every((q) => Math.hypot(q.x - x, q.z - z) > q.r + r + 10)
+  const R = rng(7000 + i * 131), list = []; sightList = [];
+  const free = (x, z, r) => dry(x, z, 2.4) && Math.hypot(x, z - 14) > r + 16 && Math.hypot(x, z + 34) > r + 14 && list.every((q) => Math.hypot(q.x - x, q.z - z) > q.r + r + 10)
     && S.builds.every((b) => b.d !== i || Math.hypot(b.x - x, b.z - z) > r + 6);
   const place = (kind, r, min, max, extra) => {
     for (let t = 0; t < 60; t++) { const a = R() * 6.283, d = min + R() * (max - min), x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z, r)) { const q = Object.assign({ kind, x, z, r, id: kind + list.length }, extra || {}); list.push(q); return q; } }
@@ -1137,7 +1237,9 @@ const respawns = [];
 function loadDim(i) {
   respawns.length = 0; dying.length = 0; clearFx();
   if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  S.dim = i; const D = DIMS[i % DIMS.length]; const R = rng(1000 + i * 77); seedOff = i * 1.7; basins = []; planSights(i);
+  S.dim = i; const D = DIMS[i % DIMS.length]; const R = rng(1000 + i * 77); seedOff = i * 1.7; basins = []; shape = D.shape; liq = D.liq; pads = [];
+  for (const [x, z, r] of [[0, -34, 7], [CAMP.x, CAMP.z, 6], [0, 14, 5]]) pads.push({ x, z, r, e: Math.max(shapeExtra(x, z), liq && !liq.lava ? 0.8 : 0) });
+  planSights(i); for (const q of sightList) pads.push({ x: q.x, z: q.z, r: q.r + 2, e: shapeExtra(q.x, q.z) });
   world = new T.Group(); scene.add(world); objs = []; mons = []; shards = [];
   scene.fog = new T.Fog(D.fog, 45, 230); renderer.setClearColor(D.fog);
   hemi.color.set(D.amb); hemi.groundColor.set(D.g2); sunLight.color.set(D.light); sunLight.position.set(-60, 45, -90);
@@ -1166,17 +1268,27 @@ function loadDim(i) {
   }
 
   // ground
-  const gg = new T.PlaneGeometry(520, 520, 90, 90); gg.rotateX(-Math.PI / 2);
+  const gg = new T.PlaneGeometry(520, 520, D.shape === 2 ? 150 : D.shape ? 110 : 90, D.shape === 2 ? 150 : D.shape ? 110 : 90); gg.rotateX(-Math.PI / 2);
   const gp = gg.attributes.position, gc = new Float32Array(gp.count * 3), c1 = new T.Color(D.g1), c2 = new T.Color(D.g2);
   for (let k = 0; k < gp.count; k++) {
     const x = gp.getX(k), z = gp.getZ(k), y = terrain(x, z); gp.setY(k, y);
     cc.copy(c2).lerp(c1, Math.min(1, Math.max(0, 0.5 + y * 0.16 + (R() - 0.5) * 0.25)));
     gc[k * 3] = cc.r; gc[k * 3 + 1] = cc.g; gc[k * 3 + 2] = cc.b;
   }
-  gg.setAttribute('color', new T.BufferAttribute(gc, 3)); gg.computeVertexNormals();
+  gg.computeVertexNormals();
+  // steep ground shows bare rock; shores turn to sand, lava banks to dark basalt
+  const gn = gg.attributes.normal, cRock = new T.Color(tint(D.rock, -0.15)), cShore = new T.Color(D.liq ? (D.liq.lava ? 0x3a2228 : 0xe8d9a8) : 0);
+  for (let k = 0; k < gp.count; k++) {
+    cc.setRGB(gc[k * 3], gc[k * 3 + 1], gc[k * 3 + 2]);
+    const st = Math.min(1, Math.max(0, (0.9 - gn.getY(k)) * 5)); if (st > 0) cc.lerp(cRock, st);
+    if (D.liq) { const sh = 1 - Math.min(1, Math.max(0, (gp.getY(k) - D.liq.y) / 0.9)); if (sh > 0) cc.lerp(cShore, sh * 0.85); }
+    gc[k * 3] = cc.r; gc[k * 3 + 1] = cc.g; gc[k * 3 + 2] = cc.b;
+  }
+  gg.setAttribute('color', new T.BufferAttribute(gc, 3));
   world.add(new T.Mesh(gg, toon(0xffffff, { vertexColors: true })));
+  makeLiquid(D); makeWeather(i);
 
-  const spot = (min, max) => { for (;;) { const a = R() * 6.283, r = min + R() * (max - min), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x, z + 34) > 9) return [x, z]; } };
+  const spot = (min, max) => { for (;;) { const a = R() * 6.283, r = min + R() * (max - min), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x, z + 34) > 9 && Math.hypot(x - CAMP.x, z - CAMP.z) > 7 && dry(x, z)) return [x, z]; } };
   const trunkG = new T.CylinderGeometry(0.28, 0.42, 2.6, 6), leafG = new T.IcosahedronGeometry(1.7, 0), leafG2 = new T.IcosahedronGeometry(1.2, 0), rockG = new T.DodecahedronGeometry(1.1, 0);
   const mTrunk = toon(D.trunk), mLeaf = toon(D.leaf), mLeaf2 = toon(D.leaf2), mRock = toon(D.rock);
   for (let k = 0; k < 60; k++) {
@@ -1207,7 +1319,8 @@ function loadDim(i) {
     objs.push({ t: 'gem', o: g, x, z, hp: 3, name: D.gem, r: 0.6, h: 1.4 });
   }
   for (let k = 0; k < 5; k++) {
-    const a = k * 1.2566 + R() * 0.7, r = 38 + R() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r, g = new T.Group();
+    const a = k * 1.2566 + R() * 0.7; let r = 38 + R() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r; for (let t = 0; t < 30 && !dry(x, z, 0.6); t++) { r = 30 + ((r - 26) % 90); x = Math.cos(a + t * 0.09) * r; z = Math.sin(a + t * 0.09) * r; r += 7; }
+    const g = new T.Group();
     g.add(mesh(new T.OctahedronGeometry(0.6, 0), basic(0xefe6ff), 0, 1.4, 0));
     g.add(mesh(new T.CylinderGeometry(0.25, 0.25, 60, 6, 1, true), basic(0xb9a0ff, { transparent: true, opacity: 0.28, depthWrite: false, fog: false }), 0, 31, 0));
     g.position.set(x, terrain(x, z), z); g.visible = !S.got.includes(k); world.add(g);
@@ -1975,7 +2088,8 @@ function step(dt, now) {
   P.rollCd = Math.max(0, P.rollCd - dt);
   if (P.roll > 0) { P.roll = Math.max(0, P.roll - dt); P.x += P.rdx * 13 * dt; P.z += P.rdz * 13 * dt; }
   else if (sp > 0.08) {
-    P.x += wx * 6.2 * dt; P.z += wz * 6.2 * dt;
+    const wade = liq && !liq.lava && P.y < liq.y - 0.3 ? 0.6 : 1; P.x += wx * 6.2 * wade * dt; P.z += wz * 6.2 * wade * dt;
+    if (wade < 1 && Math.random() < dt * 6) spark(P.x + (Math.random() - 0.5), liq.y + 0.1, P.z + (Math.random() - 0.5), 0xdff8ff, 0.5);
     const want = Math.atan2(wx, wz); let d = want - P.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; P.yaw += d * Math.min(1, dt * 12);
     P.walk += dt * 10 * sp;
   }
@@ -1991,7 +2105,7 @@ function step(dt, now) {
     if (inShelter) { if (P.onGround) S.home = { d: S.dim, x: P.x, y: P.y, z: P.z }; if (!was) toast('쉼터에 들어왔습니다. 체력이 빨리 회복되고, 쓰러지면 여기서 일어납니다'); }
   }
   stepSurvival(dt, now);
-  stepSights(dt, now); stepCamp(dt, now);
+  stepSights(dt, now); stepCamp(dt, now); stepWeather(dt, now); stepLiquid(dt, now);
   lantern.position.set(P.x, P.y + 2.4, P.z); lantern.intensity = night * 1.1;
   BGM.last -= dt; if (BGM.last <= 0) { BGM.last = 1; BGM.want = musicMood(); }
   if (S.food > 0 && (inShelter ? P.hurtT > 1.5 : P.hurtT > 5) && S.hp < maxHp()) { S.hp = Math.min(maxHp(), S.hp + (inShelter ? 14 : 4) * dt); $('hpFill').style.width = S.hp / maxHp() * 100 + '%'; }
@@ -2121,10 +2235,11 @@ function step(dt, now) {
     } else if (m.wu) { m.wu = 0; } else if (m.tm <= 0 && !(m.boss && m.aggro)) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; if (m.boss) spd = 0; }
     if (m.boss && !m.aggro && Math.hypot(m.x - m.hx, m.z - m.hz) <= 1.5) spd = 0;
     if (m.kx || m.kz) { m.x += m.kx * dt; m.z += m.kz * dt; const f = Math.exp(-9 * dt); m.kx *= f; m.kz *= f; if (Math.abs(m.kx) + Math.abs(m.kz) < 0.05) m.kx = m.kz = 0; else spd = 0; }
-    spd *= mv; m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
+    const ox = m.x, oz = m.z; spd *= mv; m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
     if (m.o.userData.wings) for (const w of m.o.userData.wings) w.rotation.z = w.userData.sx * (0.15 + Math.sin(now * 0.025 + m.lv) * 0.55);
     const mh = collide(m.x, m.z, m.y, 0.6); m.x = mh[0]; m.z = mh[1];
     const r = Math.hypot(m.x, m.z); if (r > WORLD_R) { m.x *= WORLD_R / r; m.z *= WORLD_R / r; m.dir += Math.PI; }
+    if (liq && !dry(m.x, m.z, 0.1) && dry(ox, oz, 0.1)) { m.x = ox; m.z = oz; if (!m.aggro) m.dir += 2.2; }
     m.y = terrain(m.x, m.z);
     m.o.visible = d < 90;
     if (m.o.userData.anim) {
@@ -2267,7 +2382,7 @@ $('bReset').addEventListener('click', () => {
   Object.assign(S, { quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
+window.__game = { WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away
