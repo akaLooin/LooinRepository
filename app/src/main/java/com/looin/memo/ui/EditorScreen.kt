@@ -1,5 +1,9 @@
 package com.looin.memo.ui
 
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.text.style.TextAlign
+import kotlin.math.roundToInt
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -123,7 +127,7 @@ import com.looin.memo.data.extractTags
 import com.looin.memo.data.tagCounts
 import com.looin.memo.data.normalizeTag
 
-private enum class Sheet { Folder, Parent, Versions, Export, ConfirmTrash, AddTag }
+private enum class Sheet { Folder, Parent, Versions, Export, ConfirmTrash, AddTag, Font }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -133,6 +137,7 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
     val ed = vm.editor
     var menuOpen by remember { mutableStateOf(false) }
     var typeMenu by remember { mutableStateOf(false) }
+    var sizeMenu by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     val requesters = remember(noteId) { mutableMapOf<Long, FocusRequester>() }
     val snackbar = remember { SnackbarHostState() }
@@ -246,6 +251,7 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                         if (stored != null) MenuRow(if (stored.pinned) "고정 해제" else "맨 위에 고정") { menuOpen = false; vm.togglePin(stored) }
                         MenuRow("폴더 이동") { menuOpen = false; sheet = Sheet.Folder }
                         MenuRow("다른 페이지 아래로 이동") { menuOpen = false; sheet = Sheet.Parent }
+                        MenuRow("글꼴 설정") { menuOpen = false; sheet = Sheet.Font }
                         MenuRow("내보내기") { menuOpen = false; sheet = Sheet.Export }
                         MenuRow("버전 기록") { menuOpen = false; sheet = Sheet.Versions }
                         MenuRow("휴지통으로 이동") { menuOpen = false; sheet = Sheet.ConfirmTrash }
@@ -301,7 +307,7 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
 
                 // 빈 곳을 누르면 그 높이의 줄에서 바로 쓴다(엔터를 여러 번 누른 것처럼).
                 // 화면 아래 끝까지 채워서 어디를 눌러도 반응한다.
-                val rowPx = with(density) { 26.sp.toPx() + 4.dp.toPx() }
+                val rowPx = with(density) { vm.textPrefs.lineSp.sp.toPx() + 4.dp.toPx() }
                 val restPx = viewportPx - blocksPx - with(density) { 48.dp.toPx() }
                 val tapHeight = with(density) { restPx.toDp() }.coerceAtLeast(240.dp)
                 Box(
@@ -373,6 +379,29 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
                                 BLOCK_CHOICES.forEach { (label, type) -> MenuRow(label) { typeMenu = false; choose(type) } }
                             }
                         }
+                        // 글자 크기(pt): 삼성 노트의 "15 ▾"처럼 바로 고른다
+                        Box {
+                            Box(
+                                Modifier.size(width = 56.dp, height = 44.dp).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "글자 크기") { sizeMenu = true },
+                                contentAlignment = Alignment.Center,
+                            ) { Text("${vm.textPrefs.size} ▾", color = Ink, fontSize = 17.sp) }
+                            DropdownMenu(expanded = sizeMenu, onDismissRequest = { sizeMenu = false }) {
+                                TextPrefs.SIZES.forEach { pt ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                "$pt",
+                                                color = if (pt == vm.textPrefs.size) AccentText else Ink,
+                                                fontWeight = if (pt == vm.textPrefs.size) FontWeight.Bold else FontWeight.Normal,
+                                            )
+                                        },
+                                        onClick = { sizeMenu = false; vm.updateTextPrefs(vm.textPrefs.copy(size = pt)) },
+                                    )
+                                }
+                                HorizontalDivider(color = Line)
+                                MenuRow("글꼴 설정…") { sizeMenu = false; sheet = Sheet.Font }
+                            }
+                        }
                         ToolIcon(LineIcons.Image, "이미지") { choose(BlockType.Image) }
                         ToolIcon(LineIcons.Table, "표") { choose(BlockType.Table) }
                         ToolIcon(LineIcons.Tag, "태그") { sheet = Sheet.AddTag }
@@ -389,6 +418,7 @@ fun EditorScreen(vm: MemoViewModel, noteId: String) {
 
     when (sheet) {
         Sheet.Folder -> FolderDialog(vm) { sheet = null }
+        Sheet.Font -> FontSheet(vm) { sheet = null }
         Sheet.Parent -> ParentDialog(vm, noteId) { sheet = null }
         Sheet.Versions -> VersionSheet(vm, noteId) { sheet = null }
         Sheet.Export -> ExportSheet(vm, onSave = { req ->
@@ -463,6 +493,69 @@ private fun ToolIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
         Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, contentDescription = label, tint = Ink, modifier = Modifier.size(24.dp)) }
+}
+
+/** 글꼴 설정: 크기(pt)·줄 간격·글꼴. 바꾸면 모든 메모에 바로 적용되고 아래 미리보기로 확인한다. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun FontSheet(vm: MemoViewModel, onDone: () -> Unit) {
+    val p = vm.textPrefs
+    ModalBottomSheet(onDismissRequest = onDone, containerColor = Color.White) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+            Text("글꼴 설정", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Text("모든 메모에 똑같이 적용돼요. 저장된 내용은 바뀌지 않아요.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+
+            SmallLabel("글자 크기")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StepButton("−", enabled = p.size > TextPrefs.MIN) { vm.updateTextPrefs(p.copy(size = p.size - 1)) }
+                Text("${p.size}pt", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(64.dp), textAlign = TextAlign.Center)
+                StepButton("+", enabled = p.size < TextPrefs.MAX) { vm.updateTextPrefs(p.copy(size = p.size + 1)) }
+                Spacer(Modifier.weight(1f))
+                if (p.size != TextPrefs.DEFAULT_SIZE) {
+                    TextButton(onClick = { vm.updateTextPrefs(p.copy(size = TextPrefs.DEFAULT_SIZE)) }) { Text("기본 크기", color = AccentText) }
+                }
+            }
+            Slider(
+                value = p.size.toFloat(),
+                onValueChange = { vm.updateTextPrefs(p.copy(size = it.roundToInt())) },
+                valueRange = TextPrefs.MIN.toFloat()..TextPrefs.MAX.toFloat(),
+                steps = TextPrefs.MAX - TextPrefs.MIN - 1,
+                colors = SliderDefaults.colors(thumbColor = AccentDark, activeTrackColor = Accent, inactiveTrackColor = Line,
+                    activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+            )
+
+            SmallLabel("줄 간격")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LineSpacing.entries.forEach { s -> Pill(s.label, p.spacing == s) { vm.updateTextPrefs(p.copy(spacing = s)) } }
+            }
+            SmallLabel("글꼴")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NoteFont.entries.forEach { f -> Pill(f.label, p.font == f) { vm.updateTextPrefs(p.copy(font = f)) } }
+            }
+
+            SmallLabel("미리보기")
+            Column(
+                Modifier.fillMaxWidth().border(1.dp, Line, RoundedCornerShape(12.dp)).padding(16.dp),
+            ) {
+                Text("오늘 할 일", style = p.style(1.3125f, FontWeight.Bold))
+                Text("페네노트로 생각을 빠르게 적어요.\n줄 간격과 글자 크기를 확인해 보세요.", style = p.style())
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        color = Color.White,
+        border = BorderStroke(1.dp, Line),
+        modifier = Modifier.size(40.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) { Text(label, color = if (enabled) Ink else Hint, fontSize = 20.sp) }
+    }
 }
 
 @Composable

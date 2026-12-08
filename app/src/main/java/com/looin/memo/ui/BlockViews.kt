@@ -1,5 +1,9 @@
 package com.looin.memo.ui
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.text.TextLayoutResult
+import kotlinx.coroutines.delay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -101,16 +105,23 @@ val BLOCK_CHOICES = listOf(
 
 private val MARKER_W = 30.dp
 
-private val body = BaseText.copy(color = Ink, fontSize = 16.sp, lineHeight = 26.sp)
-
-private fun styleFor(type: BlockType, checked: Boolean): TextStyle = when (type) {
-    BlockType.H1 -> BaseText.copy(color = Ink, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
-    BlockType.H2 -> BaseText.copy(color = Ink, fontSize = 21.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
-    BlockType.H3 -> BaseText.copy(color = Ink, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold)
-    BlockType.Quote -> body.copy(color = Color(0xFF3A3A3A))
-    BlockType.Todo -> if (checked) body.copy(color = Muted, textDecoration = TextDecoration.LineThrough) else body
-    else -> body
+/** 글자 모양은 글꼴 설정(크기·줄 간격·글꼴)을 따른다. 제목은 본문보다 비율로 크다. */
+private fun styleFor(type: BlockType, checked: Boolean, p: TextPrefs): TextStyle {
+    val body = p.style()
+    return when (type) {
+        BlockType.H1 -> p.style(1.625f, FontWeight.Bold).copy(lineHeight = (p.size * 1.625f * 1.3f).sp)
+        BlockType.H2 -> p.style(1.3125f, FontWeight.Bold).copy(lineHeight = (p.size * 1.3125f * 1.38f).sp)
+        BlockType.H3 -> p.style(1.125f, FontWeight.SemiBold).copy(lineHeight = (p.size * 1.125f * 1.45f).sp)
+        BlockType.Quote -> body.copy(color = Color(0xFF3A3A3A))
+        BlockType.Todo -> if (checked) body.copy(color = Muted, textDecoration = TextDecoration.LineThrough) else body
+        else -> body
+    }
 }
+
+/** 커서: 삼성 노트처럼 가늘고(1.5dp) 글자 높이만큼만(줄 간격은 빼고). */
+private val CURSOR_W = 1.5.dp
+private const val CURSOR_H = 1.4f // 글자 크기의 배수
+private const val BLINK_MS = 500L
 
 private fun placeholderFor(type: BlockType): String = when (type) {
     BlockType.H1 -> "제목 1"
@@ -153,7 +164,19 @@ fun TextBlock(
     var focused by remember { mutableStateOf(false) }
     var slashDismissed by remember { mutableStateOf<String?>(null) }
     var tagDismissed by remember { mutableStateOf<String?>(null) }
-    val style = styleFor(b.type, b.checked)
+    val prefs = LocalTextPrefs.current
+    val style = styleFor(b.type, b.checked, prefs)
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    // 깜빡임: 글자를 치거나 커서를 옮기면 다시 켜진 채로 시작한다.
+    val showCursor = focused && !readOnly && eb.field.selection.collapsed
+    var blinkOn by remember { mutableStateOf(true) }
+    LaunchedEffect(showCursor, eb.field.selection, eb.field.text) {
+        blinkOn = true
+        while (showCursor) {
+            delay(BLINK_MS)
+            blinkOn = !blinkOn
+        }
+    }
     val top = when (b.type) {
         BlockType.H1 -> 18.dp
         BlockType.H2 -> 14.dp
@@ -179,8 +202,9 @@ fun TextBlock(
                 onValueChange = { ed.onFieldChange(eb.id, it) },
                 readOnly = readOnly,
                 textStyle = style,
-                cursorBrush = SolidColor(AccentDark),
+                cursorBrush = SolidColor(Color.Transparent), // 기본 커서 대신 아래에서 직접 그린다
                 visualTransformation = LinkHighlight,
+                onTextLayout = { layout = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(requester)
@@ -189,7 +213,19 @@ fun TextBlock(
                         if (it.isFocused) ed.focusedId = eb.id
                     },
                 decorationBox = { inner ->
-                    Box {
+                    Box(
+                        Modifier.drawWithContent {
+                            drawContent()
+                            val l = layout ?: return@drawWithContent
+                            if (!showCursor || !blinkOn) return@drawWithContent
+                            val at = eb.field.selection.end.coerceIn(0, l.layoutInput.text.length)
+                            val line = l.getCursorRect(at)
+                            val h = (style.fontSize.toPx() * CURSOR_H).coerceAtMost(line.height)
+                            val w = CURSOR_W.toPx()
+                            val x = line.left.coerceIn(0f, (size.width - w).coerceAtLeast(0f))
+                            drawRect(AccentDark, Offset(x, line.center.y - h / 2), Size(w, h))
+                        },
+                    ) {
                         // 빈 본문 줄에는 안내를 띄우지 않는다. 메모가 통째로 비었을 때만 하나.
                         val hint = if (b.type == BlockType.Paragraph) {
                             if (ed.blocks.size == 1 && !readOnly) "메모 입력" else null
@@ -269,6 +305,8 @@ private val CELL_W = 128.dp
 fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit, readOnly: Boolean = false) {
     val rows = eb.block.rows
     var menu by remember { mutableStateOf(false) }
+    val prefs = LocalTextPrefs.current
+    val cellStyle = prefs.style(0.875f).copy(lineHeight = (prefs.size * 0.875f * 1.43f).sp)
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Box(Modifier.horizontalScroll(rememberScrollState())) {
             Column(Modifier.border(1.dp, Line, RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp))) {
@@ -287,7 +325,7 @@ fun TableBlock(eb: EditBlock, ed: BlockEditor, onDeleted: () -> Unit, readOnly: 
                                 value = cell,
                                 onValueChange = { ed.setCell(eb.id, r, c, it.replace('\n', ' ')) },
                                 readOnly = readOnly,
-                                textStyle = BaseText.copy(color = Ink, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal),
+                                textStyle = cellStyle.copy(fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal),
                                 cursorBrush = SolidColor(AccentDark),
                                 modifier = Modifier
                                     .width(CELL_W)

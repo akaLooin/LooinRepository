@@ -1,5 +1,7 @@
 package com.looin.memo
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.looin.memo.ui.LocalTextPrefs
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -46,6 +48,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MemoTheme {
                 BackHandler(enabled = vm.screen != Screen.Home || vm.drawing != null) { vm.back() }
+                CompositionLocalProvider(LocalTextPrefs provides vm.textPrefs) {
                 Box(Modifier.fillMaxSize().background(Color.White)) {
                     // 화면 전환: 들어갈 때는 살짝 커지며 나타나고, 나올 때는 살짝 작아지며 사라진다.
                     // 메모에서 다른 메모로(링크·하위 페이지)는 같은 종류라 그대로 바꾼다.
@@ -82,6 +85,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         shown?.let { DrawingScreen(vm, it) }
                     }
+                }
                 }
             }
         }

@@ -1,5 +1,7 @@
 package com.looin.memo
 
+import com.looin.memo.ui.TextPrefs
+import com.looin.memo.ui.TextPrefsStore
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,6 +104,17 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 읽기 모드: 글을 고치지 않고 보기만(키보드가 뜨지 않는다). 다른 메모를 열면 쓰기 모드로. */
     var readMode by mutableStateOf(false)
+
+    // ── 글꼴 설정 ─────────────────────────────────────────
+    private val textStore = TextPrefsStore(app)
+    var textPrefs by mutableStateOf(textStore.load())
+        private set
+
+    fun updateTextPrefs(p: TextPrefs) {
+        val fixed = p.copy(size = p.size.coerceIn(TextPrefs.MIN, TextPrefs.MAX))
+        textPrefs = fixed
+        textStore.save(fixed)
+    }
     private var saveJob: Job? = null
 
     /** 마지막 즉시 저장 뒤에 바뀐 것이 있는지. 열어보기만 한 메모는 다시 쓰지 않는다. */

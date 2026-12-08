@@ -73,6 +73,10 @@ class ScreenshotTest {
         rule.runOnUiThread { vm.openNote(note) }
         shot("4-editor")
 
+        rule.runOnUiThread { vm.updateTextPrefs(TextPrefs(size = 22, spacing = LineSpacing.Wide)) }
+        shot("9-editor-big")
+        rule.runOnUiThread { vm.updateTextPrefs(TextPrefs()) }
+
         rule.runOnUiThread { vm.readMode = true }
         shot("5-editor-read")
         rule.runOnUiThread { vm.readMode = false }
