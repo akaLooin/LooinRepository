@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/build.gradle.kts": {
-    "mtime": 1796717480.1736174,
-    "seen": 1796717505.3400779,
-    "ast_hash": "ca9daf1ce3cbe171dbb094e32767f9eb",
+    "mtime": 1796718646.9522254,
+    "seen": 1796718668.2013505,
+    "ast_hash": "f24fc54b315434b43717a2dfb3792284",
     "semantic_hash": ""
   },
   "app/schemas/com.looin.memo.data.MemoDb/1.json": {
@@ -102,15 +102,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/data/NoteText.kt": {
-    "mtime": 1796633301.7020538,
-    "seen": 1796633496.1209779,
-    "ast_hash": "f4f5afef6de45ef2b9a7d2649a85cf70",
+    "mtime": 1796718366.5025415,
+    "seen": 1796718668.201367,
+    "ast_hash": "2911f7c6c4f96ec7be6c8c35aba6e514",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/ui/EditorScreen.kt": {
-    "mtime": 1796717337.5153627,
-    "seen": 1796717505.340109,
-    "ast_hash": "79d3fa28669a706c276ebb968c768bd9",
+    "mtime": 1796718510.5064824,
+    "seen": 1796718668.2013857,
+    "ast_hash": "eef7302b569f790d13588e302544e464",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/ui/HomeScreen.kt": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/data/Blocks.kt": {
-    "mtime": 1796557355.9767954,
-    "seen": 1796557604.4946752,
-    "ast_hash": "7bfe20ff5727719196ca120fb396be7b",
+    "mtime": 1796718366.5020149,
+    "seen": 1796718668.2013638,
+    "ast_hash": "e4cc870ae12dbd50ac7b86818eb8374d",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/editor/BlockEditor.kt": {
-    "mtime": 1796635523.61433,
-    "seen": 1796635882.8156216,
-    "ast_hash": "49bfa86a2845e6cc56450043368f6cf2",
+    "mtime": 1796718402.8390453,
+    "seen": 1796718668.2013762,
+    "ast_hash": "ec864241b9e03ef234c0363304d026f8",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/ui/BlockViews.kt": {
-    "mtime": 1796717307.1527379,
-    "seen": 1796717505.340107,
-    "ast_hash": "808e9f3c073749cdb5989ae7d821cfc5",
+    "mtime": 1796718417.8171911,
+    "seen": 1796718668.2013838,
+    "ast_hash": "aabcc66a583c4673681132978754ccfd",
     "semantic_hash": ""
   },
   "app/src/test/java/com/looin/memo/BlockEditorTest.kt": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/export/Docx.kt": {
-    "mtime": 1796560266.062397,
-    "seen": 1796560625.901979,
-    "ast_hash": "c564a94f9b7d35086d064773709a206f",
+    "mtime": 1796718465.5262492,
+    "seen": 1796718668.2013774,
+    "ast_hash": "a1a4eab2d9b0cfd5cd6511ccbef29901",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/export/ExportText.kt": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/export/Pdf.kt": {
-    "mtime": 1796560310.6683514,
-    "seen": 1796560625.9019816,
-    "ast_hash": "5a05319ef95e0a26456e1eb45473df7d",
+    "mtime": 1796718465.5266156,
+    "seen": 1796718668.201381,
+    "ast_hash": "d7f04f534c315b13b020263589bbf916",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/export/Xlsx.kt": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/data/Tags.kt": {
-    "mtime": 1796630038.8015814,
-    "seen": 1796630536.9462736,
-    "ast_hash": "fe4eb8c5335c0e3708aa2e50201f9983",
+    "mtime": 1796718366.5023391,
+    "seen": 1796718668.20137,
+    "ast_hash": "e62438c67506f485d1917f3420ab9410",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/draw/DrawingSession.kt": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/looin/memo/ui/ScreenshotTest.kt": {
-    "mtime": 1796717411.664941,
-    "seen": 1796717505.3401282,
-    "ast_hash": "5db4ddcbf26579bc996a6515055afeab",
+    "mtime": 1796718601.525352,
+    "seen": 1796718668.2014089,
+    "ast_hash": "30cf6bb359889c92ed5989b91a59a65b",
     "semantic_hash": ""
   },
   "app/src/test/java/com/looin/memo/BlankNoteTest.kt": {
@@ -486,9 +486,21 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/ui/TextPrefs.kt": {
-    "mtime": 1796717285.8411481,
-    "seen": 1796717505.3401136,
-    "ast_hash": "e0a64f407e1abd3c43ce9e569b98290a",
+    "mtime": 1796718439.606253,
+    "seen": 1796718668.2013917,
+    "ast_hash": "b144c065224190e35168a3df1714ca62",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/looin/memo/data/Spans.kt": {
+    "mtime": 1796718347.4882522,
+    "seen": 1796718668.2013683,
+    "ast_hash": "cb14f2283f2efdb5b8added2f060fb94",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/looin/memo/SpansTest.kt": {
+    "mtime": 1796718601.5250862,
+    "seen": 1796718668.2014058,
+    "ast_hash": "b74ebbdd1bcfee4a1702d64ed9399e83",
     "semantic_hash": ""
   }
 }
