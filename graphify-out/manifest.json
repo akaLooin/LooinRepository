@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/build.gradle.kts": {
-    "mtime": 1796704102.5374665,
-    "seen": 1796704127.9276826,
-    "ast_hash": "c26777fd90f8ede71a5d6f98fcaef7fc",
+    "mtime": 1796717480.1736174,
+    "seen": 1796717505.3400779,
+    "ast_hash": "ca9daf1ce3cbe171dbb094e32767f9eb",
     "semantic_hash": ""
   },
   "app/schemas/com.looin.memo.data.MemoDb/1.json": {
@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/MainActivity.kt": {
-    "mtime": 1796635537.8946266,
-    "seen": 1796635882.815606,
-    "ast_hash": "86dbe9cc1cb6e0a4290546fd1c1e4ad3",
+    "mtime": 1796717337.514558,
+    "seen": 1796717505.340082,
+    "ast_hash": "bc5a593d56f10ffff9f297c6dcc5b0d8",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/MemoViewModel.kt": {
-    "mtime": 1796703997.0070271,
-    "seen": 1796704127.9276874,
-    "ast_hash": "5856ffa3413f8146d6faef8c63575d60",
+    "mtime": 1796717337.5142972,
+    "seen": 1796717505.3400831,
+    "ast_hash": "da1388995ef52f5c9559a8dd2dcbc2c5",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/data/Db.kt": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/ui/EditorScreen.kt": {
-    "mtime": 1796635672.748288,
-    "seen": 1796635882.8156297,
-    "ast_hash": "be3fca44aa5216a9d5469c6e65063d1d",
+    "mtime": 1796717337.5153627,
+    "seen": 1796717505.340109,
+    "ast_hash": "79d3fa28669a706c276ebb968c768bd9",
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/ui/HomeScreen.kt": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/looin/memo/ui/BlockViews.kt": {
-    "mtime": 1796635753.836962,
-    "seen": 1796635882.8156278,
-    "ast_hash": "d1b6914f0cadb71b25c0126075b166ca",
+    "mtime": 1796717307.1527379,
+    "seen": 1796717505.340107,
+    "ast_hash": "808e9f3c073749cdb5989ae7d821cfc5",
     "semantic_hash": ""
   },
   "app/src/test/java/com/looin/memo/BlockEditorTest.kt": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/looin/memo/ui/ScreenshotTest.kt": {
-    "mtime": 1796633427.3073425,
-    "seen": 1796633496.121015,
-    "ast_hash": "973a8fa822d45889edb0911942034eba",
+    "mtime": 1796717411.664941,
+    "seen": 1796717505.3401282,
+    "ast_hash": "5db4ddcbf26579bc996a6515055afeab",
     "semantic_hash": ""
   },
   "app/src/test/java/com/looin/memo/BlankNoteTest.kt": {
@@ -483,6 +483,12 @@
     "mtime": 1796635672.7485926,
     "seen": 1796635882.8156333,
     "ast_hash": "fdc4dd72d12505b6a8bf89a5bb49bd14",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/looin/memo/ui/TextPrefs.kt": {
+    "mtime": 1796717285.8411481,
+    "seen": 1796717505.3401136,
+    "ast_hash": "e0a64f407e1abd3c43ce9e569b98290a",
     "semantic_hash": ""
   }
 }
