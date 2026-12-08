@@ -5,7 +5,7 @@ import { AppText, ChevronRight, GlowTint, NeonText, Search, TodoRow, useFrame, u
 import { usePrefs } from "../../data/prefs";
 import { ddayLabel, isDDayToday, selectActiveCategories, selectCategories, selectDDays, selectEvents, todosForDay, toggleTodo, useDB } from "../../data/store";
 import { addDays, daysBetween, parseDay, today, WEEKDAY_LABELS, weekday, weekStart, type Day } from "../../lib/dates";
-import { clock, dayBlocks, eventsOn, eventTimeLabel, fromMinutes, inBand } from "../../lib/events";
+import { clock, dayBlocks, eventsOn, eventTimeLabel, fromMinutes, inBand, eventDone } from "../../lib/events";
 import { peekHomeDay, requestHomeDay } from "../../lib/todoCalendar";
 import { goTab } from "../../lib/tabSwitch";
 import { useAppConfig } from "../../lib/appConfig";
@@ -18,6 +18,7 @@ import { ShortcutEditSheet, ShortcutGrid } from "./Shortcuts";
 import { agendaSort } from "./AgendaList";
 import { useNotesSwipe } from "../notes/useNotesSwipe";
 import { useEventMarks } from "../../lib/calendarView";
+import { EventCheck, useHybrid } from "../events/EventCheck";
 
 const G = tokens.layout.gutter;
 const greetingKey = (h: number): TextKey => (h < 5 ? "home.greeting.night" : h < 12 ? "home.greeting.morning" : h < 18 ? "home.greeting.afternoon" : "home.greeting.evening");
@@ -33,6 +34,7 @@ export function HomeDash() {
   const insets = useInsets();
   const prefs = usePrefs();
   const db = useDB((d) => d);
+  const hybrid = useHybrid();
   const notesSwipe = useNotesSwipe();
   const shownEvents = useDB(selectEvents);
   const glowOf = useGlowOf();
@@ -131,7 +133,9 @@ export function HomeDash() {
               </Pressable>
             </View>
             {peekEvents.slice(0, 4).map((e) => (
-              <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 }}>
+              <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6, opacity: hybrid && eventDone(e) ? 0.55 : 1 }}>
+                {/* 하이브리드 모드: the event's star check (user, 2026-12-08) */}
+                {hybrid ? <EventCheck e={e} size={22} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
                 <View style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: e.color }} />
                 <AppText variant="body" style={{ flex: 1 }} numberOfLines={1}>{e.title}</AppText>
                 <AppText variant="small" color="textMuted">{inBand(e) ? "종일" : clock(e.startTime ?? "00:00", prefs.use24h)}</AppText>

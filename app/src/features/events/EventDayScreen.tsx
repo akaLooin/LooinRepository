@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { BackHandler, FlatList, PanResponder, Platform, Pressable, ScrollView, View, type FlatListInstance, type ScrollViewInstance } from "react-native";
 import { AppText, ChevronLeft, ChevronRight, Pencil, PillButton, Plus, Sparkles, Trash2, useGlowOf, GlowFrame, GlowTint, useToast } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
+import { EventCheck, useHybrid } from "./EventCheck";
 import { deleteEvent, saveEvent, selectEventCategories, selectEvents, toggleEventImportant, useDB } from "../../data/store";
 import { addDays, daysBetween, today, type Day } from "../../lib/dates";
-import { clock, dayBlocks, eventColors, DAY_MINUTES, eventsOn, eventTimeLabel, fromMinutes, inBand, slotAt, toMinutes, type Block, type CalEvent } from "../../lib/events";
+import { clock, dayBlocks, eventColors, eventDone, DAY_MINUTES, eventsOn, eventTimeLabel, fromMinutes, inBand, slotAt, toMinutes, type Block, type CalEvent } from "../../lib/events";
 import { moveBlock, moveSpanBlock, resizeBlock, shiftEvent } from "../../lib/eventDrag";
 import { goBack } from "../../lib/nav";
 import { onColor, tokens, useDesignScale, useInsets, useTheme } from "../../theme";
@@ -173,6 +174,7 @@ export function EventDayScreen() {
   const pageState = { events, draft, selected, drag, H, locked, day, use24h: prefs.use24h };
   const glowOf = useGlowOf();
   const colours = eventColors(useDB(selectEventCategories));
+  const hybrid = useHybrid();
 
   // one day's page: its 종일 line and its hours (the middle one is the day in view)
   const page = (d: Day) => {
@@ -191,7 +193,10 @@ export function EventDayScreen() {
               <Pressable key={e.id} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, 0)}${e.important ? ", 강조" : ""}`}
                 style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5, ...(colours.stripe(e) ? { borderLeftWidth: 4, borderLeftColor: colours.stripe(e) } : {}) }}>
                 {e.important ? <GlowTint color={colours.ownColour(e) ? e.color : glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={6} embers={{ count: 7, rise: 20, size: 3.5 }} /></GlowTint> : null}
-                <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: hybrid && eventDone(e) ? 0.6 : 1 }}>
+                  {hybrid ? <EventCheck e={e} on={e.color} size={18} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
+                  <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -240,7 +245,7 @@ export function EventDayScreen() {
                 </View>
               ) : null}
               {blocks.map((b) => (
-                <EventBlock key={b.e.id} b={b} day={d} hour={H} drag={middle && drag?.id === b.e.id ? drag : null} selected={middle && selected === b.e.id} scale={scale} use24h={prefs.use24h}
+                <EventBlock key={b.e.id} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} b={b} day={d} hour={H} drag={middle && drag?.id === b.e.id ? drag : null} selected={middle && selected === b.e.id} scale={scale} use24h={prefs.use24h}
                   onTap={() => setSelected((x) => (x === b.e.id ? null : b.e.id))}
                   onHold={() => { if (isReadOnlyEvent(b.e, prefs.googleReadOnlyCalendarIds)) return notice(READ_ONLY); setSelected(b.e.id); setLocked(true); }}
                   onDrag={(top, bottom) => { if (isReadOnlyEvent(b.e, prefs.googleReadOnlyCalendarIds)) return; setLocked(true); setDrag({ id: b.e.id, top, bottom }); }}
@@ -308,12 +313,13 @@ export function EventDayScreen() {
  * round handles in the middle of its top and bottom edges stretch it (5-minute steps); a held event moves by
  * quarter hours (an event over midnight moves whole, dates included).
  */
-function EventBlock({ b, day, hour: H, drag, selected, scale, use24h, onTap, onHold, onDrag, onDrop, onCancel, onEdit, onImportant, onDelete }: {
+function EventBlock({ onLater, b, day, hour: H, drag, selected, scale, use24h, onTap, onHold, onDrag, onDrop, onCancel, onEdit, onImportant, onDelete }: {
   b: Block; day: Day; hour: number; drag: Drag; selected: boolean; scale: number; use24h: boolean;
   onTap: () => void; onHold: () => void; onDrag: (top: number, bottom: number) => void; onDrop: (top: number, bottom: number, moved?: number) => void; onCancel: () => void;
-  onEdit: () => void; onImportant: () => void; onDelete: () => void;
+  onEdit: () => void; onImportant: () => void; onDelete: () => void; onLater?: () => void;
 }) {
   const { c } = useTheme();
+  const hybrid = useHybrid();
   const colours = eventColors(useDB(selectEventCategories));
   // 강조 in the event's own colour first; the calendar's colour kept along its left edge (user, 2026-12-08)
   const glowOfCat = useGlowOf()(b.e.categoryId, b.e.color);
@@ -395,7 +401,10 @@ function EventBlock({ b, day, hour: H, drag, selected, scale, use24h, onTap, onH
         accessibilityHint={selected ? "다시 누르면 선택 해제, 길게 눌러 옮기기" : "눌러서 선택, 길게 눌러 옮기기"}
         style={{ flex: 1, borderRadius: tokens.radius.sm, backgroundColor: b.e.color, paddingHorizontal: 6, paddingVertical: 3, overflow: "hidden", ...(stripe ? { borderLeftWidth: 4, borderLeftColor: stripe } : {}),
           borderWidth: selected ? 2 : 0, borderColor: c.text, opacity: drag ? 0.85 : 1 }}>
-        <AppText variant="small" weight={700} raw={onColor(b.e.color)} numberOfLines={1}>{b.e.title}</AppText>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 5, opacity: hybrid && eventDone(b.e) ? 0.6 : 1 }}>
+          {hybrid ? <EventCheck e={b.e} on={b.e.color} size={16} onLater={onLater} /> : null}
+          <AppText variant="small" weight={700} raw={onColor(b.e.color)} numberOfLines={1} style={{ flexShrink: 1 }}>{b.e.title}</AppText>
+        </View>
         {bottom - top >= 50 || drag ? <AppText variant="spanLabel" raw={onColor(b.e.color)} numberOfLines={2}>
           {partial ? eventTimeLabel(b.e, use24h, 0) : `${clock(fromMinutes(top), use24h)}~${clock(fromMinutes(bottom), use24h)}`}</AppText> : null}
       </View>
