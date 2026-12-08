@@ -1,6 +1,8 @@
 package com.looin.memo.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -199,12 +201,12 @@ fun HomeScreen(vm: MemoViewModel) {
             }
         }
 
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp)) {
             if (shown.isEmpty()) {
                 item(key = "empty") {
                     Text(
                         when {
-                            notes.isEmpty() -> "아직 메모가 없어요. 아래에 바로 적어보세요."
+                            notes.isEmpty() -> "아직 메모가 없어요. + 를 눌러 첫 메모를 써보세요."
                             query.isNotEmpty() -> "검색 결과가 없어요."
                             tag != null -> "#$tag 태그가 붙은 메모가 없어요."
                             else -> "이 폴더에는 메모가 없어요."
@@ -223,9 +225,12 @@ fun HomeScreen(vm: MemoViewModel) {
             }
         }
 
-        QuickBar(onSave = vm::quickSave, onNew = { vm.newNote() })
+        Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
     }
-    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
+    NewNoteButton(
+        Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.navigationBars).padding(end = 20.dp, bottom = 20.dp),
+    ) { vm.newNote() }
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 92.dp))
     }
 
     val folder = path.lastOrNull()
@@ -364,56 +369,20 @@ fun NoteRow(note: Note, modifier: Modifier = Modifier, childCount: Int = 0, trai
 }
 
 /** 화면 맨 아래 빠른 메모 입력줄. 적고 보내면 메모가 바로 생긴다. */
+/** 새 메모 버튼: 오른쪽 아래에 떠 있는 동그란 + */
 @Composable
-private fun QuickBar(onSave: (String) -> Unit, onNew: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
-    val submit = {
-        onSave(text)
-        text = ""
-    }
-    Column(Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))) {
-        HorizontalDivider(color = Line)
-        Row(
-            Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            BasicTextField(
-                value = text,
-                onValueChange = { text = it },
-                textStyle = BaseText.copy(color = Ink, fontSize = 15.sp),
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { submit() }),
-                modifier = Modifier.weight(1f),
-                decorationBox = { inner ->
-                    Box(
-                        Modifier
-                            .border(1.dp, Line, RoundedCornerShape(12.dp))
-                            .heightIn(min = 52.dp)
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        if (text.isEmpty()) Text("지금 떠오른 생각 적기", color = Muted, fontSize = 15.sp)
-                        inner()
-                    }
-                },
-            )
-            val hasText = text.isNotBlank()
-            Surface(
-                onClick = { if (hasText) submit() else onNew() },
-                shape = RoundedCornerShape(12.dp),
-                color = Accent,
-                modifier = Modifier.size(52.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    if (hasText) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "빠른 메모 저장", tint = Ink)
-                    } else {
-                        Icon(Icons.Filled.Add, contentDescription = "새 메모", tint = Ink)
-                    }
-                }
-            }
+private fun NewNoteButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        interactionSource = press,
+        shape = CircleShape,
+        color = Accent,
+        shadowElevation = 6.dp,
+        modifier = modifier.size(60.dp).pressScale(press, 0.92f),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(LineIcons.Plus, contentDescription = "새 메모", tint = Ink, modifier = Modifier.size(26.dp))
         }
     }
 }

@@ -331,12 +331,6 @@ class MemoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** 홈 화면 입력줄에서 바로 저장하는 빠른 메모. */
-    fun quickSave(text: String) {
-        if (text.isBlank()) return
-        val folder = folderFilter
-        repo.scope.launch { repo.save(UUID.randomUUID().toString(), "", text.trim(), folder) }
-    }
-
     fun togglePin(note: Note) {
         repo.scope.launch { repo.setPinned(note.id, !note.pinned) }
     }
