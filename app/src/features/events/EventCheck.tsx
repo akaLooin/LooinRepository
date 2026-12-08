@@ -15,17 +15,17 @@ export const useHybrid = () => DESIGN_TRIAL && usePrefs().hybridMode;
  * 홈's week card). `onLater` is told when the day is still to come.
  */
 /** `on`: the colour it sits on (inside a coloured block the done star takes a colour that shows on it). */
-export function EventCheck({ e, size, onLater, on }: { e: CalEvent; size: number; onLater?: () => void; on?: string }) {
-  const real = eventDone(e);
+export function EventCheck({ e, day, size, onLater, on }: { e: CalEvent; day: string; size: number; onLater?: () => void; on?: string }) {
+  const real = eventDone(e, day);
   // the star flips at once, and the save (which redraws the calendar's stars and counts) follows a frame later, so a
   // check feels as quick as a to-do's (user, 2026-12-08)
   const [flipped, setFlipped] = useState<boolean | null>(null);
   useEffect(() => { if (flipped !== null && flipped === real) setFlipped(null); }, [real, flipped]);
   const done = flipped ?? real;
   const press = () => {
-    if (isFutureDay(eventDoneDay(e))) { onLater?.(); return; }
+    if (isFutureDay(eventDoneDay(e, day))) { onLater?.(); return; }
     setFlipped(!done);
-    requestAnimationFrame(() => setTimeout(() => { if (!toggleEventDone(e)) setFlipped(null); }, 0));
+    requestAnimationFrame(() => setTimeout(() => { if (!toggleEventDone(e, day)) setFlipped(null); }, 0));
   };
   // the to-do's star, in a square box of its own so it always sits centred in its row (user, 2026-12-08)
   return (

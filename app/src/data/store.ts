@@ -18,7 +18,7 @@ import { fromSettingsRow, toSettingsRow } from "./prefsRow";
 import { seed } from "./seed";
 import { applyPull, emptyOutbox, pendingCount, push, settle, sinceFor, track, upgradeOutbox, type Outbox, type Remote } from "./sync";
 import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility } from "./types";
-import { deleteEventIn, expandEvents, liftSpans, saveEventIn, seriesOf, shiftStart, type EventCategory, type EventScope } from "../lib/events";
+import { deleteEventIn, eventDoneDay, expandEvents, liftSpans, saveEventIn, seriesOf, shiftStart, type EventCategory, type EventScope } from "../lib/events";
 import { sortNotes } from "../lib/notes";
 
 // ── session: demo (sample data, this device only) or cloud (signed in, synced) ──
@@ -712,8 +712,8 @@ export function deleteNote(id: string) {
 }
 
 /** 하이브리드 모드: check an event (that day's time of a repeat) off, or back on. Returns false for a day still to come. */
-export function toggleEventDone(e: Pick<CalEvent, "id" | "occurrence" | "startDate">): boolean {
-  const day = e.occurrence ?? e.startDate;
+export function toggleEventDone(e: Pick<CalEvent, "id" | "occurrence" | "startDate" | "doneEachDay">, shownOn?: Day): boolean {
+  const day = eventDoneDay(e, shownOn);
   if (isFutureDay(day)) return false;
   const id = seriesOf(e.id);
   set({ ...db, events: db.events.map((x) => {

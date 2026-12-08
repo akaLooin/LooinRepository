@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Linking, Pressable, ScrollView, TextInput, View } from "react-native";
 import {
   AppText, BottomSheet, Bell, Button, Calendar, ConfirmDialog, Check, ChevronLeft, ChevronRight, Clock, ColorCodeInput, FileText, MemoInput, Pencil, PillButton, Sparkles,
-  CalendarDays, Globe, Lock, MapPin, Paperclip, Plus, Users, Video, PRESET_COLORS, Repeat, Tag, TileButton, useGlowColor, TimeGrid, Toggle, Trash2, X,
+  CalendarCheck, CalendarDays, Globe, Lock, MapPin, Paperclip, Plus, Users, Video, PRESET_COLORS, Repeat, Tag, TileButton, useGlowColor, TimeGrid, Toggle, Trash2, X,
 } from "../../components";
 import { usePrefs } from "../../data/prefs";
 import { deleteEvent, findEvent, saveEvent, saveEventCategory, selectEventCategories, toggleEventImportant, useDB, type EventScope } from "../../data/store";
@@ -447,6 +447,17 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
           <AppText variant="bodyLg" style={{ flex: 1 }}>중요한 일정으로 강조</AppText>
           <Toggle value={!!e.important} label="중요한 일정으로 강조" onChange={(important) => put({ important })} />
         </View>
+        {/* 하이브리드 모드, more than one day: one check for all its days unless set here (user, 2026-12-08) */}
+        {DESIGN_TRIAL && prefs.hybridMode && e.startDate !== e.endDate ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 50 }}>
+            {icon(CalendarCheck)}
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodyLg">날마다 따로 체크</AppText>
+              <AppText variant="small" color="textMuted">{e.doneEachDay ? "하루씩 끝냄 표시를 해요" : "끄면 모든 날이 체크 하나를 같이 써요"}</AppText>
+            </View>
+            <Toggle value={!!e.doneEachDay} label="날마다 따로 체크" onChange={(doneEachDay) => put({ doneEachDay })} />
+          </View>
+        ) : null}
         <View style={{ height: 1, backgroundColor: c.divider, marginVertical: 8 }} />
         {!DESIGN_TRIAL ? row(icon(Bell), alarmLabel(e.alarmMinutes), () => setSub("alarm"), `알림 ${alarmLabel(e.alarmMinutes)}`) : (
           // 알림 여러 개 (user, 2026-11-23, like Google): each alarm, a cross to take it off, and 알림 추가

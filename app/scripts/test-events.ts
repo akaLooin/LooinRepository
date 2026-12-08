@@ -263,3 +263,15 @@ t("하이브리드 모드: an event's check is per day (a time of a repeat on it
   assert.deepEqual(back.doneDates, ["2026-12-08"]);
   assert.equal("done_dates" in toRow.events({ ...e, doneDates: undefined }, "u"), false, "not sent until something is checked");
 });
+
+t("하이브리드 모드: an event of several days shares one check, or one per day with 날마다 따로 체크", () => {
+  const trip: CalEvent = { id: "trip", title: "여행", startDate: "2026-12-05", endDate: "2026-12-07", allDay: true, color: "#3DA5F4", memo: "", alarmMinutes: null, doneDates: ["2026-12-05"] };
+  const days = ["2026-12-05", "2026-12-06", "2026-12-07"];
+  assert.deepEqual(days.map((d) => eventDone(trip, d)), [true, true, true], "shared: checked on day one, done on all its days");
+  assert.equal(eventDoneDay(trip, "2026-12-07"), "2026-12-05");
+  const each = { ...trip, doneEachDay: true, doneDates: ["2026-12-06"] };
+  assert.deepEqual(days.map((d) => eventDone(each, d)), [false, true, false], "each day on its own");
+  assert.equal(eventDoneDay(each, "2026-12-07"), "2026-12-07");
+  assert.equal(fromRow.events(toRow.events(each, "u")).doneEachDay, true);
+  assert.equal("done_each_day" in toRow.events(trip, "u"), false, "not sent until set (its SQL may not be run yet)");
+});

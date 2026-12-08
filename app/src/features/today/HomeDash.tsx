@@ -133,13 +133,13 @@ export function HomeDash() {
               </Pressable>
             </View>
             {peekEvents.slice(0, 4).map((e) => (
-              <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6, opacity: hybrid && eventDone(e) ? 0.55 : 1 }}>
+              <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6, opacity: hybrid && eventDone(e, peek) ? 0.55 : 1 }}>
                 {/* 하이브리드 모드: the event's star check (user, 2026-12-08) */}
                 <View style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: e.color }} />
                 <AppText variant="body" style={{ flex: 1 }} numberOfLines={1}>{e.title}</AppText>
                 <AppText variant="small" color="textMuted">{inBand(e) ? "종일" : clock(e.startTime ?? "00:00", prefs.use24h)}</AppText>
                 {/* 하이브리드 모드: the star check on the right (user, 2026-12-08) */}
-                {hybrid ? <EventCheck e={e} size={22} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
+                {hybrid ? <EventCheck e={e} day={peek} size={22} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
               </View>
             ))}
             {peekTodos.slice(0, peekMax).map((t) => (

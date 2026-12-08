@@ -37,6 +37,9 @@ export type CalEvent = {
   attachments?: { title: string; url: string }[];
   /** 하이브리드 모드: the days (times of a repeat, or the first day) checked off as done */
   doneDates?: Day[];
+  /** 하이브리드 모드, an event of more than one day: true = each of its days is checked on its own; none/false = one
+   * check for all its days (user, 2026-12-08: shared unless set per event) */
+  doneEachDay?: boolean;
   /** a time of a repeat changed on its own: "series id|day" (Google keeps it as that time of the repeat) */
   instanceOf?: string;
   /** 구글 캘린더 (2026-11-23): the Google calendar it is kept in; null/undefined = only in 립마크 (picked per event) */
@@ -213,9 +216,10 @@ export function eventColors(categories: EventCategory[]) {
 }
 
 /** 하이브리드 모드: is this shown event (a time of a repeat too) checked off? */
-export const eventDone = (e: Pick<CalEvent, "doneDates" | "occurrence" | "startDate">) => !!e.doneDates?.includes(e.occurrence ?? e.startDate);
-/** The day an event's check belongs to. */
-export const eventDoneDay = (e: Pick<CalEvent, "occurrence" | "startDate">) => e.occurrence ?? e.startDate;
+export const eventDone = (e: Pick<CalEvent, "doneDates" | "occurrence" | "startDate" | "doneEachDay">, day?: Day) => !!e.doneDates?.includes(eventDoneDay(e, day));
+/** The day an event's check belongs to: its first day (that time's, for a repeat), shared by all the days it runs, or
+ * with 날마다 따로 체크 the day it is shown on. */
+export const eventDoneDay = (e: Pick<CalEvent, "occurrence" | "startDate" | "doneEachDay">, day?: Day) => (e.doneEachDay && day ? day : e.occurrence ?? e.startDate);
 
 /** 일정 카테고리 order (user, 2026-12-08: which events show first): the place of an event's category, none last. */
 export function categoryRank(categories: EventCategory[]): (e: Pick<CalEvent, "categoryId">) => number {

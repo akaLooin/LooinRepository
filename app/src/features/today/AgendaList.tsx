@@ -180,7 +180,7 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
   // 하이브리드 모드 (실험실): an event has the star check of a to-do and can be checked off (user, 2026-12-08)
   const hybrid = DESIGN_TRIAL && prefs.hybridMode;
   const eventCheck = (e: CalEvent, size: number, on?: string) => (
-    <EventCheck e={e} size={size} on={on} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} />
+    <EventCheck e={e} day={day} size={size} on={on} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} />
   );
   const eventCard = (e: CalEvent, from: number, to: number) => (
     <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조"
@@ -191,7 +191,7 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
           never hides it (user, 2026-12-08) */}
       <HeadBox head={colours.stripe(e) ?? e.color} bg={e.color + "26"} radius={tokens.radius.md} outer={{ flex: 1 }}
         style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingLeft: 10, paddingRight: 12 }}>
-      <View style={{ flex: 1, opacity: hybrid && eventDone(e) ? 0.55 : 1 }}>
+      <View style={{ flex: 1, opacity: hybrid && eventDone(e, day) ? 0.55 : 1 }}>
         <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
         <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
         {/* the event's 설명 (also Google's description) shown like a to-do's memo (user, 2026-12-08) */}
@@ -297,13 +297,13 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
                   style={{ alignSelf: "flex-start", borderRadius: tokens.radius.sm }}>
                   {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
                   <HeadBox head={colours.stripe(e)} bg={e.color} radius={tokens.radius.sm} style={{ paddingRight: 10, paddingLeft: colours.stripe(e) ? 8 : 10, paddingVertical: 5 }}>
-                    <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e) ? { textDecorationLine: "line-through", opacity: 0.7 } : undefined}>{e.title}</AppText>
+                    <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e, day) ? { textDecorationLine: "line-through", opacity: 0.7 } : undefined}>{e.title}</AppText>
                   </HeadBox>
                 </Pressable>
               );
               // 종일: the check on the left of the chip, as before (user, 2026-12-08)
               const withCheck = hybrid ? (
-                <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: eventDone(e) ? 0.55 : 1 }}>{eventCheck(e, tokens.size.cloverTodo)}{chip}</View>
+                <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: eventDone(e, day) ? 0.55 : 1 }}>{eventCheck(e, tokens.size.cloverTodo)}{chip}</View>
               ) : chip;
               // with a 설명: a line of its own, the 설명 under the chip like a to-do's memo (user, 2026-12-08)
               return e.memo.trim() ? (

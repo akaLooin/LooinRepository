@@ -62,6 +62,8 @@ export const toRow = {
     ...(e.instanceOf !== undefined ? { instance_of: e.instanceOf } : {}),
     // 하이브리드 모드 (SQL 20261201000000): sent once something is checked
     ...(e.doneDates !== undefined ? { done_dates: e.doneDates } : {}),
+    // 날마다 따로 체크 (SQL 20261203000000): sent once set
+    ...(e.doneEachDay !== undefined ? { done_each_day: e.doneEachDay } : {}),
     // "new" = make a meeting, "" = take it off (the server asks Google and keeps the link it makes)
     ...(e.meetLink !== undefined ? { meet_link: e.meetLink } : {}),
   }),
@@ -117,6 +119,7 @@ export const fromRow = {
     ...(Array.isArray(r.attachments) && r.attachments.length ? { attachments: r.attachments.filter((a: R) => a && a.url).map((a: R) => ({ title: String(a.title ?? "첨부파일"), url: String(a.url) })) } : {}),
     ...(r.instance_of ? { instanceOf: String(r.instance_of) } : {}),
     ...(Array.isArray(r.done_dates) && r.done_dates.length ? { doneDates: r.done_dates.map(String) } : {}),
+    ...(r.done_each_day ? { doneEachDay: true } : {}),
   }),
   event_categories: (r: R): EventCategory => ({ id: r.id, title: r.title, color: r.color ?? "#4A90E2", sortOrder: Number(r.sort_order ?? 0),
     ...(r.visibility === "public" || r.visibility === "followers" || r.visibility === "friends" || r.visibility === "private" ? { visibility: r.visibility } : {}) }),

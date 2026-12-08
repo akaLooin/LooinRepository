@@ -26,7 +26,7 @@ export function useEventMarks(): (d: string) => { done: boolean; color: string }
     const cache = new Map<string, { done: boolean; color: string }[]>();
     return (d: string) => {
       let v = cache.get(d);
-      if (!v) { v = eventsOn(events, d).map((e) => ({ done: eventDone(e), color: e.color })); cache.set(d, v); }
+      if (!v) { v = eventsOn(events, d).map((e) => ({ done: eventDone(e, d), color: e.color })); cache.set(d, v); }
       return v;
     };
   }, [events, on]);
