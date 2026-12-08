@@ -81,6 +81,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .float.crit { font-size: 26px; animation: critPop 0.25s ease-out; }
 .float.hit { animation: hitPop 0.18s ease-out; }
+.float.skill { font-size: 14px; animation: hitPop 0.25s ease-out; }
+#palList .skill { font-size: 10px; font-weight: 600; color: var(--muted); line-height: 1.3; text-align: center; }
 @keyframes critPop { 0% { transform: translate(-50%, -50%) scale(2.2); } 100% { transform: translate(-50%, -50%) scale(1); } }
 @keyframes hitPop { 0% { transform: translate(-50%, -50%) scale(1.6); } 100% { transform: translate(-50%, -50%) scale(1); } }
 #hurtFx { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 30px rgba(255, 40, 60, 0.75); z-index: 5; }
@@ -135,7 +137,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #gearList button, #bagList button { flex: 0 0 auto; min-width: 118px; height: 44px; padding: 0 10px; border-radius: 12px; font-size: 11px; font-weight: 700; line-height: 1.35; }
 #gearList button:disabled, #bagList button:disabled { opacity: .45; }
 #palList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-#palList button { height: 72px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#palList button { min-height: 92px; padding: 6px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 #palList button.on { border: 2px solid var(--gold); }
 #palList i { width: 22px; height: 22px; border-radius: 50%; }
 #palList .xp { width: 70%; height: 4px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
@@ -508,13 +510,13 @@ function makePlayer() {
 // skeleton clone with its own toon materials, a skinned outline and an animation mixer. When the models are
 // missing (offline without the file, or an old browser) the hand-built shapes below are used instead.
 const MDL = {};
-const MDL_TOP = { moss: 1.45, fluff: 1.45, wing: 1.95, shell: 1.7, boss: 1.5, hero_m: 1.9, hero_f: 1.9, npc: 1.9 };   // height of the model's top, before per-monster scale
+const MDL_TOP = { moss: 1.45, fluff: 1.45, wing: 1.95, shell: 1.7, boss: 1.5, pink: 1.3, frog: 1.5, cact: 1.6, dino: 1.6, bunny: 1.5, monk: 1.6, squid: 1.8, whirl: 1.9, glub: 1.7, golem: 1.7, golem2: 1.8, alpa: 1.6, dragon: 1.7, hero_m: 1.9, hero_f: 1.9, npc: 1.9 };   // height of the model's top, before per-monster scale
 function loadModels(done) {
   const src = window.MODELS, keys = src && T.GLTFLoader && T.SkeletonUtils ? Object.keys(src) : [];
   let left = keys.length, over = false;
   const fin = () => { if (!over && --left <= 0) { over = true; done(); } };
   if (!left) { done(); return; }
-  setTimeout(() => { if (!over) { over = true; done(); } }, 6000);
+  setTimeout(() => { if (!over) { over = true; done(); } }, 15000);
   for (const k of keys) {
     try { new T.GLTFLoader().parse(JSON.stringify(src[k].gltf), '', (g) => { try { prepModel(k, g, src[k].roles); } catch (e) { console.warn(e); } fin(); }, (e) => { console.warn(e); fin(); }); }
     catch (e) { console.warn(e); fin(); }
@@ -632,10 +634,11 @@ function rimify(mat) {
   mat.customProgramCacheKey = () => 'rim';
   return mat;
 }
+const OWN_LOOK = new Set(['pink', 'frog', 'cact', 'dino', 'bunny', 'monk', 'squid', 'whirl', 'glub', 'golem', 'golem2', 'alpa', 'dragon']);
 function modelMonster(kind, body, scale) {
   const M = MDL[kind]; if (!M) return null;
   const g = new T.Group(), u = g.userData; u.eyes = [];
-  const inner = T.SkeletonUtils.clone(M.root), col = new T.Color(body).lerp(new T.Color(0xffffff), 0.5), skins = [];
+  const inner = T.SkeletonUtils.clone(M.root), col = new T.Color(body).lerp(new T.Color(0xffffff), OWN_LOOK.has(kind) ? 0.82 : 0.5), skins = [];
   inner.traverse((o) => {
     if (!o.isMesh) return;
     o.material = rimify(toon(col, { map: o.material.map, skinning: !!o.isSkinnedMesh })); o.frustumCulled = false;
@@ -706,8 +709,8 @@ function makeHero(sex) {
   for (const m of u.body) if (m.map) { m.emissiveMap = m.map; m.emissive.set(0x4a4a4a); }
   return g;
 }
-function makeMonster(kind, body, cap, scale) {
-  const md = modelMonster(kind, body, scale); if (md) return md;
+function makeMonster(kind, body, cap, scale, model) {
+  const md = modelMonster(model && MDL[model] ? model : kind, body, scale); if (md) return md;
   const g = new T.Group(), u = g.userData; u.eyes = [];
   const white = basic(0xffffff), iris = basic(0x2a2f6a), pink = basic(0xff9fb8);
   const face = (ex, ey, ez, s) => {
@@ -768,6 +771,20 @@ function makeMonster(kind, body, cap, scale) {
   g.scale.setScalar(scale || 1);
   return g;
 }
+// Each dimension has its own four species (one per companion role) and a rarer fifth.
+// kind = role and behaviour, model = the look.
+const SPECIES = [
+  [{ kind: 'moss', model: 'moss', name: '이끼뿔', body: 0x5f79d6, cap: 0x4fae6a }, { kind: 'fluff', model: 'fluff', name: '솜뿔', body: 0xf4e9f5, cap: 0xffb347 },
+   { kind: 'wing', model: 'wing', name: '노을날개', body: 0xffc2a0, cap: 0xb86ad0 }, { kind: 'shell', model: 'golem', name: '이끼돌이', body: 0xb8d89a, cap: 0x4f9a6a },
+   { kind: 'fluff', model: 'bunny', name: '노을토끼', body: 0xffd6c0, cap: 0xff9fb8, rare: true }],
+  [{ kind: 'moss', model: 'pink', name: '별방울', body: 0xffb8e0, cap: 0x8af0ff }, { kind: 'fluff', model: 'frog', name: '물방울개구리', body: 0xa8f0d8, cap: 0x5ac8d8 },
+   { kind: 'wing', model: 'squid', name: '별오징어', body: 0xd8e0ff, cap: 0x8a7af0 }, { kind: 'shell', model: 'shell', name: '서리털보', body: 0xd8ecff, cap: 0x5ac8d8 },
+   { kind: 'wing', model: 'glub', name: '구름물고기', body: 0xbfeaff, cap: 0xffe08a, rare: true }],
+  [{ kind: 'moss', model: 'dino', name: '불씨공룡', body: 0xffb090, cap: 0xff7a3a }, { kind: 'fluff', model: 'cact', name: '불꽃선인장', body: 0xd0e890, cap: 0xff8a5a },
+   { kind: 'wing', model: 'whirl', name: '불티회오리', body: 0xffd0a0, cap: 0xe0503a }, { kind: 'shell', model: 'golem2', name: '숯바위', body: 0xc9a890, cap: 0x5a4048 },
+   { kind: 'moss', model: 'monk', name: '잿빛원숭이', body: 0xd8c0b0, cap: 0xffb347, rare: true }]
+];
+const BOSS = [{ model: 'boss', name: '수호자 큰이끼뿔' }, { model: 'alpa', name: '수호자 별갈기 왕' }, { model: 'dragon', name: '수호자 잿불 비룡' }];
 const FLUFF = [{ name: '솜뿔', body: 0xf4e9f5, cap: 0xffb347 }, { name: '구름솜', body: 0xbfeaff, cap: 0xffe08a }, { name: '재솜', body: 0xffd9b0, cap: 0xd9534f }];
 const WOOD = 0xb9824a;
 function makePiece(type, ghost) {
@@ -804,6 +821,57 @@ function makePiece(type, ghost) {
   }
   else if (type === 'stair') for (let i = 0; i < 6; i++) box(4, (i + 1) * 0.5, 0.667, WOOD, 0, (i + 1) * 0.25, -2 + 0.333 + i * 0.667);
   return g;
+}
+
+// ---------- companion skills ----------
+// Every companion has one skill, set by its role and coloured by the dimension it was caught in
+// (meadow: plain, isles: star, canyon: fire). It fires on its own whenever it is ready and useful.
+const SKILL = {
+  moss:  { cd: 9,  n: ['박치기 돌진', '별빛 충격파', '화염 숨결'], t: ['적 하나에게 강한 일격을 날리고 밀쳐 냅니다', '주변 적 모두에게 충격파를 일으키고 느리게 만듭니다', '앞쪽 부채꼴에 불을 뿜어 적을 불태웁니다'] },
+  fluff: { cd: 15, n: ['치유 포자', '별이슬', '온기의 숨'], t: ['체력이 줄면 포자를 뿌려 크게 회복시킵니다', '체력을 회복하고 배고픔도 조금 채워 줍니다', '체력을 회복하고 잠시 동안 계속 회복시킵니다'] },
+  wing:  { cd: 12, n: ['바람 결박', '별빛 그물', '열풍 소용돌이'], t: ['적 하나를 3초 묶습니다. 묶인 적은 포획 확률 +15%', '적 주변까지 그물로 묶습니다. 묶인 적은 포획 확률 +15%', '적을 묶고 불태웁니다. 묶인 적은 포획 확률 +15%'] },
+  shell: { cd: 18, n: ['수호막', '수정 방벽', '용암 갑옷'], t: ['공격받으면 6초간 받는 피해를 55% 줄이는 막을 칩니다', '공격받으면 6초간 받는 피해를 70% 줄입니다', '피해를 줄이고, 막 안에서 때린 적을 불태웁니다'] }
+};
+const ELC = [0x9fe8b0, 0x9fe0ff, 0xff8a3a];
+const palEl = (p) => (p && p.el) || 0;
+const skillName = (p) => SKILL[(p && p.kind) || 'moss'].n[palEl(p)];
+const skillText = (p) => SKILL[(p && p.kind) || 'moss'].t[palEl(p)];
+const hexc = (c) => '#' + c.toString(16).padStart(6, '0');
+const guard = mesh(new T.SphereGeometry(1.25, 18, 12), basic(0x9fe8b0, { transparent: true, opacity: 0.22, depthWrite: false })); guard.visible = false; scene.add(guard);
+function stepGuard(dt) {
+  if (P.shield > 0) P.shield -= dt; if (P.regen > 0) { P.regen -= dt; if (S.hp < maxHp()) { S.hp = Math.min(maxHp(), S.hp + 3 * dt); $('hpFill').style.width = S.hp / maxHp() * 100 + '%'; } }
+  guard.visible = P.shield > 0; if (guard.visible) { guard.position.set(P.x, P.y + 1, P.z); guard.material.opacity = 0.12 + 0.12 * Math.min(1, P.shield) + Math.sin(performance.now() * 0.01) * 0.03; }
+}
+function useSkill(pal, job) {
+  const kind = pal.kind || 'moss', el = palEl(pal), col = ELC[el], foe = job && !job.t && mons.includes(job) ? job : null;
+  const near = foe && Math.hypot(foe.x - mate.x, foe.z - mate.z) < 6;
+  if (kind === 'moss') {
+    if (!near) { mate.sk = 0.5; return; }
+    const r = el === 1 ? 4.5 : el === 2 ? 5.5 : 0, dmg = Math.round((6 + pal.lv * 2) * (el === 0 ? 1.6 : 1)), fy = mate.o.rotation.y, fx = Math.sin(fy), fz = Math.cos(fy);
+    for (const m of mons) {
+      const dx = m.x - mate.x, dz = m.z - mate.z, d = Math.hypot(dx, dz) || 1;
+      if (m !== foe && (d > r || (el === 2 && (dx * fx + dz * fz) / d < 0.45))) continue;
+      m.hp = Math.max(1, m.hp - dmg); m.hitT = 0.2; m.aggro = true; m.kx = dx / d * (el ? 5 : 9); m.kz = dz / d * (el ? 5 : 9);
+      if (el === 1) m.slow = 4; if (el === 2) { m.burn = 4; m.burnD = 2 + pal.lv * 0.4; }
+      pop(m.x, m.y + 1.9, m.z, dmg, hexc(col), 'hit'); if (!(m.boss && m.wind > 0)) animOnce(m.o, 'hit', 0.45);
+    }
+    if (el === 2) for (let k = 1; k <= 5; k++) spark(mate.x + fx * k * 0.9, mate.y + 0.8, mate.z + fz * k * 0.9, k % 2 ? 0xff7a2a : 0xffd34a, 0.6 + k * 0.15);
+    else if (el === 1) { impact(mate.x, mate.y + 0.5, mate.z, 0.6, col); spark(mate.x, mate.y + 0.4, mate.z, col, 2.4); }
+    else impact(foe.x, foe.y + 0.9, foe.z, 0.7, col);
+  } else if (kind === 'fluff') {
+    if (S.hp > maxHp() * 0.7) { mate.sk = 1; return; }
+    const heal = Math.round(maxHp() * 0.18 + pal.lv * 1.5); S.hp = Math.min(maxHp(), S.hp + heal); pop(P.x, P.y + 2.3, P.z, '+' + heal, '#9fe8b0');
+    if (el === 1) S.food = Math.min(100, S.food + 12); if (el === 2) P.regen = 6;
+    burst(P.x, P.y + 1, P.z, col, 10); spark(P.x, P.y + 1, P.z, col, 1.6); hud();
+  } else if (kind === 'wing') {
+    if (!near || foe.root > 0) { mate.sk = 0.5; return; }
+    for (const m of mons) if (m === foe || (el === 1 && Math.hypot(m.x - foe.x, m.z - foe.z) < 5)) { m.root = 3; if (el === 2) { m.burn = 3; m.burnD = 2 + pal.lv * 0.3; } spark(m.x, m.y + 1, m.z, col, 1.4); }
+  } else {
+    if (!(P.hurtT < 0.6)) { mate.sk = 0.3; return; }
+    P.shield = 6; P.shieldK = el === 1 ? 0.7 : 0.55; P.thorn = el === 2 ? 3 + pal.lv * 0.4 : 0; P.shieldC = col; guard.material.color.set(col); spark(P.x, P.y + 1, P.z, col, 2);
+  }
+  mate.sk = SKILL[kind].cd / (1 + pal.lv * 0.01); mate.lunge = 0.3; animOnce(mate.o, 'attack', 0.5); sfx('palup');
+  pop(mate.x, mate.y + 2.4, mate.z, skillName(pal), hexc(col), 'skill'); palXp(pal, 1);
 }
 
 // ---------- sea, lava and weather ----------
@@ -1213,7 +1281,7 @@ const camRay = new T.Raycaster(), camFrom = new T.Vector3(), camDir = new T.Vect
 
 // A wild monster. Health and attack grow with its level; below 30% health it is "weak" and tries to flee.
 function addMon(sp, lv, x, z, R) {
-  const g = makeMonster(sp.kind, sp.body, sp.cap, 0.85 + R() * 0.4), max = 18 + lv * 4;
+  const g = makeMonster(sp.kind, sp.body, sp.cap, (0.85 + R() * 0.4) * (sp.rare ? 1.15 : 1), sp.model), max = 18 + lv * 4;
   const m = { o: g, x, z, y: terrain(x, z), hp: max, max, atk: 4 + lv * 0.7, lv, dir: R() * 6.283, tm: R() * 3, aggro: false, hitT: 0, sp, name: sp.name, kind: sp.kind, body: sp.body, cap: sp.cap };
   world.add(g); mons.push(m); return m;
 }
@@ -1223,8 +1291,8 @@ const SLAM_R = 5.5;
 let slamRing = null;
 function addBoss(i, sx, sz) {
   const D = DIMS[i % DIMS.length], R = rng(5000 + i), lv = 10 + i * 6;
-  const m = addMon({ kind: 'moss', name: '수호자 큰' + D.mon, body: tint(D.body, -0.25), cap: D.gemC }, lv, sx + 3, sz + 3, R);
-  if (MDL.boss) { world.remove(m.o); m.o = makeMonster('boss', m.body, m.cap, 1); world.add(m.o); }
+  const BS = BOSS[i % 3], m = addMon({ kind: 'moss', name: BS.name, body: i % 3 ? 0xffffff : tint(D.body, -0.25), cap: D.gemC }, lv, sx + 3, sz + 3, R);
+  if (MDL[BS.model]) { world.remove(m.o); m.o = makeMonster(BS.model, m.body, m.cap, 1); world.add(m.o); }
   m.o.scale.setScalar(2.4); m.max = m.hp = 160 + lv * 14; m.atk = 5 + lv * 0.7; m.boss = true; m.hx = m.x; m.hz = m.z; m.st = 4; m.wind = 0;
   slamRing = mesh(new T.RingGeometry(SLAM_R - 0.35, SLAM_R, 40), basic(0xff5a4a, { transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide }), 0, 0, 0);
   slamRing.rotation.x = -Math.PI / 2; slamRing.visible = false; world.add(slamRing);
@@ -1327,10 +1395,10 @@ function loadDim(i) {
     shards.push({ o: g, x, z, k });
   }
   for (let k = 0; k < 12; k++) {
-    const [x, z] = spot(18, WORLD_R - 10), lv = 3 + Math.floor(R() * 6) + i * 6, F = FLUFF[i % FLUFF.length], W = WING[i % 3], H = SHELL[i % 3];
-    const sp = [{ kind: 'moss', name: D.mon, body: D.body, cap: D.cap }, { kind: 'fluff', name: F.name, body: F.body, cap: F.cap }, { kind: 'wing', name: W.name, body: W.body, cap: W.cap }, { kind: 'shell', name: H.name, body: H.body, cap: H.cap }][k % 4];
-    addMon(sp, lv, x, z, R);
+    const [x, z] = spot(18, WORLD_R - 10), lv = 3 + Math.floor(R() * 6) + i * 6;
+    addMon(SPECIES[i % 3][k % 4], lv, x, z, R);
   }
+  for (let k = 0; k < 2; k++) { const [x, z] = spot(45, WORLD_R - 10); addMon(SPECIES[i % 3][4], 6 + Math.floor(R() * 5) + i * 6, x, z, R); }   // two rare ones roam far out
   slamRing = null;
   if (!S.bossDown.includes(i) && !S.got.includes(4)) { const s4 = shards[4]; addBoss(i, s4.x, s4.z); s4.o.children[1].material.color.set(0xff6a5a); }
 
@@ -1392,13 +1460,13 @@ function refreshWorkers() {
   for (const w of workers) { scene.remove(w.o); freeModel(w.o); } workers = [];
   for (const b of S.builds) {
     const pal = S.pals[b.pal]; if (!isPost(b) || b.d !== S.dim || !pal) continue;
-    const o = makeMonster(pal.kind || 'moss', pal.body, pal.cap, palScale(pal)); scene.add(o); workers.push({ o, b, a: Math.random() * 6 });
+    const o = makeMonster(pal.kind || 'moss', pal.body, pal.cap, palScale(pal), pal.model); scene.add(o); workers.push({ o, b, a: Math.random() * 6 });
   }
 }
 function refreshMate() {
   if (mate) { scene.remove(mate.o); freeModel(mate.o); mate = null; }
   const p = S.pals[S.mate]; if (!p) return;
-  const o = makeMonster(p.kind || 'moss', p.body, p.cap, palScale(p)); scene.add(o); const max = palMax(p); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0, taunt: p.kind === 'shell' };
+  const o = makeMonster(p.kind || 'moss', p.body, p.cap, palScale(p), p.model); scene.add(o); const max = palMax(p); mate = { o, x: P.x - 1.5, z: P.z + 1.5, hop: 0, hp: max, max, down: 0, taunt: p.kind === 'shell', sk: 4 };
 }
 
 // ---------- hud ----------
@@ -1781,7 +1849,9 @@ function die() {
 function hitPlayer(n) {
   if (P.dead > 0) return;
   if (P.roll > 0) { pop(P.x, P.y + 2.2, P.z, '회피', '#bfeaff'); return; }
-  const d = hurt(n); S.hp -= d; P.hurtT = 0; pop(P.x, P.y + 2.2, P.z, d, '#ff7a7a', 'hit'); sfx('hurt'); hud();
+  let d = hurt(n);
+  if (P.shield > 0) { d = Math.max(1, Math.round(d * (1 - P.shieldK))); spark(P.x, P.y + 1.2, P.z, P.shieldC, 0.8); if (P.thorn) for (const m of mons) if (Math.hypot(m.x - P.x, m.z - P.z) < 3.2) { m.burn = 3; m.burnD = P.thorn; } }
+  S.hp -= d; P.hurtT = 0; pop(P.x, P.y + 2.2, P.z, d, '#ff7a7a', 'hit'); sfx('hurt'); hud();
   if (P.atk <= 0) animOnce(player, 'hit', 0.4);
   shake = Math.max(shake, 0.55); hitStop = Math.max(hitStop, 0.05); buzz(40);
   const hf = $('hurtFx'); hf.style.transition = 'none'; hf.style.opacity = 1; void hf.offsetWidth; hf.style.transition = 'opacity 0.5s'; hf.style.opacity = 0;
@@ -1844,14 +1914,15 @@ function captureLand(m) {
   if (Math.random() < chance) {
     burst(m.x, m.y + 0.8, m.z, 0xcdbbff, 10); respawns.push({ t: 60, sp: m.sp, lv: m.lv });
     world.remove(m.o); freeModel(m.o); mons.splice(mons.indexOf(m), 1);
-    S.pals.push({ name: m.name, lv: m.lv, kind: m.kind, body: m.body, cap: m.cap }); stat('cap');
+    S.pals.push({ name: m.name, lv: m.lv, kind: m.kind, body: m.body, cap: m.cap, model: m.sp.model, el: S.dim % 3 }); stat('cap');
     if (S.mate < 0) { S.mate = S.pals.length - 1; refreshMate(); }
     toast(m.name + ' Lv.' + m.lv + ' 포획 성공'); sfx('caught'); gainXp(6);
   } else { m.aggro = true; sfx('missed'); toast('포획 실패. 체력을 더 깎은 뒤 다시 던지세요'); }
   save();
 }
 // a winged companion that is still standing makes captures easier
-function capOdds(m) { const wing = mate && mate.down <= 0 && (S.pals[S.mate] || {}).kind === 'wing'; return Math.max(0.03, Math.min(0.97, 0.95 - Math.max(0, m.hp) / m.max * 0.9 - Math.max(0, m.lv - S.lv - 3) * 0.03 + (wing ? 0.15 : 0))); }
+function capOdds(m) { return Math.min(0.97, capOdds0(m) + (m.root > 0 ? 0.15 : 0)); }
+function capOdds0(m) { const wing = mate && mate.down <= 0 && (S.pals[S.mate] || {}).kind === 'wing'; return Math.max(0.03, Math.min(0.97, 0.95 - Math.max(0, m.hp) / m.max * 0.9 - Math.max(0, m.lv - S.lv - 3) * 0.03 + (wing ? 0.15 : 0))); }
 function capChance() { return target && !target.t && !target.boss ? Math.round(capOdds(target) * 100) : 0; }
 
 // ---------- build ----------
@@ -1938,11 +2009,12 @@ function demolish() {
 // ---------- pals sheet ----------
 function openPals() {
   const list = $('palList'); list.innerHTML = '';
-  $('palHint').textContent = S.pals.length ? '함께 다닐 동료를 고르세요. 전투형은 공격이, 작업형은 채집이 빠릅니다. 포획형은 곁에 있으면 포획 확률을 15% 올리고, 방어형은 몬스터의 공격을 대신 받아 냅니다. 함께 싸우고 일할수록 레벨이 오릅니다.' : '아직 포획한 몬스터가 없습니다. 몬스터를 공격해 약하게 만든 뒤 포획 버튼을 누르세요.';
+  $('palHint').textContent = S.pals.length ? '함께 다닐 동료를 고르세요. 전투형은 공격이, 작업형은 채집이 빠릅니다. 포획형은 곁에 있으면 포획 확률을 15% 올리고, 방어형은 몬스터의 공격을 대신 받아 냅니다. 함께 싸우고 일할수록 레벨이 오릅니다. 동료마다 고유 기술이 하나씩 있어, 준비되면 알아서 씁니다. 기술은 잡은 차원에 따라 달라집니다.' : '아직 포획한 몬스터가 없습니다. 몬스터를 공격해 약하게 만든 뒤 포획 버튼을 누르세요.';
   S.pals.forEach((p, i) => {
     const b = document.createElement('button'); b.className = 'glass' + (i === S.mate ? ' on' : '');
     const dot = document.createElement('i'); dot.style.background = '#' + p.body.toString(16).padStart(6, '0');
-    b.appendChild(dot); b.appendChild(document.createTextNode(p.name + ' Lv.' + p.lv + ' · ' + kindOf(p).role));
+    b.appendChild(dot); b.appendChild(document.createTextNode(p.name + ' Lv.' + p.lv + ' · ' + kindOf(p).role + ' · ' + skillName(p)));
+    const sk = document.createElement('small'); sk.className = 'skill'; sk.textContent = skillText(p); b.appendChild(sk);
     const xp = document.createElement('span'); xp.className = 'xp'; const f = document.createElement('b'); f.style.width = Math.min(100, (p.xp || 0) / palNeed(p) * 100) + '%'; xp.appendChild(f); b.appendChild(xp);
     if (stationed(i)) { b.style.opacity = 0.55; b.appendChild(document.createTextNode('일터 근무 중')); }
     b.addEventListener('click', () => { if (stationed(i)) { toast('일터에서 일하는 중입니다. 아래 일터 목록에서 먼저 빼 주세요'); return; } S.mate = i; refreshMate(); save(); openPals(); });
@@ -2128,7 +2200,7 @@ function step(dt, now) {
   // companion: fights aggressive monsters first, otherwise gathers nearby, otherwise follows
   $('mateChip').hidden = !mate;
   if (mate) {
-    $('mateName').textContent = (S.pals[S.mate] || {}).name + ' Lv.' + (S.pals[S.mate] || {}).lv + (mate.down > 0 ? ' 기절 ' + Math.ceil(mate.down) + '초' : '');
+    $('mateName').textContent = (S.pals[S.mate] || {}).name + ' Lv.' + (S.pals[S.mate] || {}).lv + (mate.down > 0 ? ' 기절 ' + Math.ceil(mate.down) + '초' : mate.sk > 0 ? ' · 기술 ' + Math.ceil(mate.sk) + '초' : ' · 기술 준비');
     $('mateFill').style.width = Math.max(0, mate.hp / mate.max * 100) + '%';
   }
   if (mate && mate.down > 0) {
@@ -2177,6 +2249,7 @@ function step(dt, now) {
         }
       }
     }
+    mate.sk -= dt; if (mate.sk <= 0) useSkill(pal, job);
     mate.lunge = Math.max(0, (mate.lunge || 0) - dt);
     mate.y = groundAt(mate.x, mate.z, mate.y);
     if (mate.o.userData.anim) { mate.o.position.set(mate.x, mate.y, mate.z); animLoop(mate.o, mateMoving ? 'move' : 'idle', dt, mateMoving && d > 6 ? 1.6 : 1.15); }
@@ -2193,6 +2266,15 @@ function step(dt, now) {
     if (Math.hypot(b.x - P.x, b.z - P.z) < 2.8) collectPost(b);
   }
 
+  // status from companion skills: burning, slowed, held fast
+  for (const m of mons.slice()) {
+    if (m.slow > 0) m.slow -= dt; if (m.root > 0) { m.root -= dt; if (Math.random() < dt * 4) spark(m.x, m.y + 0.3, m.z, 0x9fe0ff, 0.5); }
+    if (m.burn > 0) {
+      m.burn -= dt; m.burnT = (m.burnT || 0) - dt;
+      if (m.burnT <= 0) { m.burnT = 0.5; const n = Math.max(1, Math.round(m.burnD * 0.5)); m.hp -= n; pop(m.x, m.y + 1.6, m.z, n, '#ffa050'); spark(m.x, m.y + 0.8, m.z, 0xff7a2a, 0.6); if (m.hp <= 0) { defeat(m); continue; } }
+    }
+  }
+  stepGuard(dt);
   // monsters
   for (const m of mons) {
     const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz); const mv = m.kind === 'wing' ? 1.5 : m.kind === 'shell' ? 0.6 : 1; let spd = 1.1;
@@ -2235,6 +2317,7 @@ function step(dt, now) {
     } else if (m.wu) { m.wu = 0; } else if (m.tm <= 0 && !(m.boss && m.aggro)) { m.tm = 2 + Math.random() * 4; m.dir = Math.random() * 6.283; m.aggro = false; if (m.boss) spd = 0; }
     if (m.boss && !m.aggro && Math.hypot(m.x - m.hx, m.z - m.hz) <= 1.5) spd = 0;
     if (m.kx || m.kz) { m.x += m.kx * dt; m.z += m.kz * dt; const f = Math.exp(-9 * dt); m.kx *= f; m.kz *= f; if (Math.abs(m.kx) + Math.abs(m.kz) < 0.05) m.kx = m.kz = 0; else spd = 0; }
+    if (m.root > 0) spd = 0; else if (m.slow > 0) spd *= 0.4;
     const ox = m.x, oz = m.z; spd *= mv; m.x += Math.sin(m.dir) * spd * dt; m.z += Math.cos(m.dir) * spd * dt;
     if (m.o.userData.wings) for (const w of m.o.userData.wings) w.rotation.z = w.userData.sx * (0.15 + Math.sin(now * 0.025 + m.lv) * 0.55);
     const mh = collide(m.x, m.z, m.y, 0.6); m.x = mh[0]; m.z = mh[1];
@@ -2382,7 +2465,7 @@ $('bReset').addEventListener('click', () => {
   Object.assign(S, { quest: 0, qb: {}, st: {}, talkQ: -1, chests: [], seen: [], clock: 40, food: 100, bag: { berry: 0, meat: 0, cooked: 0 }, sens: S.sens, bossDown: [], home: null, q: S.q, mute: S.mute, max: 0, front: [], lv: 1, xp: 0, sword: 0, armor: 0, dim: 0, hp: 100, wood: 12, stone: 6, orb: 5, got: [], pals: [], mate: -1, builds: [], work: true, gems: [0, 0, 0] });
   P.x = 0; P.z = 14; loadDim(0); P.y = terrain(P.x, P.z); $('intro').hidden = true; running = true; toast('새 게임을 시작합니다');
 });
-window.__game = { WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
+window.__game = { useSkill, SPECIES, get pals() { return S.pals; }, WX, get liq() { return liq; }, terrain: (x, z) => terrain(x, z), get portal() { return portal; }, applyGear, get guide() { return guide; }, QUESTS, stat, questCheck, get sights() { return sightList; }, loadDim: (i) => loadDim(i), get bgm() { return { cur: BGM.cur, want: BGM.want, bar: BGM.bar }; }, spark, slash, get player() { return player; }, get fx() { return { sparks: sparks.length, arcs: arcs.length, hitStop, shake }; }, P, cam, S, refreshMate, get mons() { return mons; }, get mate() { return mate; }, get objs() { return objs; }, get night() { return night; }, get fireLight() { return fireLight; }, sfxCount, sfxBroken: () => Object.keys(SFX).filter((k) => { try { audio(); SFX[k](1); return false; } catch (e) { return true; } }), get audioState() { return AC ? AC.state : 'none'; } };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ save: snapshot() }));
 // leaving the page or sending the app to the background: save right away

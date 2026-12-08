@@ -1,6 +1,7 @@
 """Pack the CC0 monster and player models used by the game into game/models.js.
 
 Each source .gltf (Quaternius "Ultimate Monsters", CC0) carries every animation of its pack.
+The species models (one look per dimension and role, plus bosses) come from the same pack.
 This keeps only the clips the game plays, drops the unused binary data, and writes the result as
 JavaScript (window.MODELS) so the page and the Android app can load it with a plain <script> tag.
 
@@ -16,6 +17,21 @@ PICK = {
     'wing':  ('Armabee', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Headbutt', 'hit': 'HitReact', 'death': 'Death'}),
     'shell': ('Yeti', {'idle': 'Idle', 'move': 'Walk', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death'}),
     'boss':  ('Mushnub_Evolved', {'idle': 'Idle', 'move': 'Walk', 'attack': 'Bite_Front', 'hit': 'HitRecieve', 'death': 'Death', 'slam': 'Jump'}),
+    # one look per species and dimension (same pack); flyers play their flying clips, the rest walk
+    'pink':   ('PinkBlob', {'idle': 'Idle', 'move': 'Walk', 'attack': 'Bite_Front', 'hit': 'HitRecieve', 'death': 'Death'}),
+    'frog':   ('Frog', {'idle': 'Idle', 'move': 'Walk', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death'}),
+    'cact':   ('Cactoro', {'idle': 'Idle', 'move': 'Walk', 'attack': 'Bite_Front', 'hit': 'HitRecieve', 'death': 'Death'}),
+    'dino':   ('Dino', {'idle': 'Idle', 'move': 'Walk', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death'}),
+    'bunny':  ('Bunny', {'idle': 'Idle', 'move': 'Run', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death'}),
+    'monk':   ('Monkroose', {'idle': 'Idle', 'move': 'Walk', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death'}),
+    'squid':  ('Squidle', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Headbutt', 'hit': 'HitReact', 'death': 'Death'}),
+    'whirl':  ('Hywirl', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Headbutt', 'hit': 'HitReact', 'death': 'Death'}),
+    'glub':   ('Glub', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Headbutt', 'hit': 'HitReact', 'death': 'Death'}),
+    'golem':  ('Goleling', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death'}),
+    'golem2': ('Goleling_Evolved', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death'}),
+    # guardians of the second and third dimensions
+    'alpa':   ('Alpaking', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death', 'slam': 'Headbutt'}),
+    'dragon': ('Dragon', {'idle': 'Flying_Idle', 'move': 'Fast_Flying', 'attack': 'Punch', 'hit': 'HitReact', 'death': 'Death', 'slam': 'Headbutt'}),
     # player characters (Quaternius "RPG Characters", CC0). Both share one rig, so the heroine plays the
     # hero's clips and gets a copy of his sword instead of her bow.
     'hero_m': ('Warrior', {'idle': 'Idle_Weapon', 'move': 'Run_Weapon', 'walk': 'Walk', 'attack': 'Sword_Attack', 'attack2': 'Sword_Attack2',
