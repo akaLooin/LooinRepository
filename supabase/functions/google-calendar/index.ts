@@ -159,8 +159,14 @@ Deno.serve(async (req) => {
       const { data: cals } = await db.from("google_calendars").select("calendar_id").eq("user_id", uid).eq("selected", true).eq("can_write", true);
       // each picked calendar's event labels (its 24 colours), for the event editor
       const labels: Record<string, Record<string, string>> = {};
-      for (const c of cals ?? []) labels[c.calendar_id] = await labelsOf(token, c.calendar_id).catch(() => ({}));
-      return json({ ...(await livePalette(token)), labels });
+      // and the names given them in Google, apart (older apps read `labels` as id → colour)
+      const labelNames: Record<string, Record<string, string>> = {};
+      for (const c of cals ?? []) {
+        const info = await labelInfo(token, c.calendar_id).catch(() => ({ colors: {}, names: {} }));
+        labels[c.calendar_id] = info.colors;
+        labelNames[c.calendar_id] = info.names;
+      }
+      return json({ ...(await livePalette(token)), labels, labelNames });
     } catch (e) { return json({ error: String(e) }, 500); }
   }
   if (input?.action === "disconnect") {
@@ -685,9 +691,24 @@ async function livePalette(token: string): Promise<{ event: Record<string, strin
 
 /** A calendar's event labels (Google's newer colours): label id → colour; none when the calendar has none. */
 async function labelsOf(token: string, calendarId: string): Promise<Record<string, string>> {
+  return (await labelInfo(token, calendarId)).colors;
+}
+/** A calendar's event labels with the names given them in Google (user, 2026-12-08: a custom colour showed only as a
+ * number). Google's field for the name is not documented to us yet, so the first text of the likely ones is taken. */
+async function labelInfo(token: string, calendarId: string): Promise<{ colors: Record<string, string>; names: Record<string, string> }> {
   const r = await g(token, `/calendars/${enc(calendarId)}`);
-  const list = (r.body?.labelProperties?.eventLabels ?? []) as { id: string; backgroundColor?: string }[];
-  return Object.fromEntries(list.filter((l) => l.id && /^#[0-9a-fA-F]{6}$/.test(l.backgroundColor ?? "")).map((l) => [l.id, l.backgroundColor!.toUpperCase()]));
+  const list = ((r.body?.labelProperties?.eventLabels ?? []) as Row[]).filter((l) => l.id && /^#[0-9a-fA-F]{6}$/.test(String(l.backgroundColor ?? "")));
+  const nameOf = (l: Row) => {
+    for (const k of ["displayName", "name", "title", "summary", "label", "labelName", "description"]) {
+      const v = l[k];
+      if (typeof v === "string" && v.trim()) return v.trim().slice(0, 40);
+    }
+    return null;
+  };
+  return {
+    colors: Object.fromEntries(list.map((l) => [String(l.id), String(l.backgroundColor).toUpperCase()])),
+    names: Object.fromEntries(list.flatMap((l) => { const n = nameOf(l); return n ? [[String(l.id), n]] : []; })),
+  };
 }
 
 /** The days of a series that Google keeps as changed single times (sent as such, not as EXDATEs). */

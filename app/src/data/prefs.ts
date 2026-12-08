@@ -63,7 +63,7 @@ export type Prefs = {
   googleEventColors: { id: string; hex: string }[];
   googleCalendarColorCount: number;
   // each picked calendar's event labels (Google's newer colours): calendar id → label colours
-  googleLabels: Record<string, { id: string; hex: string }[]>;
+  googleLabels: Record<string, { id: string; hex: string; name?: string }[]>;
   // 일정 카테고리 of Google calendars that can only be read: never offered as a category (user, 2026-11-23)
   googleReadOnlyCategoryIds: string[];
   // Google calendars that can only be read: their events are shown, never changed in 립마크 (user, 2026-11-23)

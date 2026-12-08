@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { GOOGLE_EVENT_COLORS, instanceId, starOff, starOn, fromGoogle, fromRecurrence, localParts, readState, signState, toGoogle, toRecurrence, zonedToUtcCompact, type EventFields } from "../../supabase/functions/_shared/gcal";
 import { expandEvents, type CalEvent } from "../src/lib/events";
-import { GOOGLE_COLORS } from "../src/lib/googleColors";
+import { GOOGLE_COLORS, labelChoices } from "../src/lib/googleColors";
 
 const t = async (n: string, f: () => void | Promise<void>) => { await f(); console.log("ok", n); };
 const TZ = "Asia/Seoul";
@@ -132,5 +132,9 @@ const base: EventFields = { title: "회의", start_date: "2026-11-24", end_date:
     assert.equal(instanceId("abc", "2026-12-01", true, null, "Asia/Seoul"), "abc_20261201");
     // 08:00 in Seoul is the day before in UTC
     assert.equal(instanceId("abc", "2026-12-01", false, "08:00", "Asia/Seoul"), "abc_20261130T230000Z");
+  });
+  await t("구글 캘린더: a label shows the name given it in Google; Google's English colour name stays ours in Korean", () => {
+    const got = labelChoices([{ id: "a", hex: "#123456", name: "운동" }, { id: "b", hex: "#D50000", name: "Tomato" }, { id: "c", hex: "#654321" }]);
+    assert.deepEqual(got.map((x) => x.name), ["토마토", "운동", "색 3"]);
   });
 })();

@@ -30,13 +30,18 @@ export const GOOGLE_24: [string, string][] = [
   ["#0B8043", "바질"], ["#009688", "유칼립투스"], ["#039BE5", "공작"], ["#4285F4", "코발트"], ["#3F51B5", "블루베리"], ["#7986CB", "라벤더"],
   ["#B39DDB", "등나무"], ["#9E69AF", "자수정"], ["#8E24AA", "포도"], ["#795548", "코코아"], ["#A79B8E", "자작나무"], ["#616161", "흑연"],
 ];
+/** Google's own English names of the 24 colours (a label left unnamed may come with one of these). */
+const GOOGLE_24_EN = new Set(["tomato", "cherry blossom", "radicchio", "flamingo", "pumpkin", "tangerine", "mango", "banana", "citron", "avocado",
+  "pistachio", "sage", "basil", "eucalyptus", "peacock", "cobalt", "blueberry", "lavender", "wisteria", "amethyst", "grape", "cocoa", "birch", "graphite"]);
 /** A calendar's label colours in Google's order, named. */
-export function labelChoices(labels: { id: string; hex: string }[]): { id: string; hex: string; name: string }[] {
+export function labelChoices(labels: { id: string; hex: string; name?: string }[]): { id: string; hex: string; name: string }[] {
   const order = new Map(GOOGLE_24.map(([h], i) => [h, i]));
   const name = new Map(GOOGLE_24);
   return [...labels].map((l) => ({ ...l, hex: l.hex.toUpperCase() }))
     .sort((a, b) => (order.get(a.hex) ?? 99) - (order.get(b.hex) ?? 99))
-    .map((l, i) => ({ ...l, name: name.get(l.hex) ?? `색 ${i + 1}` }));
+    // the name given in Google first (user, 2026-12-08), unless it is only Google's English name of one of the 24
+    // colours (then ours in Korean), else a number
+    .map((l, i) => ({ ...l, name: (l.name && !GOOGLE_24_EN.has(l.name.trim().toLowerCase()) ? l.name : "") || name.get(l.hex) || `색 ${i + 1}` }));
 }
 
 /**
