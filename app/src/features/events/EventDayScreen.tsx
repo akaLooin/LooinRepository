@@ -191,11 +191,13 @@ export function EventDayScreen() {
             borderBottomWidth: 1, borderBottomColor: c.divider }} accessibilityLabel={`${dayLabel(d)} 종일 일정`}>
             {band.map((e) => (
               <Pressable key={e.id} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, 0)}${e.important ? ", 강조" : ""}`}
-                style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5, ...(colours.stripe(e) ? { borderLeftWidth: 4, borderLeftColor: colours.stripe(e) } : {}) }}>
+                style={{ backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingRight: 10, paddingLeft: colours.stripe(e) ? 14 : 10, paddingVertical: 5 }}>
                 {e.important ? <GlowTint color={colours.ownColour(e) ? e.color : glowOf(e.categoryId, e.color)}><GlowFrame radius={tokens.radius.sm} inset={6} embers={{ count: 7, rise: 20, size: 3.5 }} /></GlowTint> : null}
+                {colours.stripe(e) ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, borderTopLeftRadius: tokens.radius.sm, borderBottomLeftRadius: tokens.radius.sm, backgroundColor: colours.stripe(e) }} /> : null}
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: hybrid && eventDone(e) ? 0.6 : 1 }}>
-                  <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
+                  {/* 종일: the check on the left (user, 2026-12-08) */}
                   {hybrid ? <EventCheck e={e} on={e.color} size={18} onLater={() => notice("다가올 날의 일정은 그날이 되면 끝낼 수 있어요")} /> : null}
+                  <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1}>{e.title}</AppText>
                 </View>
               </Pressable>
             ))}

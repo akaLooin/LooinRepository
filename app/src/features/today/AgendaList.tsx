@@ -8,7 +8,6 @@ import { smoothLayout } from "../../lib/motion";
 import { arrangeByHeaders } from "../../lib/arrange";
 import { useFeature, useT } from "../../lib/appConfig";
 import { EventEditor, newDraft, type EventDraft } from "../events/EventSheets";
-import { ViewSettings } from "../home/HomeMenu";
 import { EventCheck } from "../events/EventCheck";
 import { useCalendarEvents } from "../../lib/calendarView";
 import { isReadOnlyEvent } from "../../lib/googleColors";
@@ -89,7 +88,6 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
 
   const todos = todosForDay(db, day);
   const shownEvents = useCalendarEvents(); // 보기 설정: hidden Google calendars left out
-  const [viewOpen, setViewOpen] = useState(false);
   const eventCats = useDB(selectEventCategories);
   const timeOf = (t: Todo) => {
     if (!t.remindAt) return null;
@@ -187,8 +185,10 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
   const eventCard = (e: CalEvent, from: number, to: number) => (
     <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조"
       accessibilityLabel={`${e.title}, ${eventTimeLabel(e, prefs.use24h, parseDay(day).y)}${e.important ? ", 강조" : ""}`}
-      style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: tokens.radius.md, backgroundColor: e.color + "26", borderLeftWidth: 3, borderLeftColor: colours.stripe(e) ?? e.color, marginVertical: 4 }}>
+      style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingLeft: 15, paddingRight: 12, borderRadius: tokens.radius.md, backgroundColor: e.color + "26", marginVertical: 4 }}>
       {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.md} inset={4} embers={{ count: 6, rise: 18, size: 3 }} /></GlowTint> : null}
+      {/* the colour line on the left, drawn over the glow so 강조 never hides the calendar's colour (user, 2026-12-08) */}
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, borderTopLeftRadius: tokens.radius.md, borderBottomLeftRadius: tokens.radius.md, backgroundColor: colours.stripe(e) ?? e.color }} />
       <View style={{ flex: 1, opacity: hybrid && eventDone(e) ? 0.55 : 1 }}>
         <AppText variant="body" weight={600} numberOfLines={1}>{e.title}</AppText>
         <AppText variant="small" color="textMuted">{`${clock(fromMinutes(from), prefs.use24h)}~${clock(fromMinutes(to), prefs.use24h)} · ${e.location ? e.location : "일정"}`}</AppText>
@@ -221,17 +221,8 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
 
   return (
     <View>
-      {/* 일정 보기 설정 at hand (user, 2026-12-08): which calendars show here and who sees them */}
-      {DESIGN_TRIAL ? (
-        <Pressable onPress={() => setViewOpen(true)} accessibilityRole="button" accessibilityLabel="일정 보기 설정"
-          style={{ alignSelf: "flex-end", flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 10, marginTop: 10, borderRadius: 14, backgroundColor: c.surface }}>
-          <CalendarDays size={14} color={c.textMuted} />
-          <AppText variant="small" weight={600} color="textSecondary">일정 보기 설정</AppText>
-        </Pressable>
-      ) : null}
-      {viewOpen ? <ViewSettings onClose={() => setViewOpen(false)} /> : null}
       {/* 일정 추가 | 일기 (user, 2026-11-23): always first, above the events and the to-dos, so they never move */}
-      <View style={{ flexDirection: "row", gap: 10, marginTop: DESIGN_TRIAL ? 8 : 14 }}>
+      <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
         <Pressable onPress={() => {
           const now = new Date();
           const h = day === today() ? Math.min(now.getHours() + 1, 23) : 9;
@@ -300,15 +291,16 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
             {band.map((e) => {
               const chip = (
                 <Pressable key={e.id} onPress={() => setEditing({ ...e })} onLongPress={() => glowEvent(e)} delayLongPress={450} accessibilityRole="button" accessibilityHint="일정 수정, 꾹 누르면 강조" accessibilityLabel={`${e.title}, 종일${e.important ? ", 강조" : ""}`}
-                  style={{ alignSelf: "flex-start", backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingHorizontal: 10, paddingVertical: 5, ...(colours.stripe(e) ? { borderLeftWidth: 4, borderLeftColor: colours.stripe(e) } : {}) }}>
+                  style={{ alignSelf: "flex-start", backgroundColor: e.color, borderRadius: tokens.radius.sm, paddingRight: 10, paddingLeft: colours.stripe(e) ? 14 : 10, paddingVertical: 5 }}>
                   {e.important ? <GlowTint color={eventGlow(e)}><GlowFrame radius={tokens.radius.sm} inset={5} embers={{ count: 6, rise: 16, size: 3 }} /></GlowTint> : null}
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e) ? { textDecorationLine: "line-through", opacity: 0.7 } : undefined}>{e.title}</AppText>
-                    {hybrid ? eventCheck(e, 18, e.color) : null}
-                  </View>
+                  {colours.stripe(e) ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, borderTopLeftRadius: tokens.radius.sm, borderBottomLeftRadius: tokens.radius.sm, backgroundColor: colours.stripe(e) }} /> : null}
+                  <AppText variant="small" weight={600} raw={onColor(e.color)} numberOfLines={1} style={hybrid && eventDone(e) ? { textDecorationLine: "line-through", opacity: 0.7 } : undefined}>{e.title}</AppText>
                 </Pressable>
               );
-              const withCheck = chip;
+              // 종일: the check on the left of the chip, as before (user, 2026-12-08)
+              const withCheck = hybrid ? (
+                <View key={e.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: eventDone(e) ? 0.55 : 1 }}>{eventCheck(e, tokens.size.cloverTodo)}{chip}</View>
+              ) : chip;
               // with a 설명: a line of its own, the 설명 under the chip like a to-do's memo (user, 2026-12-08)
               return e.memo.trim() ? (
                 <View key={e.id} style={{ width: "100%", gap: 4 }}>

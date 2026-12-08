@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Dimensions, Pressable, View, type ViewInstance } from "react-native";
-import { AppText, Calendar, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Clock, Clover, DragScrollView, Search, useGlowOf, useToast } from "../../components";
+import { AppText, Calendar, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Clock, Clover, DragScrollView, Search, useGlowOf, useToast, CalendarDays } from "../../components";
 import { usePrefs } from "../../data/prefs";
 import { ddayLabel, deleteTodos, isDDayOn, nextOccurrence, moveTodos, selectActiveCategories, selectCategories, selectDDays, selectEventCategories, todosForDay, useDB } from "../../data/store";
 import { addDays, fromMonthIndex, monthIndex, parseDay, pickAfterPaging, today, weekStart, type Day } from "../../lib/dates";
@@ -12,7 +12,7 @@ import { tokens, useInsets, useTheme } from "../../theme";
 import { CalendarPager, calendarJustSwiped } from "../home/CalendarPager";
 import { CalendarFilterSheet } from "../home/HomeSheets";
 import { dayState } from "../home/dayState";
-import { HomeMenu, MenuButton } from "../home/HomeMenu";
+import { HomeMenu, MenuButton, ViewSettings } from "../home/HomeMenu";
 import { useNotesSwipe } from "../notes/useNotesSwipe";
 import { useCalendarEvents, useEventMarks } from "../../lib/calendarView";
 import { AgendaList, type AgendaDrop } from "./AgendaList";
@@ -40,6 +40,7 @@ export function CalendarTab() {
   const [selected, setSelected] = useState<Day>(now);
   const [view, setView] = useState(() => ({ y: parseDay(now).y, m: parseDay(now).m }));
   const [filter, setFilter] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [toast, notice] = useToast();
   const eventMode = prefs.calendarKind === "span";
@@ -179,6 +180,12 @@ export function CalendarTab() {
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 14, gap: 14 }}>
           <AppText variant="bodyLg" weight={700} style={{ flex: 1 }}>{dayTitle(selected)}</AppText>
           {todos.length + dayMarks.length ? <AppText variant="helper" color="textMuted">{`할 일 ${doneCount}/${todos.length + dayMarks.length}`}</AppText> : null}
+          {/* 일정 보기 설정 (user, 2026-12-08): right of the count, left of the clock */}
+          <Pressable onPress={() => setViewOpen(true)} accessibilityRole="button" accessibilityLabel="일정 보기 설정"
+            style={{ flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingHorizontal: 9, borderRadius: 14, backgroundColor: c.surface }}>
+            <CalendarDays size={14} color={c.textMuted} />
+            <AppText variant="small" weight={600} color="textSecondary">보기 설정</AppText>
+          </Pressable>
           {icon("이날 시간표", () => router.push(`/events/${selected}` as never), <Clock size={21} color={c.text} />)}
         </View>
         <AgendaList day={selected} notice={notice} drop={drop} selecting={selecting} onSelecting={setSelecting} />
@@ -194,6 +201,7 @@ export function CalendarTab() {
         />
       ) : <QuickAdd day={selected} cats={active} lastId={prefs.quickAddCategory} notice={notice} />}
       <HomeMenu open={menu} onClose={() => setMenu(false)} />
+      {viewOpen ? <ViewSettings onClose={() => setViewOpen(false)} /> : null}
       {filter ? <CalendarFilterSheet open onClose={() => setFilter(false)} categories={categories} /> : null}
       {toast}
     </View>

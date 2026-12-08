@@ -1,3 +1,4 @@
+import { View } from "react-native";
 import { Clover } from "../../components";
 import { usePrefs } from "../../data/prefs";
 import { toggleEventDone } from "../../data/store";
@@ -15,8 +16,11 @@ export const useHybrid = () => DESIGN_TRIAL && usePrefs().hybridMode;
 /** `on`: the colour it sits on (inside a coloured block the done star takes a colour that shows on it). */
 export function EventCheck({ e, size, onLater, on }: { e: CalEvent; size: number; onLater?: () => void; on?: string }) {
   const done = eventDone(e);
+  // the to-do's star, in a square box of its own so it always sits centred in its row (user, 2026-12-08)
   return (
-    <Clover size={size} state={done ? { kind: "todoDone", color: on ? onColor(on) : e.color } : { kind: "todoOpen" }} label={done ? `${e.title} 끝냄 취소` : `${e.title} 끝냄`}
-      onPress={() => { if (!toggleEventDone(e)) onLater?.(); }} />
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <Clover size={size} state={done ? { kind: "todoDone", color: on ? onColor(on) : e.color } : { kind: "todoOpen" }} label={done ? `${e.title} 끝냄 취소` : `${e.title} 끝냄`}
+        onPress={() => { if (!toggleEventDone(e)) onLater?.(); }} />
+    </View>
   );
 }

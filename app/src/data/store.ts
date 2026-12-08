@@ -510,8 +510,17 @@ export function deleteTodos(ids: string[]) {
  */
 let shownFrom: CalEvent[] | null = null;
 let shown: CalEvent[] = [];
+// each event's times are worked out once and kept while that event is the same object: checking one event off
+// (하이브리드 모드) redraws only its own times, not every repeat of every calendar (user, 2026-12-08: slow check)
+let expanded = new WeakMap<CalEvent, CalEvent[]>();
+let expandedFor = "";
 export const selectEvents = (d: DB): CalEvent[] => {
-  if (d.events !== shownFrom) { shownFrom = d.events; shown = expandEvents(d.events, addDays(today(), -3 * 366), addDays(today(), 5 * 366)); }
+  if (d.events !== shownFrom) {
+    shownFrom = d.events;
+    const from = addDays(today(), -3 * 366), to = addDays(today(), 5 * 366);
+    if (expandedFor !== from) { expanded = new WeakMap(); expandedFor = from; }
+    shown = d.events.flatMap((e) => { let v = expanded.get(e); if (!v) { v = expandEvents([e], from, to); expanded.set(e, v); } return v; });
+  }
   return shown;
 };
 /** A shown event by its id (a time of a repeating event too). */
