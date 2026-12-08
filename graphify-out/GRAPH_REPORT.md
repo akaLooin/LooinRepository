@@ -1,7 +1,7 @@
 # Graph Report - LooinRepository  (2026-12-08)
 
 ## Corpus Check
-- 38 files · ~72,224 words
+- 38 files · ~80,658 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: .xml 6, (none) 4, .properties 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a3cf0fe2`
+- Built from commit: `2404d280`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -434,7 +434,7 @@ Nodes (4): bo, ht(), setFromCartesianCoords(), setFromVector3()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Lt` connect `Lt` to `ht`, `.fromJSON`, `three.min.js`, `Ne`, `ai`, `ml`, `yc`, `ys`, `Pt`, `Ce`, `Ls`, `re`, `qc`, `sn`, `fe`, `.setAttribute`, `.copy`, `.copy`, `je`, `ws`, `ec`, `.updateMatrix`, `rh`, `us`, `.applyMatrix3`, `ge`, `jn`, `.setFromMatrixPosition`, `.addVectors`, `t`, `s`, `ic`, `.constructor`, `wo`, `.constructor`, `.constructor`, `.constructor`, `constructor`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._
 - **Should `imgdiff.py` be split into smaller, more focused modules?**
   _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
 - **Why does `vt` connect `vt` to `ht`, `.fromJSON`, `three.min.js`, `yt`, `ai`, `ml`, `nl`, `Pt`, `.set`, `sn`, `.setAttribute`, `eh`, `.copy`, `.copy`, `ws`, `ec`, `.copy`, `us`, `.applyMatrix3`, `.setFromMatrixPosition`, `.addVectors`, `s`, `ic`, `.constructor`, `.constructor`, `fl`, `Vs`, `.constructor`, `.toArray`, `constructor`, `.copy`?**
@@ -442,7 +442,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `three.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.03099099099099099 - nodes in this community are weakly interconnected._
 - **Why does `tn` connect `tn` to `ht`, `.copySRGBToLinear`, `.copyLinearToSRGB`, `three.min.js`, `yc`, `yo`, `.set`, `.setAttribute`, `.copy`, `ws`, `.updateMatrix`, `en`, `parseObject`, `ca`, `.getHex`, `.setFromMatrixPosition`, `t`, `ic`, `ht`, `.constructor`, `.constructor`, `fl`, `Vs`, `.setStyle`, `constructor`, `.copy`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `At` be split into smaller, more focused modules?**
   _Cohesion score 0.05656565656565657 - nodes in this community are weakly interconnected._
 - **Should `Lt` be split into smaller, more focused modules?**
