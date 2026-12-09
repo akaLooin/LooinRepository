@@ -91,3 +91,11 @@
   - 7c6e712 feat: 보기 설정 lists the 일정 카테고리 in their order with up/down arrows; the server's clean-up of a deleted Google calendar's category is less strict (held its events, none of a live calendar, nothing left shown)
   - 289f3db feat: skins — two new ones, 슈퍼메카닉 (gunmetal, steel edges, cockpit HUD with corner brackets, scan line, grid and status lights) and 신선놀음 (hanji and ink, layered ink mountains, drifting mist, plum petals, a seal); more life in the others (shooting stars and a dusk glow, pixel sparkles and clouds, hearts in three tints with glints, near and far snow and a snow bank)
   - 149fde9 fix: 하이브리드 모드 polish — checking an event redraws only that event (each event's times kept), the star sits centred in its own box, all-day chips keep the check on the left; manual routine rows use the to-do's text size; 보기 설정 sits in the day's title row; 강조 no longer covers the calendar's colour line
+
+## 2026-12-09 01:16 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD 9c3829e
+- 커밋 안 된 파일: 0개
+- 최근 커밋:
+  - 9c3829e fix: a long diary scrolls with the keyboard up (the text field no longer takes the drag) and follows the new line when writing at the end
+  - 383ec86 docs: HANDOFF back near its size (Google and 12-08 details moved to the build log)
+  - bb7ccf8 feat: 립마크's own stickers (마크 친구들: the app's check star with a face and a librarian's marking-note prop each; old clover ids drawn as their 마크, the copy app keeps its clovers); the diary's 오늘의 노래 (title, singer, a link; ▶ plays it or searches YouTube; friends see it)
