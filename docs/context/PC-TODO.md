@@ -65,4 +65,4 @@ Supabase 웹 → 프로젝트 → SQL Editor → New query → 파일 내용 전
 29. ✅ (12-08 실행 완료) (12-08) 하이브리드 모드 "날마다 따로 체크" 저장 칸: **SQL** `supabase\migrations\20261203000000_event_done_each_day.sql` (한 줄, 폰 브라우저 SQL Editor로도 됨). 실행 전엔 이 스위치를 켠 일정만 폰에 머물다 실행 후 올라감
 30. ✅ (12-08 라벨 이름 폰에서 확인) 구글 라벨 이름 표시: 28번과 같은 서버 올리기 한 번으로 됨 → 폰에서 앱을 껐다 켜기(자동으로 라벨을 새로 받음) → 구글 캘린더에 올리는 일정의 색에서 라벨 이름 확인. 이름이 안 나오면 Claude가 labels-probe로 구글의 이름 항목을 찾음
 31. [x] ✅ (12-09 실행 완료) 오늘의 노래 저장 칸: **SQL** `supabase\migrations\20261204000000_diary_song.sql` (폰 브라우저 SQL Editor로도 됨). 실행 전엔 노래를 넣은 일기만 폰에 머물다 실행 후 올라감
-32. [ ] (12-09, PC) 새 스티커("mark.*")로 반응하면 푸시 문구가 "스티커로"가 되게: 푸시 함수 다시 올리기 `git pull` → `npx.cmd supabase functions deploy push --no-verify-jwt --project-ref <ref>` (안 하면 문구에 스티커 이름표가 그대로 보임)
+32. [x] ✅ (12-09 배포 완료) 새 스티커("mark.*")로 반응하면 푸시 문구가 "스티커로"가 되게: 푸시 함수 다시 올리기 `git pull` → `npx.cmd supabase functions deploy push --no-verify-jwt --project-ref <ref>` (안 하면 문구에 스티커 이름표가 그대로 보임)

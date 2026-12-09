@@ -10,7 +10,7 @@
 **친구(11-24, SQL 20261128000000)**: 친구 = 서로 팔로우(`are_friends`, `Person.isFriend`), 반응·응원은 친구만, 응원 = `cheer()` RPC(하루 한 번, 알림 type `cheer`, 푸시 문구 `payload.ts`), 친구 화면 확성기 버튼, 커뮤니티·사람 목록에 친구 탭. **일정 공개 범위(11-26, SQL 20261129000000)**: `event_categories.visibility`(기본 private, friends 추가), `friend_events()` RPC(제목·시간만), 보기 설정에 카테고리별 나만/친구/팔로워/전체, 친구 화면에 그날 일정.
 **메모장(12-07, SQL 20261130000000)**: 표 `notes`(동기화 TABLES에 추가, `pull_changes`에 notes), `features/notes/`(목록 `/notes`, 편집 `/notes/[id]`, 적는 대로 저장), 홈·달력 탭 오른쪽으로 밀면 손가락을 따라 왼쪽 탭처럼 들어오는 화면 폭 메모장(앱 전체가 오른쪽으로 밀려남: 루트 `NotesPushed` + `NotesDrawerHost`, 상태 `lib/notesDrawer.ts`, 안에서 목록·편집, 왼쪽으로 밀기·✕·뒤로 = 닫기; `/notes` 화면도 남아 있음). 12-05 새 APK 설치 완료.
 **12-08 (요약)**: 하이브리드 모드(일정 체크: `EventCheck`, `toggleEventDone`, 여러 날은 공유·`doneEachDay`), 일정 카테고리 순서(보기 설정 화살표 = 달력·편집 목록 순서), 왼쪽 캘린더 색 `HeadBox`, 시간 바퀴 가운데 맞춤, 공휴일 빨간 날, 스킨 7개(`mecha`, `ink`), 서버 `fields_hash`로 같은 PATCH 건너뜀. SQL은 20261203000000까지 실행 완료. 자세한 건 build-log.
-**12-09**: 스티커 새로 = 마크 친구들(`components/Sticker.tsx`, id `mark.*`, 옛 클로버는 `StickerClover.tsx`로 복사 앱 전용, 서로의 id를 같은 이름으로 그림). 일기 오늘의 노래(`Diary.song`, SQL 20261204000000 — PC-TODO 31, `features/diary/song.tsx`, `lib/song.ts`). 푸시 문구 mark.* 인식은 push 재배포 필요(PC-TODO 32).
+**12-09**: 스티커 새로 = 마크 친구들(`components/Sticker.tsx`, id `mark.*`, 옛 클로버는 `StickerClover.tsx`로 복사 앱 전용, 서로의 id를 같은 이름으로 그림). 일기 오늘의 노래(`Diary.song`, SQL 20261204000000 — PC-TODO 31, `features/diary/song.tsx`, `lib/song.ts`). 푸시 문구 mark.* 인식(push 재배포 완료). SQL 20261204000000 실행 완료.
 todo mate 개인용 재구현(Expo + Supabase).
 
 ## 진행 현황 (`replica/features.csv`의 clone 열)
