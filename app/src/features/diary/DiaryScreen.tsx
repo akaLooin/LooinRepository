@@ -1,9 +1,10 @@
 import { goBack } from "../../lib/nav";
-import { useInsets } from "../../theme";
+import { useDesignScale, useInsets } from "../../theme";
+import { onKeyboard } from "../../lib/keyboardEvents";
 import { useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
+import { Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import {
   AppText, BottomSheet, Button, ChevronDown, ConfirmDialog, ZoomPhoto, Image, MoodGauge, MoodMark, KeyboardSpacer, RadioCheck, ScreenHeader, Slider, SmilePlus, Sticker, StoredImage, Thermometer,
@@ -118,15 +119,40 @@ export function DiaryScreen() {
   // when the new line would fall out of sight.
   const scroll = useRef<ScrollViewInstance>(null);
   const box = useRef<ScrollViewInstance>(null);
-  const at = useRef({ card: 0, boxY: 0, view: 0, y: 0, boxH: 0, boxTop: 0, caretAtEnd: true });
-  const [viewH, setViewH] = useState(0);
-  const boxMax = Math.max(180, (viewH || 600) - 140);
+  const at = useRef({ card: 0, boxY: 0, y: 0, boxH: 0, boxTop: 0, caretAtEnd: true, tapY: -1, tapAt: 0 });
+  // the page's height with the keyboard closed, and how much the keyboard takes of it (set as it starts to open, so the
+  // box and the page can be lined up while it slides up rather than after)
+  const [fullH, setFullH] = useState(0);
+  const [kb, setKb] = useState(0);
+  const [sliding, setSliding] = useState(false); // room under the page while the keyboard slides, so the scroll is not cut short
+  const scale = useDesignScale();
+  const view = Math.max(0, (fullH || 640) - kb);
+  const boxMax = Math.max(180, view - 140);
+  const boxShown = () => Math.min(at.current.boxH || boxMax, boxMax);
   const showBox = () => {
     const a = at.current;
-    if (!a.view) return;
-    const bottom = a.card + a.boxY + Math.min(a.boxH || boxMax, boxMax) + 24;
-    if (bottom > a.y + a.view) scroll.current?.scrollTo({ y: bottom - a.view, animated: true });
+    const bottom = a.card + a.boxY + boxShown() + 16;
+    if (bottom > a.y + view) scroll.current?.scrollTo({ y: bottom - view, animated: true });
   };
+  // a tap on the writing with the keyboard closed (user, 2026-12-09): the tapped line is brought into the box and the
+  // box above the keyboard as the keyboard comes up
+  const toTappedLine = () => {
+    const a = at.current;
+    if (a.tapY < 0 || Date.now() - a.tapAt > 1500) return showBox();
+    const line = 28;
+    if (a.tapY < a.boxTop || a.tapY + line > a.boxTop + boxMax) box.current?.scrollTo({ y: Math.max(0, a.tapY - boxMax * 0.4), animated: true });
+    const target = Math.max(0, a.card + a.boxY + boxShown() + 16 - view);
+    if (Math.abs(target - a.y) > 2) scroll.current?.scrollTo({ y: target, animated: true });
+    a.tapY = -1;
+  };
+  const kbOpen = useRef(false);
+  useEffect(() => onKeyboard(
+    (h) => { kbOpen.current = true; setSliding(true); setKb(Math.max(0, h / scale - insets.bottom)); },
+    () => { kbOpen.current = false; setKb(0); },
+    () => setSliding(false),
+  ), [scale, insets.bottom]);
+  // once the new box size is laid out, line things up (the keyboard is still sliding)
+  useEffect(() => { if (kb > 0) { const t = setTimeout(toTappedLine, 30); return () => clearTimeout(t); } }, [kb]); // eslint-disable-line react-hooks/exhaustive-deps
   const openSong = () => { setSongDraft(song ?? { title: "" }); setSongKey((k) => k + 1); setSheet("song"); };
   const songField = (key: keyof DiarySong, label: string, placeholder: string, extra?: object) => (
     <View style={{ gap: 4 }}>
@@ -248,9 +274,9 @@ export function DiaryScreen() {
     // the photos in a two-column grid; who can see it under the page; a labelled toolbar at the bottom.
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <ScreenHeader title="일기" close onBack={close} right={{ label: "완료", onPress: done }} />
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: tokens.layout.gutter, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled"
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: tokens.layout.gutter, gap: 14, paddingBottom: 40 + (sliding ? kb : 0) }} keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
-        onLayout={(ev) => { const h = Math.round(ev.nativeEvent.layout.height); at.current.view = h; if (Math.abs(h - viewH) > 8) setViewH(h); }} scrollEventThrottle={32}
+        onLayout={(ev) => { const h = Math.round(ev.nativeEvent.layout.height); if (!kbOpen.current && Math.abs(h - fullH) > 2) setFullH(h); }} scrollEventThrottle={32}
         onScroll={(ev) => { at.current.y = ev.nativeEvent.contentOffset.y; }}>
         <View onLayout={(ev) => { at.current.card = ev.nativeEvent.layout.y; }} style={{ borderRadius: tokens.radius.lg, backgroundColor: page, padding: 18, gap: 16, minHeight: 440 }}>
           <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
@@ -296,7 +322,8 @@ export function DiaryScreen() {
               multiline
               scrollEnabled={false}
               onSelectionChange={(ev) => { at.current.caretAtEnd = ev.nativeEvent.selection.end >= body.current.length - 1; }}
-              onFocus={() => setTimeout(showBox, 350)}
+              onPressIn={(ev) => { at.current.tapY = ev.nativeEvent.locationY; at.current.tapAt = Date.now(); }}
+              onFocus={() => { if (Platform.OS === "web" || kbOpen.current) setTimeout(showBox, 350); }}
               placeholder="오늘의 장면을 한 장 남겨요"
               placeholderTextColor={inkMuted}
               accessibilityLabel="일기 내용"
