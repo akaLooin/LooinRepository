@@ -237,9 +237,10 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
         </Pressable>
         {showDiary ? (
           <Pressable onPress={() => router.push(`/diary/${day}` as never)} accessibilityRole="button" accessibilityLabel={diary ? "일기 보기" : "일기 쓰기"}
-            style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, height: 50, paddingHorizontal: 14, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
-            {diary?.emoji ? <MoodMark value={diary.emoji} size={24} /> : <NotebookPen size={22} color={c.text} />}
-            <AppText variant="body" weight={600} color={diary ? "text" : "textSecondary"} numberOfLines={1} style={{ flex: 1 }}>{diary ? diary.body || "기분을 남겼어요" : tx("agenda.diary")}</AppText>
+            // a written day (user, 2026-12-09): the card takes the accent colour and says 일기 작성 완료 instead of the diary's text
+            style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, height: 50, paddingHorizontal: 14, borderRadius: tokens.radius.lg, backgroundColor: diary ? c.accent : c.surface }}>
+            {diary?.emoji ? <MoodMark value={diary.emoji} size={24} /> : <NotebookPen size={22} color={diary ? c.onAccent : c.text} />}
+            <AppText variant="body" weight={diary ? 700 : 600} raw={diary ? c.onAccent : undefined} color={diary ? undefined : "textSecondary"} numberOfLines={1} style={{ flex: 1 }}>{diary ? tx("agenda.diaryDone") : tx("agenda.diary")}</AppText>
             {diary && received.diaries[diary.id]?.length ? <ReactionLine list={received.diaries[diary.id].slice(-2)} size={20} /> : null}
           </Pressable>
         ) : null}

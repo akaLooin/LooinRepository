@@ -28,6 +28,7 @@ export const TEXTS = {
   "agenda.important": { label: "할 일 오른쪽 표시: 중요", def: "중요" },
   "agenda.ddayMark": { label: "디데이 줄 오른쪽 표시", def: "디데이" },
   "agenda.diary": { label: "일기 카드 (안 쓴 날)", def: "이날의 일기 쓰기" },
+  "agenda.diaryDone": { label: "일기 카드 (쓴 날)", def: "일기 작성 완료" },
   "agenda.empty": { label: "할 일이 없을 때 안내", def: "아래 칸에 할 일을 적어 보세요" },
   "quickadd.placeholder": { label: "아래 입력줄 안내 ({date} = 날짜)", def: "{date}에 할 일 추가" },
   "community.title": { label: "커뮤니티 제목", def: "커뮤니티" },
