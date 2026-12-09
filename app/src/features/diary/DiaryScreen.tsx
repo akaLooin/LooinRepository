@@ -2,8 +2,8 @@ import { goBack } from "../../lib/nav";
 import { useInsets } from "../../theme";
 import { useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import {
   AppText, BottomSheet, Button, ChevronDown, ConfirmDialog, ZoomPhoto, Image, MoodGauge, MoodMark, KeyboardSpacer, RadioCheck, ScreenHeader, Slider, SmilePlus, Sticker, StoredImage, Thermometer,
@@ -106,6 +106,16 @@ export function DiaryScreen() {
       <AppText variant="small" weight={600} color="textSecondary">{label}</AppText>
     </Pressable>
   );
+  // a long diary with the keyboard up (user, 2026-12-09): the page scrolls (the text field no longer takes the drag)
+  // and, writing at the end, follows the new line so it stays above the keyboard
+  const scroll = useRef<ScrollViewInstance>(null);
+  const at = useRef({ card: 0, input: 0, inputH: 0, view: 0, y: 0, caretAtEnd: true });
+  const followCaret = () => {
+    const a = at.current;
+    if (!a.caretAtEnd || !a.view) return;
+    const bottom = a.card + a.input + a.inputH + 24;
+    if (bottom > a.y + a.view) scroll.current?.scrollTo({ y: bottom - a.view, animated: true });
+  };
   const openSong = () => { setSongDraft(song ?? { title: "" }); setSongKey((k) => k + 1); setSheet("song"); };
   const songField = (key: keyof DiarySong, label: string, placeholder: string, extra?: object) => (
     <View style={{ gap: 4 }}>
@@ -227,8 +237,10 @@ export function DiaryScreen() {
     // the photos in a two-column grid; who can see it under the page; a labelled toolbar at the bottom.
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <ScreenHeader title="일기" close onBack={close} right={{ label: "완료", onPress: done }} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: tokens.layout.gutter, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-        <View style={{ borderRadius: tokens.radius.lg, backgroundColor: page, padding: 18, gap: 16, minHeight: 440 }}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: tokens.layout.gutter, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled"
+        onLayout={(ev) => { at.current.view = ev.nativeEvent.layout.height; followCaret(); }} scrollEventThrottle={32}
+        onScroll={(ev) => { at.current.y = ev.nativeEvent.contentOffset.y; }}>
+        <View onLayout={(ev) => { at.current.card = ev.nativeEvent.layout.y; }} style={{ borderRadius: tokens.radius.lg, backgroundColor: page, padding: 18, gap: 16, minHeight: 440 }}>
           <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
             <View style={{ flex: 1 }}>
               <AppText variant="small" weight={700} raw={inkMuted}>{`${y}년 ${m}월`}</AppText>
@@ -261,6 +273,10 @@ export function DiaryScreen() {
             value={body}
             onChangeText={setBody}
             multiline
+            scrollEnabled={false}
+            onLayout={(ev) => { at.current.input = ev.nativeEvent.layout.y; at.current.inputH = ev.nativeEvent.layout.height; followCaret(); }}
+            onSelectionChange={(ev) => { at.current.caretAtEnd = ev.nativeEvent.selection.end >= body.length - 1; }}
+            onFocus={() => setTimeout(followCaret, 350)}
             placeholder="오늘의 장면을 한 장 남겨요"
             placeholderTextColor={inkMuted}
             accessibilityLabel="일기 내용"
