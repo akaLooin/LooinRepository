@@ -40,7 +40,12 @@ export function DiaryScreen() {
   const profile = useDB((d) => d.profile);
   const [emoji, setEmoji] = useState(existing?.emoji);
   const [temp, setTemp] = useState<number | null | undefined>(existing?.moodTemp);
-  const [body, setBody] = useState(existing?.body ?? "");
+  // the writing keeps its own text (user, 2026-12-09: a long diary got slow to type): a value sent back on every
+  // letter re-drew the whole page and the field each time; now the text lives in a ref and the field only gets it
+  // again (a new key) when a 임시 저장 is brought back
+  const body = useRef(existing?.body ?? "");
+  const [bodyKey, setBodyKey] = useState(0);
+  const setBody = (v: string) => { body.current = v; };
   const [visibility, setVisibility] = useState<Visibility>(existing?.visibility ?? "private");
   const [bg, setBg] = useState<string | undefined>(existing?.backgroundColor);
   const [images, setImages] = useState<string[]>(existing?.imagePaths ?? []);
@@ -68,12 +73,12 @@ export function DiaryScreen() {
     AsyncStorage.getItem(draftKey).then((v) => {
       if (!v) return;
       const d = JSON.parse(v) as { emoji?: string; temp?: number | null; body: string; visibility: Visibility; bg?: string; images: string[]; song?: DiarySong | null };
-      setEmoji(d.emoji); setTemp(d.temp ?? undefined); setBody(d.body ?? ""); setVisibility(d.visibility ?? "private"); setBg(d.bg); setImages(d.images ?? []);
+      setEmoji(d.emoji); setTemp(d.temp ?? undefined); setBody(d.body ?? ""); setBodyKey((k) => k + 1); setVisibility(d.visibility ?? "private"); setBg(d.bg); setImages(d.images ?? []);
       if (d.song !== undefined) setSong(d.song);
       notice("임시 저장한 일기를 불러왔어요");
     }).catch(() => {});
   }, [draftKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const saveDraft = () => AsyncStorage.setItem(draftKey, JSON.stringify({ emoji, temp, body, visibility, bg, images, song })).catch(() => {});
+  const saveDraft = () => AsyncStorage.setItem(draftKey, JSON.stringify({ emoji, temp, body: body.current, visibility, bg, images, song })).catch(() => {});
   const dropDraft = () => AsyncStorage.removeItem(draftKey).catch(() => {});
 
   const shownBg = sheet === "color" ? draftBg : bg;
@@ -81,15 +86,15 @@ export function DiaryScreen() {
   const ink = shownBg ? (contrast(c.checkWhite, shownBg) >= 4.5 ? c.checkWhite : c.onSelected) : c.text;
   const inkMuted = shownBg ? (ink === c.checkWhite ? c.textSecondary : c.surfaceStrong) : c.textMuted;
   const { y, m, d } = parseDay(date);
-  const changed = (emoji ?? "") !== (existing?.emoji ?? "") || (temp ?? null) !== (existing?.moodTemp ?? null) || body !== (existing?.body ?? "")
+  const changed = () => (emoji ?? "") !== (existing?.emoji ?? "") || (temp ?? null) !== (existing?.moodTemp ?? null) || body.current !== (existing?.body ?? "")
     || visibility !== (existing?.visibility ?? "private") || (bg ?? "") !== (existing?.backgroundColor ?? "") || images.join() !== (existing?.imagePaths ?? []).join()
     || JSON.stringify(song ?? null) !== JSON.stringify(existing?.song ?? null);
   const done = () => {
     dropDraft();
-    saveDiary(date, { emoji, body: body.trim(), visibility, backgroundColor: bg, imagePaths: images, ...(temp !== undefined ? { moodTemp: temp } : {}), ...(song !== undefined ? { song } : {}) });
+    saveDiary(date, { emoji, body: body.current.trim(), visibility, backgroundColor: bg, imagePaths: images, ...(temp !== undefined ? { moodTemp: temp } : {}), ...(song !== undefined ? { song } : {}) });
     goBack("/");
   };
-  const close = () => (changed ? setAsking(true) : goBack("/"));
+  const close = () => (changed() ? setAsking(true) : goBack("/"));
 
   // 메인 앱: the page takes the picked paper colour (the desk around it stays the app's)
   const page = shownBg ?? c.surface;
@@ -270,12 +275,13 @@ export function DiaryScreen() {
           </Pressable>
           <SongRow song={song} ink={ink} muted={inkMuted} tint={paperLine} onEdit={openSong} />
           <TextInput
-            value={body}
+            key={`body${bodyKey}`}
+            defaultValue={body.current}
             onChangeText={setBody}
             multiline
             scrollEnabled={false}
             onLayout={(ev) => { at.current.input = ev.nativeEvent.layout.y; at.current.inputH = ev.nativeEvent.layout.height; followCaret(); }}
-            onSelectionChange={(ev) => { at.current.caretAtEnd = ev.nativeEvent.selection.end >= body.length - 1; }}
+            onSelectionChange={(ev) => { at.current.caretAtEnd = ev.nativeEvent.selection.end >= body.current.length - 1; }}
             onFocus={() => setTimeout(followCaret, 350)}
             placeholder="오늘의 장면을 한 장 남겨요"
             placeholderTextColor={inkMuted}
@@ -378,7 +384,8 @@ export function DiaryScreen() {
           </View>
         ))}
         <TextInput
-          value={body}
+          key={`body${bodyKey}`}
+          defaultValue={body.current}
           onChangeText={setBody}
           multiline
           placeholder="오늘은 어떤 하루였나요?"
