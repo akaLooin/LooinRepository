@@ -7,7 +7,7 @@ import { Pressable, ScrollView, TextInput, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import {
   AppText, BottomSheet, Button, ChevronDown, ConfirmDialog, ZoomPhoto, Image, MoodGauge, MoodMark, KeyboardSpacer, RadioCheck, ScreenHeader, Slider, SmilePlus, Sticker, StoredImage, Thermometer,
-  useToast, VisibilityIcon, VisibilityTiles, VISIBILITY_WORD, type Visibility, Droplet, Stamp, RomanceGauge, ROMANCE_STAGES, romanceStage,
+  useToast, VisibilityIcon, Music, VisibilityTiles, VISIBILITY_WORD, type Visibility, Droplet, Stamp, RomanceGauge, ROMANCE_STAGES, romanceStage,
 } from "../../components";
 import { saveDiary, selectDiary, useDB } from "../../data/store";
 import { reactionsOnMine, type Reaction } from "../../data/social";
@@ -18,6 +18,8 @@ import { VISIBILITY_LABEL } from "../categories/CategoryEditScreen";
 import { ReactionSheet } from "../social/ReactionSheet";
 import { DIARY_COLORS } from "./colors";
 import { DESIGN_TRIAL } from "../../lib/variant";
+import type { DiarySong } from "../../data/types";
+import { SongRow } from "./song";
 
 const ORDER: Visibility[] = ["public", "followers", "partial", "private"];
 const WD = "일월화수목금토";
@@ -42,7 +44,11 @@ export function DiaryScreen() {
   const [visibility, setVisibility] = useState<Visibility>(existing?.visibility ?? "private");
   const [bg, setBg] = useState<string | undefined>(existing?.backgroundColor);
   const [images, setImages] = useState<string[]>(existing?.imagePaths ?? []);
-  const [sheet, setSheet] = useState<null | "mood" | "temp" | "visibility" | "color">(null);
+  // 오늘의 노래 (메인 앱, user 2026-12-09): null = taken away, undefined = never set
+  const [song, setSong] = useState<DiarySong | null | undefined>(existing?.song);
+  const [songDraft, setSongDraft] = useState<DiarySong>({ title: "" });
+  const [songKey, setSongKey] = useState(0); // the song fields start afresh each time the sheet opens
+  const [sheet, setSheet] = useState<null | "mood" | "temp" | "visibility" | "color" | "song">(null);
   const [draftBg, setDraftBg] = useState<string | undefined>(bg);
   const [draftTemp, setDraftTemp] = useState(50);
   const [asking, setAsking] = useState(false);
@@ -61,12 +67,13 @@ export function DiaryScreen() {
   useEffect(() => {
     AsyncStorage.getItem(draftKey).then((v) => {
       if (!v) return;
-      const d = JSON.parse(v) as { emoji?: string; temp?: number | null; body: string; visibility: Visibility; bg?: string; images: string[] };
+      const d = JSON.parse(v) as { emoji?: string; temp?: number | null; body: string; visibility: Visibility; bg?: string; images: string[]; song?: DiarySong | null };
       setEmoji(d.emoji); setTemp(d.temp ?? undefined); setBody(d.body ?? ""); setVisibility(d.visibility ?? "private"); setBg(d.bg); setImages(d.images ?? []);
+      if (d.song !== undefined) setSong(d.song);
       notice("임시 저장한 일기를 불러왔어요");
     }).catch(() => {});
   }, [draftKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const saveDraft = () => AsyncStorage.setItem(draftKey, JSON.stringify({ emoji, temp, body, visibility, bg, images })).catch(() => {});
+  const saveDraft = () => AsyncStorage.setItem(draftKey, JSON.stringify({ emoji, temp, body, visibility, bg, images, song })).catch(() => {});
   const dropDraft = () => AsyncStorage.removeItem(draftKey).catch(() => {});
 
   const shownBg = sheet === "color" ? draftBg : bg;
@@ -75,10 +82,11 @@ export function DiaryScreen() {
   const inkMuted = shownBg ? (ink === c.checkWhite ? c.textSecondary : c.surfaceStrong) : c.textMuted;
   const { y, m, d } = parseDay(date);
   const changed = (emoji ?? "") !== (existing?.emoji ?? "") || (temp ?? null) !== (existing?.moodTemp ?? null) || body !== (existing?.body ?? "")
-    || visibility !== (existing?.visibility ?? "private") || (bg ?? "") !== (existing?.backgroundColor ?? "") || images.join() !== (existing?.imagePaths ?? []).join();
+    || visibility !== (existing?.visibility ?? "private") || (bg ?? "") !== (existing?.backgroundColor ?? "") || images.join() !== (existing?.imagePaths ?? []).join()
+    || JSON.stringify(song ?? null) !== JSON.stringify(existing?.song ?? null);
   const done = () => {
     dropDraft();
-    saveDiary(date, { emoji, body: body.trim(), visibility, backgroundColor: bg, imagePaths: images, ...(temp !== undefined ? { moodTemp: temp } : {}) });
+    saveDiary(date, { emoji, body: body.trim(), visibility, backgroundColor: bg, imagePaths: images, ...(temp !== undefined ? { moodTemp: temp } : {}), ...(song !== undefined ? { song } : {}) });
     goBack("/");
   };
   const close = () => (changed ? setAsking(true) : goBack("/"));
@@ -98,8 +106,39 @@ export function DiaryScreen() {
       <AppText variant="small" weight={600} color="textSecondary">{label}</AppText>
     </Pressable>
   );
+  const openSong = () => { setSongDraft(song ?? { title: "" }); setSongKey((k) => k + 1); setSheet("song"); };
+  const songField = (key: keyof DiarySong, label: string, placeholder: string, extra?: object) => (
+    <View style={{ gap: 4 }}>
+      <AppText variant="helper" weight={700} color="textSecondary">{label}</AppText>
+      {/* keeps its own text (see useOwnText): a value sent back while typing mixed up Korean letters */}
+      <TextInput key={`${key}${songKey}`} defaultValue={songDraft[key] ?? ""} onChangeText={(v) => setSongDraft((d) => ({ ...d, [key]: v }))} placeholder={placeholder}
+        placeholderTextColor={c.textPlaceholder} accessibilityLabel={label} maxLength={key === "url" ? 500 : 80} {...extra}
+        style={{ height: 46, paddingHorizontal: 14, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, color: c.text, fontFamily: fontFamily(400), fontSize: tokens.type.body.size, outlineStyle: "none" as never }} />
+    </View>
+  );
   const sheets = (
     <>
+      {DESIGN_TRIAL ? (
+        // 오늘의 노래: title (needed), singer, and a link to play it (else ▶ searches YouTube)
+        <BottomSheet visible={sheet === "song"} onClose={() => setSheet(null)} title="오늘의 노래">
+          <View style={{ gap: 12 }}>
+            {songField("title", "제목", "노래 제목")}
+            {songField("artist", "가수", "부른 사람 (없어도 돼요)")}
+            {songField("url", "들을 링크", "유튜브·멜론·스포티파이 주소 (없어도 돼요)", { autoCapitalize: "none", autoCorrect: false, keyboardType: "url" })}
+            <AppText variant="small" color="textMuted">링크가 없으면 ▶를 눌렀을 때 유튜브에서 제목과 가수로 찾아요.</AppText>
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              {song ? <View style={{ flex: 1 }}><Button kind="danger" label="지우기" onPress={() => { setSong(null); setSheet(null); }} /></View> : null}
+              <View style={{ flex: 1 }}><Button kind="sheetPrimary" label="확인" onPress={() => {
+                const title = songDraft.title.trim();
+                if (!title) return notice("노래 제목을 적어 주세요");
+                const artist = songDraft.artist?.trim(), url = songDraft.url?.trim();
+                setSong({ title, ...(artist ? { artist } : {}), ...(url ? { url } : {}) });
+                setSheet(null);
+              }} /></View>
+            </View>
+          </View>
+        </BottomSheet>
+      ) : null}
       <ReactionSheet visible={sheet === "mood"} current={emoji} onClose={() => setSheet(null)}
         onPick={(v) => { setSheet(null); if (v === emoji) { setEmoji(undefined); setTemp(temp === undefined ? undefined : null); } else setEmoji(v); }} />
 
@@ -217,6 +256,7 @@ export function DiaryScreen() {
             <AppText variant="helper" weight={700} raw={ink}>낭만 농도</AppText>
             {typeof temp === "number" ? <RomanceGauge value={temp} ink={ink} track={inkFaint} wide /> : <AppText variant="helper" raw={inkMuted} style={{ flex: 1 }}>오늘은 얼마나 낭만적이었나요?</AppText>}
           </Pressable>
+          <SongRow song={song} ink={ink} muted={inkMuted} tint={paperLine} onEdit={openSong} />
           <TextInput
             value={body}
             onChangeText={setBody}
@@ -264,6 +304,7 @@ export function DiaryScreen() {
         {tool(<View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: bg ?? c.surfaceStrong, borderWidth: 1, borderColor: c.divider }} />, "종이 색", () => { setDraftBg(bg); setSheet("color"); })}
         {tool(<Image size={22} color={c.text} />, "사진", addPhoto)}
         {tool(<Droplet size={22} color={tokens.sticker.heart} />, "낭만 농도", () => { setDraftTemp(temp ?? 50); setSheet("temp"); })}
+        {tool(<Music size={22} color={c.text} />, "노래", openSong)}
         {tool(<Stamp size={22} color={c.text} />, "기분 도장", () => setSheet("mood"))}
       </View>
       <KeyboardSpacer />

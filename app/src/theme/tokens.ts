@@ -259,6 +259,12 @@ export const tokens = {
   },
   "scrim": "rgba(0,0,0,0.6)",
   "sticker": {
+    "mark": "#5ad98f",
+    "markDark": "#1c8f55",
+    "stamp": "#e5484d",
+    "paper": "#fffaf0",
+    "pencil": "#ffcf4a",
+    "ribbon": "#00c46a",
     "leaf": "#3ccf7e",
     "leafDark": "#1f8a52",
     "ink": "#1b1b1b",

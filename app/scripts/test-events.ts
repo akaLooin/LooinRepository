@@ -5,6 +5,7 @@ import { sortNotes } from "../src/lib/notes";
 import { planNotifications } from "../src/lib/notificationPlan";
 import { missingTable } from "../src/data/sync";
 import { fromRow, toRow } from "../src/data/rows";
+import { songUrl } from "../src/lib/song";
 import type { DB } from "../src/data/types";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
@@ -274,4 +275,14 @@ t("하이브리드 모드: an event of several days shares one check, or one per
   assert.equal(eventDoneDay(each, "2026-12-07"), "2026-12-07");
   assert.equal(fromRow.events(toRow.events(each, "u")).doneEachDay, true);
   assert.equal("done_each_day" in toRow.events(trip, "u"), false, "not sent until set (its SQL may not be run yet)");
+});
+
+t("오늘의 노래: kept with the diary, sent only once set, and ▶ opens its link or a YouTube search", () => {
+  const d = { id: "d", date: "2026-12-09", body: "", visibility: "private" as const, imagePaths: [], song: { title: "밤양갱", artist: "비비" } };
+  assert.deepEqual(fromRow.diaries(toRow.diaries(d, "u")).song, { title: "밤양갱", artist: "비비" });
+  assert.equal("song" in toRow.diaries({ ...d, song: undefined }, "u"), false, "not sent until set (its SQL may not be run yet)");
+  assert.equal(toRow.diaries({ ...d, song: null }, "u").song, null, "taken away");
+  assert.equal(songUrl({ title: "밤양갱", artist: "비비" }), "https://www.youtube.com/results?search_query=" + encodeURIComponent("밤양갱 비비"));
+  assert.equal(songUrl({ title: "x", url: "https://youtu.be/abc" }), "https://youtu.be/abc");
+  assert.match(songUrl({ title: "x", url: "javascript:alert(1)" }), /^https:\/\/www\.youtube\.com\//, "only web links open");
 });

@@ -37,6 +37,8 @@ export const toRow = {
     id: d.id, user_id, date: d.date, emoji: n(d.emoji), body: d.body, visibility: d.visibility, background_color: n(d.backgroundColor), image_paths: d.imagePaths,
     // only once set: a server without the column (SQL 20261109000100 not run yet) still takes the diary
     ...(d.moodTemp !== undefined ? { mood_temp: d.moodTemp } : {}),
+    // 오늘의 노래 (SQL 20261204000000): only once set, like the mood temperature
+    ...(d.song !== undefined ? { song: d.song } : {}),
   }),
   ddays: (d: DDay, user_id: string): Row => ({ id: d.id, user_id, title: d.title, type: d.type, target_date: d.targetDate, repeat_unit: n(d.type === "repeat" ? d.repeatUnit ?? "yearly" : undefined), is_private: d.isPrivate, sort_order: d.sortOrder,
     // only once set: a server without the column (SQL 20261112000000 not run yet) still takes the D-day
@@ -99,6 +101,8 @@ export const fromRow = {
   diaries: (r: R): Diary => ({
     id: r.id, date: r.date, emoji: u(r.emoji), body: r.body ?? "", visibility: r.visibility, backgroundColor: u(r.background_color), imagePaths: r.image_paths ?? [],
     ...(typeof r.mood_temp === "number" ? { moodTemp: r.mood_temp } : {}),
+    ...(r.song && typeof r.song === "object" && typeof r.song.title === "string" && r.song.title.trim()
+      ? { song: { title: String(r.song.title), ...(r.song.artist ? { artist: String(r.song.artist) } : {}), ...(r.song.url ? { url: String(r.song.url) } : {}) } } : {}),
   }),
   ddays: (r: R): DDay => ({ id: r.id, title: r.title, type: r.type, targetDate: r.target_date, repeatUnit: u(r.repeat_unit), isPrivate: !!r.is_private, sortOrder: Number(r.sort_order),
     ...(typeof r.include_today === "boolean" ? { includeToday: r.include_today } : {}) }),

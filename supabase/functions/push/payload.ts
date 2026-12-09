@@ -24,7 +24,7 @@ export function noticeBody(type: string, actor: string, value?: string | null, t
   if (type === "follow_accepted") return `${who}이 팔로우 요청을 수락했어요`;
   if (type === "cheer") return todoTitle ? `${who}이 '${todoTitle}' 할 일을 응원해요` : `${who}이 할 일을 응원해요`;
   if (type === "reaction") {
-    const what = value?.startsWith("clover.") ? "스티커로" : value ?? "";
+    const what = (value?.startsWith("clover.") || value?.startsWith("mark.")) ? "스티커로" : value ?? "";
     return todoTitle ? `${who}이 '${todoTitle}'에 ${what} 반응했어요` : `${who}이 ${what} 반응했어요`;
   }
   return null;

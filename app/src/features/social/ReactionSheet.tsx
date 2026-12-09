@@ -1,12 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
-import { AppText, BottomSheet, Clock, Sticker, STICKER_IDS, stickerLabel } from "../../components";
+import { AppText, BottomSheet, Clock, isSticker, Sticker, STICKER_IDS, stickerLabel } from "../../components";
 import { tokens, useTheme } from "../../theme";
 import { EMOJI_GROUPS } from "./emoji";
 
 const RECENT_KEY = "todomate:recent-reactions";
-const isStickerId = (v: string) => v.startsWith("clover.");
+const isStickerId = isSticker; // "mark.*" (립마크) or "clover.*" (the copy app)
 let recent: string[] = [];
 AsyncStorage.getItem(RECENT_KEY).then((v) => { try { if (v) recent = JSON.parse(v); } catch { /* keep empty */ } }).catch(() => {});
 

@@ -640,7 +640,7 @@ export const selectDiary = (day: Day) => (d: DB) => d.diaries.find((x) => x.date
 export function saveDiary(day: Day, patch: Partial<Omit<Diary, "id" | "date">>) {
   const existing = db.diaries.find((x) => x.date === day);
   const next: Diary = { id: existing?.id ?? newId(), date: day, body: "", visibility: "private", imagePaths: [], ...existing, ...patch };
-  const empty = !next.body.trim() && !next.emoji && !next.imagePaths.length;
+  const empty = !next.body.trim() && !next.emoji && !next.imagePaths.length && !next.song;
   if (empty) {
     if (existing) set({ ...db, diaries: db.diaries.filter((x) => x.id !== existing.id) });
     return;

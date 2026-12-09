@@ -74,7 +74,11 @@ export type Diary = {
   visibility: Visibility;
   backgroundColor?: string; // #RRGGBB
   imagePaths: string[];
+  /** 오늘의 노래 (메인 앱, user 2026-12-09): the song of the day; null = taken away, undefined = never set */
+  song?: DiarySong | null;
 };
+/** a song: its title, singer and, if given, a link to play it (YouTube, Melon, Spotify ...) */
+export type DiarySong = { title: string; artist?: string; url?: string };
 
 export type Reminder = { id: string; timeOfDay: string }; // "HH:MM", every day
 

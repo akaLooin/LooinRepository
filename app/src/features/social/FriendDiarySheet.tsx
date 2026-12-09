@@ -4,6 +4,7 @@ import { AppText, BottomSheet, Ellipsis, Heart, MoodGauge, RomanceGauge, MoodMar
 import { ActionSheet } from "../settings/parts";
 import type { Person, Reaction } from "../../data/social";
 import type { Diary } from "../../data/types";
+import { SongRow } from "../diary/song";
 import { parseDay, weekday } from "../../lib/dates";
 import { contrast, tokens, useTheme } from "../../theme";
 import { ReactionLine } from "./ReactionLine";
@@ -44,6 +45,8 @@ export function FriendDiarySheet({ diary, person, reactions, onReact, onClose, o
               </View>
             </View>
             {diary.body ? <AppText variant="bodyLg" raw={ink} style={{ lineHeight: 26 }} selectable>{diary.body}</AppText> : null}
+            {/* 오늘의 노래 (user, 2026-12-09): ▶ plays it */}
+            {diary.song ? <SongRow song={diary.song} ink={ink} muted={ink} tint={`${ink}1A`} /> : null}
             {diary.imagePaths.length ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {diary.imagePaths.map((u, i) => <ZoomPhoto key={u + i} uri={u} label={`일기 사진 ${i + 1}`} others={!onEdit}><StoredImage uri={u} label={`일기 사진 ${i + 1}`} style={{ width: 110, height: 110, borderRadius: tokens.radius.md }} /></ZoomPhoto>)}

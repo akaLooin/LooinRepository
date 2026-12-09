@@ -170,7 +170,7 @@ export function NoticesScreen() {
 export function StickersScreen() {
   return (
     <Page title="내 스티커">
-      <AppText variant="bodyLg" weight={700} style={{ marginTop: 12 }}>클로버 친구들</AppText>
+      <AppText variant="bodyLg" weight={700} style={{ marginTop: 12 }}>{DESIGN_TRIAL ? "마크 친구들" : "클로버 친구들"}</AppText>
       <AppText variant="body" color="textMuted" style={{ marginTop: 4, marginBottom: 12 }}>우리 앱만의 스티커예요. 친구의 할 일에 반응하거나 대화에서 보낼 수 있어요.</AppText>
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {STICKER_IDS.map((id) => (
