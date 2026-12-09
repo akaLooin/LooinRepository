@@ -4,7 +4,7 @@ import { onKeyboard } from "../../lib/keyboardEvents";
 import { useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
+import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import {
   AppText, BottomSheet, Button, ChevronDown, ConfirmDialog, ZoomPhoto, Image, MoodGauge, MoodMark, KeyboardSpacer, RadioCheck, ScreenHeader, Slider, SmilePlus, Sticker, StoredImage, Thermometer,
@@ -112,47 +112,26 @@ export function DiaryScreen() {
       <AppText variant="small" weight={600} color="textSecondary">{label}</AppText>
     </Pressable>
   );
-  // a long diary (user, 2026-12-09): the writing scrolls inside its own box, and once that box reaches its end the
-  // same drag carries on scrolling the page (Android nested scrolling: nestedScrollEnabled on both). The box is as
-  // tall as the screen allows (smaller with the keyboard up). Typing makes no animated scrolls any more (they made the
-  // text flicker): Android keeps the caret in view by itself; writing at the end only jumps the box to its bottom
-  // when the new line would fall out of sight.
-  const scroll = useRef<ScrollViewInstance>(null);
+  // a long diary (user, 2026-12-09): the page fits the screen and only the writing scrolls, inside its own box (two
+  // scrolls in one another were hard to handle). The box takes what the screen leaves and shrinks with the keyboard.
+  // Typing makes no animated scrolls (they made the text flicker): Android keeps the caret in view by itself; writing
+  // at the end only jumps the box to its bottom when the new line would fall out of sight.
   const box = useRef<ScrollViewInstance>(null);
-  const at = useRef({ card: 0, boxY: 0, y: 0, boxH: 0, boxTop: 0, caretAtEnd: true, tapY: -1, tapAt: 0 });
-  // the page's height with the keyboard closed, and how much the keyboard takes of it (set as it starts to open, so the
-  // box and the page can be lined up while it slides up rather than after)
-  const [fullH, setFullH] = useState(0);
-  const [kb, setKb] = useState(0);
-  const [sliding, setSliding] = useState(false); // room under the page while the keyboard slides, so the scroll is not cut short
+  const at = useRef({ boxH: 0, contentH: 0, boxTop: 0, caretAtEnd: true, tapY: -1, tapAt: 0 });
   const scale = useDesignScale();
-  const view = Math.max(0, (fullH || 640) - kb);
-  const boxMax = Math.max(180, view - 140);
-  const boxShown = () => Math.min(at.current.boxH || boxMax, boxMax);
-  const showBox = () => {
+  // a tap on the writing with the keyboard closed: the tapped line is brought into what the box will show once the
+  // keyboard is up, while it slides up (and checked again when it is up)
+  const toTappedLine = (shown: number, animated: boolean) => {
     const a = at.current;
-    const bottom = a.card + a.boxY + boxShown() + 16;
-    if (bottom > a.y + view) scroll.current?.scrollTo({ y: bottom - view, animated: true });
-  };
-  // a tap on the writing with the keyboard closed (user, 2026-12-09): the tapped line is brought into the box and the
-  // box above the keyboard as the keyboard comes up
-  const toTappedLine = () => {
-    const a = at.current;
-    if (a.tapY < 0 || Date.now() - a.tapAt > 1500) return showBox();
+    if (a.tapY < 0 || Date.now() - a.tapAt > 2000) return;
     const line = 28;
-    if (a.tapY < a.boxTop || a.tapY + line > a.boxTop + boxMax) box.current?.scrollTo({ y: Math.max(0, a.tapY - boxMax * 0.4), animated: true });
-    const target = Math.max(0, a.card + a.boxY + boxShown() + 16 - view);
-    if (Math.abs(target - a.y) > 2) scroll.current?.scrollTo({ y: target, animated: true });
-    a.tapY = -1;
+    if (a.tapY < a.boxTop || a.tapY + line > a.boxTop + shown) box.current?.scrollTo({ y: Math.max(0, a.tapY - shown * 0.4), animated });
   };
-  const kbOpen = useRef(false);
   useEffect(() => onKeyboard(
-    (h) => { kbOpen.current = true; setSliding(true); setKb(Math.max(0, h / scale - insets.bottom)); },
-    () => { kbOpen.current = false; setKb(0); },
-    () => setSliding(false),
-  ), [scale, insets.bottom]);
-  // once the new box size is laid out, line things up (the keyboard is still sliding)
-  useEffect(() => { if (kb > 0) { const t = setTimeout(toTappedLine, 30); return () => clearTimeout(t); } }, [kb]); // eslint-disable-line react-hooks/exhaustive-deps
+    (h) => toTappedLine(Math.max(60, at.current.boxH - Math.max(0, h / scale - insets.bottom)), true),
+    () => {},
+    () => setTimeout(() => { toTappedLine(at.current.boxH, true); at.current.tapY = -1; }, 30),
+  ), [scale, insets.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
   const openSong = () => { setSongDraft(song ?? { title: "" }); setSongKey((k) => k + 1); setSheet("song"); };
   const songField = (key: keyof DiarySong, label: string, placeholder: string, extra?: object) => (
     <View style={{ gap: 4 }}>
@@ -271,14 +250,12 @@ export function DiaryScreen() {
   if (DESIGN_TRIAL) return (
     // 메인 앱 (user, 2026-11-23: still too close to the original, rebuild it): a page on the desk. The date in big
     // type on the left, the mood as a stamp on the right corner, 낭만 농도 as a bar under them, then the writing and
-    // the photos in a two-column grid; who can see it under the page; a labelled toolbar at the bottom.
+    // the photos in a two-column grid. 12-09 (user): the page fits the screen and only the writing scrolls (photos and
+    // reactions scroll with it); the toolbar keeps 종이 색, 사진 and 공개 범위 (the stamp, 낭만 농도 and the song are on the page).
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <ScreenHeader title="일기" close onBack={close} right={{ label: "완료", onPress: done }} />
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: tokens.layout.gutter, gap: 14, paddingBottom: 40 + (sliding ? kb : 0) }} keyboardShouldPersistTaps="handled"
-        nestedScrollEnabled
-        onLayout={(ev) => { const h = Math.round(ev.nativeEvent.layout.height); if (!kbOpen.current && Math.abs(h - fullH) > 2) setFullH(h); }} scrollEventThrottle={32}
-        onScroll={(ev) => { at.current.y = ev.nativeEvent.contentOffset.y; }}>
-        <View onLayout={(ev) => { at.current.card = ev.nativeEvent.layout.y; }} style={{ borderRadius: tokens.radius.lg, backgroundColor: page, padding: 18, gap: 16, minHeight: 440 }}>
+      <View style={{ flex: 1, paddingHorizontal: tokens.layout.gutter, paddingBottom: 12 }}>
+        <View style={{ flex: 1, borderRadius: tokens.radius.lg, backgroundColor: page, padding: 18, paddingBottom: 8, gap: 14 }}>
           <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
             <View style={{ flex: 1 }}>
               <AppText variant="small" weight={700} raw={inkMuted}>{`${y}년 ${m}월`}</AppText>
@@ -307,13 +284,13 @@ export function DiaryScreen() {
             {typeof temp === "number" ? <RomanceGauge value={temp} ink={ink} track={inkFaint} wide /> : <AppText variant="helper" raw={inkMuted} style={{ flex: 1 }}>오늘은 얼마나 낭만적이었나요?</AppText>}
           </Pressable>
           <SongRow song={song} ink={ink} muted={inkMuted} tint={paperLine} onEdit={openSong} />
-          <ScrollView ref={box} nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: boxMax }} scrollEventThrottle={32}
-            onLayout={(ev) => { at.current.boxY = ev.nativeEvent.layout.y; }}
+          <ScrollView ref={box} keyboardShouldPersistTaps="handled" style={{ flex: 1, marginHorizontal: -4 }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 4, paddingBottom: 12, gap: 12 }} scrollEventThrottle={32}
+            onLayout={(ev) => { at.current.boxH = ev.nativeEvent.layout.height; }}
             onScroll={(ev) => { at.current.boxTop = ev.nativeEvent.contentOffset.y; }}
             onContentSizeChange={(_, h) => {
               const a = at.current;
-              a.boxH = h;
-              if (a.caretAtEnd && h > a.boxTop + boxMax) box.current?.scrollToEnd({ animated: false });
+              a.contentH = h;
+              if (a.caretAtEnd && !images.length && h > a.boxTop + a.boxH) box.current?.scrollToEnd({ animated: false });
             }}>
             <TextInput
               key={`body${bodyKey}`}
@@ -323,53 +300,44 @@ export function DiaryScreen() {
               scrollEnabled={false}
               onSelectionChange={(ev) => { at.current.caretAtEnd = ev.nativeEvent.selection.end >= body.current.length - 1; }}
               onPressIn={(ev) => { at.current.tapY = ev.nativeEvent.locationY; at.current.tapAt = Date.now(); }}
-              onFocus={() => { if (Platform.OS === "web" || kbOpen.current) setTimeout(showBox, 350); }}
               placeholder="오늘의 장면을 한 장 남겨요"
               placeholderTextColor={inkMuted}
               accessibilityLabel="일기 내용"
-              style={{ minHeight: Math.min(images.length ? 140 : 260, boxMax), color: ink, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, lineHeight: 28, textAlignVertical: "top", outlineStyle: "none" as never }}
+              style={{ flexGrow: images.length ? 0 : 1, minHeight: images.length ? 140 : 120, color: ink, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, lineHeight: 28, textAlignVertical: "top", outlineStyle: "none" as never }}
             />
+            {images.length ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                {images.map((u, i) => (
+                  <View key={u + i} style={{ width: "48.5%" }}>
+                    <ZoomPhoto uri={u} label={`일기 사진 ${i + 1}`} others={false}><StoredImage uri={u} label={`일기 사진 ${i + 1}`} style={{ width: "100%", aspectRatio: 1, borderRadius: tokens.radius.md }} /></ZoomPhoto>
+                    <Pressable onPress={() => setImages((xs) => xs.filter((_, j) => j !== i))} accessibilityRole="button" accessibilityLabel={`일기 사진 ${i + 1} 빼기`} hitSlop={8}
+                      style={{ position: "absolute", top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: c.surfaceButton, alignItems: "center", justifyContent: "center" }}>
+                      <View style={{ width: 11, height: 2.5, borderRadius: 1, backgroundColor: c.text }} />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            {received.length ? (
+              <View style={{ gap: 10 }} accessibilityLabel="받은 반응">
+                <AppText variant="helper" raw={inkMuted}>{`받은 반응 ${received.length}`}</AppText>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+                  {received.map((r, i) => (
+                    <View key={i} style={{ alignItems: "center", gap: 2, width: 64 }}>
+                      {r.kind === "sticker" ? <Sticker id={r.value} size={52} /> : <AppText style={{ fontSize: 34, lineHeight: 52 }}>{r.value}</AppText>}
+                      <AppText variant="small" raw={inkMuted} numberOfLines={1}>{r.nickname ?? ""}</AppText>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
           </ScrollView>
-          {images.length ? (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {images.map((u, i) => (
-                <View key={u + i} style={{ width: "48.5%" }}>
-                  <ZoomPhoto uri={u} label={`일기 사진 ${i + 1}`} others={false}><StoredImage uri={u} label={`일기 사진 ${i + 1}`} style={{ width: "100%", aspectRatio: 1, borderRadius: tokens.radius.md }} /></ZoomPhoto>
-                  <Pressable onPress={() => setImages((xs) => xs.filter((_, j) => j !== i))} accessibilityRole="button" accessibilityLabel={`일기 사진 ${i + 1} 빼기`} hitSlop={8}
-                    style={{ position: "absolute", top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: c.surfaceButton, alignItems: "center", justifyContent: "center" }}>
-                    <View style={{ width: 11, height: 2.5, borderRadius: 1, backgroundColor: c.text }} />
-                  </Pressable>
-                </View>
-              ))}
-            </View>
-          ) : null}
         </View>
-        <Pressable onPress={() => setSheet("visibility")} accessibilityRole="button" accessibilityLabel={`공개 범위 ${VISIBILITY_LABEL[visibility]}, 바꾸기`}
-          style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", height: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: c.surface }}>
-          <VisibilityIcon value={visibility} color={c.text} size={15} />
-          <AppText variant="helper" weight={600}>{`${VISIBILITY_WORD[visibility]} 볼 수 있어요`}</AppText>
-          <ChevronDown size={14} color={c.textMuted} />
-        </Pressable>
-        {received.length ? (
-          <View style={{ gap: 10 }} accessibilityLabel="받은 반응">
-            <AppText variant="helper" color="textMuted">{`받은 반응 ${received.length}`}</AppText>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-              {received.map((r, i) => (
-                <View key={i} style={{ alignItems: "center", gap: 2, width: 64 }}>
-                  {r.kind === "sticker" ? <Sticker id={r.value} size={52} /> : <AppText style={{ fontSize: 34, lineHeight: 52 }}>{r.value}</AppText>}
-                  <AppText variant="small" color="textMuted" numberOfLines={1}>{r.nickname ?? ""}</AppText>
-                </View>
-              ))}
-            </View>
-          </View>
-        ) : null}
-      </ScrollView>
+      </View>
       <View style={{ flexDirection: "row", paddingHorizontal: tokens.layout.gutter, paddingTop: 8, paddingBottom: insets.bottom + 8, borderTopWidth: 1, borderTopColor: c.sectionLine, backgroundColor: c.bg }}>
         {tool(<View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: bg ?? c.surfaceStrong, borderWidth: 1, borderColor: c.divider }} />, "종이 색", () => { setDraftBg(bg); setSheet("color"); })}
         {tool(<Image size={22} color={c.text} />, "사진", addPhoto)}
-        {tool(<Droplet size={22} color={tokens.sticker.heart} />, "낭만 농도", () => { setDraftTemp(temp ?? 50); setSheet("temp"); })}
-        {tool(<Music size={22} color={c.text} />, "노래", openSong)}
-        {tool(<Stamp size={22} color={c.text} />, "기분 도장", () => setSheet("mood"))}
+        {tool(<VisibilityIcon value={visibility} color={c.text} size={22} />, `공개 · ${VISIBILITY_LABEL[visibility]}`, () => setSheet("visibility"))}
       </View>
       <KeyboardSpacer />
       {sheets}
