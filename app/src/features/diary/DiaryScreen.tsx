@@ -111,14 +111,20 @@ export function DiaryScreen() {
       <AppText variant="small" weight={600} color="textSecondary">{label}</AppText>
     </Pressable>
   );
-  // a long diary with the keyboard up (user, 2026-12-09): the page scrolls (the text field no longer takes the drag)
-  // and, writing at the end, follows the new line so it stays above the keyboard
+  // a long diary (user, 2026-12-09): the writing scrolls inside its own box, and once that box reaches its end the
+  // same drag carries on scrolling the page (Android nested scrolling: nestedScrollEnabled on both). The box is as
+  // tall as the screen allows (smaller with the keyboard up). Typing makes no animated scrolls any more (they made the
+  // text flicker): Android keeps the caret in view by itself; writing at the end only jumps the box to its bottom
+  // when the new line would fall out of sight.
   const scroll = useRef<ScrollViewInstance>(null);
-  const at = useRef({ card: 0, input: 0, inputH: 0, view: 0, y: 0, caretAtEnd: true });
-  const followCaret = () => {
+  const box = useRef<ScrollViewInstance>(null);
+  const at = useRef({ card: 0, boxY: 0, view: 0, y: 0, boxH: 0, boxTop: 0, caretAtEnd: true });
+  const [viewH, setViewH] = useState(0);
+  const boxMax = Math.max(180, (viewH || 600) - 140);
+  const showBox = () => {
     const a = at.current;
-    if (!a.caretAtEnd || !a.view) return;
-    const bottom = a.card + a.input + a.inputH + 24;
+    if (!a.view) return;
+    const bottom = a.card + a.boxY + Math.min(a.boxH || boxMax, boxMax) + 24;
     if (bottom > a.y + a.view) scroll.current?.scrollTo({ y: bottom - a.view, animated: true });
   };
   const openSong = () => { setSongDraft(song ?? { title: "" }); setSongKey((k) => k + 1); setSheet("song"); };
@@ -243,7 +249,8 @@ export function DiaryScreen() {
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <ScreenHeader title="일기" close onBack={close} right={{ label: "완료", onPress: done }} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: tokens.layout.gutter, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled"
-        onLayout={(ev) => { at.current.view = ev.nativeEvent.layout.height; followCaret(); }} scrollEventThrottle={32}
+        nestedScrollEnabled
+        onLayout={(ev) => { const h = Math.round(ev.nativeEvent.layout.height); at.current.view = h; if (Math.abs(h - viewH) > 8) setViewH(h); }} scrollEventThrottle={32}
         onScroll={(ev) => { at.current.y = ev.nativeEvent.contentOffset.y; }}>
         <View onLayout={(ev) => { at.current.card = ev.nativeEvent.layout.y; }} style={{ borderRadius: tokens.radius.lg, backgroundColor: page, padding: 18, gap: 16, minHeight: 440 }}>
           <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
@@ -274,20 +281,28 @@ export function DiaryScreen() {
             {typeof temp === "number" ? <RomanceGauge value={temp} ink={ink} track={inkFaint} wide /> : <AppText variant="helper" raw={inkMuted} style={{ flex: 1 }}>오늘은 얼마나 낭만적이었나요?</AppText>}
           </Pressable>
           <SongRow song={song} ink={ink} muted={inkMuted} tint={paperLine} onEdit={openSong} />
-          <TextInput
-            key={`body${bodyKey}`}
-            defaultValue={body.current}
-            onChangeText={setBody}
-            multiline
-            scrollEnabled={false}
-            onLayout={(ev) => { at.current.input = ev.nativeEvent.layout.y; at.current.inputH = ev.nativeEvent.layout.height; followCaret(); }}
-            onSelectionChange={(ev) => { at.current.caretAtEnd = ev.nativeEvent.selection.end >= body.current.length - 1; }}
-            onFocus={() => setTimeout(followCaret, 350)}
-            placeholder="오늘의 장면을 한 장 남겨요"
-            placeholderTextColor={inkMuted}
-            accessibilityLabel="일기 내용"
-            style={{ minHeight: images.length ? 140 : 260, color: ink, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, lineHeight: 28, textAlignVertical: "top", outlineStyle: "none" as never }}
-          />
+          <ScrollView ref={box} nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: boxMax }} scrollEventThrottle={32}
+            onLayout={(ev) => { at.current.boxY = ev.nativeEvent.layout.y; }}
+            onScroll={(ev) => { at.current.boxTop = ev.nativeEvent.contentOffset.y; }}
+            onContentSizeChange={(_, h) => {
+              const a = at.current;
+              a.boxH = h;
+              if (a.caretAtEnd && h > a.boxTop + boxMax) box.current?.scrollToEnd({ animated: false });
+            }}>
+            <TextInput
+              key={`body${bodyKey}`}
+              defaultValue={body.current}
+              onChangeText={setBody}
+              multiline
+              scrollEnabled={false}
+              onSelectionChange={(ev) => { at.current.caretAtEnd = ev.nativeEvent.selection.end >= body.current.length - 1; }}
+              onFocus={() => setTimeout(showBox, 350)}
+              placeholder="오늘의 장면을 한 장 남겨요"
+              placeholderTextColor={inkMuted}
+              accessibilityLabel="일기 내용"
+              style={{ minHeight: Math.min(images.length ? 140 : 260, boxMax), color: ink, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, lineHeight: 28, textAlignVertical: "top", outlineStyle: "none" as never }}
+            />
+          </ScrollView>
           {images.length ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {images.map((u, i) => (
