@@ -702,9 +702,9 @@
     "semantic_hash": ""
   },
   "shared/src/commonMain/kotlin/com/looin/finance/data/FinanceRepository.kt": {
-    "mtime": 1796956802.8687434,
-    "seen": 1796957567.7659009,
-    "ast_hash": "e0a31f7a9448d09652b02d9230942d1c",
+    "mtime": 1796975998.3112588,
+    "seen": 1796976505.1415353,
+    "ast_hash": "61baa30079956a7779b436211cf84ca3",
     "semantic_hash": ""
   },
   "shared/src/iosMain/kotlin/com/looin/finance/data/DatabaseBuilder.ios.kt": {
@@ -780,15 +780,15 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/LooinAppRoot.kt": {
-    "mtime": 1796955868.363955,
-    "seen": 1796957567.7659159,
-    "ast_hash": "2632d8883308f20495eafe3f1382fac8",
+    "mtime": 1796976107.157015,
+    "seen": 1796976505.1415472,
+    "ast_hash": "53bb80bce6495e68fc3bb10ece842c92",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/MainViewModel.kt": {
-    "mtime": 1796956845.7743146,
-    "seen": 1796957567.7659168,
-    "ast_hash": "e29131e74d80ab889c7d85d6e1799555",
+    "mtime": 1796975998.6124809,
+    "seen": 1796976505.141548,
+    "ast_hash": "1f2d88808f73ce868321f713902792bb",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/analysis/AnalysisScreen.kt": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/settings/SettingsScreen.kt": {
-    "mtime": 1796956845.775402,
-    "seen": 1796957567.765946,
-    "ast_hash": "77f545c5cded9b5cfb8b74851330aed1",
+    "mtime": 1796976107.1564093,
+    "seen": 1796976505.1415708,
+    "ast_hash": "8b02842118564354a79bb493fe45850c",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/theme/PressIndication.kt": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "docs/PHASE2_NOTES.md": {
-    "mtime": 1796969022.4032161,
-    "seen": 1796969030.420106,
-    "ast_hash": "7d7c22c2bf8ffbaed604424ded6c78bc",
+    "mtime": 1796976498.66373,
+    "seen": 1796976505.1416156,
+    "ast_hash": "440b2eeb6d6558723f59577268d0cf19",
     "semantic_hash": ""
   },
   "docs/licenses/FONTS.md": {
@@ -1545,6 +1545,30 @@
     "mtime": 1796956845.7731965,
     "seen": 1796957567.765932,
     "ast_hash": "26388d2fa45b19cfb59815a6cbffc519",
+    "semantic_hash": ""
+  },
+  "app/src/test/kotlin/com/looin/finance/data/ChangeCodeTest.kt": {
+    "mtime": 1796976187.8036804,
+    "seen": 1796976505.1414385,
+    "ast_hash": "b44ab8ae85bc0eae20cc8aff4bf7411f",
+    "semantic_hash": ""
+  },
+  "app/src/test/kotlin/com/looin/finance/ui/ChangeCodeUiTest.kt": {
+    "mtime": 1796976187.805266,
+    "seen": 1796976505.1414533,
+    "ast_hash": "2fd4fcd0814e88102af1d418817c639a",
+    "semantic_hash": ""
+  },
+  "shared/src/commonMain/kotlin/com/looin/finance/data/ChangeCode.kt": {
+    "mtime": 1796975971.863711,
+    "seen": 1796976505.1415331,
+    "ast_hash": "0f5deb50dcc81415171e01f28ba0b33b",
+    "semantic_hash": ""
+  },
+  "ui/src/commonMain/kotlin/com/looin/finance/ui/settings/ChangeCodeScreen.kt": {
+    "mtime": 1796976107.1437159,
+    "seen": 1796976505.1415691,
+    "ast_hash": "34b0641042529227910cc9b880490071",
     "semantic_hash": ""
   }
 }
