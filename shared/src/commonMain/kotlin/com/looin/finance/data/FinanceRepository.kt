@@ -369,6 +369,33 @@ class FinanceRepository(
         saveTransaction(if (rateX10000 != null) done.copy(rateToKrwX10000 = rateX10000) else done)
     }
 
+    /**
+     * 스크린샷에서 읽은 거래를 한꺼번에 저장한다(하나라도 오류면 전부 취소). 경고(잔액 부족 등)는 막지 않는다.
+     * 예정 완료는 그 예정을 실제 날짜·금액으로 완료 처리. 반환값: 저장·완료한 건수.
+     */
+    suspend fun importStatement(accountId: Long, decisions: List<com.looin.finance.core.statement.StatementImport.Decision>): Int = tx {
+        val acc = dao.accounts().firstOrNull { it.id == accountId }?.toModel() ?: throw FinanceException("계좌를 찾을 수 없습니다.")
+        val t = now()
+        var n = 0
+        for (d in decisions) {
+            val date = d.row.date ?: continue
+            if (d.kind == com.looin.finance.core.statement.StatementImport.Kind.COMPLETE_PLANNED) {
+                val planned = d.target?.let { dao.transaction(it)?.toModel() } ?: throw FinanceException("예정 거래를 찾을 수 없어요: ${d.row.name}")
+                val done = runCatching { TransactionActions.complete(planned, date, d.amount, t) }
+                    .getOrElse { throw FinanceException("${d.row.name}: ${it.message ?: "완료 처리할 수 없어요."}") }
+                dao.updateTransaction(done.copy(updatedAt = t).toEntity()); n++
+                continue
+            }
+            val tx = com.looin.finance.core.statement.StatementImport.build(d, acc) ?: continue
+            val s = snapshot()
+            val result = TransactionValidator.validate(tx, s.accounts, s.categories, s.transactions, today())
+            if (!result.isValid) throw FinanceException("${d.row.name}: ${result.errors.joinToString(" ")}")
+            dao.insertTransaction(tx.copy(createdAt = t, updatedAt = t).toEntity()); n++
+        }
+        syncCardBills()
+        n
+    }
+
     // ── 새로 시작하기(리뉴얼) ────────────────────────────────
 
     /**

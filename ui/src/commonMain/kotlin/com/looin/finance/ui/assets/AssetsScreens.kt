@@ -125,7 +125,7 @@ private fun AccountAvatar(account: Account, size: Int = 40) {
  * 외화 계좌는 외화 잔액과 실시간 환율로 바꾼 원화를 함께 보여 준다.
  */
 @Composable
-fun AssetsScreen(state: UiState, padding: PaddingValues, onOpenAccount: (Long) -> Unit, onAddAccount: () -> Unit) {
+fun AssetsScreen(state: UiState, padding: PaddingValues, onOpenAccount: (Long) -> Unit, onAddAccount: () -> Unit, onSyncBalances: () -> Unit = {}) {
     val c = Looin.colors
     val data = state.data
     val live = liveRates()
@@ -165,6 +165,8 @@ fun AssetsScreen(state: UiState, padding: PaddingValues, onOpenAccount: (Long) -
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 PrimaryButton("+ 계좌 추가", onAddAccount)
+                if (com.looin.finance.ui.platform.LocalScreenTextReader.current.supported && data.accounts.isNotEmpty())
+                    PrimaryButton("계좌 화면 스크린샷으로 잔액 맞추기", onSyncBalances)
                 if (data.accounts.any { it.archived }) ChipPill(if (showArchived) "보관 계좌 숨기기" else "보관 계좌 보기", showArchived, { showArchived = !showArchived })
             }
         }

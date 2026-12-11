@@ -90,6 +90,7 @@ fun HomeScreen(
     /** 고정 지출 편집(null 이면 새로). */
     onOpenRule: (Long?) -> Unit,
     onFreshStart: () -> Unit,
+    onImport: () -> Unit = {},
 ) {
     val c = Looin.colors
     val data = state.data
@@ -262,7 +263,13 @@ fun HomeScreen(
                 Spacer(Modifier.height(4.dp))
             }
         }
-        item { PrimaryButton("+ 기록", { onAddTx(null, false) }, strong = true) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton("+ 기록", { onAddTx(null, false) }, strong = true)
+                if (com.looin.finance.ui.platform.LocalScreenTextReader.current.supported && data.accounts.isNotEmpty())
+                    PrimaryButton("은행 앱 스크린샷으로 가져오기", onImport)
+            }
+        }
         BackupReminder.message(txs, state.today, ThemePrefs.lastBackupDay, ThemePrefs.backupSnoozeUntil)?.let { msg ->
             item {
                 Card {

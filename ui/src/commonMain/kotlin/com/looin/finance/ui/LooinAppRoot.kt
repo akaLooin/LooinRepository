@@ -368,7 +368,8 @@ private fun AppNavHost(
                 onAddTx = { t, planned -> nav.navigate(txRoute(type = t, status = if (planned) TransactionStatus.PLANNED else null)) },
                 onAddAccount = { nav.navigate("accountEdit") },
                 onOpenRule = { nav.navigate("rule?id=${it ?: -1}") },
-                onFreshStart = { nav.navigate("fresh") { launchSingleTop = true } })
+                onFreshStart = { nav.navigate("fresh") { launchSingleTop = true } },
+                onImport = { nav.navigate("importStatement") { launchSingleTop = true } })
         }
         page(Tab.HISTORY.route, wideMax = null) {
             com.looin.finance.ui.history.HistoryScreen(state, vm, padding, openSheet, selectedDays = calendarDay, onSelectDays = onCalendarDay,
@@ -380,13 +381,16 @@ private fun AppNavHost(
                 onOpenRule = { nav.navigate("rule?id=${it ?: -1}") })
         }
         page(Tab.ACCOUNTS.route) {
-            AssetsScreen(state, padding, onOpenAccount = { nav.navigate("account/$it") }, onAddAccount = { nav.navigate("accountEdit") })
+            AssetsScreen(state, padding, onOpenAccount = { nav.navigate("account/$it") }, onAddAccount = { nav.navigate("accountEdit") },
+                onSyncBalances = { nav.navigate("syncBalances") { launchSingleTop = true } })
         }
         // 예전 화면(탭에서는 뺐지만 바로가기 호환용으로 남김)
         page("calendar", wideMax = null) {
             CalendarScreen(state, vm, padding, openSheet, onAddTx = { nav.navigate(txRoute(date = it)) }, selectedDays = calendarDay, onSelectDays = onCalendarDay)
         }
         page("analysis") { AnalysisScreen(state, padding) }
+        page("importStatement") { com.looin.finance.ui.importer.StatementImportScreen(state, vm, onBack = { nav.popBackStack() }) }
+        page("syncBalances") { com.looin.finance.ui.importer.BalanceSyncScreen(state, vm, onBack = { nav.popBackStack() }) }
         page("changeCode") { com.looin.finance.ui.settings.ChangeCodeScreen(state, vm, onBack = { nav.popBackStack() }) }
         page("fresh") { com.looin.finance.ui.home.FreshStartScreen(state, vm, onDone = { nav.popBackStack() }) }
         page("rule?id={id}", arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L })) { entry ->

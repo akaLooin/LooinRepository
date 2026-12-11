@@ -83,6 +83,7 @@ class MainActivity : FragmentActivity() { // 생체 인증 창(BiometricPrompt)�
                     LocalBiometric provides biometric,
                     LocalAutoBackup provides rememberAndroidAutoBackup(),
                     LocalReceiptScanner provides rememberAndroidReceiptScanner(),
+                    com.looin.finance.ui.platform.LocalScreenTextReader provides com.looin.finance.receipt.rememberAndroidScreenTextReader(),
                 ) {
                     LooinAppRoot(vm, commandFlow)
                 }

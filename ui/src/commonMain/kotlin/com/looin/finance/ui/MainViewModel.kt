@@ -138,6 +138,19 @@ class MainViewModel(private val repo: FinanceRepository) : ViewModel() {
     fun applyChanges(ops: List<com.looin.finance.data.ChangeCode.Op>, onSuccess: () -> Unit = {}) =
         run("${ops.size}개를 바꿨어요", onSuccess) { repo.applyChanges(ops) }
 
+    /** 스크린샷에서 읽은 거래 저장(한꺼번에). */
+    fun importStatement(accountId: Long, decisions: List<com.looin.finance.core.statement.StatementImport.Decision>, onSuccess: () -> Unit = {}) = run(null, onSuccess) {
+        val n = repo.importStatement(accountId, decisions)
+        _messages.tryEmit("${n}건을 기록했어요")
+    }
+
+    /** 계좌 화면 스크린샷으로 잔액 맞추기: 차이는 '잔액 맞추기' 기록으로 남는다(이자·캐시백 등). */
+    fun syncBalances(targets: Map<Long, Long>, onSuccess: () -> Unit = {}) = run(null, onSuccess) {
+        var n = 0
+        targets.forEach { (id, bal) -> if (repo.adjustBalance(id, bal, state.value.today, "잔액 맞추기 · 이자 등") != null) n++ }
+        _messages.tryEmit(if (n == 0) "잔액이 모두 같아요" else "${n}개 계좌 잔액을 맞췄어요")
+    }
+
     /** 모든 데이터 지우기(기본 카테고리로). */
     fun wipeAll(onSuccess: () -> Unit = {}) = run("모든 데이터를 지웠어요", onSuccess) {
         repo.startFresh(emptyList(), state.value.settings.paydayDay)

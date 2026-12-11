@@ -258,6 +258,19 @@ object ThemePrefs {
 
     fun markRenewalDone() { renewalDone = true; store.put("renewal.done", "1") }
 
+    /** 스크린샷 가져오기: 이름별로 기억해 둔 처리("같은 이름은 다음에도"). */
+    var importLearned by mutableStateOf<Map<String, com.looin.finance.core.statement.StatementImport.Learned>>(emptyMap())
+        private set
+    /** 마지막으로 가져온 계좌. */
+    var importAccount by mutableStateOf<Long?>(null)
+        private set
+
+    fun learnImport(entries: Map<String, com.looin.finance.core.statement.StatementImport.Learned>) {
+        importLearned = importLearned + entries
+        store.put("import.learned", importLearned.entries.joinToString("\n") { "${it.key}\t${it.value.kind.name}\t${it.value.target ?: ""}" })
+    }
+    fun chooseImportAccount(id: Long) { importAccount = id; store.put("import.account", id.toString()) }
+
     fun chooseBudgetCuts(on: Boolean) { showBudgetCuts = on; store.put("budget.cuts", if (on) "on" else "off") }
 
     fun recordBackup(day: Long) { lastBackupDay = day; store.put("backup.last", day.toString()) }
@@ -280,6 +293,12 @@ object ThemePrefs {
         lastBackupDay = store.get("backup.last")?.toLongOrNull()
         showBudgetCuts = store.get("budget.cuts") != "off"
         renewalDone = store.get("renewal.done") == "1"
+        importAccount = store.get("import.account")?.toLongOrNull()
+        importLearned = store.get("import.learned").orEmpty().split("\n").mapNotNull { e ->
+            val p = e.split("\t"); if (p.size != 3) return@mapNotNull null
+            val k = com.looin.finance.core.statement.StatementImport.Kind.entries.firstOrNull { it.name == p[1] } ?: return@mapNotNull null
+            p[0] to com.looin.finance.core.statement.StatementImport.Learned(k, p[2].toLongOrNull())
+        }.toMap()
         dailyBasis = com.looin.finance.core.calc.AvailableFundsCalculator.DailyBasis.entries.firstOrNull { it.name == store.get("payday.basis") }
             ?: com.looin.finance.core.calc.AvailableFundsCalculator.DailyBasis.LAST_PAY_PERIOD
         includeDailyEstimate = store.get("payday.daily") != "off"

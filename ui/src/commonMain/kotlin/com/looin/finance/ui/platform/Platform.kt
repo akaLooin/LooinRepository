@@ -101,6 +101,20 @@ object NoReceiptScanner : ReceiptScanner {
     override fun load(path: String, maxSize: Int): ImageBitmap? = null
 }
 
+/**
+ * 은행 앱 스크린샷 글자 읽기(Android): 여러 장을 골라 기기 안에서 글자와 위치를 읽는다. 사진은 앱에 저장하지 않는다.
+ */
+interface ScreenTextReader {
+    val supported: Boolean
+    /** 사용자가 취소하면 [onResult] 를 부르지 않는다. 실패하면 pages 가 비고 error 에 이유. */
+    fun pick(onResult: (pages: List<com.looin.finance.core.statement.OcrPage>, error: String?) -> Unit)
+}
+
+object NoScreenTextReader : ScreenTextReader {
+    override val supported = false
+    override fun pick(onResult: (List<com.looin.finance.core.statement.OcrPage>, String?) -> Unit) = Unit
+}
+
 enum class AppPlatform(val label: String) { ANDROID("Android"), DESKTOP("PC"), IOS("iOS") }
 
 data class AppInfo(val versionName: String, val platform: AppPlatform)
@@ -109,4 +123,5 @@ val LocalAppInfo = staticCompositionLocalOf { AppInfo("dev", AppPlatform.ANDROID
 val LocalFileActions = staticCompositionLocalOf<FileActions> { NoFileActions }
 val LocalReminderControl = staticCompositionLocalOf<ReminderControl> { NoReminders }
 val LocalAutoBackup = staticCompositionLocalOf<AutoBackupControl> { NoAutoBackup }
+val LocalScreenTextReader = staticCompositionLocalOf<ScreenTextReader> { NoScreenTextReader }
 val LocalReceiptScanner = staticCompositionLocalOf<ReceiptScanner> { NoReceiptScanner }
