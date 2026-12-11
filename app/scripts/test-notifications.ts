@@ -56,3 +56,12 @@ t("empty day gets a nudge", () => {
   assert.equal(plan2.length, 7); // one a day for the week ahead
   console.log("ok routine time rings on each day ahead");
 }
+t("하루 알림: off rings nothing, a paused time is skipped, titles by part of day", () => {
+  assert.equal(planNotifications(base, now, { reminders: false }).filter((p) => p.key.startsWith("reminder:")).length, 0);
+  const plan = planNotifications(base, now, { paused: ["r"] }).filter((p) => p.key.startsWith("reminder:"));
+  assert.ok(plan.length > 0 && plan.every((p) => p.key.startsWith("reminder:s:")));
+  assert.equal(plan[0].title, "하루 마무리, 오늘 할 일");
+  assert.equal(planNotifications(base, now).find((p) => p.key === "reminder:r:2026-11-04")?.title, "좋은 아침, 오늘 할 일");
+  // alarms of to-dos are not 하루 알림: they stay when it is off
+  assert.ok(planNotifications(base, now, { reminders: false }).some((p) => p.key === "todo:c1"));
+});

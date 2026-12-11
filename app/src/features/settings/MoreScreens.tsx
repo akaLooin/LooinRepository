@@ -7,6 +7,8 @@ import { setPref, usePrefs, type Audience } from "../../data/prefs";
 import { setAllDiaryVisibility, syncNow, useSyncStatus } from "../../data/store";
 import type { Visibility } from "../../data/types";
 import { goBack } from "../../lib/nav";
+import { router } from "expo-router";
+import { replanNotifications } from "../../data/notifications";
 import { DESIGN_TRIAL } from "../../lib/variant";
 import { supabase } from "../../lib/supabase";
 import { registerPush, usePushStatus } from "../../lib/push";
@@ -130,6 +132,15 @@ export function NotificationSettingsScreen() {
   const push = usePushStatus();
   return (
     <Page title="알림">
+      {DESIGN_TRIAL ? (
+        // 하루 알림 (user, 2026-12-11): on/off here too, and the way to its times
+        <>
+          <ToggleRow title="하루 알림 (매일 할 일 챙기기)" value={p.dailyReminders} onChange={(v) => { setPref("dailyReminders", v); replanNotifications(); }} />
+          <Pressable onPress={() => router.push("/reminders" as never)} accessibilityRole="button" accessibilityLabel="하루 알림 시간 정하기" style={{ paddingVertical: 14 }}>
+            <AppText variant="body" color="saturday">알림 시간 정하기 (아침·점심·저녁, 원하는 시간) ›</AppText>
+          </Pressable>
+        </>
+      ) : null}
       <ToggleRow title="마케팅 정보 알림" value={p.notifyMarketing} onChange={(v) => setPref("notifyMarketing", v)} />
       <ToggleRow title="좋아요 소식 받기" value={p.notifyLikes} onChange={(v) => setPref("notifyLikes", v)} />
       <ToggleRow title="팔로잉의 소식 받기" value={p.notifyFollowing} onChange={(v) => setPref("notifyFollowing", v)} />

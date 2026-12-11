@@ -13,7 +13,18 @@ const MAX = 60; // stay well under Android's limit on scheduled alarms
  * Daily reminders (S22) for the next week, with that day's count in the text, plus each to-do alarm (S05 시간 알림)
  * that is in the future and not done. Re-run after every change; the scheduler replaces everything it scheduled before.
  */
-export function planNotifications(db: DB, now: Date): PlannedNotification[] {
+/** When in the day a 하루 알림 rings, for its title and the screen's label (아침 / 점심 / 오후 / 저녁). */
+export function partOfDay(hhmm: string): "아침" | "점심" | "오후" | "저녁" {
+  const h = Number(hhmm.split(":")[0]);
+  return h < 11 ? "아침" : h < 14 ? "점심" : h < 18 ? "오후" : "저녁";
+}
+const REMINDER_TITLE = { 아침: "좋은 아침, 오늘 할 일", 점심: "점심 체크, 오늘 할 일", 오후: "오후 체크, 오늘 할 일", 저녁: "하루 마무리, 오늘 할 일" } as const;
+
+export type PlanOptions = { reminders?: boolean; paused?: string[] };
+
+export function planNotifications(db: DB, now: Date, opts: PlanOptions = {}): PlannedNotification[] {
+  const remindersOn = opts.reminders !== false;
+  const paused = new Set(opts.paused ?? []);
   const out: PlannedNotification[] = [];
   const todayDay = toDay(now.getFullYear(), now.getMonth() + 1, now.getDate());
   for (let i = 0; i < DAYS_AHEAD; i++) {
@@ -27,12 +38,13 @@ export function planNotifications(db: DB, now: Date): PlannedNotification[] {
       const at = new Date(t.remindAt);
       if (at > now) out.push({ key: `todo:${t.id}`, at, title: "", body: t.title });
     }
-    for (const r of db.reminders) {
+    for (const r of remindersOn ? db.reminders : []) {
+      if (paused.has(r.id)) continue;
       const [hh, mm] = r.timeOfDay.split(":").map(Number);
       const at = new Date(y, m - 1, d, hh, mm);
       if (at <= now) continue;
       const body = left > 0 ? `아직 ${left}개 남았어요` : todos.length ? "오늘 할 일을 모두 끝냈어요" : "오늘 할 일을 적어 볼까요?";
-      out.push({ key: `reminder:${r.id}:${day}`, at, title: "오늘 할 일", body });
+      out.push({ key: `reminder:${r.id}:${day}`, at, title: REMINDER_TITLE[partOfDay(r.timeOfDay)], body });
     }
   }
   for (const t of db.todos) {

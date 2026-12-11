@@ -7,6 +7,7 @@ import { Platform } from "react-native";
 import { planNotifications } from "../lib/notificationPlan";
 import { isOpenChat } from "../lib/push";
 import type { DB } from "./types";
+import { getPrefs } from "./prefs";
 
 const CHANNEL = "todo-reminders";
 const supported = Platform.OS === "android" || Platform.OS === "ios";
@@ -93,6 +94,11 @@ let scheduledKnown = false;
 let pending: DB | null = null;
 let last: DB | null = null;
 
+/** Plan again with the last data (after a 하루 알림 switch changed). */
+export function replanNotifications() {
+  if (last) rescheduleNotifications(last);
+}
+
 export function rescheduleNotifications(db: DB) {
   if (!supported) return;
   pending = db;
@@ -110,7 +116,8 @@ async function drain() {
       await ensureChannel();
       // Only touch what changed since the last run. Re-scheduling everything after every tap, drag or check kept the
       // phone busy for a moment after each change (user: a moved to-do could not be opened right away).
-      const plan = planNotifications(db, new Date());
+      const p = getPrefs();
+      const plan = planNotifications(db, new Date(), { reminders: p.dailyReminders, paused: p.remindersPaused });
       const want = new Map(plan.map((n) => [n.key, `${+n.at}|${n.title}|${n.body}`]));
       if (!scheduledKnown) {
         scheduled.clear();

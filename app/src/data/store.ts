@@ -661,6 +661,13 @@ export function addReminder(timeOfDay: string) {
   return true;
 }
 
+/** 하루 알림: change a time (false when that time is already there). */
+export function setReminderTime(id: string, timeOfDay: string) {
+  if (db.reminders.some((r) => r.timeOfDay === timeOfDay && r.id !== id)) return false;
+  set({ ...db, reminders: db.reminders.map((r) => (r.id === id ? { ...r, timeOfDay } : r)) });
+  return true;
+}
+
 export function deleteReminder(id: string) {
   set({ ...db, reminders: db.reminders.filter((r) => r.id !== id) });
 }

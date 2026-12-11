@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, ConfirmDialog, ScreenHeader, Trash2 } from "../../components";
+import { AppText, ConfirmDialog, KeyboardSpacer, ScreenHeader, Trash2 } from "../../components";
 import { deleteNote, saveNote, useDB } from "../../data/store";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
@@ -22,7 +22,10 @@ export function NoteEditor({ noteId: param, onDone, inPanel }: { noteId: string;
   const { c } = useTheme();
   const insets = useInsets();
   const existing = useDB((d) => (param && param !== "new" ? d.notes.find((n) => n.id === param) : undefined));
-  // the inputs keep their own text (like the other fields of the main app: values sent back mixed up Korean letters)
+  // the inputs keep their own text (like the other fields of the main app: values sent back mixed up Korean letters).
+  // Typing errors in the side panel (user, 2026-12-11): no maxLength on the fields (Android's length filter fights the
+  // Korean keyboard's unfinished letter; the lengths are cut when kept instead), a save only after a 1.5 s pause (each
+  // save re-draws the app under the panel), and the page stops above the keyboard.
   const text = useRef({ title: existing?.title ?? "", body: existing?.body ?? "" });
   const id = useRef<string | undefined>(existing?.id);
   const [pinned, setPinned] = useState(!!existing?.pinned);
@@ -35,9 +38,9 @@ export function NoteEditor({ noteId: param, onDone, inPanel }: { noteId: string;
     if (gone.current) return;
     const { title, body } = text.current;
     if (!id.current && !title.trim() && !body.trim()) return; // nothing written yet
-    id.current = saveNote({ id: id.current, title, body, pinned, color, ...extra });
+    id.current = saveNote({ id: id.current, title: title.slice(0, 100), body: body.slice(0, 20000), pinned, color, ...extra });
   };
-  const soon = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => keep(), 600); };
+  const soon = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => keep(), 1500); };
   // leaving keeps what was typed last
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); keep(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -59,10 +62,10 @@ export function NoteEditor({ noteId: param, onDone, inPanel }: { noteId: string;
           </View>
         </View>
         <TextInput defaultValue={text.current.title} onChangeText={(t) => { text.current.title = t; soon(); }} placeholder="제목" placeholderTextColor={c.textPlaceholder}
-          accessibilityLabel="메모 제목" maxLength={100} autoFocus={!existing} returnKeyType="next"
+          accessibilityLabel="메모 제목" autoFocus={!existing} returnKeyType="next"
           style={{ outlineStyle: "none" as never, fontFamily: fontFamily(700), fontSize: 22, color: c.text, paddingVertical: 10 }} />
         <TextInput defaultValue={text.current.body} onChangeText={(t) => { text.current.body = t; soon(); }} placeholder="내용을 적어 보세요" placeholderTextColor={c.textPlaceholder}
-          accessibilityLabel="메모 내용" multiline maxLength={20000} textAlignVertical="top"
+          accessibilityLabel="메모 내용" multiline textAlignVertical="top"
           style={{ outlineStyle: "none" as never, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, lineHeight: tokens.type.bodyLg.size * 1.6, color: c.text, minHeight: 320, paddingVertical: 6 }} />
         {existing || id.current ? (
           <Pressable onPress={() => setAsking(true)} accessibilityRole="button" accessibilityLabel="메모 지우기"
@@ -72,6 +75,8 @@ export function NoteEditor({ noteId: param, onDone, inPanel }: { noteId: string;
           </Pressable>
         ) : null}
       </ScrollView>
+      {/* the page ends above the keyboard, so the line being written stays in sight */}
+      <KeyboardSpacer />
       <ConfirmDialog visible={asking} message="이 메모를 지울까요?" cancel="취소" ok="지우기" danger onCancel={() => setAsking(false)}
         onOk={() => { setAsking(false); gone.current = true; if (timer.current) clearTimeout(timer.current); if (id.current) deleteNote(id.current); onDone(); }} />
     </View>

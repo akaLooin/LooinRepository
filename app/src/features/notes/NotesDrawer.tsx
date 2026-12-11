@@ -47,7 +47,9 @@ function Panel({ width }: { width: number }) {
   }, []);
   // a swipe to the left on the panel pushes it back (the note's own text keeps its sideways moves short of this)
   const swipe = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => g.dx < -24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+    // not while a note is open: there a sideways drag moves the caret or picks text (it used to pull the panel away
+    // mid-typing); ✕, 완료 and back still leave the note
+    onMoveShouldSetPanResponder: (_, g) => !latest.current && g.dx < -24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
     onPanResponderMove: (_, g) => dragNotes(g.dx, 1),
     onPanResponderRelease: (_, g) => releaseNotes(g.dx, g.vx, 1),
     onPanResponderTerminate: (_, g) => releaseNotes(g.dx, g.vx, 1),
