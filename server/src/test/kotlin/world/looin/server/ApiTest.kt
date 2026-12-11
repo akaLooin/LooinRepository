@@ -137,6 +137,17 @@ class ApiTest {
         assertTrue(put.contains("\"preview\":\"25\""))
 
         // 성장: 성찰하면 새 버전의 "이해"가 생기고, 학습 데이터를 내보낼 수 있다
+        // 일시정지: 켜고 끌 수 있어야 한다
+        val paused = client.put("/api/settings/pause") {
+            bearerAuth(token); contentType(ContentType.Application.Json); setBody("""{"paused":true}""")
+        }.bodyAsText()
+        assertTrue(paused.contains("\"paused\":true"), paused)
+        assertTrue(client.get("/api/settings/pause") { bearerAuth(token) }.bodyAsText().contains("\"paused\":true"))
+        val resumed = client.put("/api/settings/pause") {
+            bearerAuth(token); contentType(ContentType.Application.Json); setBody("""{"paused":false}""")
+        }.bodyAsText()
+        assertTrue(resumed.contains("\"paused\":false"), resumed)
+
         val insight = client.post("/api/growth/reflect") { bearerAuth(token) }.bodyAsText()
         assertTrue(insight.contains("\"version\":1"))
         val growth = client.get("/api/growth") { bearerAuth(token) }.bodyAsText()

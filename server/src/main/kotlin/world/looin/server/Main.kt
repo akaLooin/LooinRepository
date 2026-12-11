@@ -98,7 +98,7 @@ fun decodeToken(header: String): String? =
     else header
 
 /** 서버 버전 표시. 배포가 반영됐는지 /health 로 확인할 수 있게, 기능을 올릴 때마다 바꾼다. */
-const val BUILD = "2026-12-08-roster-mbti-1"
+const val BUILD = "2026-12-11-pause-1"
 
 fun Application.module(app: App) {
     install(ContentNegotiation) { json(LooinJson) }

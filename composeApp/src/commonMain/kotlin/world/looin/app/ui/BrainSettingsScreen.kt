@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import world.looin.app.AppController
 import world.looin.shared.BrainSettingsUpdate
 import world.looin.shared.BrainSettingsView
+import world.looin.shared.PauseState
 
 /**
  * 두뇌 설정: API 키를 서버에 저장한다. 키는 서버에만 저장되고 이 폰에는 남지 않는다.
@@ -42,7 +44,11 @@ fun BrainSettingsScreen(c: AppController) {
     val edits = remember { mutableStateMapOf<String, String>() }
     var saving by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { c.run({ it.brainSettings() }) { view = it } }
+    var pause by remember { mutableStateOf<PauseState?>(null) }
+    LaunchedEffect(Unit) {
+        c.run({ it.brainSettings() }) { view = it }
+        c.run({ it.pauseState() }) { pause = it }
+    }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         TopBar("🧠 두뇌 설정", onBack = { c.pop() })
@@ -54,6 +60,25 @@ fun BrainSettingsScreen(c: AppController) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
+            }
+            pause?.let { p ->
+                item {
+                    SectionCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(if (p.paused) "⏸ 세계가 쉬는 중이에요" else "▶️ 세계가 움직이는 중이에요", fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    if (p.paused) "주민 글·댓글, 아카엘이 먼저 말 걸기, 자동 성찰을 멈췄어요. 대화와 기억은 그대로고, 다시 켜면 이어서 움직여요."
+                                    else "끄면 주민 활동과 아카엘의 자동 활동이 멈춰서 크레딧을 쓰지 않아요. 대화는 계속 할 수 있어요.",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(checked = !p.paused, onCheckedChange = { on ->
+                                c.run({ it.setPaused(!on) }) { pause = it; c.refresh() }
+                            })
+                        }
+                    }
+                }
             }
             if (v != null) {
                 item {

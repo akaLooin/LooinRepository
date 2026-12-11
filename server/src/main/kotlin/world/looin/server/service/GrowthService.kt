@@ -119,7 +119,7 @@ class GrowthService(
             while (true) {
                 // 두뇌 키가 아직 없으면(오프라인) 이번 회차는 쉰다 — 앱에서 키를 넣으면 다음 회차부터 움직인다.
                 // 커뮤니티 활동은 CommunityPulse 가 시간대별로 맡는다. 여기서는 성찰만.
-                if (brain.info.online) for (world in repo.allWorlds()) {
+                if (brain.info.online) for (world in repo.allWorlds()) if (!repo.isPaused(world.id)) {
                     runCatching { if (needsReflection(world)) reflect(world) }.onFailure { log.warn("auto reflect failed: {}", it.message) }
                 }
                 nextAutoRunAt = System.currentTimeMillis() + periodMs

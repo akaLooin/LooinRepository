@@ -32,6 +32,7 @@ fun main(args: Array<String>) {
     val ctl = c!!
     ctl.tab = Tab.Me; pump(2500); shot("1c_me"); ctl.tab = Tab.Home; pump(800)
     ctl.push(Route.Journals); pump(2000); shot("1d_journals"); ctl.pop(); pump(500)
+    ctl.push(Route.BrainSettings); pump(2000); shot("1h_brain"); ctl.pop(); pump(500)
     ctl.push(Route.CommunityHub); pump(1500); shot("1e_hub")
     ctl.push(Route.Projects); pump(2000); shot("1f_projects")
     kotlinx.coroutines.runBlocking { ctl.api!!.projects() }.firstOrNull { it.status == "DONE" }?.let { ctl.push(Route.ProjectRoute(it.id)); pump(2000); shot("1g_project"); ctl.pop() }

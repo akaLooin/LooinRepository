@@ -151,7 +151,7 @@ class StoryService(
         scope.launch {
             delay(5 * 60_000L)
             while (true) {
-                for (world in repo.allWorlds()) runCatching { maybeReachOut(world) }.onFailure { log.warn("reach out failed: {}", it.message) }
+                for (world in repo.allWorlds()) if (!repo.isPaused(world.id)) runCatching { maybeReachOut(world) }.onFailure { log.warn("reach out failed: {}", it.message) }
                 delay(20 * 60_000L)
             }
         }

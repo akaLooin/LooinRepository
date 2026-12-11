@@ -315,6 +315,10 @@ data class BrainSettingsView(val settings: List<BrainSetting>, val brain: BrainI
 @Serializable
 data class BrainSettingsUpdate(val values: Map<String, String>)
 
+/** 세계 일시정지: 켜면 주민 활동·아카엘의 먼저 말 걸기·자동 성찰을 멈춘다. 대화와 기억은 그대로. */
+@Serializable
+data class PauseState(val paused: Boolean, val since: String? = null)
+
 // ---------- 다른 AI(ChatGPT) 기록 가져오기 ----------
 
 /** 가져오기 진행 상황. phase: UPLOADED → READING → EXTRACTING → CONSOLIDATING → REFLECTING → DONE / FAILED */

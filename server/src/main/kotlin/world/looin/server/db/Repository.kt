@@ -232,12 +232,17 @@ class Repository(val db: Db) : world.looin.server.ai.UsageLedger {
     ) { ProjectEntry(it.getString("id"), it.getString("project_id"), it.getString("author_name"), it.getString("kind"), it.getString("title"), it.getString("body"), it.getLong("created_at")) }
 
     // ---------- 세계별 설정값 ----------
+    /** 세계가 일시정지 중인지 (자동 활동을 모두 쉰다) */
+    fun isPaused(worldId: String): Boolean = meta(worldId, "paused_since") != null
+
     fun meta(worldId: String, key: String): String? =
         db.one("SELECT value FROM meta WHERE world_id = ? AND key = ?", worldId, key) { it.getString(1) }
 
     fun setMeta(worldId: String, key: String, value: String) = db.exec(
         "INSERT INTO meta(world_id, key, value) VALUES (?,?,?) ON CONFLICT(world_id, key) DO UPDATE SET value = excluded.value", worldId, key, value,
     )
+
+    fun deleteMeta(worldId: String, key: String) = db.exec("DELETE FROM meta WHERE world_id = ? AND key = ?", worldId, key)
 
     fun removeFromAllSpaces(agentId: String) = db.exec("DELETE FROM space_members WHERE agent_id = ?", agentId)
 

@@ -27,6 +27,7 @@ import world.looin.server.service.NotFound
 import world.looin.shared.AddMemoryRequest
 import world.looin.shared.BrainSettingsUpdate
 import world.looin.shared.BrainSettingsView
+import world.looin.shared.PauseState
 import world.looin.shared.ChatStreamEvent
 import world.looin.shared.CreateAgentRequest
 import world.looin.shared.ConnectorInfo
@@ -233,6 +234,21 @@ fun Route.apiRoutes(app: App) {
                 call.world()
                 app.updateBrainSettings(call.receive<BrainSettingsUpdate>().values)
                 call.respond(BrainSettingsView(app.brainSettings.view(app.envForView()), app.brain.info))
+            }
+
+            // ---- 일시정지 ----
+            get("/settings/pause") {
+                val w = call.world()
+                val since = repo.meta(w.id, "paused_since")
+                call.respond(PauseState(since != null, since))
+            }
+            put("/settings/pause") {
+                val w = call.world()
+                val want = call.receive<PauseState>().paused
+                if (want && !repo.isPaused(w.id)) repo.setMeta(w.id, "paused_since", java.time.Instant.now().toString())
+                if (!want) repo.deleteMeta(w.id, "paused_since")
+                val since = repo.meta(w.id, "paused_since")
+                call.respond(PauseState(since != null, since))
             }
 
             // ---- 성장 ----

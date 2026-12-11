@@ -202,6 +202,9 @@ class LooinApi(baseUrl: String, private val token: String) {
     suspend fun brainSettings(): BrainSettingsView = http.get(url("/settings/brain")) { auth() }.ok()
     suspend fun updateBrainSettings(u: BrainSettingsUpdate): BrainSettingsView =
         http.put(url("/settings/brain")) { auth(); setBody(u) }.ok()
+    suspend fun pauseState(): PauseState = http.get(url("/settings/pause")) { auth() }.ok()
+    suspend fun setPaused(paused: Boolean): PauseState =
+        http.put(url("/settings/pause")) { auth(); setBody(PauseState(paused)) }.ok()
 
     // --- 성장 ---
     suspend fun growth(): GrowthStatus = http.get(url("/growth")) { auth() }.ok()

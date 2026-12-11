@@ -178,7 +178,7 @@ class CommunityPulse(
         scope.launch {
             delay(2 * 60_000L)
             while (true) {
-                for (world in repo.allWorlds()) runCatching { beat(world) }.onFailure { log.warn("pulse failed: {}", it.message) }
+                for (world in repo.allWorlds()) if (!repo.isPaused(world.id)) runCatching { beat(world) }.onFailure { log.warn("pulse failed: {}", it.message) }
                 delay(CHECK_MINUTES * 60_000L + Random.nextLong(0, 60_000L))
             }
         }
