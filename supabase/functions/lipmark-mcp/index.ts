@@ -14,9 +14,10 @@
 //
 // Address to give Claude: https://<ref>.supabase.co/functions/v1/lipmark-mcp/<LIPMARK_MCP_TOKEN>
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { type Ctx, handleRpc, isDay, sameSecret, secretOf, type Store, type TodoRow } from "./core.ts";
+import { type Ctx, handleRpc, isDay, sameSecret, secretsOf, type Store, type TodoRow, whyRefused } from "./core.ts";
 
-const env = (k: string) => Deno.env.get(k) ?? "";
+// trimmed: a secret pasted with a space or a line break at the end still works
+const env = (k: string) => (Deno.env.get(k) ?? "").trim();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TODO_COLS = "id,category_id,title,date,end_date,sort_order,is_done,done_at,memo,remind_at,routine_id,routine_date,is_skipped,is_important";
 
@@ -64,26 +65,49 @@ function ownerStore(owner: string): Store {
   };
 }
 
-const notFound = () => new Response("not found", { status: 404 });
+const cors = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, GET, OPTIONS, DELETE",
+  "access-control-allow-headers": "authorization, content-type, accept, mcp-session-id, mcp-protocol-version, last-event-id",
+  "access-control-expose-headers": "mcp-session-id",
+};
+const notFound = () => new Response("not found", { status: 404, headers: cors });
+// Lines in Dashboard → Edge Functions → lipmark-mcp → Logs, so a failed connection can be traced. Never the key.
+const note = (...xs: unknown[]) => console.log("lipmark-mcp:", ...xs);
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   const token = env("LIPMARK_MCP_TOKEN");
   const owner = env("LIPMARK_MCP_USER_ID");
-  // fail closed: with no secret or owner set up, nobody gets in
-  if (token.length < 32 || !UUID_RE.test(owner)) return notFound();
   const url = new URL(req.url);
-  if (!sameSecret(secretOf(url.pathname, req.headers.get("authorization")), token)) return notFound();
+  // fail closed: with no secret or owner set up, nobody gets in
+  if (token.length < 32 || !UUID_RE.test(owner)) {
+    note("refused: not set up.", token.length < 32 ? `LIPMARK_MCP_TOKEN is ${token ? "shorter than 32 characters" : "missing"}.` : "",
+      !UUID_RE.test(owner) ? `LIPMARK_MCP_USER_ID is ${owner ? "not a user id (UID)" : "missing"}.` : "");
+    return notFound();
+  }
+  const given = secretsOf(url.pathname, req.headers.get("authorization"));
+  if (!given.some((g) => sameSecret(g, token))) {
+    note(`refused ${req.method}: ${whyRefused(url.pathname, given, token)}`);
+    return notFound();
+  }
 
-  if (req.method !== "POST") return new Response("method not allowed", { status: 405, headers: { allow: "POST" } });
+  if (req.method !== "POST") {
+    note(`${req.method} answered 405 (normal: this server only takes POST)`);
+    return new Response("method not allowed", { status: 405, headers: { ...cors, allow: "POST, OPTIONS" } });
+  }
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, { status: 400 });
+    note("refused: body is not JSON");
+    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, { status: 400, headers: cors });
   }
   if (Array.isArray(body)) {
-    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Batches are not supported" } }, { status: 400 });
+    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Batches are not supported" } }, { status: 400, headers: cors });
   }
+  const method = (body as { method?: unknown })?.method;
+  note(`ok: ${typeof method === "string" ? method : "?"}`);
   const ctx: Ctx = {
     store: ownerStore(owner),
     timeZone: env("LIPMARK_TIME_ZONE") || "Asia/Seoul",
@@ -91,6 +115,6 @@ Deno.serve(async (req) => {
     newId: () => crypto.randomUUID(),
   };
   const answer = await handleRpc(body, ctx, (e) => console.error("lipmark-mcp", e instanceof Error ? e.message : e));
-  if (answer === null) return new Response(null, { status: 202 });
-  return Response.json(answer);
+  if (answer === null) return new Response(null, { status: 202, headers: cors });
+  return Response.json(answer, { headers: cors });
 });

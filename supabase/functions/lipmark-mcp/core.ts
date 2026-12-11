@@ -306,7 +306,7 @@ export const TOOLS: Tool[] = [
 // ───────────────────────── MCP over JSON-RPC ─────────────────────────
 
 export const SERVER_INFO = { name: "lipmark", title: "립마크", version: "1.0.0" };
-const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
 const ok = (id: Rpc["id"], result: unknown) => ({ jsonrpc: "2.0", id, result });
@@ -323,7 +323,7 @@ export async function handleRpc(msg: unknown, ctx: Ctx, log: (e: unknown) => voi
     case "initialize": {
       const asked = String(m.params?.protocolVersion ?? "");
       return ok(m.id, {
-        protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
+        protocolVersion: VERSIONS.includes(asked) ? asked : "2025-06-18",
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER_INFO,
         instructions: "루인의 립마크(할 일 앱) 할 일을 읽고, 더하고, 끝냄 표시를 합니다. 날짜는 YYYY-MM-DD, 사용자 시간대 기준입니다.",
@@ -365,11 +365,30 @@ export function sameSecret(given: string, expected: string): boolean {
   return diff === 0;
 }
 
-/** The secret from the address (…/lipmark-mcp/<secret>) or from "Authorization: Bearer <secret>". */
-export function secretOf(pathname: string, authorization: string | null): string {
+/** The keys a request offers: the last part of the address (…/lipmark-mcp/<key>) and "Authorization: Bearer <key>".
+ *  Either one may match, so a client that sends some other Authorization header still gets in by the address.
+ *  Spaces and angle brackets left over from the README's "<key>" are dropped. */
+export function secretsOf(pathname: string, authorization: string | null): string[] {
+  const out: string[] = [];
   const bearer = /^Bearer\s+(\S+)$/i.exec(authorization ?? "")?.[1];
-  if (bearer) return bearer;
+  if (bearer) out.push(bearer);
   const parts = pathname.split("/").filter(Boolean);
-  const at = parts.indexOf("lipmark-mcp");
-  return at >= 0 && parts.length === at + 2 ? decodeURIComponent(parts[at + 1]) : "";
+  const at = parts.lastIndexOf("lipmark-mcp");
+  if (at >= 0 && parts.length === at + 2) {
+    let raw = parts[at + 1];
+    try { raw = decodeURIComponent(raw); } catch { /* keep it as it came */ }
+    out.push(raw.replace(/[\s<>]/g, ""));
+  }
+  return out;
+}
+
+/** Why a request was turned away, for the function's log (never the key itself). */
+export function whyRefused(pathname: string, given: string[], expected: string): string {
+  const parts = pathname.split("/").filter(Boolean);
+  const at = parts.lastIndexOf("lipmark-mcp");
+  if (at < 0) return "address has no lipmark-mcp part";
+  if (parts.length === at + 1 && !given.length) return "address ends at lipmark-mcp: the key is missing after a /";
+  if (parts.length > at + 2) return "address has extra parts after the key";
+  const lens = given.map((g) => g.length).join(",");
+  return `key does not match (given length ${lens || 0}, expected length ${expected.length})`;
 }

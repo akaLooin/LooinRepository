@@ -47,6 +47,18 @@ Claude가 립마크의 할 일을 직접 보고, 더하고, 끝냄 표시를 할
    - OAuth 칸은 비워 둡니다.
 6. 확인: Claude에게 "립마크 오늘 할 일 보여줘"라고 해 보기.
 
+## 연결이 안 될 때
+
+Supabase 웹 → Edge Functions → `lipmark-mcp` → **Logs**에서 Claude가 연결을 시도한 시각의 줄을 봅니다. 키는 로그에 나오지 않습니다.
+
+| 로그 | 뜻 / 할 일 |
+| --- | --- |
+| 아무 줄도 없음 | 주소의 앞부분(`https://<ref>.supabase.co/functions/v1/lipmark-mcp/`)이 틀림. 프로젝트 id와 철자 확인 |
+| `not set up` | Edge Functions → Secrets의 `LIPMARK_MCP_TOKEN`(32자 이상)이나 `LIPMARK_MCP_USER_ID`(UID 모양)가 비었거나 잘못됨 |
+| `key is missing` | 주소 끝에 `/` 와 키가 빠짐 |
+| `key does not match` | 주소 끝의 키와 Secrets의 키가 다름. 두 길이가 같이 나오니 비교 (보통 64) |
+| `ok: initialize` | 서버까지는 잘 옴. Claude 쪽에서 커넥터를 다시 연결해 보기 |
+
 ## 설치: PC로 (PowerShell, 위 대신)
 
 1. `cd C:\Users\User\LooinRepository` → `git pull`

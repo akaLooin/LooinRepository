@@ -2,8 +2,8 @@
 // (Node 22.18 or newer reads TypeScript directly.)
 import assert from "node:assert/strict";
 import {
-  addDays, type CategoryRow, type Ctx, handleRpc, isDay, occursOn, type RoutineRow, sameSecret, secretOf, type Store,
-  type TodoRow, todayIn, virtualId, zonedMoment,
+  addDays, type CategoryRow, type Ctx, handleRpc, isDay, occursOn, type RoutineRow, sameSecret, secretsOf, type Store,
+  type TodoRow, todayIn, virtualId, whyRefused, zonedMoment,
 } from "./core.ts";
 
 const CAT_A = "11111111-1111-4111-8111-111111111111";
@@ -111,6 +111,8 @@ const tests: [string, () => Promise<void> | void][] = [
     assert.ok(init.result.capabilities.tools);
     const odd = (await handleRpc({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "1999-01-01" } }, ctx)) as any;
     assert.equal(odd.result.protocolVersion, "2025-06-18");
+    const newer = (await handleRpc({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-11-25" } }, ctx)) as any;
+    assert.equal(newer.result.protocolVersion, "2025-11-25");
     assert.equal(await handleRpc({ jsonrpc: "2.0", method: "notifications/initialized" }, ctx), null);
     const list = (await handleRpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }, ctx)) as any;
     assert.deepEqual(list.result.tools.map((t: any) => t.name), ["list_todos", "list_inbox", "list_categories", "add_todo", "set_todo_done"]);
@@ -208,11 +210,22 @@ const tests: [string, () => Promise<void> | void][] = [
     assert.equal(sameSecret("x".repeat(39) + "y", s), false);
     assert.equal(sameSecret("short", "short"), false); // a secret under 32 characters is never accepted
     assert.equal(sameSecret("", ""), false);
-    assert.equal(secretOf("/lipmark-mcp/abc", null), "abc");
-    assert.equal(secretOf("/functions/v1/lipmark-mcp/abc", null), "abc");
-    assert.equal(secretOf("/lipmark-mcp", null), "");
-    assert.equal(secretOf("/lipmark-mcp/abc/extra", null), "");
-    assert.equal(secretOf("/lipmark-mcp", "Bearer tok"), "tok");
+    assert.deepEqual(secretsOf("/lipmark-mcp/abc", null), ["abc"]);
+    assert.deepEqual(secretsOf("/functions/v1/lipmark-mcp/abc", null), ["abc"]);
+    assert.deepEqual(secretsOf("/lipmark-mcp/abc/", null), ["abc"]);
+    assert.deepEqual(secretsOf("/lipmark-mcp", null), []);
+    assert.deepEqual(secretsOf("/lipmark-mcp/abc/extra", null), []);
+    assert.deepEqual(secretsOf("/lipmark-mcp", "Bearer tok"), ["tok"]);
+    // another Authorization header does not hide the key in the address
+    assert.deepEqual(secretsOf("/lipmark-mcp/abc", "Bearer other"), ["other", "abc"]);
+    // leftovers from the README's "<key>" and stray spaces
+    assert.deepEqual(secretsOf("/lipmark-mcp/%3Cabc%3E", null), ["abc"]);
+    assert.deepEqual(secretsOf("/lipmark-mcp/%20abc%20", null), ["abc"]);
+    assert.deepEqual(secretsOf("/lipmark-mcp/%E0%A4%A", null), ["%E0%A4%A"]); // bad escape does not crash
+    assert.match(whyRefused("/lipmark-mcp", [], s), /key is missing/);
+    assert.match(whyRefused("/lipmark-mcp/a/b", [], s), /extra parts/);
+    assert.match(whyRefused("/lipmark-mcp/abc", ["abc"], s), /given length 3, expected length 40/);
+    assert.ok(!whyRefused("/lipmark-mcp/abc", ["abc"], s).includes(s));
   }],
 ];
 

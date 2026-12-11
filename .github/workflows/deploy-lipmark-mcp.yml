@@ -34,6 +34,8 @@ jobs:
             ref="$(printf '%s' "$PROJECT_URL" | sed -E 's#^https?://([a-z0-9]+)\.supabase\.co.*#\1#')"
           fi
           if ! printf '%s' "$ref" | grep -Eq '^[a-z0-9]{20}$'; then ref=""; fi
+          # the project id stays out of the public run log (the repository is public)
+          if [ -n "$ref" ]; then echo "::add-mask::$ref"; fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
       - name: No secrets yet
         if: env.SUPABASE_ACCESS_TOKEN == '' || steps.ref.outputs.ref == ''
