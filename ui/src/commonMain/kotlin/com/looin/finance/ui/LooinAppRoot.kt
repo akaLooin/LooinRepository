@@ -387,6 +387,7 @@ private fun AppNavHost(
             CalendarScreen(state, vm, padding, openSheet, onAddTx = { nav.navigate(txRoute(date = it)) }, selectedDays = calendarDay, onSelectDays = onCalendarDay)
         }
         page("analysis") { AnalysisScreen(state, padding) }
+        page("changeCode") { com.looin.finance.ui.settings.ChangeCodeScreen(state, vm, onBack = { nav.popBackStack() }) }
         page("fresh") { com.looin.finance.ui.home.FreshStartScreen(state, vm, onDone = { nav.popBackStack() }) }
         page("rule?id={id}", arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L })) { entry ->
             RecurringEditScreen(state, vm, entry.argLong("id").takeIf { it > 0 }, onClose = { nav.popBackStack() })
@@ -394,6 +395,7 @@ private fun AppNavHost(
         page("settings") {
             SettingsScreen(state, vm, onBack = { nav.popBackStack() }, onOpenCategories = { nav.navigate("categories") },
                 onOpenFresh = { nav.navigate("fresh") { launchSingleTop = true } },
+                onOpenChangeCode = { nav.navigate("changeCode") { launchSingleTop = true } },
                 onOpenCsvImport = { nav.navigate("csvImport") { launchSingleTop = true } },
                 onOpenPin = { nav.navigate("pin/${it.name}") { launchSingleTop = true } })
         }

@@ -392,6 +392,55 @@ class FinanceRepository(
         generateRecurring()
     }
 
+    // ── Claude 와 함께 고치기(변경 코드) ────────────────────
+
+    /**
+     * [ChangeCode.parse] 로 읽은 변경을 한 번에(하나라도 실패하면 모두 되돌림) 적용한다. 바꾼 개수를 돌려준다.
+     * 같은 코드에서 새로 만든 계좌는 ref 로 가리킬 수 있다.
+     */
+    suspend fun applyChanges(ops: List<ChangeCode.Op>): Int = tx {
+        val refs = mutableMapOf<String, Long>()
+        fun id(r: ChangeCode.AccountRef?): Long? = when (r) {
+            null -> null
+            is ChangeCode.AccountRef.Id -> r.id
+            is ChangeCode.AccountRef.New -> refs[r.ref] ?: throw FinanceException("새 계좌 '${r.ref}'는 먼저 만들어야 해요(account.add 를 앞에).")
+        }
+        suspend fun account(id: Long) = dao.accounts().firstOrNull { it.id == id }?.toModel() ?: throw FinanceException("계좌 A$id 을(를) 찾을 수 없어요.")
+        ops.forEach { op ->
+            when (op) {
+                is ChangeCode.Op.UpdateAccount -> {
+                    val a = account(op.id)
+                    val role = op.role ?: a.role
+                    saveAccount(a.copy(name = op.name ?: a.name, role = role, includeInAvailable = role == com.looin.finance.core.model.AccountRole.SPEND,
+                        groupName = op.group ?: a.groupName, memo = op.memo ?: a.memo))
+                }
+                is ChangeCode.Op.AddAccount -> {
+                    val newId = saveAccount(Account(name = op.name, type = op.type, currency = op.currency, openingBalance = op.balance,
+                        includeInAvailable = op.role == com.looin.finance.core.model.AccountRole.SPEND, role = op.role, groupName = op.group,
+                        sortOrder = dao.accounts().size))
+                    op.ref?.let { refs[it] = newId }
+                }
+                is ChangeCode.Op.SetBalance -> adjustBalance(op.id, op.balance, op.date, op.memo)
+                is ChangeCode.Op.Archive -> setArchived(op.id, true)
+                is ChangeCode.Op.AddRule -> saveRule(op.rule.copy(id = 0, fromAccountId = id(op.from), toAccountId = id(op.to)))
+                is ChangeCode.Op.UpdateRule -> saveRule(op.rule.copy(fromAccountId = id(op.from), toAccountId = id(op.to)))
+                is ChangeCode.Op.DeleteRule -> deleteRule(op.id)
+                is ChangeCode.Op.AddPlanned -> {
+                    val from = id(op.from); val to = id(op.to)
+                    val cur = (from ?: to)?.let { account(it).currency } ?: com.looin.finance.core.model.KRW
+                    saveTransaction(Transaction(type = op.type, status = com.looin.finance.core.model.TransactionStatus.PLANNED, amount = op.amount,
+                        currency = cur, date = op.date, fromAccountId = from, toAccountId = to, categoryId = op.categoryId, memo = op.memo))
+                }
+                is ChangeCode.Op.SetPayday -> {
+                    val st = dao.settings()?.toModel() ?: FinanceSettings()
+                    dao.upsertSettings(st.copy(paydayDay = op.day, primaryBasis = com.looin.finance.core.period.PeriodBasis.PAYDAY).toEntity())
+                }
+            }
+        }
+        generateRecurring()
+        ops.size
+    }
+
     // ── 외화 ──────────────────────────────────────────────
 
     /** 외화 계좌의 당시 환율 채우기: 초기 잔고 환율과 거래별 환율(이 계좌가 낀 거래만). 금액은 바꾸지 않는다. */

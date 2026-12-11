@@ -134,6 +134,10 @@ class MainViewModel(private val repo: FinanceRepository) : ViewModel() {
             repo.startFresh(accounts, paydayDay, cats)
         }
 
+    /** Claude 와 함께 고치기: 변경 코드 적용(그 부분만 바꿈). */
+    fun applyChanges(ops: List<com.looin.finance.data.ChangeCode.Op>, onSuccess: () -> Unit = {}) =
+        run("${ops.size}개를 바꿨어요", onSuccess) { repo.applyChanges(ops) }
+
     /** 모든 데이터 지우기(기본 카테고리로). */
     fun wipeAll(onSuccess: () -> Unit = {}) = run("모든 데이터를 지웠어요", onSuccess) {
         repo.startFresh(emptyList(), state.value.settings.paydayDay)

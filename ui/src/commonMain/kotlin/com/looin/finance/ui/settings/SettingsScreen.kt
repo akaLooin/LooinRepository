@@ -77,7 +77,7 @@ import androidx.compose.ui.semantics.semantics
 
 @Composable
 fun SettingsScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, onOpenCategories: () -> Unit = {}, onOpenCsvImport: () -> Unit = {}, onOpenPin: (PinFlow) -> Unit = {},
-                   onOpenFresh: () -> Unit = {}) {
+                   onOpenFresh: () -> Unit = {}, onOpenChangeCode: () -> Unit = {}) {
     val c = Looin.colors
     val files = LocalFileActions.current
     val appInfo = LocalAppInfo.current
@@ -184,6 +184,13 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, onOpen
                 }
             }
             if (AppLock.enabled) SmallLabel("PIN을 잊으면 되찾을 수 없어요. 아래에서 백업 파일을 만들어 두세요.")
+
+            Spacer(Modifier.height(8.dp))
+            Title("Claude와 함께 고치기")
+            FieldGroup {
+                ValueRow("요약 복사 · 변경 코드 적용", "백업 없이", onClick = onOpenChangeCode)
+            }
+            SmallLabel("요약을 대화에 붙여 넣고 원하는 걸 말하면, Claude가 준 변경 코드로 그 부분만 바꿔요.")
 
             Spacer(Modifier.height(8.dp))
             Title("데이터")
