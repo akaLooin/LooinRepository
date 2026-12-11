@@ -62,7 +62,7 @@ object AvailableFundsCalculator {
         val adjust: BudgetAdjust? get() {
             if (amount >= 0 || shares.isEmpty()) return null
             val deficit = -amount
-            // 고정 비용이 들어간 카테고리 예산(월세·통신비 등)은 줄이기 어려우므로 제안에서 뺀다
+            // 고정 지출이 들어간 카테고리 예산(월세·통신비 등)은 줄이기 어려우므로 제안에서 뺀다
             val (fixedShares, flexible) = shares.partition { it.status.budget.categoryId != null && it.status.fixed > 0 }
             val reducible = flexible.sumOf { it.left }
             val target = minOf(deficit, reducible)
@@ -88,7 +88,7 @@ object AvailableFundsCalculator {
 
     /**
      * 예산 조정 안내. [suggestedTotal] 이하로 예산 합계를 줄이면 예산대로 다 써도 모자라지 않는다.
- * 고정 비용이 들어간 카테고리 예산은 줄이지 않는다([excluded]).
+ * 고정 지출이 들어간 카테고리 예산은 줄이지 않는다([excluded]).
      * [shortAfterAll] > 0 이면 남은 예산을 모두 줄여도 그만큼 모자란다(예정 지출·이체를 줄이거나 돈을 넣어야 함).
      */
     data class BudgetAdjust(
@@ -98,7 +98,7 @@ object AvailableFundsCalculator {
         val suggestedTotal: Long,
         val cuts: List<Pair<BudgetStatus, Long>>,
         val shortAfterAll: Long,
-        /** 고정 비용이 들어 있어 줄이기 제안에서 뺀 예산. */
+        /** 고정 지출이 들어 있어 줄이기 제안에서 뺀 예산. */
         val excluded: List<BudgetStatus> = emptyList(),
     )
 
@@ -132,7 +132,7 @@ object AvailableFundsCalculator {
         if (overall != null) {
             budgetReserve = overall.reserve
             reserveLines += BreakdownLine("전체 생활비 예산 확보액", overall.reserve, -1,
-                "예산 ${MoneyFormat.format(overall.effective)}" + (if (overall.fixed > 0) "(고정 비용 ${MoneyFormat.format(overall.fixed)} 포함)" else "") +
+                "예산 ${MoneyFormat.format(overall.effective)}" + (if (overall.fixed > 0) "(고정 지출 ${MoneyFormat.format(overall.fixed)} 포함)" else "") +
                     " − 사용 ${MoneyFormat.format(overall.spent)}, 예정 ${MoneyFormat.format(overall.planned)} 포함")
             coveredByBudget = { it.date in period }
         } else {
@@ -213,7 +213,7 @@ object AvailableFundsCalculator {
 
     /**
      * 다음 월급 전날까지 예상: 지금 잔고에서 월급날 전까지의 예정 지출·예정 이체·저축 목표 배정을 빼고,
-     * (켜져 있으면) 평소 생활비(고정 비용이 아닌 지출의 하루 평균 × 남은 날 수)도 뺀 금액.
+     * (켜져 있으면) 평소 생활비(고정 지출이 아닌 지출의 하루 평균 × 남은 날 수)도 뺀 금액.
      * 예정 수입은 들어오기 전까지 넣지 않는다(참고로만). 하루 평균은 추정치다.
      */
     data class PaydayForecast(
@@ -273,7 +273,7 @@ object AvailableFundsCalculator {
         val reservedGoals = SavingsCalculator.reserveForAvailable(goals, included)
         val savings = reservedGoals.sumOf { it.allocated }
 
-        // 평소 생활비: 고정 비용이 아닌 완료 지출(외화는 기록 환율로)의 하루 평균
+        // 평소 생활비: 고정 지출이 아닌 완료 지출(외화는 기록 환율로)의 하루 평균
         fun spentIn(from: LocalDate, toInclusive: LocalDate) = transactions.filter {
             it.isCompleted && it.type == TransactionType.EXPENSE && it.recurringId == null && it.effectiveDate in from..toInclusive
         }.sumOf { it.krwAmount() ?: 0 }
@@ -301,11 +301,11 @@ object AvailableFundsCalculator {
             total = amount,
             lines = buildList {
                 add(BreakdownLine("대상 계좌 실제 잔고", cash, 1))
-                add(BreakdownLine("월급 전까지 예정 지출", plannedExpense, -1, "$label 전날까지·밀린 예정 지출 포함(고정 비용 포함)"))
+                add(BreakdownLine("월급 전까지 예정 지출", plannedExpense, -1, "$label 전날까지·밀린 예정 지출 포함(고정 지출 포함)"))
                 add(BreakdownLine("월급 전까지 예정 이체", plannedTransfers, -1, "저축·카드 대금 등"))
                 if (savings > 0) add(BreakdownLine("저축 목표 배정", savings, -1, reservedGoals.joinToString { it.goal.name }))
                 if (includeDaily) add(BreakdownLine("예상 생활비 (${days}일)", estimated, -1,
-                    "$basisLabel 하루 평균 ${MoneyFormat.format(daily)} × ${days}일 (고정 비용 제외, 추정)"))
+                    "$basisLabel 하루 평균 ${MoneyFormat.format(daily)} × ${days}일 (고정 지출 제외, 추정)"))
                 add(BreakdownLine("참고: 월급 전 예정 수입(미반영)", plannedIncome, 0, "입금 전까지 반영하지 않음"))
             },
             formula = if (includeDaily) "월급 전까지 예상 = 잔고 − 월급 전 예정 지출 − 예정 이체 − 저축 목표 − 하루 평균 생활비 × 남은 날"

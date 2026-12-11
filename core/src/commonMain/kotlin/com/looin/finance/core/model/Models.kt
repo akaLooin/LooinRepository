@@ -5,6 +5,18 @@ import kotlinx.datetime.LocalDate
 /** 원화 기본 통화 코드. */
 const val KRW = "KRW"
 
+/**
+ * 계좌 묶음(리뉴얼): 홈의 "지금 쓸 수 있는 돈"과 예측은 [SPEND] 계좌만 쓴다.
+ *  - SPEND 쓸 돈: 실제로 돈을 쓰는 통장. 거래를 하나하나 기록한다
+ *  - ASIDE 따로 둔 돈: 비상금·주머니 등 평소에 없는 셈 치는 돈. 잔액만 본다
+ *  - SAVINGS 저축: 적금 등. 잔액만 보고, 납입은 고정 지출(옮김)로 예측에 넣는다
+ */
+enum class AccountRole(val label: String, val hint: String) {
+    SPEND("쓸 돈", "거래 하나하나 기록"),
+    ASIDE("따로 둔 돈", "잔액만 · 쓸 돈에 안 들어가요"),
+    SAVINGS("저축", "잔액만 · 납입은 고정 지출"),
+}
+
 enum class AccountType(val label: String, val isLiability: Boolean = false) {
     CHECKING("입출금"),
     CASH("현금"),
@@ -50,12 +62,19 @@ data class Account(
     val billingAccountId: Long? = null,
     /** 외화 계좌의 초기 잔고를 기록할 당시 환율(외화 1단위당 원 × 10,000). 원화 계좌는 null. */
     val openingRateX10000: Long? = null,
-)
+    /** 계좌 묶음(쓸 돈·따로 둔 돈·저축). */
+    val role: AccountRole = AccountRole.SPEND,
+    /** 화면에서 묶어 보여 줄 이름(예: "토스뱅크 나눠모으기"). 비우면 묶지 않음. */
+    val groupName: String = "",
+) {
+    /** 쓸 돈으로 계산할 수 있는 계좌인지(원화·자산·보관 아님). */
+    val canSpend: Boolean get() = currency == KRW && !type.isLiability
+}
 
 enum class TransactionType(val label: String) {
     INCOME("수입"),
     EXPENSE("지출"),
-    TRANSFER("저축 및 이체"),
+    TRANSFER("옮김"),
     /** 외화 환전 — 구조만 준비(Phase 1 UI 미지원). */
     EXCHANGE("환전"),
     ADJUSTMENT("잔고 조정"),
@@ -72,7 +91,7 @@ enum class TransactionSource(val label: String) {
     ADJUSTMENT("잔고 조정"),
     IMPORT("가져오기"),
     BANK_SYNC("금융 연동"),
-    RECURRING("고정 비용"),
+    RECURRING("고정 지출"),
     /** 카드 이용액을 모아 결제일에 자동으로 만든 예정 이체. */
     CARD_BILL("카드 대금"),
 }
@@ -168,7 +187,7 @@ data class Budget(
     val periodEndExclusive: LocalDate,
     /** 카테고리 예산이면 카테고리. 전체 생활비·계좌 예산이면 null. */
     val categoryId: Long?,
-    /** 직접 정한 금액. 범위 안의 고정 비용은 계산할 때 자동으로 더한다([com.looin.finance.core.calc.BudgetStatus.effective]). */
+    /** 직접 정한 금액. 범위 안의 고정 지출은 계산할 때 자동으로 더한다([com.looin.finance.core.calc.BudgetStatus.effective]). */
     val amount: Long,
     val memo: String = "",
     /** 계좌 예산(예: 신용카드): 이 계좌에서 나간 지출. 경고용이라 사용 가능 금액 계산에는 들어가지 않는다. */

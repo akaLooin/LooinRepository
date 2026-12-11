@@ -55,11 +55,11 @@ object WidgetData {
         val repo = (context.applicationContext as LooinApp).repository
         val d = repo.snapshot()
         val today = repo.today()
-        val period = PeriodCalculator.periodContaining(today, d.settings.primaryBasis, d.settings.paydayDay)
+        val period = PeriodCalculator.periodContaining(today, com.looin.finance.core.period.PeriodBasis.PAYDAY, d.settings.paydayDay)
         // 앱 잠금을 켰으면 홈 화면에 금액을 보이지 않는다(누구나 볼 수 있으므로)
         val locked = AndroidKeyValueStore(context).get("lock.hash").orEmpty().isNotEmpty()
-        // 앱 홈과 같은 메인 숫자: 지금 쓸 수 있는 금액(남은 예산은 떼어 두지 않음)
-        val available = AvailableFundsCalculator.calculate(d.accounts, d.transactions, d.budgets, period, d.goalStatuses).withoutBudgetLeft
+        // 앱 홈과 같은 메인 숫자: 지금 쓸 수 있는 돈(쓸 돈 통장 잔액 합)
+        val available = AvailableFundsCalculator.calculate(d.accounts, d.transactions, d.budgets, period, d.goalStatuses).cash
         val spent = StatisticsCalculator.stats(period, d.transactions).expense
         return WidgetSummary(
             available = if (locked) null else available, spent = if (locked) null else spent,

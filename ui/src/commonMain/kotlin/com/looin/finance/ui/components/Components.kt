@@ -874,7 +874,7 @@ fun TransactionRow(
             add(if (perspectiveAccountId == tx.toAccountId) "${MoneyFormat.format(tx.amount, tx.currency)} 보냄" else "${MoneyFormat.format(tx.toAmount ?: 0, toAcc.currency)} 받음")
         } else if (tx.currency != KRW && tx.type != TransactionType.TRANSFER) {
             // 외화 거래: 기록 환율로 바꾼 원화(환율이 비었으면 안내)
-            add(tx.krwAmount()?.let { "≈ ${MoneyFormat.format(it)}" } ?: "환율 없음")
+            tx.krwAmount()?.let { add("≈ ${MoneyFormat.format(it)}") }
         }
     }.joinToString(" · ")
     // 계좌 화면에서는 그 계좌 통화로(원화 → 엔화 환전이면 엔화 계좌에선 받은 엔화 금액)
@@ -903,7 +903,7 @@ fun TransactionRow(
                 Spacer(Modifier.width(6.dp))
                 if (tx.recurringId != null) {
                     Text("↻", style = LooinType.body.copy(fontWeight = FontWeight.Bold), color = c.menuMove,
-                        modifier = Modifier.semantics { contentDescription = "고정 비용" })
+                        modifier = Modifier.semantics { contentDescription = "고정 지출" })
                     Spacer(Modifier.width(4.dp))
                 }
                 StatusBadge(tx.status)
@@ -945,14 +945,14 @@ fun CompleteForm(tx: Transaction, today: LocalDate, onConfirm: (LocalDate, Long,
     val error = when {
         amount == null || amount <= 0 -> "금액을 확인하세요"
         date > today -> "실제 처리일은 오늘 이후일 수 없습니다"
-        needRate && rate == null -> "처리한 날의 환율(1 ${tx.currency} 당 원)을 입력하세요"
+        needRate && rateText.isNotBlank() && rate == null -> "환율 형식을 확인하세요(예: 9.1234)"
         else -> null
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SmallLabel("예정일 ${tx.date.korean()} · 실제 금액과 날짜가 다르면 고쳐 주세요")
         AmountField(text, { text = it }, "실제 금액", currency = tx.currency, isError = amount == null, accent = typeColor(tx.type), calculator = true)
         FieldGroup { DateField("실제 처리일", date, { date = it }) }
-        if (needRate) UnderlineField(rateText, { v -> rateText = v.filter { it.isDigit() || it == '.' } }, "환율 (1 ${tx.currency} 당 원)",
+        if (needRate) UnderlineField(rateText, { v -> rateText = v.filter { it.isDigit() || it == '.' } }, "환율 (선택, 1 ${tx.currency} 당 원)",
             placeholder = "예: 9.1234", keyboardType = KeyboardType.Decimal)
         if (error != null) SmallLabel(error, color = Looin.colors.danger)
         PrimaryButton("완료", { onConfirm(date, amount!!, if (needRate) rate else null) }, enabled = error == null, strong = true)

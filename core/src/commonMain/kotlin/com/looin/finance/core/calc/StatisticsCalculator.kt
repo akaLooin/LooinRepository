@@ -122,7 +122,7 @@ object StatisticsCalculator {
         return categoryIds.map { id ->
             PlanVsActual(
                 categoryId = id,
-                budget = periodBudgets.filter { it.categoryId == id }.sumOf { BudgetCalculator.status(it, period, transactions).effective }, // 고정 비용 포함
+                budget = periodBudgets.filter { it.categoryId == id }.sumOf { BudgetCalculator.status(it, period, transactions).effective }, // 고정 지출 포함
                 actual = s.expenseByCategory[id] ?: 0,
                 planned = plannedByCategory[id] ?: 0,
             )

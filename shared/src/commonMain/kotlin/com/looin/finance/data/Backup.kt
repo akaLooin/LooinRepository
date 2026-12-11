@@ -85,6 +85,7 @@ object BackupCodec {
                         if (a.colorArgb != 0L) put("colorArgb", a.colorArgb) // 앱 v7~, 없으면 기본 색
                         // 앱 v8~: 카드 결제일 관리(없으면 꺼짐)
                         putOpt("billingDay", a.billingDay); put("billingStartDay", a.billingStartDay); putOpt("billingAccountId", a.billingAccountId); putOpt("openingRateX10000", a.openingRateX10000)
+                        put("role", a.role.name); put("groupName", a.groupName)
                     })
                 }
             })
@@ -182,7 +183,12 @@ object BackupCodec {
             Account(o.long("id"), o.req("name"), AccountType.valueOf(o.req("type")), o.req("currency"),
                 o.long("openingBalance"), o.bool("includeInAvailable"), o.bool("archived"), o.str("memo") ?: "",
                 o.intOrNull("sortOrder") ?: 0, o.longOrNull("rateToKrwX10000"), o.longOrNull("createdAt") ?: 0, o.longOrNull("updatedAt") ?: 0,
-                o.longOrNull("colorArgb") ?: 0, o.intOrNull("billingDay"), o.intOrNull("billingStartDay") ?: 1, o.longOrNull("billingAccountId"), o.longOrNull("openingRateX10000"))
+                o.longOrNull("colorArgb") ?: 0, o.intOrNull("billingDay"), o.intOrNull("billingStartDay") ?: 1, o.longOrNull("billingAccountId"), o.longOrNull("openingRateX10000"),
+                // 묶음이 없는 예전 백업: 생활비 계산 대상 = 쓸 돈, 저축 계좌 = 저축, 나머지 = 따로 둔 돈
+                role = o.str("role")?.let { r -> com.looin.finance.core.model.AccountRole.entries.firstOrNull { it.name == r } }
+                    ?: if (o.bool("includeInAvailable")) com.looin.finance.core.model.AccountRole.SPEND
+                    else if (o.str("type") == "SAVINGS") com.looin.finance.core.model.AccountRole.SAVINGS else com.looin.finance.core.model.AccountRole.ASIDE,
+                groupName = o.str("groupName") ?: "")
         }
         val categories = root.arr("categories").map { o ->
             Category(o.long("id"), o.req("name"), CategoryKind.valueOf(o.req("kind")), o.long("colorArgb"),

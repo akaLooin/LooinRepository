@@ -72,12 +72,7 @@ object TransactionValidator {
         (if (crossTransfer) listOf(from!!) else listOfNotNull(from, to)).forEach { acc ->
             if (acc.currency != tx.currency) errors += "'${acc.name}' 계좌 통화(${acc.currency})와 거래 통화가 다릅니다."
         }
-        // 외화가 오간 거래는 당시 환율을 적어야 한다(직접 입력한 완료 거래). 자동으로 만든 거래는 계좌 화면에서 나중에 채운다
-        val foreign = listOfNotNull(from, to).any { it.currency != KRW }
-        if (foreign && tx.rateToKrwX10000 == null && tx.status == TransactionStatus.COMPLETED && tx.source == TransactionSource.MANUAL &&
-            tx.type in setOf(TransactionType.INCOME, TransactionType.EXPENSE, TransactionType.TRANSFER) && !crossTransfer) {
-            errors += "외화 거래는 당시 환율을 입력하세요."
-        }
+        // 외화 계좌는 잔액 중심(리뉴얼): 거래별 환율은 적으면 통계에 쓰고, 꼭 적지 않아도 된다
         if (tx.rateToKrwX10000 != null && tx.rateToKrwX10000 <= 0) errors += "환율은 0보다 커야 합니다."
 
         // 새 거래·수정 시 보관 계좌는 사용할 수 없다(취소는 허용).

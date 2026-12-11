@@ -33,7 +33,8 @@ data class UiState(
     val today: LocalDate,
 ) {
     val settings: FinanceSettings get() = data.settings
-    fun periodOf(date: LocalDate, basis: PeriodBasis = settings.primaryBasis): Period =
+    /** 리뉴얼: 화면의 기간은 언제나 월급 기준(한 달 시작일 = 급여 기준일). */
+    fun periodOf(date: LocalDate, basis: PeriodBasis = PeriodBasis.PAYDAY): Period =
         PeriodCalculator.periodContaining(date, basis, settings.paydayDay)
     val currentPeriod: Period get() = periodOf(today)
 }
@@ -126,6 +127,18 @@ class MainViewModel(private val repo: FinanceRepository) : ViewModel() {
 
     fun updateSettings(settings: FinanceSettings) = run("설정을 저장했습니다") { repo.updateSettings(settings) }
 
+    /** 새로 시작하기: 고른 계좌·잔액만 남기고 모두 지운다(카테고리는 지금 것 유지). */
+    fun startFresh(accounts: List<com.looin.finance.core.model.Account>, paydayDay: Int, onSuccess: () -> Unit = {}) =
+        run("새로 시작했어요", onSuccess) {
+            val cats = repo.snapshot().categories.filter { !it.archived }
+            repo.startFresh(accounts, paydayDay, cats)
+        }
+
+    /** 모든 데이터 지우기(기본 카테고리로). */
+    fun wipeAll(onSuccess: () -> Unit = {}) = run("모든 데이터를 지웠어요", onSuccess) {
+        repo.startFresh(emptyList(), state.value.settings.paydayDay)
+    }
+
     fun saveCategory(category: com.looin.finance.core.model.Category, onSuccess: () -> Unit) =
         run(if (category.id == 0L) "카테고리를 추가했습니다" else "카테고리를 저장했습니다", onSuccess) { repo.saveCategory(category) }
 
@@ -139,9 +152,9 @@ class MainViewModel(private val repo: FinanceRepository) : ViewModel() {
         run(if (archived) "목표를 보관하고 배정을 풀었습니다" else "목표를 다시 사용합니다") { repo.setGoalArchived(goalId, archived) }
 
     fun saveRule(rule: RecurringRule, onSuccess: () -> Unit) =
-        run(if (rule.id == 0L) "고정 비용을 만들었습니다" else "고정 비용을 수정했습니다", onSuccess) { repo.saveRule(rule) }
+        run(if (rule.id == 0L) "고정 지출을 만들었습니다" else "고정 지출을 수정했습니다", onSuccess) { repo.saveRule(rule) }
 
-    fun deleteRule(id: Long, onSuccess: () -> Unit) = run("고정 비용을 삭제했습니다", onSuccess) { repo.deleteRule(id) }
+    fun deleteRule(id: Long, onSuccess: () -> Unit) = run("고정 지출을 삭제했습니다", onSuccess) { repo.deleteRule(id) }
 
     /** 백업 파일 쓰기. [write] 는 IO 스레드에서 호출된다. */
     fun exportBackup(appVersion: String, write: (String) -> Unit) = run("백업 파일을 저장했습니다") {

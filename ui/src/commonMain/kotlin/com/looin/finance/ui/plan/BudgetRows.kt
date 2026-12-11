@@ -71,7 +71,7 @@ fun BudgetMeter(s: BudgetStatus) {
     }
 }
 
-/** 예산 한 줄: 이름 · 단계 · 잔액, 막대, 예산 구성(직접 + 고정 비용), 경고 문장. */
+/** 예산 한 줄: 이름 · 단계 · 잔액, 막대, 예산 구성(직접 + 고정 지출), 경고 문장. */
 @Composable
 fun BudgetRow(s: BudgetStatus, data: FinanceData, onClick: (() -> Unit)? = null) {
     val c = Looin.colors
@@ -97,7 +97,7 @@ fun BudgetRow(s: BudgetStatus, data: FinanceData, onClick: (() -> Unit)? = null)
         BudgetMeter(s)
         Spacer(Modifier.height(4.dp))
         SmallLabel(
-            "예산 ${MoneyFormat.format(s.effective)}" + (if (s.fixed > 0) " (직접 ${MoneyFormat.format(s.budget.amount)} + 고정 비용 ${MoneyFormat.format(s.fixed)})" else "") +
+            "예산 ${MoneyFormat.format(s.effective)}" + (if (s.fixed > 0) " (직접 ${MoneyFormat.format(s.budget.amount)} + 고정 지출 ${MoneyFormat.format(s.fixed)})" else "") +
                 " · 사용 ${MoneyFormat.format(s.spent)} · 예정 ${MoneyFormat.format(s.planned)}",
         )
         s.message { MoneyFormat.format(it) }?.let { msg ->

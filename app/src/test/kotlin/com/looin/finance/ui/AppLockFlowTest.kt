@@ -38,7 +38,7 @@ class AppLockFlowTest {
     private fun type(pin: String) = pin.forEach { rule.onNodeWithContentDescription("$it").performClick() }
 
     @Test fun setPinThenUnlockWithKeypad() {
-        rule.waitUntilAtLeastOneExists(hasText("첫 계좌 등록"), 10_000)
+        rule.waitUntilAtLeastOneExists(hasText("쓸 돈 통장 추가"), 10_000)
         rule.onNodeWithContentDescription("설정").performClick()
         rule.onNodeWithText("앱 잠금").performScrollTo().performClick()
         rule.waitUntilAtLeastOneExists(hasText("새 PIN", substring = true), 10_000)

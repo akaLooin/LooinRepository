@@ -157,7 +157,7 @@ object TransactionCsvImport {
                     val a = parseAmount(raw) ?: raw.takeIf { it.contains('.') }?.let { parseAmount(it.substringBefore('.')) }
                         ?: return@mapIndexed ImportItem(line, ImportStatus.ERROR, null, "금액을 읽을 수 없습니다: '${get(cAmount)}'", r)
                     type = when {
-                        typeText.contains("이체") -> TransactionType.TRANSFER
+                        typeText.contains("이체") || typeText.contains("옮김") -> TransactionType.TRANSFER
                         typeText.contains("수입") || typeText.contains("입금") -> TransactionType.INCOME
                         typeText.contains("지출") || typeText.contains("출금") -> TransactionType.EXPENSE
                         typeText.contains("조정") -> return@mapIndexed ImportItem(line, ImportStatus.ERROR, null, "잔고 조정은 가져오지 않습니다(계좌 화면에서 조정하세요).", r)

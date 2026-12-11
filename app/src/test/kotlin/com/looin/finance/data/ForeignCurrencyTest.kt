@@ -37,11 +37,9 @@ class ForeignCurrencyTest {
         // 원화 90,000원으로 ¥10,000 환전
         repo.saveTransaction(Transaction(type = TransactionType.TRANSFER, status = TransactionStatus.COMPLETED, amount = 90_000, date = today,
             fromAccountId = krw, toAccountId = yen, toAmount = 10_000, rateToKrwX10000 = 90_000))
-        // 환율 없는 외화 지출은 저장되지 않는다
-        try {
-            repo.saveTransaction(Transaction(type = TransactionType.EXPENSE, status = TransactionStatus.COMPLETED, amount = 1_000, currency = "JPY", date = today, fromAccountId = yen))
-            fail()
-        } catch (e: FinanceException) { assertTrue(e.message!!.contains("환율")) }
+        // 리뉴얼: 외화 계좌는 잔액 중심이라 환율 없는 외화 지출도 저장된다(통계에는 환율이 있을 때만 들어감)
+        repo.deleteTransaction(repo.saveTransaction(Transaction(type = TransactionType.EXPENSE, status = TransactionStatus.COMPLETED, amount = 1_000,
+            currency = "JPY", date = today, fromAccountId = yen)))
         val s = repo.snapshot()
         val acc = s.accounts.first { it.id == yen }
         assertEquals(10_000L, BalanceCalculator.actualBalance(acc, s.transactions))

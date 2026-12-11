@@ -103,21 +103,20 @@ class DesktopWideLayoutTest {
         seed()
         val commands = MutableSharedFlow<AppCommand>(extraBufferCapacity = 8)
         show(MainViewModel(repo), commands)
-        waitUntilAtLeastOneExists(hasText("생활비로 지금 쓸 수 있는 금액", substring = true), 10_000)
+        waitUntilAtLeastOneExists(hasText("지금 쓸 수 있는 돈", substring = true), 10_000)
         // 사이드바: 단축키 표시, 하단 탭(아이콘 아래 '홈' 글자 탭 줄)은 없음
         waitUntilAtLeastOneExists(hasText("Ctrl+N"), 5_000)
-        // 두 칸: 왼쪽 최근 거래와 오른쪽 잔고가 한 화면에 함께 보인다
-        waitUntilAtLeastOneExists(hasText("최근 거래"), 5_000)
-        waitUntilAtLeastOneExists(hasText("실제 보유 잔고"), 5_000)
+        // 홈 흐름: 지금 쓸 수 있는 돈 → 월급 전날 예상과 나갈 돈
+        waitUntilAtLeastOneExists(hasText("월급까지 나갈 돈"), 5_000)
         shot("wide_01_home")
 
-        // 단축키: Ctrl+2 → 캘린더(오른쪽에 고른 날 거래)
+        // 단축키: 예전 캘린더 명령 → 내역
         commands.tryEmit(AppCommand.TAB_CALENDAR)
-        waitUntilAtLeastOneExists(hasContentDescription("이 날 거래 추가"), 5_000)
-        shot("wide_02_calendar")
+        waitUntilAtLeastOneExists(hasText("달력"), 5_000)
+        shot("wide_02_history")
 
         commands.tryEmit(AppCommand.TAB_PLAN)
-        waitUntilAtLeastOneExists(hasText("이번 기간"), 5_000)
+        waitUntilAtLeastOneExists(hasText("한 달 시작일"), 5_000)
         shot("wide_03_plan")
 
         // Ctrl+N → 거래 입력(가운데 폭 제한), Esc → 돌아오기
@@ -129,23 +128,23 @@ class DesktopWideLayoutTest {
         waitUntilDoesNotExist(hasText("저장"), 5_000)
 
         commands.tryEmit(AppCommand.SETTINGS)
-        waitUntilAtLeastOneExists(hasText("회계 기간"), 5_000)
+        waitUntilAtLeastOneExists(hasText("매월 며칠부터", substring = true), 5_000)
         shot("wide_05_settings")
         commands.tryEmit(AppCommand.BACK)
 
         // 사이드바 클릭으로도 이동
-        onNodeWithContentDescription("자산").performClick()
-        waitUntilAtLeastOneExists(hasText("순자산", substring = true), 5_000)
-        shot("wide_06_assets")
+        onNodeWithContentDescription("계좌").performClick()
+        waitUntilAtLeastOneExists(hasText("전체 자산", substring = true), 5_000)
+        shot("wide_06_accounts")
     }
 
     @Test fun narrowWindowKeepsPhoneLayout() = runDesktopComposeUiTest(width = 420, height = 860) {
         seed()
         show(MainViewModel(repo), MutableSharedFlow())
-        waitUntilAtLeastOneExists(hasText("생활비로 지금 쓸 수 있는 금액", substring = true), 10_000)
+        waitUntilAtLeastOneExists(hasText("지금 쓸 수 있는 돈", substring = true), 10_000)
         // 하단 탭과 + 버튼, 사이드바 단축키 표시는 없음
-        onAllNodesWithText("캘린더").onFirst().assertExists()
-        onAllNodes(hasContentDescription("거래 추가")).onFirst().assertExists()
+        onAllNodesWithText("내역").onFirst().assertExists()
+        onAllNodesWithText("+ 기록").onFirst().assertExists()
         waitUntilDoesNotExist(hasText("Ctrl+N"), 2_000)
         shot("narrow_01_home")
     }

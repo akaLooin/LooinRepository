@@ -76,20 +76,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
 @Composable
-fun SettingsScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, onOpenCategories: () -> Unit = {}, onOpenCsvImport: () -> Unit = {}, onOpenPin: (PinFlow) -> Unit = {}) {
+fun SettingsScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, onOpenCategories: () -> Unit = {}, onOpenCsvImport: () -> Unit = {}, onOpenPin: (PinFlow) -> Unit = {},
+                   onOpenFresh: () -> Unit = {}) {
     val c = Looin.colors
     val files = LocalFileActions.current
     val appInfo = LocalAppInfo.current
     val s = state.settings
     var dayText by rememberSaveable(s.paydayDay) { mutableStateOf(s.paydayDay.toString()) }
-    var basis by rememberSaveable(s.primaryBasis) { mutableStateOf(s.primaryBasis) }
     val day = dayText.toIntOrNull()?.takeIf { it in 1..31 }
     var editingColor by remember { mutableStateOf<ColorRole?>(null) }
     editingColor?.let { role -> ColorSheet(role, role.of(c)) { editingColor = null } }
     // 복원은 파일을 고른 뒤 한 번 더 확인받는다.
     var pendingRestore by remember { mutableStateOf<(() -> String)?>(null) }
     pendingRestore?.let { read ->
-        ConfirmDialog("백업에서 복원", "지금 기기의 계좌·거래·예산·고정 비용이 모두 백업 파일 내용으로 바뀌어요. 계속할까요?", "복원",
+        ConfirmDialog("백업에서 복원", "지금 기기의 계좌·거래·예산·고정 지출이 모두 백업 파일 내용으로 바뀌어요. 계속할까요?", "복원",
             { pendingRestore = null }, danger = true) {
             vm.restoreBackup(read)
         }
@@ -97,23 +97,16 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, onOpen
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding()) {
         ScreenHeader("설정", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = GUTTER), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Title("회계 기간")
-            SmallLabel("예산은 주 기준 하나로만 관리해요. 다른 기준은 분석 탭에서 비교해 볼 수 있어요.")
-            FieldGroup {
-                PeriodBasis.entries.forEachIndexed { i, b ->
-                    if (i > 0) FieldDivider()
-                    RadioRow(b.label, if (b == PeriodBasis.CALENDAR) "매월 1일 ~ 말일" else "급여 기준일 ~ 다음 기준일 전날", basis == b) { basis = b }
-                }
-            }
-            UnderlineField(dayText, { v -> dayText = v.filter { it.isDigit() }.take(2) }, "급여 기준일 (1~31)", keyboardType = KeyboardType.Number, isError = day == null)
-            SmallLabel("실제 급여 입금일과 별개인 '기간 시작일'이에요. 그 달에 해당 날짜가 없으면 말일을 적용해요.")
+            Title("한 달 시작일")
+            UnderlineField(dayText, { v -> dayText = v.filter { it.isDigit() }.take(2) }, "매월 며칠부터 (월급날, 1~31)", keyboardType = KeyboardType.Number,
+                isError = day == null, suffix = "일")
+            SmallLabel("홈의 예측과 내역·계획의 기간을 이 날 기준으로 나눠요. 그 달에 날짜가 없으면 말일이에요. 월급 금액은 정하지 않아요.")
             if (day != null) {
                 val p2 = PeriodCalculator.periodContaining(state.today, PeriodBasis.PAYDAY, day)
-                SmallLabel("예시: 지금 월급일 기준 기간은 ${p2.start.korean(true)} ~ ${p2.lastDay.korean(true)}", color = c.textSecondary)
+                SmallLabel("이번 달: ${p2.start.korean(true)} ~ ${p2.lastDay.korean(true)}", color = c.textSecondary)
             }
-            SmallLabel("바꿔도 기존 거래와 예산 기록은 그대로 보존돼요. 예산은 만들 당시 기간에 묶여 있으니 새 기준의 기간에는 예산을 새로 만들거나 가져오세요.")
-            PrimaryButton("기간 설정 저장", { vm.updateSettings(FinanceSettings(paydayDay = day!!, primaryBasis = basis)) },
-                enabled = day != null && (day != s.paydayDay || basis != s.primaryBasis), strong = true)
+            PrimaryButton("저장", { vm.updateSettings(FinanceSettings(paydayDay = day!!, primaryBasis = PeriodBasis.PAYDAY)) },
+                enabled = day != null && day != s.paydayDay, strong = true)
 
             Spacer(Modifier.height(8.dp))
             Title("분류")
@@ -151,16 +144,9 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, onOpen
             }
 
             Spacer(Modifier.height(8.dp))
-            Title("예산")
-            FieldGroup {
-                ToggleRow("예산 줄이기 제안", "예산대로 다 쓰면 돈이 모자랄 때 예산을 얼마나 줄일지 제안해요. 끄면 모자란다는 경고만 보여요",
-                    ThemePrefs.showBudgetCuts, { ThemePrefs.chooseBudgetCuts(it) })
-            }
-
-            Spacer(Modifier.height(8.dp))
             Title("다음 월급 전까지 예상")
             FieldGroup {
-                ToggleRow("하루 평균 생활비 포함", "홈의 '다음 월급 전까지 예상'에 평소 생활비(고정 비용 제외 지출의 하루 평균 × 남은 날)를 넣어요. 끄면 예정 거래만 반영해요",
+                ToggleRow("하루 평균 생활비 포함", "홈의 '다음 월급 전까지 예상'에 평소 생활비(고정 지출 제외 지출의 하루 평균 × 남은 날)를 넣어요. 끄면 예정 거래만 반영해요",
                     ThemePrefs.includeDailyEstimate, { ThemePrefs.chooseIncludeDaily(it) })
             }
             if (ThemePrefs.includeDailyEstimate) {
@@ -235,6 +221,10 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, onOpen
                 FieldDivider()
                 ValueRow("CSV 가져오기", "미리보기 후 추가", onClick = { files.openText(FileKind.CSV) { read -> vm.loadCsv(read, onOpenCsvImport) } })
             }
+            FieldGroup {
+                ValueRow("새로 시작하기", "계좌·잔액만 남기기", onClick = onOpenFresh, valueColor = c.danger)
+            }
+            SmallLabel("새로 시작하기는 계좌와 지금 잔액만 남기고 거래 내역·예산·고정 지출을 지워요. 계좌까지 모두 지우는 것도 그 화면에서 할 수 있어요.")
             SmallLabel("CSV는 엑셀에서 바로 열 수 있어요. 가져오기는 이 앱이 내보낸 파일과 은행 거래내역(날짜·출금액·입금액 열)을 읽고, 이미 있는 거래는 건너뛰어요. 기존 데이터는 지우지 않아요.")
             Spacer(Modifier.height(24.dp))
         }

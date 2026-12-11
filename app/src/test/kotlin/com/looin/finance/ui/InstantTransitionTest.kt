@@ -27,25 +27,25 @@ class InstantTransitionTest {
     private fun after100ms() = rule.mainClock.advanceTimeBy(100)
 
     @Test fun tabsAndScreensSwitchWithoutAnimation() {
-        rule.waitUntilAtLeastOneExists(hasText("첫 계좌 등록"), 10_000)
+        rule.waitUntilAtLeastOneExists(hasText("쓸 돈 통장 추가"), 10_000)
         rule.mainClock.autoAdvance = false
 
-        // 탭 이동: 홈 → 캘린더
-        rule.onAllNodesWithText("캘린더").onFirst().performClick()
+        // 탭 이동: 홈 → 내역
+        rule.onAllNodesWithText("내역").onFirst().performClick()
         after100ms()
-        rule.onNodeWithText("오늘").assertExists()
-        rule.onNodeWithText("첫 계좌 등록").assertDoesNotExist()
+        rule.onNodeWithText("달력").assertExists()
+        rule.onNodeWithText("쓸 돈 통장 추가").assertDoesNotExist()
 
-        // 탭 이동: 캘린더 → 홈
+        // 탭 이동: 내역 → 홈
         rule.onAllNodesWithText("홈").onFirst().performClick()
         after100ms()
-        rule.onNodeWithText("첫 계좌 등록").assertExists()
-        rule.onNodeWithText("오늘").assertDoesNotExist()
+        rule.onNodeWithText("쓸 돈 통장 추가").assertExists()
+        rule.onNodeWithText("달력").assertDoesNotExist()
 
         // 화면 열기: 홈 → 계좌 추가, 그리고 뒤로
-        rule.onNodeWithText("첫 계좌 등록").performClick()
+        rule.onNodeWithText("쓸 돈 통장 추가").performClick()
         after100ms()
         rule.onNodeWithText("계좌 추가").assertExists()
-        rule.onNodeWithText("첫 계좌 등록").assertDoesNotExist()
+        rule.onNodeWithText("쓸 돈 통장 추가").assertDoesNotExist()
     }
 }

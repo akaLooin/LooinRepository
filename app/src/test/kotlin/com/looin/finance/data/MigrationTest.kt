@@ -206,4 +206,28 @@ class MigrationTest {
             db.close()
         }
     }
+
+    /** v10: 계좌 묶음(role)·묶어 보여 줄 이름. 예전 계좌는 "쓸 돈"으로 들어오고, 생활비 대상이 아니던 계좌는 시작할 때 따로 둔 돈·저축으로 맞춘다. */
+    @Test fun v9ToV10() = runTest {
+        val n = "migration-v9.db"
+        helper.createDatabase(n, 9).apply {
+            execSQL("INSERT INTO settings (id, payday_day, primary_basis) VALUES (1, 10, 'PAYDAY')")
+            execSQL("INSERT INTO accounts (id, name, type, currency, opening_balance, include_in_available, archived, memo, sort_order, rate_to_krw_x10000, created_at, updated_at, color_argb, billing_start_day) " +
+                "VALUES (1, '토스', 'CHECKING', 'KRW', 199600, 1, 0, '', 0, NULL, 0, 0, 0, 1)")
+            execSQL("INSERT INTO accounts (id, name, type, currency, opening_balance, include_in_available, archived, memo, sort_order, rate_to_krw_x10000, created_at, updated_at, color_argb, billing_start_day) " +
+                "VALUES (2, '적금', 'SAVINGS', 'KRW', 10000, 0, 0, '', 1, NULL, 0, 0, 0, 1)")
+            close()
+        }
+        helper.runMigrationsAndValidate(n, 10, true).close()
+        val db = FinanceDatabase.build(ApplicationProvider.getApplicationContext(), n)
+        try {
+            val r = FinanceRepository(db, now = { 1 }, today = { LocalDate(2026, 12, 11) })
+            r.ensureInitialized()
+            val s = r.snapshot()
+            assertEquals(listOf(com.looin.finance.core.model.AccountRole.SPEND, com.looin.finance.core.model.AccountRole.SAVINGS), s.accounts.map { it.role })
+            assertEquals(listOf("", ""), s.accounts.map { it.groupName })
+        } finally {
+            db.close()
+        }
+    }
 }

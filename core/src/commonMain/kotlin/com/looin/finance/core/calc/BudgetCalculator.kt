@@ -13,8 +13,8 @@ enum class BudgetLevel(val label: String) { OK("여유"), WARN("경고"), OVER("
 /**
  * 예산 1건의 상태.
  *
- * 예산 금액 = 직접 정한 금액 + 범위 안의 **고정 비용**(반복 거래로 생긴 지출, 자동 포함).
- * 예: 식비 예산 400,000 (+ 고정 비용 0) / 확정 지출 100,000 / 예정 지출 50,000
+ * 예산 금액 = 직접 정한 금액 + 범위 안의 **고정 지출**(반복 거래로 생긴 지출, 자동 포함).
+ * 예: 식비 예산 400,000 (+ 고정 지출 0) / 확정 지출 100,000 / 예정 지출 50,000
  *  - [remaining] (예산 잔액)            = 400,000 − 100,000           = 300,000
  *  - [unreserved] (예정 지출 확보 후 잔액) = 400,000 − 100,000 − 50,000 = 250,000
  *
@@ -25,10 +25,10 @@ data class BudgetStatus(
     val budget: Budget,
     val spent: Long,
     val planned: Long,
-    /** 이 기간 범위 안의 고정 비용(완료 + 예정). 예산 금액에 자동으로 더해진다. */
+    /** 이 기간 범위 안의 고정 지출(완료 + 예정). 예산 금액에 자동으로 더해진다. */
     val fixed: Long = 0,
 ) {
-    /** 실제 예산 = 직접 정한 금액 + 고정 비용. */
+    /** 실제 예산 = 직접 정한 금액 + 고정 지출. */
     val effective: Long get() = budget.amount + fixed
     val remaining: Long get() = effective - spent
     val unreserved: Long get() = effective - spent - planned
@@ -94,7 +94,7 @@ object BudgetCalculator {
     private fun planned(b: Budget, period: Period, txs: List<Transaction>) =
         txs.asSequence().filter { it.isPlanned && it.date in period && inScope(b, it) }.sumOf { it.krwAmount()!! }
 
-    /** 범위 안의 고정 비용(반복 거래로 생긴 지출): 완료는 실제 금액, 예정은 예정 금액. */
+    /** 범위 안의 고정 지출(반복 거래로 생긴 지출): 완료는 실제 금액, 예정은 예정 금액. */
     fun fixedIn(b: Budget, period: Period, txs: List<Transaction>): Long =
         txs.asSequence().filter {
             it.recurringId != null && !it.isCancelled && inScope(b, it) &&

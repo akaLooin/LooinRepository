@@ -74,9 +74,9 @@ class DesktopAppTest {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) { DesktopRoot(vm, NoFileActions) }
         }
 
-        waitText("첫 계좌 등록")
+        waitText("쓸 돈 통장 추가")
         shot("01_onboarding")
-        rule.onNodeWithText("첫 계좌 등록").performClick()
+        rule.onNodeWithText("쓸 돈 통장 추가").performClick()
         waitText("계좌 추가")
         field("이름").performTextInput("주거래 통장")
         field("초기 잔고").performTextInput("1500000")
@@ -94,8 +94,8 @@ class DesktopAppTest {
         shot("02_home")
 
         for ((tab, expect, name) in listOf(
-            Triple("캘린더", "오늘", "03_calendar"), Triple("돈 관리", "이번 기간", "04_plan"),
-            Triple("자산", "순자산", "05_assets"), Triple("분석", "카테고리별 소비", "06_analysis"),
+            Triple("내역", "달력", "03_history"), Triple("계획", "한 달 시작일", "04_plan"),
+            Triple("계좌", "전체 자산", "05_accounts"),
         )) {
             rule.onAllNodesWithText(tab).onFirst().performClick()
             waitText(expect)

@@ -252,6 +252,12 @@ object ThemePrefs {
         store.put("payday.answers", paydayAnswers.entries.joinToString(",") { "${it.key}=${it.value}" })
     }
 
+    /** 리뉴얼 뒤 "새로 시작하기"를 마쳤는지(또는 안내를 닫았는지). 끝나면 홈의 안내를 숨긴다. */
+    var renewalDone by mutableStateOf(false)
+        private set
+
+    fun markRenewalDone() { renewalDone = true; store.put("renewal.done", "1") }
+
     fun chooseBudgetCuts(on: Boolean) { showBudgetCuts = on; store.put("budget.cuts", if (on) "on" else "off") }
 
     fun recordBackup(day: Long) { lastBackupDay = day; store.put("backup.last", day.toString()) }
@@ -273,6 +279,7 @@ object ThemePrefs {
         this.store = store
         lastBackupDay = store.get("backup.last")?.toLongOrNull()
         showBudgetCuts = store.get("budget.cuts") != "off"
+        renewalDone = store.get("renewal.done") == "1"
         dailyBasis = com.looin.finance.core.calc.AvailableFundsCalculator.DailyBasis.entries.firstOrNull { it.name == store.get("payday.basis") }
             ?: com.looin.finance.core.calc.AvailableFundsCalculator.DailyBasis.LAST_PAY_PERIOD
         includeDailyEstimate = store.get("payday.daily") != "off"

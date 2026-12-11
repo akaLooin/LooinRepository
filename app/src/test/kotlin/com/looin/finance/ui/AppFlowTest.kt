@@ -67,121 +67,76 @@ open class AppFlowTest {
 
     private fun field(label: String) = rule.onNode(hasSetTextAction() and hasContentDescription(label))
 
+    private fun tab(label: String) = rule.onNode(hasContentDescription(label) and androidx.compose.ui.test.hasClickAction()).performClick()
+
+    /** 리뉴얼 흐름: 쓸 돈 통장 → 홈(지금·월급 전날) → 기록 → 따로 둔 돈 → 고정 지출 → 예산 → 내역. 화면마다 캡처. */
     @Test
     fun coreUserFlow() {
-        waitText("첫 계좌 등록")
+        waitText("쓸 돈 통장 추가")
         shot("01_onboarding")
-        rule.onNodeWithText("첫 계좌 등록").performClick()
+        rule.onNodeWithText("쓸 돈 통장 추가").performClick()
 
         waitText("계좌 추가")
-        field("이름").performTextInput("주거래 통장")
-        field("초기 잔고").performTextInput("1500000")
+        field("이름").performTextInput("토스뱅크 통장")
+        field("초기 잔고").performTextInput("1000000")
         shot("02_account_edit")
         rule.onNodeWithText("저장").performClick()
 
-        waitText("생활비로 지금 쓸 수 있는 금액")
-        rule.onAllNodesWithText("1,500,000원").onFirst().assertExists()
+        waitText("지금 쓸 수 있는 돈")
+        waitExact("1,000,000원")
+        shot("03_home")
 
-        // 빠른 지출 입력
-        rule.onAllNodesWithContentDescription("거래 추가").onFirst().performClick()
+        // 기록: 지출 12,000원
+        rule.onNodeWithText("+ 기록").performClick()
         waitText("거래 추가")
         field("금액").performTextInput("12000")
-        rule.onNodeWithText("식비").performClick()
-        field("메모").performTextInput("점심")
-        shot("03_transaction_edit")
         rule.onNodeWithText("저장").performClick()
+        waitText("지금 쓸 수 있는 돈")
+        waitExact("988,000원")
 
-        waitText("1,488,000원")
-        shot("04_home")
+        // 따로 둔 돈: 비상금 300,000원(홈 숫자에는 안 들어감)
+        tab("계좌")
+        waitText("전체 자산")
+        rule.onNodeWithText("+ 계좌 추가").performClick()
+        waitText("계좌 추가")
+        field("이름").performTextInput("비상금")
+        rule.onNodeWithText("따로 둔 돈").performClick()
+        field("초기 잔고").performTextInput("300000")
+        rule.onNodeWithText("저장").performClick()
+        waitText("비상금")
+        waitExact("1,288,000원")
+        shot("04_accounts")
 
-        // 돈 관리: 전체 생활비 예산 500,000원
-        rule.onAllNodesWithText("돈 관리").onFirst().performClick()
-        rule.waitUntilAtLeastOneExists(hasContentDescription("예산 추가"), 10_000)
-        // 예산 입력 다이얼로그 자체는 BudgetDialogTest 에서 검증한다(Robolectric 에서 큰 화면의 다이얼로그 텍스트 필드가 idle 되지 않는 환경 문제).
+        // 고정 지출(매일 5,000원 적금 옮김)은 홈의 "월급까지 나갈 돈"에 묶여 보인다
         val app = rule.activity.application as com.looin.finance.LooinApp
         kotlinx.coroutines.runBlocking {
-            val p = app.repository.snapshot().let { s ->
-                com.looin.finance.core.period.PeriodCalculator.periodContaining(app.repository.today(), s.settings.primaryBasis, s.settings.paydayDay)
-            }
-            app.repository.saveBudget(com.looin.finance.core.model.Budget(basis = p.basis, periodStart = p.start,
-                periodEndExclusive = p.endExclusive, categoryId = null, amount = 500_000))
+            val r = app.repository
+            val s = r.snapshot()
+            val toss = s.accounts.first { it.name == "토스뱅크 통장" }.id
+            val kiwo = r.saveAccount(com.looin.finance.core.model.Account(name = "적금", type = com.looin.finance.core.model.AccountType.SAVINGS,
+                openingBalance = 0, role = com.looin.finance.core.model.AccountRole.SAVINGS))
+            r.saveRule(com.looin.finance.core.recurring.RecurringRule(name = "적금 납입", type = com.looin.finance.core.model.TransactionType.TRANSFER,
+                amount = 5_000, fromAccountId = toss, toAccountId = kiwo, frequency = com.looin.finance.core.recurring.Frequency.DAILY, startDate = r.today()))
         }
-        // 예산 500,000 − 사용 12,000 = 잔액 488,000
-        waitText("488,000원")
-        shot("05_plan")
+        tab("홈")
+        waitText("적금 납입")
+        shot("05_home_outgoing")
 
-        // 고정 비용(반복 거래): 매월 31일(짧은 달은 말일) 월세 300,000원 → 이번 달 말 예정 거래가 자동 생성
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("고정 비용 추가"))
-        rule.onNodeWithContentDescription("고정 비용 추가").performSemanticsAction(SemanticsActions.OnClick)
-        waitText("고정 비용 추가")
-        field("이름").performTextInput("월세")
-        field("금액").performTextInput("300000")
-        field("반복일 (1~31)").performTextReplacement("31")
-        shot("05b_recurring_edit")
+        // 계획: 생활비 예산 정하기
+        tab("계획")
+        waitText("한 달 시작일")
+        waitText("적금 납입")
+        rule.onNodeWithText("예산 정하기").performClick()
+        field("이번 달 생활비 예산").performTextInput("300000")
         rule.onNodeWithText("저장").performClick()
-        waitText("매월 31일")
-        shot("05c_plan_recurring")
+        waitText("이번 달 300,000원")
+        shot("06_plan")
 
-        // 홈: 고정 비용(월세 300,000)은 예산에 자동으로 더해진다 → 전체 예산 800,000
-        // 사용 가능 = 잔고 1,488,000 − 예산 확보(800,000 − 사용 12,000 = 788,000) = 700,000 (월세는 예산 안에서 한 번만 확보)
-        // 기간 말 예상 잔고 = 1,488,000 − 300,000 = 1,188,000
-        rule.onAllNodesWithText("홈").onFirst().performClick()
-        waitExact("700,000원")
-        waitText("1,188,000원")
-
-        // 저축 목표: 생활비 계좌에서 200,000원을 떼어 두면 사용 가능 금액만 500,000원으로 줄고,
-        // 실제 돈의 흐름인 기간 말 예상 잔고(1,188,000원)는 그대로다. (목표 입력 폼 자체는 GoalFormTest)
-        kotlinx.coroutines.runBlocking {
-            val goal = app.repository.saveGoal(com.looin.finance.core.savings.SavingsGoal(name = "여행", targetAmount = 1_000_000))
-            app.repository.allocate(goal, 200_000, app.repository.today(), "")
-        }
-        waitExact("500,000원")
-        waitText("1,188,000원")
-        rule.onAllNodesWithText("돈 관리").onFirst().performClick()
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("저축 목표 추가"))
-        waitText("생활비에서 빼 둠")
-        shot("05d_plan_goals")
-        rule.onAllNodesWithText("홈").onFirst().performClick()
-        waitExact("500,000원")
-
-        rule.onAllNodesWithText("캘린더").onFirst().performClick()
-        waitText("예정 지출")
-        // 선택한 날(오늘)의 예상 잔고: 월세(말일)는 아직 오지 않아 1,488,000원
-        waitText("이날 예상 잔고 1,488,000원")
-        // 반복 결제(월세)가 있는 날짜에 ↻ 표시
-        rule.onAllNodesWithText("↻").onFirst().assertExists()
-        shot("06_calendar")
-        // 표시 방식: 잔고 보기 → 칸마다 그날 잔고(100만 이상은 "148만"처럼 만 단위), 다시 금액 보기로
-        rule.onNodeWithText("잔고 보기").performClick()
-        waitText("148만")
-        shot("06b_calendar_balance")
-        rule.onNodeWithText("금액 보기").performClick()
-
-        rule.onAllNodesWithText("자산").onFirst().performClick()
-        waitText("순자산")
-        shot("07_assets")
-
-        rule.onAllNodesWithText("분석").onFirst().performClick()
-        waitText("카테고리별 소비")
-        shot("08_analysis")
-
-        // 검색: "점심" → 1건, 지출 12,000원
-        rule.onNodeWithContentDescription("거래 검색").performClick()
-        waitText("메모, 카테고리, 계좌, 금액")
-        field("검색어").performTextInput("점심")
-        waitText("1건")
-        waitText("지출 12,000원")
-        shot("10_search")
-        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-
-        rule.onNodeWithContentDescription("설정").performClick()
-        waitText("급여 기준일")
-        shot("09_settings")
-
-        // 카테고리 관리: 식비에 거래 1건이 표시된다
-        rule.onNodeWithText("카테고리 관리").performScrollTo().performClick()
-        waitText("거래 1건")
-        shot("11_categories")
+        // 내역
+        tab("내역")
+        waitText("달력")
+        waitText("12,000")
+        shot("07_history")
     }
 }
 

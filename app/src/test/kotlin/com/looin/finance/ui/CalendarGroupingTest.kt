@@ -55,7 +55,7 @@ class CalendarGroupingTest {
         rule.onNodeWithText("4건  ").assertExists()            // 지출 4건(취소 제외, 예정 포함)
         rule.onNodeWithText("-16,500원").assertExists()        // 합계는 확정만
         rule.onNodeWithText("예정 -500,000원").assertExists()   // 예정은 따로
-        rule.onNodeWithText("저축 및 이체").assertExists()
+        rule.onNodeWithText("옮김").assertExists()
         rule.onNodeWithText("점심").assertDoesNotExist()        // 접힌 상태
         rule.onNodeWithText("지출").performClick()
         rule.onNodeWithText("점심").assertExists()

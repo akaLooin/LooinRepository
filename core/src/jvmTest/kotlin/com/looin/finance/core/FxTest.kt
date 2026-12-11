@@ -57,7 +57,8 @@ class FxTest {
         assertEquals(10_000L, ex.deltaFor(2)); assertEquals(-90_000L, ex.deltaFor(1))
         assertTrue(TransactionValidator.validate(ex.copy(toAmount = null), listOf(krw, yen), emptyList(), emptyList(), d).errors.any { "받은 금액" in it })
         val spend = Transaction(type = TransactionType.EXPENSE, status = TransactionStatus.COMPLETED, amount = 500, currency = "JPY", date = d, fromAccountId = 2)
-        assertTrue(TransactionValidator.validate(spend, listOf(krw, yen), emptyList(), emptyList(), d).errors.any { "환율" in it })
+        // 리뉴얼: 외화 계좌는 잔액 중심이라 거래별 환율은 적지 않아도 저장된다
+        assertTrue(TransactionValidator.validate(spend, listOf(krw, yen), emptyList(), emptyList(), d).isValid)
         assertTrue(TransactionValidator.validate(spend.copy(rateToKrwX10000 = 90_000), listOf(krw, yen), emptyList(), emptyList(), d).isValid)
         // 자동으로 만든 거래(고정 비용 등)는 막지 않고 나중에 채운다
         assertTrue(TransactionValidator.validate(spend.copy(source = TransactionSource.RECURRING), listOf(krw, yen), emptyList(), emptyList(), d).isValid)

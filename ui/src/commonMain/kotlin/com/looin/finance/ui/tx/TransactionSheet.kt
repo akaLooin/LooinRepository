@@ -98,8 +98,8 @@ fun TransactionActionSheet(
                 SmallLabel("금액 ${MoneyFormat.format(tx.amount, tx.currency)}", color = c.textSecondary)
                 tx.toAmount?.let { r -> data.accountById[tx.toAccountId]?.currency?.takeIf { it != tx.currency }?.let { cur -> SmallLabel("받은 금액 ${MoneyFormat.format(r, cur)}", color = c.textSecondary) } }
                 val fxCur = com.looin.finance.core.money.Fx.foreignCurrencyOf(tx, data.accountById)
-                if (fxCur != null) SmallLabel(tx.rateToKrwX10000?.let { "당시 환율 ${com.looin.finance.core.money.Fx.rateLabel(fxCur, it)}" } ?: "당시 환율 없음 · 계좌 화면에서 채울 수 있어요",
-                    color = if (tx.rateToKrwX10000 == null) c.danger else c.textSecondary)
+                if (fxCur != null) SmallLabel(tx.rateToKrwX10000?.let { "당시 환율 ${com.looin.finance.core.money.Fx.rateLabel(fxCur, it)}" } ?: "당시 환율 없음",
+                    color = c.textSecondary)
                 if (tx.currency != com.looin.finance.core.model.KRW) tx.rateToKrwX10000?.let { r ->
                     SmallLabel("원화 환산 ≈ ${MoneyFormat.format(com.looin.finance.core.money.Fx.toKrw(tx.amount, tx.currency, r))} (통계·예산에 이 금액으로 들어가요)", color = c.textSecondary)
                 }
@@ -143,7 +143,7 @@ fun TransactionActionSheet(
                 }
                 if (editable) MenuRow(Icons.Outlined.ContentCopy, "복사해서 새로 입력", c.menuSoft, { onDismiss(); onCopy(tx) })
                 val rule = tx.recurringId?.let { id -> data.rules.firstOrNull { it.id == id } }
-                if (rule != null) MenuRow(Icons.Outlined.Repeat, "고정 비용 보기", c.menuMove, { onDismiss(); onOpenRule(rule.id) }, rule.scheduleLabel)
+                if (rule != null) MenuRow(Icons.Outlined.Repeat, "고정 지출 보기", c.menuMove, { onDismiss(); onOpenRule(rule.id) }, rule.scheduleLabel)
                 if (tx.attachment != null && com.looin.finance.ui.platform.LocalReceiptScanner.current.supported) {
                     MenuRow(Icons.Outlined.Image, "영수증 사진 보기", c.menuSoft, { viewPhoto = true })
                 }

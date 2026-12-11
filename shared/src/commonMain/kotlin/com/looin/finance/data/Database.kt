@@ -53,6 +53,9 @@ data class AccountEntity(
     @ColumnInfo(name = "billing_account_id") val billingAccountId: Long? = null,
     /** v9: 외화 계좌 초기 잔고 당시 환율. */
     @ColumnInfo(name = "opening_rate_x10000") val openingRateX10000: Long? = null,
+    /** v10: 계좌 묶음(SPEND·ASIDE·SAVINGS)과 묶어 보여 줄 이름. */
+    @ColumnInfo(name = "role", defaultValue = "SPEND") val role: com.looin.finance.core.model.AccountRole = com.looin.finance.core.model.AccountRole.SPEND,
+    @ColumnInfo(name = "group_name", defaultValue = "") val groupName: String = "",
 )
 
 @Entity(tableName = "categories")
@@ -297,11 +300,11 @@ interface FinanceDao {
         AccountEntity::class, CategoryEntity::class, TransactionEntity::class, BudgetEntity::class, SettingsEntity::class,
         RecurringRuleEntity::class, SavingsGoalEntity::class, SavingsAllocationEntity::class, SpendingLimitEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
     // v1 → v2: 반복 규칙 테이블과 거래의 반복 연결 열 추가. 기존 데이터는 그대로 둔다.
     // v2 → v3: 저축 목표·배정 기록 테이블 추가(기존 테이블 변경 없음).
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10)],
 )
 @TypeConverters(Converters::class)
 @ConstructedBy(FinanceDatabaseConstructor::class)

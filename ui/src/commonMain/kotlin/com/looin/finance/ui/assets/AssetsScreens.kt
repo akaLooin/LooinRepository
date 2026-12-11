@@ -68,6 +68,7 @@ import com.looin.finance.ui.MainViewModel
 import com.looin.finance.ui.UiState
 import com.looin.finance.ui.components.AmountField
 import com.looin.finance.ui.components.AmountText
+import com.looin.finance.ui.components.Card
 import com.looin.finance.ui.components.ChipPill
 import com.looin.finance.ui.components.ConfirmDialog
 import com.looin.finance.ui.components.DateField
@@ -119,6 +120,10 @@ private fun AccountAvatar(account: Account, size: Int = 40) {
     }
 }
 
+/**
+ * 계좌(리뉴얼): 전체 자산, 그리고 쓸 돈 / 따로 둔 돈 / 저축 묶음. 묶음 안에서는 "묶어 보여 줄 이름"(예: 토스뱅크 나눠모으기)으로 다시 묶는다.
+ * 외화 계좌는 외화 잔액과 실시간 환율로 바꾼 원화를 함께 보여 준다.
+ */
 @Composable
 fun AssetsScreen(state: UiState, padding: PaddingValues, onOpenAccount: (Long) -> Unit, onAddAccount: () -> Unit) {
     val c = Looin.colors
@@ -129,49 +134,30 @@ fun AssetsScreen(state: UiState, padding: PaddingValues, onOpenAccount: (Long) -
     val visible = data.accounts.filter { showArchived || !it.archived }
     LazyColumn(
         contentPadding = PaddingValues(start = GUTTER, end = GUTTER, top = padding.calculateTopPadding() + 4.dp, bottom = padding.calculateBottomPadding() + 40.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            SmallLabel("순자산")
-            AmountText(summary.netWorth, style = LooinType.bigAmount)
-            Row {
-                Text("자산 ", style = LooinType.body, color = c.textSecondary)
-                Text(MoneyFormat.format(summary.totalAssets), style = LooinType.body, color = c.income)
-                Text("  ·  부채 ", style = LooinType.body, color = c.textSecondary)
-                Text(MoneyFormat.format(summary.totalLiabilities), style = LooinType.body, color = c.expense)
+            Card {
+                SmallLabel("전체 자산")
+                AmountText(summary.netWorth, style = LooinType.bigAmount)
+                if (summary.totalLiabilities > 0) SmallLabel("자산 ${MoneyFormat.format(summary.totalAssets)} · 부채 ${MoneyFormat.format(summary.totalLiabilities)}")
+                if (summary.unvaluedAccounts.isNotEmpty()) SmallLabel(summary.netWorthBreakdown.notes.joinToString(), color = c.danger)
+                if (data.accounts.any { it.currency != KRW }) SmallLabel("외화는 실시간 환율로 바꾼 원화예요.")
             }
-            Spacer(Modifier.height(4.dp))
-            MetricRow("순자산 계산 근거", summary.netWorth, summary.netWorthBreakdown)
-            if (summary.unvaluedAccounts.isNotEmpty()) SmallLabel(summary.netWorthBreakdown.notes.joinToString(), color = c.danger)
         }
-        AccountType.entries.forEach { type ->
-            val list = visible.filter { it.type == type }
-            if (list.isNotEmpty()) item {
-                Section(type.label, dot = if (type.isLiability) c.expense else c.saturday) {
-                    list.forEach { a ->
-                        val bal = BalanceCalculator.actualBalance(a, data.transactions)
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onOpenAccount(a.id) }.padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            AccountAvatar(a)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(a.name + if (a.archived) " (보관)" else "", style = LooinType.bodyLg, color = if (a.archived) c.textMuted else c.text)
-                                val tags = buildList {
-                                    if (a.includeInAvailable) add("생활비 계산 대상")
-                                    if (a.currency != KRW) add(a.currency)
-                                }
-                                if (tags.isNotEmpty()) SmallLabel(tags.joinToString(" · "))
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                AmountText(bal, currency = a.currency, color = if (bal < 0) c.expense else c.text)
-                                if (a.currency != KRW) {
-                                    // 외화 잔고는 외화로, 원화는 실시간(없으면 최근) 환율로 함께
-                                    val krw = BalanceCalculator.valuationKrw(a, bal, data.transactions, live)
-                                    SmallLabel(if (krw == null) "환율 정보 없음" else "≈ ${MoneyFormat.format(krw)}")
-                                    if (AccountFx.missingRates(a, data.transactions).isNotEmpty() || AccountFx.openingRateMissing(a)) SmallLabel("환율 기입 필요", color = c.danger)
-                                }
-                            }
-                        }
+        com.looin.finance.core.model.AccountRole.entries.forEach { role ->
+            val list = visible.filter { it.role == role }
+            if (list.isNotEmpty() || role == com.looin.finance.core.model.AccountRole.SPEND) item {
+                Section(role.label, dot = when (role) {
+                    com.looin.finance.core.model.AccountRole.SPEND -> c.saturday
+                    com.looin.finance.core.model.AccountRole.ASIDE -> c.textMuted
+                    com.looin.finance.core.model.AccountRole.SAVINGS -> c.accent
+                }, trailing = { SmallLabel(role.hint) }) {
+                    if (list.isEmpty()) SmallLabel("실제로 돈을 쓰는 통장을 '쓸 돈'으로 정하면 홈에서 월급 전날까지 예측해요.", color = c.danger,
+                        modifier = Modifier.padding(bottom = 8.dp))
+                    list.groupBy { it.groupName.trim() }.toList().sortedBy { it.first.isNotEmpty() }.forEach { (group, accounts) ->
+                        if (group.isNotEmpty()) SmallLabel(group, weight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                        accounts.forEach { a -> AccountListRow(a, data.transactions, live) { onOpenAccount(a.id) } }
                     }
                 }
             }
@@ -180,6 +166,28 @@ fun AssetsScreen(state: UiState, padding: PaddingValues, onOpenAccount: (Long) -
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 PrimaryButton("+ 계좌 추가", onAddAccount)
                 if (data.accounts.any { it.archived }) ChipPill(if (showArchived) "보관 계좌 숨기기" else "보관 계좌 보기", showArchived, { showArchived = !showArchived })
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountListRow(a: Account, txs: List<Transaction>, live: Map<String, Long>, onClick: () -> Unit) {
+    val c = Looin.colors
+    val bal = BalanceCalculator.actualBalance(a, txs)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        AccountAvatar(a)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(a.name + if (a.archived) " (보관)" else "", style = LooinType.bodyLg, color = if (a.archived) c.textMuted else c.text)
+            if (a.memo.isNotBlank()) SmallLabel(a.memo)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            AmountText(bal, currency = a.currency, color = if (bal < 0) c.expense else c.text)
+            if (a.currency != KRW) {
+                val krw = BalanceCalculator.valuationKrw(a, bal, txs, live)
+                SmallLabel(if (krw == null) "환율 정보 없음" else "≈ ${MoneyFormat.format(krw)}")
             }
         }
     }
@@ -317,6 +325,12 @@ fun AccountEditScreen(state: UiState, vm: MainViewModel, accountId: Long?, onCon
         mutableStateOf(existing?.let { amountToInput(if (it.type.isLiability) -it.openingBalance else it.openingBalance, it.currency) } ?: "")
     }
     var include by rememberSaveable { mutableStateOf(existing?.includeInAvailable ?: true) }
+    // 묶음: 처음 만드는 계좌가 쓸 돈 통장이 없으면 "쓸 돈", 있으면 "따로 둔 돈"으로 시작
+    var role by rememberSaveable {
+        mutableStateOf(existing?.role ?: if (state.data.accounts.none { it.role == com.looin.finance.core.model.AccountRole.SPEND && !it.archived })
+            com.looin.finance.core.model.AccountRole.SPEND else com.looin.finance.core.model.AccountRole.ASIDE)
+    }
+    var groupName by rememberSaveable { mutableStateOf(existing?.groupName ?: "") }
     var rateText by rememberSaveable { mutableStateOf(existing?.rateToKrwX10000?.let(Fx::formatRate)?.replace(",", "") ?: "") }
     var openingRateText by rememberSaveable { mutableStateOf(existing?.openingRateX10000?.let(Fx::formatRate)?.replace(",", "") ?: "") }
     var memo by rememberSaveable { mutableStateOf(existing?.memo ?: "") }
@@ -343,13 +357,13 @@ fun AccountEditScreen(state: UiState, vm: MainViewModel, accountId: Long?, onCon
         if (effectiveCurrency != KRW && rateText.isNotBlank() && rate == null) { error = "환율 형식을 확인하세요(예: 1380.5)."; return }
         val openingRate = if (effectiveCurrency == KRW || openingRateText.isBlank()) null else Fx.parseRate(openingRateText)
         if (effectiveCurrency != KRW && openingRateText.isNotBlank() && openingRate == null) { error = "초기 잔고 환율 형식을 확인하세요(예: 9.12)."; return }
-        // 정확한 원화 계산을 위해 외화 초기 잔고는 당시 환율이 꼭 있어야 한다
-        if (effectiveCurrency != KRW && opening != 0L && openingRate == null) { error = "초기 잔고를 기록할 당시 환율을 입력하세요."; return }
         vm.saveAccount(
             Account(
                 id = existing?.id ?: 0, name = name.trim(), type = type, currency = effectiveCurrency,
                 openingBalance = if (type.isLiability) -opening else opening,
-                includeInAvailable = include && includeAllowed, archived = existing?.archived ?: false, memo = memo,
+                includeInAvailable = role == com.looin.finance.core.model.AccountRole.SPEND && includeAllowed,
+                role = if (role == com.looin.finance.core.model.AccountRole.SPEND && !includeAllowed) com.looin.finance.core.model.AccountRole.ASIDE else role,
+                groupName = groupName.trim(), archived = existing?.archived ?: false, memo = memo,
                 sortOrder = existing?.sortOrder ?: state.data.accounts.size, rateToKrwX10000 = rate,
                 openingRateX10000 = openingRate,
                 createdAt = existing?.createdAt ?: 0, colorArgb = color,
@@ -367,6 +381,21 @@ fun AccountEditScreen(state: UiState, vm: MainViewModel, accountId: Long?, onCon
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             UnderlineField(name, { name = it }, "이름", placeholder = "예: 주거래 통장", textStyle = LooinType.bodyLg.copy(fontWeight = FontWeight.SemiBold))
+            // 묶음: 쓸 돈(홈 예측에 들어감) / 따로 둔 돈 / 저축
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SmallLabel("묶음")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.looin.finance.core.model.AccountRole.entries.forEach { r ->
+                        ChipPill(r.label, role == r, { role = r }, enabled = r != com.looin.finance.core.model.AccountRole.SPEND || includeAllowed)
+                    }
+                }
+                SmallLabel(when (role) {
+                    com.looin.finance.core.model.AccountRole.SPEND -> "실제로 돈을 쓰는 통장이에요. 홈의 '지금 쓸 수 있는 돈'과 월급 전날 예상에 들어가요."
+                    com.looin.finance.core.model.AccountRole.ASIDE -> "비상금·주머니처럼 평소에 없는 셈 치는 돈이에요. 잔액만 보고, 홈 예측에는 안 들어가요."
+                    com.looin.finance.core.model.AccountRole.SAVINGS -> "적금처럼 모으는 돈이에요. 잔액만 보고, 납입은 계획 탭의 고정 지출(옮김)로 예측에 넣어요."
+                } + if (!includeAllowed) " (외화·부채 계좌는 쓸 돈으로 정할 수 없어요)" else "", color = c.textSecondary)
+                UnderlineField(groupName, { groupName = it }, "묶어 보여 줄 이름 (선택)", placeholder = "예: 토스뱅크 나눠모으기")
+            }
             if (type.isLiability) {
                 // 카드 결제일 관리: 이용 기간의 카드 지출을 모아 결제일에 대금 이체 예정을 자동으로 만든다
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -434,19 +463,16 @@ fun AccountEditScreen(state: UiState, vm: MainViewModel, accountId: Long?, onCon
                         }
                     }
                 }
-                UnderlineField(openingRateText, { v -> openingRateText = v.filter { it.isDigit() || it == '.' } }, "초기 잔고 당시 환율 (1 $effectiveCurrency 당 원)",
+                UnderlineField(openingRateText, { v -> openingRateText = v.filter { it.isDigit() || it == '.' } }, "초기 잔고 당시 환율 (선택, 1 $effectiveCurrency 당 원)",
                     placeholder = "예: 9.12", keyboardType = KeyboardType.Decimal)
                 UnderlineField(rateText, { v -> rateText = v.filter { it.isDigit() || it == '.' } }, "현재 환율 직접 입력 (선택)",
                     placeholder = "비워 두면 실시간 환율", keyboardType = KeyboardType.Decimal)
-                SmallLabel("잔고는 ${effectiveCurrency}로 기록하고, 원화는 실시간 환율로 함께 보여 줘요. 실시간 환율을 받을 수 없을 때만 직접 적은 현재 환율 → 최근 기록 환율을 써요. 거래마다 당시 환율을 함께 적어요.")
+                SmallLabel("잔액을 ${effectiveCurrency}로 적어 두면 원화는 실시간 환율로 저절로 바뀌어요. 실시간 환율을 받을 수 없을 때만 직접 적은 현재 환율을 써요.")
             }
             AmountField(openingText, { openingText = it }, if (type.isLiability) "초기 부채 금액 (갚아야 할 돈)" else "초기 잔고",
                 currency = effectiveCurrency, allowNegative = !type.isLiability)
             if (existing != null) SmallLabel("초기 잔고를 바꾸면 모든 잔고 계산이 달라져요. 지금 잔고만 맞추려면 계좌 화면의 '잔고 조정'을 쓰세요(이력이 남아요).")
             FieldGroup {
-                ToggleRow("생활비 계산 대상", if (includeAllowed) "홈의 '사용 가능 금액'에 이 계좌 잔고를 포함해요" else "원화 자산 계좌만 지정할 수 있어요",
-                    include && includeAllowed, { include = it }, enabled = includeAllowed)
-                FieldDivider()
                 Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) { UnderlineField(memo, { memo = it }, "메모") }
             }
             error?.let { Text(it, color = c.danger, style = LooinType.body) }
@@ -479,11 +505,8 @@ private fun ForeignSummary(account: Account, balance: Long, txs: List<Transactio
                 }
             }
         }
-        val missing = AccountFx.missingRates(account, txs).size + if (AccountFx.openingRateMissing(account)) 1 else 0
-        if (missing > 0) {
-            Text("당시 환율이 비어 있는 기록 ${missing}건 · 눌러서 채우기 ›", style = LooinType.body, color = c.danger,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.danger.copy(alpha = 0.10f)).clickable(onClick = onRates).padding(10.dp))
-        } else TextAction("거래별 환율 보기·고치기", onRates, color = c.textSecondary)
+        // 외화 계좌는 잔액 중심: 거래별 환율은 원할 때만
+        if (txs.any { it.touches(account.id) && it.type != com.looin.finance.core.model.TransactionType.ADJUSTMENT }) TextAction("거래별 환율 보기·고치기", onRates, color = c.textSecondary)
         if (!account.archived && txs.any { it.touches(account.id) }) TextAction("다른 통화로 바꾸기 (원화·다른 외화)", onConvert, color = c.textSecondary)
     }
 }

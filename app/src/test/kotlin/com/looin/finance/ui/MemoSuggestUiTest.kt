@@ -144,7 +144,7 @@ class MemoSuggestUiTest {
             val food = repo.snapshot().categories.first { it.name == "식비" }.id
             repo.saveTransaction(Transaction(type = TransactionType.EXPENSE, status = TransactionStatus.COMPLETED, amount = 70_000,
                 date = today, completedDate = today, fromAccountId = acc, categoryId = food))
-            val p = com.looin.finance.core.period.PeriodCalculator.periodContaining(today, com.looin.finance.core.period.PeriodBasis.CALENDAR, 25)
+            val p = com.looin.finance.core.period.PeriodCalculator.periodContaining(today, com.looin.finance.core.period.PeriodBasis.PAYDAY, 25)
             repo.saveBudget(com.looin.finance.core.model.Budget(basis = p.basis, periodStart = p.start, periodEndExclusive = p.endExclusive,
                 categoryId = food, amount = 100_000))
         }

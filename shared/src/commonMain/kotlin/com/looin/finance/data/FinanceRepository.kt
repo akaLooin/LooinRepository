@@ -100,6 +100,9 @@ class FinanceRepository(
                 if (dao.categories().isEmpty()) dao.insertCategories(DefaultData.categories())
                 dao.upsertSettings(FinanceSettings().toEntity())
             }
+            // v10 이전 계좌: 묶음이 모두 "쓸 돈"으로 들어오므로, 생활비 계산 대상이 아니던 계좌는 따로 둔 돈·저축으로 맞춘다
+            dao.accounts().map { it.toModel() }.filter { it.role == com.looin.finance.core.model.AccountRole.SPEND && !it.includeInAvailable }
+                .forEach { dao.updateAccount(it.copy(role = com.looin.finance.core.renewal.FreshStart.guessRole(it)).toEntity()) }
         }
         generateRecurring()
         convertLegacyLimits()
@@ -247,7 +250,11 @@ class FinanceRepository(
 
     // ── 계좌 ──────────────────────────────────────────────
 
-    suspend fun saveAccount(account: Account): Long = tx {
+    suspend fun saveAccount(input: Account): Long = tx {
+        // 쓸 돈 = 생활비 계산 대상(원화 자산 계좌만 가능). "쓸 돈"인데 생활비 대상이 꺼져 있으면(예전 방식 호출) 종류로 묶음을 추측
+        val role = if (input.role == com.looin.finance.core.model.AccountRole.SPEND && !(input.includeInAvailable && input.canSpend))
+            com.looin.finance.core.renewal.FreshStart.guessRole(input) else input.role
+        val account = input.copy(role = role, includeInAvailable = role == com.looin.finance.core.model.AccountRole.SPEND)
         if (account.name.isBlank()) throw FinanceException("계좌 이름을 입력하세요.")
         // 카드 결제일 관리: 부채 계좌만, 날짜 1~31, 결제 계좌는 다른 자산 계좌
         if (account.billingDay != null) {
@@ -360,6 +367,29 @@ class FinanceRepository(
         val done = runCatching { TransactionActions.complete(tx, actualDate, actualAmount, now()) }
             .getOrElse { throw FinanceException(it.message ?: "완료 처리할 수 없습니다.") }
         saveTransaction(if (rateX10000 != null) done.copy(rateToKrwX10000 = rateX10000) else done)
+    }
+
+    // ── 새로 시작하기(리뉴얼) ────────────────────────────────
+
+    /**
+     * 모든 데이터를 지우고 [accounts] 로 새로 시작한다(거래·예산·고정 비용·저축 목표는 지움).
+     * 카테고리는 [categories] 로(비우면 기본 카테고리), 기간은 월급 기준 [paydayDay] 일.
+     */
+    suspend fun startFresh(accounts: List<Account>, paydayDay: Int, categories: List<com.looin.finance.core.model.Category> = emptyList()) {
+        if (paydayDay !in 1..31) throw FinanceException("한 달 시작일은 1~31 사이여야 합니다.")
+        tx {
+            dao.clearAllocations(); dao.clearGoals(); dao.clearLimits()
+            dao.clearTransactions(); dao.clearBudgets(); dao.clearRules(); dao.clearAccounts(); dao.clearCategories()
+            dao.insertCategories(if (categories.isEmpty()) DefaultData.categories() else categories.map { it.copy(id = 0).toEntity() })
+            val t = now()
+            accounts.forEachIndexed { i, a ->
+                val role = if (a.role == com.looin.finance.core.model.AccountRole.SPEND && !a.canSpend) com.looin.finance.core.model.AccountRole.ASIDE else a.role
+                dao.insertAccount(a.copy(id = 0, role = role, includeInAvailable = role == com.looin.finance.core.model.AccountRole.SPEND,
+                    sortOrder = i, createdAt = t, updatedAt = t).toEntity())
+            }
+            dao.upsertSettings(FinanceSettings(paydayDay, com.looin.finance.core.period.PeriodBasis.PAYDAY).toEntity())
+        }
+        generateRecurring()
     }
 
     // ── 외화 ──────────────────────────────────────────────
@@ -577,8 +607,8 @@ object DefaultData {
 
 // ── 매퍼 ─────────────────────────────────────────────────
 
-fun AccountEntity.toModel() = Account(id, name, type, currency, openingBalance, includeInAvailable, archived, memo, sortOrder, rateToKrwX10000, createdAt, updatedAt, colorArgb, billingDay, billingStartDay, billingAccountId, openingRateX10000)
-fun Account.toEntity() = AccountEntity(id, name.trim(), type, currency, openingBalance, includeInAvailable, archived, memo, sortOrder, rateToKrwX10000, createdAt, updatedAt, colorArgb, billingDay, billingStartDay, billingAccountId, openingRateX10000)
+fun AccountEntity.toModel() = Account(id, name, type, currency, openingBalance, includeInAvailable, archived, memo, sortOrder, rateToKrwX10000, createdAt, updatedAt, colorArgb, billingDay, billingStartDay, billingAccountId, openingRateX10000, role, groupName)
+fun Account.toEntity() = AccountEntity(id, name.trim(), type, currency, openingBalance, includeInAvailable, archived, memo, sortOrder, rateToKrwX10000, createdAt, updatedAt, colorArgb, billingDay, billingStartDay, billingAccountId, openingRateX10000, role, groupName.trim())
 fun CategoryEntity.toModel() = Category(id, name, kind, colorArgb, sortOrder, archived)
 fun Category.toEntity() = CategoryEntity(id, name.trim(), kind, colorArgb, sortOrder, archived)
 fun TransactionEntity.toModel() = Transaction(id, type, status, amount, currency, date, completedDate, fromAccountId, toAccountId, categoryId, memo, source, linkedPlannedId, toAmount, createdAt, updatedAt, recurringId, recurringOccurrence, attachment, rateToKrwX10000)

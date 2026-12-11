@@ -109,12 +109,12 @@ import com.looin.finance.ui.tx.TransactionEditScreen
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.datetime.LocalDate
 
+/** 리뉴얼 탭: 홈(흐름) · 내역 · 계획 · 계좌. */
 private enum class Tab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     HOME("home", "홈", Icons.Outlined.Home, Icons.Filled.Home),
-    CALENDAR("calendar", "캘린더", Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
-    PLAN("plan", "돈 관리", Icons.Outlined.Savings, Icons.Filled.Savings),
-    ASSETS("assets", "자산", Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
-    ANALYSIS("analysis", "분석", Icons.Outlined.BarChart, Icons.Filled.BarChart),
+    HISTORY("history", "내역", Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
+    PLAN("plan", "계획", Icons.Outlined.Savings, Icons.Filled.Savings),
+    ACCOUNTS("assets", "계좌", Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
 }
 
 /** 거래 편집 경로. 날짜는 epoch day 로 전달. */
@@ -174,8 +174,8 @@ fun LooinAppRoot(
         }
     }
     val addTx: () -> Unit = {
-        // 캘린더에서는 고른 날(아직 고르지 않았으면 캘린더가 보여 주는 오늘)로 추가
-        val day = if (tab == Tab.CALENDAR) LocalDate.fromEpochDays(calendarDay ?: state.today.toEpochDays()) else null
+        // 내역(달력)에서는 고른 날(아직 고르지 않았으면 오늘)로 추가
+        val day = if (tab == Tab.HISTORY) LocalDate.fromEpochDays(calendarDay ?: state.today.toEpochDays()) else null
         nav.navigate(txRoute(date = day))
     }
     // 단축키(PC): Ctrl/⌘+N 새 거래, Ctrl/⌘+F 검색, Ctrl/⌘+, 설정, Esc 뒤로, Ctrl/⌘+1~5 탭
@@ -193,10 +193,10 @@ fun LooinAppRoot(
                 AppCommand.SETTINGS -> nav.navigate("settings") { launchSingleTop = true }
                 AppCommand.BACK -> if (sheetTx != null) sheetTx = null else if (tab == null) nav.popBackStack()
                 AppCommand.TAB_HOME -> goTab(Tab.HOME)
-                AppCommand.TAB_CALENDAR -> goTab(Tab.CALENDAR)
+                AppCommand.TAB_CALENDAR -> goTab(Tab.HISTORY)
                 AppCommand.TAB_PLAN -> goTab(Tab.PLAN)
-                AppCommand.TAB_ASSETS -> goTab(Tab.ASSETS)
-                AppCommand.TAB_ANALYSIS -> goTab(Tab.ANALYSIS)
+                AppCommand.TAB_ASSETS -> goTab(Tab.ACCOUNTS)
+                AppCommand.TAB_ANALYSIS -> goTab(Tab.HISTORY)
             }
         }
     }
@@ -233,7 +233,7 @@ fun LooinAppRoot(
         },
         bottomBar = { if (tab != null && !wide) BottomNav(tab, goTab) },
         floatingActionButton = {
-            if (!wide && (tab == Tab.HOME || tab == Tab.CALENDAR)) Box(
+            if (!wide && tab == Tab.HISTORY) Box(
                 Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.primary).clickable { addTx() }
                     .semantics { contentDescription = "거래 추가" },
                 contentAlignment = Alignment.Center,
@@ -363,30 +363,37 @@ private fun AppNavHost(
         popEnterTransition = { EnterTransition.None },
         popExitTransition = { ExitTransition.None },
     ) {
-        page(Tab.HOME.route, wideMax = null) {
+        page(Tab.HOME.route) {
             HomeScreen(state, vm, padding, openSheet,
-                onAddTx = { d, t, planned -> nav.navigate(txRoute(date = d, type = t, status = if (planned) TransactionStatus.PLANNED else null)) },
-                onAddAccount = { nav.navigate("accountEdit") }, onOpenPlan = { goTab(Tab.PLAN) },
-                onOpenCalendar = { goTab(Tab.CALENDAR) }, onCopyTx = { nav.navigate(txRoute(copy = it)) },
-                onScanReceipt = { nav.navigate(txRoute(type = TransactionType.EXPENSE, scan = true)) })
+                onAddTx = { t, planned -> nav.navigate(txRoute(type = t, status = if (planned) TransactionStatus.PLANNED else null)) },
+                onAddAccount = { nav.navigate("accountEdit") },
+                onOpenRule = { nav.navigate("rule?id=${it ?: -1}") },
+                onFreshStart = { nav.navigate("fresh") { launchSingleTop = true } })
         }
-        page(Tab.CALENDAR.route, wideMax = null) {
-            CalendarScreen(state, vm, padding, openSheet, onAddTx = { nav.navigate(txRoute(date = it)) }, selectedDays = calendarDay, onSelectDays = onCalendarDay)
+        page(Tab.HISTORY.route, wideMax = null) {
+            com.looin.finance.ui.history.HistoryScreen(state, vm, padding, openSheet, selectedDays = calendarDay, onSelectDays = onCalendarDay,
+                onAddTx = { nav.navigate(txRoute(date = it)) })
         }
         page(Tab.PLAN.route) {
             PlanScreen(state, vm, padding, openSheet,
                 onAddPlanned = { nav.navigate(txRoute(date = it, type = TransactionType.EXPENSE, status = TransactionStatus.PLANNED)) },
                 onOpenRule = { nav.navigate("rule?id=${it ?: -1}") })
         }
-        page(Tab.ASSETS.route) {
+        page(Tab.ACCOUNTS.route) {
             AssetsScreen(state, padding, onOpenAccount = { nav.navigate("account/$it") }, onAddAccount = { nav.navigate("accountEdit") })
         }
-        page(Tab.ANALYSIS.route) { AnalysisScreen(state, padding) }
+        // 예전 화면(탭에서는 뺐지만 바로가기 호환용으로 남김)
+        page("calendar", wideMax = null) {
+            CalendarScreen(state, vm, padding, openSheet, onAddTx = { nav.navigate(txRoute(date = it)) }, selectedDays = calendarDay, onSelectDays = onCalendarDay)
+        }
+        page("analysis") { AnalysisScreen(state, padding) }
+        page("fresh") { com.looin.finance.ui.home.FreshStartScreen(state, vm, onDone = { nav.popBackStack() }) }
         page("rule?id={id}", arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L })) { entry ->
             RecurringEditScreen(state, vm, entry.argLong("id").takeIf { it > 0 }, onClose = { nav.popBackStack() })
         }
         page("settings") {
             SettingsScreen(state, vm, onBack = { nav.popBackStack() }, onOpenCategories = { nav.navigate("categories") },
+                onOpenFresh = { nav.navigate("fresh") { launchSingleTop = true } },
                 onOpenCsvImport = { nav.navigate("csvImport") { launchSingleTop = true } },
                 onOpenPin = { nav.navigate("pin/${it.name}") { launchSingleTop = true } })
         }
