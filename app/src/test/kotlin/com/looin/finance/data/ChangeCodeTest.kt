@@ -80,4 +80,28 @@ class ChangeCodeTest {
         assertTrue(p.errors[0], p.errors[0].contains("찾을 수 없어요"))
         assertFalse(ChangeCode.parse("그냥 글", d, today).ok)
     }
+
+    /** 사용자에게 줄 코드 확인: 기존 고정 지출을 자동이체로, 묶음 이름을 메모로 옮기기. */
+    @Test fun updateRuleAndClearGroup() = runBlocking {
+        repo.ensureInitialized()
+        val toss = repo.saveAccount(Account(name = "토스뱅크", type = AccountType.CHECKING, openingBalance = 194_600, includeInAvailable = true, groupName = "주 계좌"))
+        val kiwo = repo.saveAccount(Account(name = "키워봐요 31일적금", type = AccountType.SAVINGS, openingBalance = 15_000, role = AccountRole.SAVINGS))
+        val rid = repo.saveRule(com.looin.finance.core.recurring.RecurringRule(name = "키워봐요 적금", type = TransactionType.TRANSFER, amount = 5_000,
+            fromAccountId = toss, toAccountId = kiwo, frequency = Frequency.DAILY, startDate = LocalDate(2026, 12, 12)))
+        val d = repo.snapshot()
+        val p = ChangeCode.parse("""${ChangeCode.MARKER}
+            {"changes":[
+              {"op":"rule.update","id":"R$rid","name":"키워봐요 31일적금","autopay":true},
+              {"op":"account.update","id":"A$toss","group":"","memo":"주 계좌"}
+            ]}""", d, today)
+        assertTrue(p.errors.toString(), p.ok)
+        println(p.lines)
+        repo.applyChanges(p.ops)
+        val after = repo.snapshot()
+        val r = after.rules.single()
+        assertTrue(r.autoComplete); assertEquals("키워봐요 31일적금", r.name); assertEquals(Frequency.DAILY, r.frequency)
+        assertEquals(toss, r.fromAccountId); assertEquals(kiwo, r.toAccountId)
+        val a = after.accounts.first { it.id == toss }
+        assertEquals("", a.groupName); assertEquals("주 계좌", a.memo)
+    }
 }
