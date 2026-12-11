@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "app/src/main/kotlin/com/looin/finance/widget/LooinWidget.kt": {
-    "mtime": 1796956756.5971014,
-    "seen": 1796957567.7657785,
-    "ast_hash": "0c507dc4df232783bceaf6175326be3b",
+    "mtime": 1796968513.761378,
+    "seen": 1796969030.419892,
+    "ast_hash": "5a020d7430938a11ca012315ef737a66",
     "semantic_hash": ""
   },
   "app/src/test/kotlin/com/looin/finance/backup/AutoBackupTest.kt": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/calendar/CalendarScreen.kt": {
-    "mtime": 1796909110.4836986,
-    "seen": 1796957567.765921,
-    "ast_hash": "f568e754303d8090f5be64fd98312d3e",
+    "mtime": 1796968907.012012,
+    "seen": 1796969030.4200206,
+    "ast_hash": "a3c05df8aa51064734c7e7c09d6dd7d8",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/components/Adaptive.kt": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/home/HomeScreen.kt": {
-    "mtime": 1796956845.776399,
-    "seen": 1796957567.765931,
-    "ast_hash": "60c75e71c2e7b6d785aabc641b32052c",
+    "mtime": 1796968436.4797373,
+    "seen": 1796969030.4200294,
+    "ast_hash": "9487b1ed7a73927712e2e10cc1a3ff1a",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/plan/BudgetRows.kt": {
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/theme/Theme.kt": {
-    "mtime": 1796955951.8033252,
-    "seen": 1796957567.765948,
-    "ast_hash": "44b26ea1edccb0058c90c36633835dee",
+    "mtime": 1796968676.6975467,
+    "seen": 1796969030.4200435,
+    "ast_hash": "4ff08b1468d363df994b76d813cc7643",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/tx/ReceiptViews.kt": {
@@ -924,15 +924,15 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/tx/TransactionEditScreen.kt": {
-    "mtime": 1796909110.4858985,
-    "seen": 1796957567.7659564,
-    "ast_hash": "4332235676192970005a0efaa02c7f41",
+    "mtime": 1796968676.7014298,
+    "seen": 1796969030.4200451,
+    "ast_hash": "06e149c5e41d3b03b2625c0c351200b5",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/tx/TransactionSheet.kt": {
-    "mtime": 1796956845.776752,
-    "seen": 1796957567.7659583,
-    "ast_hash": "f2708cd30778f7323db7b879fc7a99ee",
+    "mtime": 1796968676.6997592,
+    "seen": 1796969030.4200468,
+    "ast_hash": "95ecaed6558e5f1005dbf228baf9e5fd",
     "semantic_hash": ""
   },
   "ui/src/iosMain/kotlin/com/looin/finance/ui/MainViewController.kt": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "docs/PHASE2_NOTES.md": {
-    "mtime": 1796957558.376647,
-    "seen": 1796957567.7660043,
-    "ast_hash": "8bdedd645b981b96f68c1fe1a350292b",
+    "mtime": 1796969022.4032161,
+    "seen": 1796969030.420106,
+    "ast_hash": "7d7c22c2bf8ffbaed604424ded6c78bc",
     "semantic_hash": ""
   },
   "docs/licenses/FONTS.md": {
@@ -1506,9 +1506,9 @@
     "semantic_hash": ""
   },
   "app/src/test/kotlin/com/looin/finance/ui/RenewalUiTest.kt": {
-    "mtime": 1796956802.8694794,
-    "seen": 1796957567.765809,
-    "ast_hash": "7f0a593654f9d0299a729b1bd09549fe",
+    "mtime": 1796968646.0974724,
+    "seen": 1796969030.419919,
+    "ast_hash": "45d1b7d2d4c9be5c51bba9baaf01edb2",
     "semantic_hash": ""
   },
   "core/src/commonMain/kotlin/com/looin/finance/core/renewal/Renewal.kt": {
@@ -1530,9 +1530,9 @@
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/history/HistoryScreen.kt": {
-    "mtime": 1796957121.9166074,
-    "seen": 1796957567.7659273,
-    "ast_hash": "db133758fed4d2a8f2a6a486459d5949",
+    "mtime": 1796968513.7582421,
+    "seen": 1796969030.4200263,
+    "ast_hash": "7c8fb8f02b454f978fe19b18bca61d2c",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/home/FreshStart.kt": {
