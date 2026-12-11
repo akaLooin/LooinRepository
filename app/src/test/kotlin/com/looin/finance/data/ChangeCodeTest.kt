@@ -104,4 +104,19 @@ class ChangeCodeTest {
         val a = after.accounts.first { it.id == toss }
         assertEquals("", a.groupName); assertEquals("주 계좌", a.memo)
     }
+
+    /** 엔화 통장 추가: 잔액(엔)과 넣은 원화 원금 → 평균 환율, 원금(기록 기준 원화) 계산. */
+    @Test fun addYenAccountWithPrincipal() = runBlocking {
+        repo.ensureInitialized()
+        val d = repo.snapshot()
+        val p = ChangeCode.parse("""${ChangeCode.MARKER}
+            {"changes":[{"op":"account.add","name":"토스뱅크 외화통장","role":"따로 둔 돈","currency":"JPY","balance":"100,000","principal":"1,000,000","group":"토스뱅크 외화통장"}]}""", d, today)
+        assertTrue(p.errors.toString(), p.ok)
+        assertTrue(p.lines[0], p.lines[0].contains("1 JPY = 10원") && p.lines[0].contains("원금 1,000,000원"))
+        repo.applyChanges(p.ops)
+        val a = repo.snapshot().accounts.single()
+        assertEquals("JPY", a.currency); assertEquals(AccountType.FOREIGN, a.type); assertEquals(100_000L, a.openingBalance)
+        assertEquals(100_000L, a.openingRateX10000)
+        assertEquals(1_000_000L, com.looin.finance.core.money.AccountFx.bookValueKrw(a, emptyList()))
+    }
 }

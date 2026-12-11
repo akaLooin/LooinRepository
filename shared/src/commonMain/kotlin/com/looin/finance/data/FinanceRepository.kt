@@ -412,12 +412,12 @@ class FinanceRepository(
                     val a = account(op.id)
                     val role = op.role ?: a.role
                     saveAccount(a.copy(name = op.name ?: a.name, role = role, includeInAvailable = role == com.looin.finance.core.model.AccountRole.SPEND,
-                        groupName = op.group ?: a.groupName, memo = op.memo ?: a.memo))
+                        groupName = op.group ?: a.groupName, memo = op.memo ?: a.memo, openingRateX10000 = op.rate ?: a.openingRateX10000))
                 }
                 is ChangeCode.Op.AddAccount -> {
                     val newId = saveAccount(Account(name = op.name, type = op.type, currency = op.currency, openingBalance = op.balance,
                         includeInAvailable = op.role == com.looin.finance.core.model.AccountRole.SPEND, role = op.role, groupName = op.group,
-                        sortOrder = dao.accounts().size))
+                        sortOrder = dao.accounts().size, openingRateX10000 = op.rate))
                     op.ref?.let { refs[it] = newId }
                 }
                 is ChangeCode.Op.SetBalance -> adjustBalance(op.id, op.balance, op.date, op.memo)

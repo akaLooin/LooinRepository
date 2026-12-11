@@ -667,3 +667,5 @@ UI 흐름 테스트는 실제 화면에서 다음을 확인합니다.
 - 지원하는 변경(`ChangeCode`, shared): `account.update`(이름·묶음·묶음 이름·메모), `account.add`(ref 로 같은 코드 안에서 가리키기), `account.balance`(잔고 맞추기 → 조정 기록), `account.archive`, `rule.add`·`rule.update`·`rule.delete`(매일·매주·매월, 자동이체), `planned.add`, `settings.payday`
   - 값은 한글(쓸 돈·옮김·매일·월)이나 영문 코드 모두, 금액은 "500,000" 처럼 써도 됨
 - 테스트: `ChangeCodeTest`(요약·미리보기·적용 7가지, 오류면 적용 안 됨), `ChangeCodeUiTest`
+- (2026-12-11 추가) 변경 코드 `account.add`·`account.update` 에 외화 계좌의 **넣은 시점 환율**: `"rate":"9.12"` 또는 `"principal":"1,000,000"`(넣은 원화 원금 → 잔액으로 나눠 평균 환율). 원금(기록 기준 원화)과 환율 변동 손익 계산에 쓰임
+- 홈 "월급까지 나갈 돈": 직접 넣는 적금처럼 오늘·지난 몫이 남은 고정 지출에 **"✓ 넣었어요"(옮김)/"✓ 냈어요"(지출)** — 한 번에 완료 처리(키워봐요는 자동이체가 아니라 직접 납입, 사용자 확인)

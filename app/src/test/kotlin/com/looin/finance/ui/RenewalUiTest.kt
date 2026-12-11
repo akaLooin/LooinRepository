@@ -83,6 +83,11 @@ class RenewalUiTest {
         has("49,600원")
         has("1월 9일(월급 전날)", substring = true)
         has("× 30회", substring = true)
+        // 직접 넣는 적금: 오늘 몫을 "넣었어요"로 완료 → 잔액 194,600원, 여윳돈은 그대로 49,600원
+        rule.onNodeWithText("✓ 넣었어요").performClick()
+        await { vm.state.value.data.transactions.any { it.isCompleted && it.recurringId != null } }
+        has("194,600원")
+        has("49,600원")
         // 한 번만 나갈 예정 지출 100,000원 → −50,400원, Secret Money 에서 옮기라고 안내
         runBlocking { repo.saveTransaction(Transaction(type = TransactionType.EXPENSE, status = TransactionStatus.PLANNED, amount = 100_000,
             date = LocalDate(2026, 12, 24), fromAccountId = toss, memo = "선물")) }

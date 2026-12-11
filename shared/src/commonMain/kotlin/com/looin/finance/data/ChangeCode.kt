@@ -35,8 +35,10 @@ object ChangeCode {
     sealed interface AccountRef { data class Id(val id: Long) : AccountRef; data class New(val ref: String) : AccountRef }
 
     sealed interface Op {
-        data class UpdateAccount(val id: Long, val name: String?, val role: AccountRole?, val group: String?, val memo: String?) : Op
-        data class AddAccount(val ref: String?, val name: String, val role: AccountRole, val type: AccountType, val currency: String, val balance: Long, val group: String) : Op
+        data class UpdateAccount(val id: Long, val name: String?, val role: AccountRole?, val group: String?, val memo: String?, val rate: Long? = null) : Op
+        /** [rate]: 외화 계좌의 넣은 시점(평균) 환율(1 외화당 원 × 10,000) — 원화 원금·환율 변동 계산에 쓴다. */
+        data class AddAccount(val ref: String?, val name: String, val role: AccountRole, val type: AccountType, val currency: String, val balance: Long, val group: String,
+                              val rate: Long? = null) : Op
         data class SetBalance(val id: Long, val balance: Long, val date: LocalDate, val memo: String) : Op
         data class Archive(val id: Long) : Op
         data class AddRule(val rule: RecurringRule, val from: AccountRef?, val to: AccountRef?) : Op
@@ -141,6 +143,19 @@ object ChangeCode {
         return MoneyFormat.parse(raw.replace("원", ""), currency) ?: error("금액 '$raw'를 읽을 수 없어요.")
     }
 
+    /**
+     * 외화 계좌의 넣은 시점 환율: "rate"(1 외화당 원, 예: 9.12) 또는 "principal"(넣은 원화 원금 → 잔액으로 나눠 평균 환율).
+     * 원화 계좌면 null.
+     */
+    private fun rateOf(o: JsonObject, currency: String): Long? {
+        if (currency == KRW) return null
+        o.s("rate")?.let { return com.looin.finance.core.money.Fx.parseRate(it) ?: error("환율 '$it'는 9.1234 꼴로 적어 주세요.") }
+        val principal = o.s("principal") ?: return null
+        val krw = MoneyFormat.parse(principal.replace("원", "")) ?: error("원금 '$principal'을 읽을 수 없어요.")
+        val bal = if (o.has("balance")) amount(o, "balance", currency) else error("원금으로 환율을 구하려면 잔액(balance)도 있어야 해요.")
+        return com.looin.finance.core.money.Fx.rateOf(krw, bal, currency) ?: error("원금·잔액으로 환율을 구할 수 없어요.")
+    }
+
     private fun account(d: FinanceData, v: String?, newRefs: Map<String, String>): Pair<AccountRef, String>? {
         if (v == null) return null
         if (v in newRefs) return AccountRef.New(v) to newRefs.getValue(v)
@@ -169,9 +184,10 @@ object ChangeCode {
                     r?.let { "묶음 ${a.role.label} → ${it.label}" + if (it == AccountRole.SPEND && !a.canSpend) " (외화·부채는 쓸 돈이 될 수 없어 따로 둔 돈)" else "" },
                     if (o.has("group")) "묶음 이름 → ${o.s("group") ?: "(없음)"}" else null,
                     o.s("memo")?.let { "메모 → $it" },
+                    rateOf(o, a.currency)?.let { "넣은 시점 환율 → ${com.looin.finance.core.money.Fx.rateLabel(a.currency, it)}" },
                 )
                 if (parts.isEmpty()) error("바꿀 내용이 없어요.")
-                Op.UpdateAccount(a.id, o.s("name"), r, if (o.has("group")) o.s("group") ?: "" else null, o.s("memo")) to "${a.name}: ${parts.joinToString(", ")}"
+                Op.UpdateAccount(a.id, o.s("name"), r, if (o.has("group")) o.s("group") ?: "" else null, o.s("memo"), rateOf(o, a.currency)) to "${a.name}: ${parts.joinToString(", ")}"
             }
             "account.add" -> {
                 val name = o.s("name") ?: error("이름이 없어요.")
@@ -181,8 +197,10 @@ object ChangeCode {
                     ?: if (cur != KRW) AccountType.FOREIGN else if (r == AccountRole.SPEND) AccountType.CHECKING else AccountType.SAVINGS
                 val bal = if (o.has("balance")) amount(o, "balance", cur) else 0L
                 o.s("ref")?.let { newRefs[it] = name }
-                Op.AddAccount(o.s("ref"), name, r, type, cur, bal, o.s("group") ?: "") to
-                    "계좌 추가: $name (${r.label}, 잔액 ${MoneyFormat.format(bal, cur)}${o.s("group")?.let { ", 묶음 이름 $it" } ?: ""})"
+                val rate = rateOf(o, cur)
+                Op.AddAccount(o.s("ref"), name, r, type, cur, bal, o.s("group") ?: "", rate) to
+                    "계좌 추가: $name (${r.label}, 잔액 ${MoneyFormat.format(bal, cur)}${o.s("group")?.let { ", 묶음 이름 $it" } ?: ""}" +
+                        (rate?.let { ", 넣은 시점 환율 ${com.looin.finance.core.money.Fx.rateLabel(cur, it)} → 원금 ${MoneyFormat.format(com.looin.finance.core.money.Fx.toKrw(bal, cur, it))}" } ?: "") + ")"
             }
             "account.balance" -> {
                 val a = acc(o.s("id"))

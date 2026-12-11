@@ -68,7 +68,9 @@ import kotlinx.datetime.number
 import kotlinx.datetime.plus
 
 /** 월급까지 나갈 돈 한 줄: 고정 지출이면 규칙 단위로 묶고, 한 번만 나갈 돈은 하나씩. */
-private data class Outgoing(val title: String, val sub: String, val amount: Long, val firstDate: LocalDate, val ruleId: Long?, val tx: Transaction?, val isMove: Boolean)
+private data class Outgoing(val title: String, val sub: String, val amount: Long, val firstDate: LocalDate, val ruleId: Long?, val tx: Transaction?, val isMove: Boolean,
+                            /** 오늘까지 처리할 예정(직접 넣는 적금 등): 한 번에 완료 처리. */
+                            val due: List<Transaction> = emptyList())
 
 /**
  * 홈(리뉴얼): "지금 쓸 수 있는 돈 → 월급 전날 예상" 흐름 하나만 보여 준다.
@@ -149,7 +151,7 @@ fun HomeScreen(
             val isMove = first.type == TransactionType.TRANSFER
             add(Outgoing(rule?.name ?: first.memo.ifBlank { data.categoryName(first.categoryId) },
                 (rule?.scheduleLabel ?: "고정") + (if (list.size > 1) " × ${list.size}회" else " · ${first.date.korean()}") + if (isMove) " · 옮김" else "",
-                list.sumOf { it.amount }, first.date, rid, null, isMove))
+                list.sumOf { it.amount }, first.date, rid, null, isMove, due = list.filter { it.date <= state.today }))
         }
         planned.filter { it.recurringId == null }.forEach { t ->
             val isMove = t.type == TransactionType.TRANSFER
@@ -242,7 +244,13 @@ fun HomeScreen(
             Section("월급까지 나갈 돈", dot = c.planned, trailing = { SmallLabel(MoneyFormat.format(outgoingTotal)) }) {
                 if (outgoing.isEmpty()) SmallLabel("월급 전까지 나갈 돈이 없어요. 고정 지출이나 예정 지출을 추가해 보세요.")
                 outgoing.forEach { o ->
-                    OutRow(if (o.isMove) AppIcons.Transfer else AppIcons.Expense, if (o.isMove) c.transfer else c.expense, o.title, o.sub, o.amount) {
+                    OutRow(if (o.isMove) AppIcons.Transfer else AppIcons.Expense, if (o.isMove) c.transfer else c.expense, o.title, o.sub, o.amount,
+                        // 직접 넣는 적금처럼 오늘(또는 지난) 몫이 남았으면 한 번에 완료
+                        action = o.due.takeIf { it.isNotEmpty() }?.let { due ->
+                            (if (due.size == 1) "${if (o.isMove) "넣었어요" else "냈어요"}" else "${due.size}번 ${if (o.isMove) "넣었어요" else "냈어요"}") to {
+                                due.forEach { t -> vm.completeTransaction(t.id, t.date, null) }
+                            }
+                        }) {
                         if (o.ruleId != null) onOpenRule(o.ruleId) else o.tx?.let(onOpenTx)
                     }
                 }
@@ -279,7 +287,8 @@ fun HomeScreen(
 }
 
 @Composable
-private fun OutRow(icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, title: String, sub: String, amount: Long, onClick: () -> Unit) {
+private fun OutRow(icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, title: String, sub: String, amount: Long,
+                   action: Pair<String, () -> Unit>? = null, onClick: () -> Unit) {
     val c = Looin.colors
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 8.dp)
         .semantics(mergeDescendants = true) { contentDescription = "$title ${MoneyFormat.format(amount)}" },
@@ -292,7 +301,10 @@ private fun OutRow(icon: androidx.compose.ui.graphics.vector.ImageVector, color:
             Text(title, style = LooinType.bodyLg.copy(fontWeight = FontWeight.SemiBold), color = c.text, maxLines = 1)
             SmallLabel(sub)
         }
-        Text("−${MoneyFormat.format(amount)}", style = LooinType.body.copy(fontWeight = FontWeight.Bold), color = c.text)
+        Column(horizontalAlignment = Alignment.End) {
+            Text("−${MoneyFormat.format(amount)}", style = LooinType.body.copy(fontWeight = FontWeight.Bold), color = c.text)
+            action?.let { (label, run) -> Spacer(Modifier.height(4.dp)); com.looin.finance.ui.components.ChipPill("✓ $label", false, run) }
+        }
     }
 }
 
