@@ -1,7 +1,8 @@
 // Edge Function: 립마크 MCP server, so Claude can read the owner's to-dos and add or check them off
 // (user, 2026-12-11: "립마크는 직접 연결로"). Steps for the user: README.md next to this file.
 //
-// Deploy: supabase functions deploy lipmark-mcp --no-verify-jwt   (Claude sends no Supabase sign-in; this function
+// Deploy: GitHub Actions (.github/workflows/deploy-lipmark-mcp.yml) on push, or by hand:
+// supabase functions deploy lipmark-mcp --no-verify-jwt   (Claude sends no Supabase sign-in; this function
 // checks its own secret instead and answers 404 to anyone without it)
 // Secrets (Dashboard → Edge Functions → Secrets):
 //   LIPMARK_MCP_TOKEN    a long random text (at least 32 characters). It is part of the connector address, so treat
