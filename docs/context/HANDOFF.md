@@ -50,6 +50,8 @@ todo mate 개인용 재구현(Expo + Supabase).
 ## 5단계: 출시 리디자인 (2026-11-21~)
 - 디자인 앱(`DESIGN_TRIAL`) 구조·관리자 앱·속도·끌기 등 자세한 내용은 `replica/build-log.md`의 "HANDOFF에서 옮김 (11-23)"
 
+## Claude 연결 (12-11): `supabase/functions/lipmark-mcp` (MCP 서버: 할 일 보기·더하기·끝내기, 주인 한 명만). 이용자 할 일: PC-TODO F
+
 ## 알려진 한계
 - 실제 Supabase 대상 동기화는 폰 로그인까지만 확인, 두 기기 동시 사용은 가짜 서버 테스트로만 확인
 - `npm audit`: Expo 빌드 도구 쪽 moderate 8개(앱 번들 아님)
