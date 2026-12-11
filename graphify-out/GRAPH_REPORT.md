@@ -1,28 +1,28 @@
 # Graph Report - LooinRepository  (2026-12-11)
 
 ## Corpus Check
-- 221 files · ~144,637 words
+- 226 files · ~150,303 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 36 file(s) not represented in the graph (top: .xml 17, (none) 4, .otf 4)
 
 ## Summary
-- 2947 nodes · 8362 edges · 188 communities (112 shown, 76 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 269 edges (avg confidence: 0.88)
+- 3031 nodes · 8697 edges · 186 communities (122 shown, 64 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 282 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d45643a7`
+- Built from commit: `0c055066`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - FinanceRepository
-- AssetsScreens.kt
+- TransactionSheet.kt
 - Receipts.kt
 - .expense
 - Test
 - RecurringAndBackupTest.kt
-- Transaction
+- AccountRole
 - .actualBalance
 - PC 출시 (Windows 우선 → macOS)
 - Components.kt
@@ -33,6 +33,7 @@
 - Budget
 - TransactionType
 - InstantTransitionTest.kt
+- MainActivity.kt
 - FinanceDao
 - Picker.kt
 - base
@@ -48,6 +49,7 @@
 - AppFlowTest
 - FinanceDatabase
 - Csv.kt
+- IosReminders.kt
 - AppLock
 - draw_icon.py
 - .periodContaining
@@ -65,16 +67,17 @@
 - CalendarAddAndToastTest.kt
 - .plan
 - AccountColorTest.kt
+- IosPlatform.kt
 - AppLock.kt
 - ReminderWorkerTest.kt
-- BudgetRow
+- Kind
 - LooinAppRoot
 - CsvImportScreenTest.kt
 - CalendarScreen.kt
 - TransactionQuery
 - ReceiptParser
 - ComposeView
-- StoreScreenshotTest.kt
+- BackupCodec
 - contrast.py
 - json
 - replica-recon
@@ -86,9 +89,9 @@
 - ReceiptStoreTest.kt
 - LooinTheme
 - Pen
-- FinanceData
+- .readOp
 - Phase 2-5: 새 디자인 · 색 직접 지정 · 입력 편의 (2026-11-13)
-- OffsetMapping
+- Fx
 - AutoBackup
 - rememberAndroidAutoBackup
 - BackupReminderTest.kt
@@ -120,7 +123,7 @@
 - Architecture: {{your app}} (a rebuild of {{app}}'s core features)
 - 페즈뱅크 개인정보처리방침
 - CardBillTest.kt
-- .onCreate
+- ScreenshotImportUiTest.kt
 - release/README.md
 - AppIcons.kt
 - Android 출시 절차
@@ -130,7 +133,7 @@
 - Google Play 스토어 등록정보 (초안)
 - .doWork
 - StatusFilter
-- ForeignUiTest
+- SavingsGoal
 - CalendarFilter
 - RangeFilter
 - AppCommand
@@ -138,56 +141,54 @@
 - MigrationTest
 - MainViewController
 - ios_sim_screenshot.sh
-- Phase 3-11: 사용 가능 금액을 예산별로 나눠 보기 · 예산 조정 경고 (2026-11-17)
+- DesktopWideLayoutTest
 - PHASE2_NOTES.md
-- Fx
+- MoneyFormat
 - CLAUDE.md
 - AllocMode
 - graphify-stop.sh
 - bug-report.md
 - test-plan.md
 - Phase 3-12: 예산 제안 설정 · 매일 고정 비용 · 빠른 입력 아이콘 (2026-11-17)
-- HomeScreen.kt
-- SettingsScreen.kt
+- .parse
+- AccountFx
 - FinanceRepository.kt
 - Phase 3-1: PC 창에 맞춘 화면 (2026-11-14)
-- NSObject
+- ScreenTextReader
 - Platform.kt
 - AppLockFlowTest.kt
-- FxTest.kt
+- Transaction
 - ReminderScheduler
 - CsvTest
 - BudgetDialogTest.kt
-- PinHash.ios.kt
-- IosBiometric.kt
-- decodeKoreanText
-- LooinApp
-- CommonSmokeTest
-- DesktopPlatform.kt
+- OcrPage
+- KeyValueStore
+- .parse
+- FinanceData
+- LimitTarget
+- 테스트 (176개 통과)
+- Phase 2-7: iOS 앱 (2026-11-14)
+- Phase 3-10: 외화 단위 오류 수정 · 외화 편의 (2026-11-17)
 - Phase 2-4: 즉시 화면 전환 · CSV 내보내기/가져오기 (2026-11-13)
-- 테스트
-- Phase 3-2: Android 편의 기능 (2026-11-14)
-- Phase 3-4: 탭 오류 수정 · 선택 칸 정리 · 지출 한도 (2026-11-15)
+- Phase 3-8: 카드 결제일 · 영수증 스캔 · 알림에서 완료 (2026-11-16)
+- MemoSuggestUiTest.kt
 - Filter
-- Phase 2-2: 캘린더 확장 · 예정 거래 알림 · 미리보기 빌드 (2026-11-13)
-- .dataSurvivesReopenOnDesktop
-- CalendarDisplay
-- RedesignLogicTest
+- .balanceOn
+- RedesignLogicTest.kt
 - BudgetKind
-- AccountRules
 - 데이터 보안 · 개인정보 라벨 답변 초안
 - CalendarGrouping
 
 ## God Nodes (most connected - your core abstractions)
-1. `Transaction` - 184 edges
-2. `Account` - 145 edges
-3. `MainViewModel` - 111 edges
-4. `FinanceRepository` - 92 edges
-5. `TransactionType` - 82 edges
-6. `SmallLabel()` - 71 edges
+1. `Transaction` - 186 edges
+2. `Account` - 151 edges
+3. `MainViewModel` - 116 edges
+4. `FinanceRepository` - 95 edges
+5. `TransactionType` - 84 edges
+6. `SmallLabel()` - 72 edges
 7. `Budget` - 62 edges
 8. `FinanceDao` - 60 edges
-9. `TransactionStatus` - 59 edges
+9. `TransactionStatus` - 60 edges
 10. `FinanceData` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -199,29 +200,21 @@
   docs/PHASE2_NOTES.md → app/src/test/kotlin/com/looin/finance/ui/InstantTransitionTest.kt
 - `테스트` --references--> `DesktopWideLayoutTest`  [INFERRED]
   docs/PHASE2_NOTES.md → desktopApp/src/test/kotlin/com/looin/finance/desktop/DesktopWideLayoutTest.kt
-- `고친 오류: "홈"을 눌렀는데 돈 관리 탭이 열림` --references--> `TabNavigationTest`  [INFERRED]
-  docs/PHASE2_NOTES.md → app/src/test/kotlin/com/looin/finance/ui/TabNavigationTest.kt
+- `테스트` --references--> `AvailableSplitTest`  [INFERRED]
+  docs/PHASE2_NOTES.md → core/src/jvmTest/kotlin/com/looin/finance/core/BudgetAndAvailableTest.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (188 total, 76 thin omitted)
+## Communities (186 total, 64 thin omitted)
 
 ### Community 0 - "FinanceRepository"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (6): FinanceSettings, FinanceException, FinanceRepository, CategoryUsage, toEntity(), toModel()
 
-### Community 1 - "AssetsScreens.kt"
-Cohesion: 0.06
-Nodes (4): icon(), korean(), short2(), stamp()
-
-### Community 2 - "Receipts.kt"
-Cohesion: 0.11
-Nodes (3): ReceiptOcr, rememberAndroidReceiptScanner(), ReceiptScanner
-
 ### Community 3 - ".expense"
-Cohesion: 0.26
-Nodes (3): InsightsTest, ValidationAndMoneyTest, 테스트 (227개 통과)
+Cohesion: 0.20
+Nodes (3): BudgetWarningTest, InsightsTest, ValidationAndMoneyTest
 
 ### Community 4 - "Test"
 Cohesion: 0.18
@@ -231,37 +224,45 @@ Nodes (7): AvailableSplitTest, BudgetAndAvailableTest, Phase 3-13: 홈 메인 �
 Cohesion: 0.09
 Nodes (18): autopayCompletesOnDueDateAndSurvivesBackup(), backupRoundTrip(), CategoryRulesTest, corruptedBackupRejectedAndDataKept(), deletedOccurrenceIsNotRecreated(), deleteRuleAndArchiveGuard(), editingRuleReplacesOnlyFuturePlanned(), generatesUpToNextPeriodWithoutDuplicates() (+10 more)
 
-### Community 6 - "Transaction"
-Cohesion: 0.08
-Nodes (26): AssetSummary, BalanceCalculator, BalanceForecast, Shortfall, Account, AccountRole, ASIDE, SAVINGS (+18 more)
+### Community 6 - "AccountRole"
+Cohesion: 0.18
+Nodes (7): AccountRole, ASIDE, SAVINGS, SPEND, FreshStart, Candidate, RenewalTest
 
 ### Community 8 - "PC 출시 (Windows 우선 → macOS)"
 Cohesion: 0.29
 Nodes (7): PC 출시 (Windows 우선 → macOS), 검증 상태 (2026-11-13), 남은 PC 작업 (로드맵 3단계 — 모바일 기능 완성 후 진행), 만들기, 버전 올리기, 서명 (출시 전 필수), 설치·데이터 위치
 
 ### Community 10 - "Components.kt"
-Cohesion: 0.07
-Nodes (19): AddPill(), AmountText(), BreakdownContent(), BreakdownSheet(), CoinMarker(), LooinToggle(), MenuRow(), MetricRow() (+11 more)
+Cohesion: 0.06
+Nodes (23): AddPill(), AmountText(), BreakdownContent(), BreakdownSheet(), Card(), CoinMarker(), LooinToggle(), MetricRow() (+15 more)
 
 ### Community 11 - "LooinAppRoot.kt"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (5): AppNavHost(), argInt(), argLong(), argString(), page()
 
-### Community 13 - "DesktopWideLayoutTest.kt"
-Cohesion: 0.07
-Nodes (4): DesktopAppTest, LifecycleOwner, DesktopWideLayoutTest, LifecycleOwner
+### Community 12 - ".freshStart"
+Cohesion: 0.18
+Nodes (3): ForeignUiTest, RenewalUiTest, LooinTheme()
 
 ### Community 14 - "env"
 Cohesion: 0.06
 Nodes (37): concurrency, cancel-in-progress, group, KEYSTORE_BASE64, LOOIN_KEY_ALIAS, LOOIN_KEY_PASSWORD, LOOIN_KEYSTORE_PASSWORD, LOOIN_KEYSTORE_PATH (+29 more)
 
 ### Community 15 - "Budget"
-Cohesion: 0.22
-Nodes (6): BudgetCalculator, Summary, BudgetStatus, PlanVsActual, Budget, BudgetWarningTest
+Cohesion: 0.38
+Nodes (5): BudgetCalculator, Summary, BudgetStatus, PlanVsActual, Budget
 
 ### Community 16 - "TransactionType"
-Cohesion: 0.13
+Cohesion: 0.10
 Nodes (13): RecentPicks, Side, FROM, TO, TransactionType, ADJUSTMENT, EXCHANGE, EXPENSE (+5 more)
+
+### Community 18 - "MainActivity.kt"
+Cohesion: 0.08
+Nodes (6): MainActivity, AppInfo, AppPlatform, ANDROID, DESKTOP, IOS
+
+### Community 20 - "Picker.kt"
+Cohesion: 0.17
+Nodes (3): accountColor(), defaultAccountColor(), liveRates()
 
 ### Community 21 - "base"
 Cohesion: 0.06
@@ -280,16 +281,16 @@ Cohesion: 0.08
 Nodes (29): concurrency, cancel-in-progress, group, jobs, macos, windows, runs-on, steps (+21 more)
 
 ### Community 26 - "Reminders.kt"
-Cohesion: 0.09
-Nodes (4): AutoBackupState, AutoBackupWorker, rememberAndroidAutoBackup(), PlannedReminderWorker
+Cohesion: 0.10
+Nodes (5): AutoBackupState, AutoBackupWorker, rememberAndroidAutoBackup(), LooinApp, PlannedReminderWorker
 
 ### Community 27 - ".suggest"
-Cohesion: 0.18
-Nodes (4): MemoSuggest, MemoSuggestion, BalanceOnDateTest, MemoSuggestTest
+Cohesion: 0.33
+Nodes (3): MemoSuggest, MemoSuggestion, MemoSuggestTest
 
 ### Community 28 - "Theme.kt"
-Cohesion: 0.08
-Nodes (16): ColorRole, ACCENT, EXPENSE, INCOME, PLANNED, PRIMARY, TRANSFER, contentColorFor() (+8 more)
+Cohesion: 0.10
+Nodes (12): ColorRole, ACCENT, EXPENSE, INCOME, PLANNED, PRIMARY, TRANSFER, contentColorFor() (+4 more)
 
 ### Community 29 - "steps"
 Cohesion: 0.07
@@ -300,19 +301,19 @@ Cohesion: 0.17
 Nodes (9): 글꼴, 1. 기술 선택, 2. 구현한 계산 규칙 (기획서 근거), 3. ⚠️ 확인이 필요한 금융 계산 규칙 (제안 기본값으로 구현), 4. 디자인 (투두메이트 모티브), 5. 아직 구현하지 않은 기능 (구조는 준비), 6. 알려진 제한, 7. 다음 단계 제안 (+1 more)
 
 ### Community 31 - "ThemePrefs"
-Cohesion: 0.17
-Nodes (3): InMemoryKeyValueStore, KeyValueStore, ThemePrefs
+Cohesion: 0.12
+Nodes (9): CalendarDisplay, AMOUNT, BALANCE, DOT, ThemeMode, DARK, LIGHT, SYSTEM (+1 more)
 
 ### Community 32 - "AppFlowTest"
 Cohesion: 0.06
-Nodes (22): BudgetMergeTest, AppFlowDarkTest, AppFlowTest, Claude와 함께 고치기(변경 코드) (2026-12-11, 사용자 결정: 백업 주고받기 대신 가) 방식), Phase 3-5: 한도를 예산에 합치기 · 고정 비용 · 캘린더 밀어 넘기기 (2026-11-15), 고정 비용 (예전 "반복 거래"), 구조, 리뉴얼 1단계 (2026-12-11) (+14 more)
+Nodes (22): BudgetMergeTest, AppFlowDarkTest, AppFlowTest, Phase 3-5: 한도를 예산에 합치기 · 고정 비용 · 캘린더 밀어 넘기기 (2026-11-15), 고정 비용 (예전 "반복 거래"), 구조, 리뉴얼 1단계 (2026-12-11), 리뉴얼 2단계 — 은행 앱 스크린샷 가져오기 (Android) (+14 more)
 
 ### Community 33 - "FinanceDatabase"
 Cohesion: 0.10
 Nodes (7): Converters, FinanceDatabase, FinanceDatabaseConstructor, openDefaultDatabase(), SettingsEntity, testDatabase(), testDatabase()
 
 ### Community 34 - "Csv.kt"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (9): Csv, ImportItem, ImportPreview, ImportStatus, DUPLICATE, ERROR, NEW, TransactionCsvExport (+1 more)
 
 ### Community 36 - "AppLock"
@@ -323,13 +324,17 @@ Nodes (3): AppLock, hashPin(), AppLockTest
 Cohesion: 0.16
 Nodes (9): circle_mask(), engraving_mask(), gradient(), render(), android(), desktop(), ios_icon(), main() (+1 more)
 
+### Community 39 - "TabNavigationTest"
+Cohesion: 0.11
+Nodes (7): TabNavigationTest, Phase 3-4: 탭 오류 수정 · 선택 칸 정리 · 지출 한도 (2026-11-15), 고친 오류: "홈"을 눌렀는데 돈 관리 탭이 열림, 지출 한도 (경고·제한) — 돈 관리 → 지출 한도, 카테고리·계좌 선택 정리 (거래 입력, 반복 거래 편집), 테스트, ⚠️ 확인이 필요한 규칙 → Phase 3-5에서 결정됨
+
 ### Community 40 - "localdate"
-Cohesion: 0.09
-Nodes (18): LooinApp, AccountType, CASH, CHECKING, FOREIGN, LIABILITY, OTHER_ASSET, SAVINGS (+10 more)
+Cohesion: 0.10
+Nodes (17): AccountType, CASH, CHECKING, FOREIGN, LIABILITY, OTHER_ASSET, SAVINGS, TransactionStatus (+9 more)
 
 ### Community 42 - "Main.kt"
-Cohesion: 0.13
-Nodes (3): DesktopRoot(), main(), shortcut()
+Cohesion: 0.11
+Nodes (4): DesktopRoot(), main(), shortcut(), DesktopKeyValueStore
 
 ### Community 44 - "DatabaseBuilder.ios.kt"
 Cohesion: 0.15
@@ -344,32 +349,40 @@ Cohesion: 0.11
 Nodes (18): runs-on, steps, timeout-minutes, jobs, ios-core, name, on, pull_request (+10 more)
 
 ### Community 48 - "StatisticsCalculator"
-Cohesion: 0.15
-Nodes (11): Breakdown, BreakdownLine, StatisticsCalculator, CategoryChange, ForeignSpend, PeriodStats, SpendingPace, SpendingPaceTest (+3 more)
+Cohesion: 0.14
+Nodes (12): AssetSummary, Breakdown, BreakdownLine, StatisticsCalculator, CategoryChange, ForeignSpend, PeriodStats, SpendingPace (+4 more)
 
 ### Community 51 - ".plan"
 Cohesion: 0.30
 Nodes (3): Reminder, ReminderPlanner, ReminderPlannerTest
 
+### Community 53 - "IosPlatform.kt"
+Cohesion: 0.08
+Nodes (4): platformHttpGet(), IosFileActions, NSObject, topViewController()
+
 ### Community 54 - "AppLock.kt"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (4): AndroidBiometric, AuthenticationCallback, BiometricControl, NoBiometric
 
-### Community 56 - "BudgetRow"
-Cohesion: 0.27
-Nodes (7): BudgetLevel, OK, OVER, WARN, BudgetMeter(), BudgetRow(), levelColor()
+### Community 56 - "Kind"
+Cohesion: 0.17
+Nodes (15): StatementImport, Decision, Kind, COMPLETE_PLANNED, EXPENSE, INCOME, SKIP, TRANSFER_IN (+7 more)
 
 ### Community 57 - "LooinAppRoot"
 Cohesion: 0.22
 Nodes (10): BottomNav(), LooinAppRoot(), nowMs(), Sidebar(), SideItem(), Tab, ACCOUNTS, HISTORY (+2 more)
 
 ### Community 59 - "CalendarScreen.kt"
-Cohesion: 0.13
-Nodes (9): CalendarGrid(), CalendarScreen(), compact(), Group, matches(), startOfWeek(), Summary(), AdaptiveColumns() (+1 more)
+Cohesion: 0.10
+Nodes (14): AvailableFundsCalculator, CalendarGrid(), CalendarScreen(), compact(), Group, matches(), startOfWeek(), Summary() (+6 more)
 
 ### Community 60 - "TransactionQuery"
-Cohesion: 0.19
-Nodes (5): TransactionActions, Result, TransactionQuery, TransactionSearch, SearchTest
+Cohesion: 0.32
+Nodes (4): Result, TransactionQuery, TransactionSearch, SearchTest
+
+### Community 61 - "ReceiptParser"
+Cohesion: 0.26
+Nodes (3): ReceiptGuess, ReceiptParser, ReceiptParserTest
 
 ### Community 62 - "ComposeView"
 Cohesion: 0.19
@@ -387,9 +400,13 @@ Nodes (7): combine(), load(), main(), MatrixError, render(), score(), visual_sco
 Cohesion: 0.15
 Nodes (12): Output, replica-recon, Step 1: scope, Step 2: list the sources, Step 3: screen inventory, Step 4: user flows, Step 5: components, Step 6: inferred data model (+4 more)
 
+### Community 67 - "Fonts.ios.kt"
+Cohesion: 0.11
+Nodes (3): hashPin(), bundleBytes(), toByteArray()
+
 ### Community 68 - "WidgetContent"
-Cohesion: 0.14
-Nodes (6): WidgetButton(), WidgetContent(), WidgetData, WidgetSummary, WidgetTest, AndroidKeyValueStore
+Cohesion: 0.10
+Nodes (8): LooinWidget, LooinWidgetReceiver, WidgetButton(), WidgetContent(), WidgetData, WidgetSummary, WidgetTest, AndroidKeyValueStore
 
 ### Community 69 - "MainViewModel"
 Cohesion: 0.06
@@ -400,24 +417,28 @@ Cohesion: 0.22
 Nodes (10): Key(), LockScreen(), nowMs(), PinDots(), PinFlow, CHANGE, DISABLE, SET (+2 more)
 
 ### Community 73 - "LooinTheme"
-Cohesion: 0.13
-Nodes (3): ChangeCodeTest, MemoSuggestUiTest, LooinTheme()
+Cohesion: 0.15
+Nodes (4): ChangeCodeTest, Account, Claude와 함께 고치기(변경 코드) (2026-12-11, 사용자 결정: 백업 주고받기 대신 가) 방식), DesktopFileDatabaseTest
 
-### Community 75 - "FinanceData"
-Cohesion: 0.06
-Nodes (29): LimitTarget, ACCOUNT, ALL, CATEGORY, SpendingLimit, GoalStatus, SavingsAllocation, SavingsCalculator (+21 more)
+### Community 75 - ".readOp"
+Cohesion: 0.14
+Nodes (15): ChangeCode, AccountRef, Id, New, Op, AddAccount, AddPlanned, AddRule (+7 more)
 
 ### Community 76 - "Phase 2-5: 새 디자인 · 색 직접 지정 · 입력 편의 (2026-11-13)"
 Cohesion: 0.33
 Nodes (6): Phase 2-5: 새 디자인 · 색 직접 지정 · 입력 편의 (2026-11-13), 기능, 디자인 ("장부" 테마, 투두메이트 모양에서 변경), 사용자 결정, 색 직접 지정 (설정 → 색상), 테스트
 
+### Community 77 - "Fx"
+Cohesion: 0.16
+Nodes (3): CurrencyConversion, Fx, Result
+
 ### Community 79 - "rememberAndroidAutoBackup"
-Cohesion: 0.17
+Cohesion: 0.21
 Nodes (3): AutoBackupControl, AutoBackupControl, NoAutoBackup
 
 ### Community 81 - "Backup.kt"
-Cohesion: 0.07
-Nodes (6): Entry, QuickEntries, Frequency, DAILY, MONTHLY, WEEKLY
+Cohesion: 0.08
+Nodes (8): BudgetLevel, OK, OVER, WARN, Frequency, DAILY, MONTHLY, WEEKLY
 
 ### Community 82 - ".income"
 Cohesion: 0.27
@@ -431,9 +452,13 @@ Nodes (6): has_emoji(), length(), lint(), main(), render(), words()
 Cohesion: 0.18
 Nodes (10): Components, Core loop, Feature matrix, Flows, Inferred data model, Out of scope (cannot or should not be cloned), Recon map: {{app}} ({{platform}}), Screens (+2 more)
 
+### Community 86 - "CalendarGroupingTest.kt"
+Cohesion: 0.16
+Nodes (5): CalendarGroupingTest, Category, CategoryKind, EXPENSE, INCOME
+
 ### Community 87 - "SmallLabel"
 Cohesion: 0.08
-Nodes (52): AccountRatesScreen(), RateRow(), AccountAvatar(), AccountDetailScreen(), AccountEditScreen(), AccountListRow(), AdjustForm(), AssetsScreen() (+44 more)
+Nodes (51): AccountRatesScreen(), RateRow(), AccountAvatar(), AccountDetailScreen(), AccountEditScreen(), AccountListRow(), AdjustForm(), AssetsScreen() (+43 more)
 
 ### Community 88 - "argparse"
 Cohesion: 0.36
@@ -448,8 +473,8 @@ Cohesion: 0.20
 Nodes (9): Definition of done, per screen, Output, replica-build, Step 1: the shell, Step 2: the vertical slice, Step 3: screen by screen, Step 4: the build log, The rules (+1 more)
 
 ### Community 91 - "ExchangeRates"
-Cohesion: 0.18
-Nodes (6): platformHttpGet(), ExchangeRates, Quote, HttpGet, platformHttpGet(), platformHttpGet()
+Cohesion: 0.24
+Nodes (4): ExchangeRates, Quote, HttpGet, platformHttpGet()
 
 ### Community 93 - "replica-brand"
 Cohesion: 0.22
@@ -476,8 +501,8 @@ Cohesion: 0.22
 Nodes (8): 1단계: 공용 데이터 계층 — ✅ 완료 (2026-11-13), 2단계: 공용 화면 — ✅ 완료 (2026-11-13), 3단계: PC 출시 — 진행 중 (Windows 우선, 가능하면 macOS), 4단계: iOS 출시 — 진행 중 (앱 껍데기·CI 완료 2026-11-14, 서명·TestFlight 는 Apple 계정 후), iOS · PC 출시 로드맵, 단계, 지금 결정이 필요한 것, 현재 상태
 
 ### Community 99 - "CalendarScreen.kt"
-Cohesion: 0.08
-Nodes (3): AvailableFundsCalculator, Looin, LooinType
+Cohesion: 0.06
+Nodes (13): AdaptiveColumns(), EmptyHint(), korean(), typeColor(), BudgetMeter(), BudgetRow(), levelColor(), SearchScreen() (+5 more)
 
 ### Community 101 - "replica-architect"
 Cohesion: 0.25
@@ -539,6 +564,10 @@ Nodes (7): Google Play 스토어 등록정보 (초안), 그래픽 (`store/`), �
 Cohesion: 0.40
 Nodes (5): StatusFilter, ALL, CANCELLED, COMPLETED, PLANNED
 
+### Community 122 - "SavingsGoal"
+Cohesion: 0.26
+Nodes (5): GoalStatus, SavingsAllocation, SavingsCalculator, SavingsGoal, SavingsAndRolloverTest
+
 ### Community 123 - "CalendarFilter"
 Cohesion: 0.40
 Nodes (5): CalendarFilter, ALL, EXPENSE, INCOME, TRANSFER
@@ -548,36 +577,28 @@ Cohesion: 0.40
 Nodes (5): RangeFilter, ALL, DAYS30, PERIOD, YEAR
 
 ### Community 125 - "AppCommand"
-Cohesion: 0.15
-Nodes (13): AppCommand, BACK, NEW_EXPENSE, NEW_INCOME, NEW_TRANSACTION, SCAN_RECEIPT, SEARCH, SETTINGS (+5 more)
+Cohesion: 0.11
+Nodes (14): Shortcuts, AppCommand, BACK, NEW_EXPENSE, NEW_INCOME, NEW_TRANSACTION, SCAN_RECEIPT, SEARCH (+6 more)
 
 ### Community 126 - "FileKind"
-Cohesion: 0.23
-Nodes (7): saveText(), FileActions, FileKind, CSV, JSON, NoFileActions, DesktopFileActions
-
-### Community 127 - "MigrationTest"
-Cohesion: 0.14
-Nodes (6): MigrationTest, Phase 2-6: 자동이체 · 앱 잠금 · 백업 알림 (2026-11-14), 반복 거래 "자동이체" (규칙별 선택, 기본 꺼짐), 백업 알림, 앱 잠금 (설정 → 보안), 테스트 (176개 통과)
+Cohesion: 0.13
+Nodes (9): saveText(), FileActions, FileKind, CSV, JSON, NoFileActions, decodeKoreanText(), DesktopFileActions (+1 more)
 
 ### Community 128 - "MainViewController"
-Cohesion: 0.17
+Cohesion: 0.10
 Nodes (7): App Store 제출 전 준비(사용자), CI (`.github/workflows/ios-app.yml`), iOS 앱 (페즈뱅크), iOS 에서 아직 다른 점, Mac 에서 열기, MainViewController(), IosKeyValueStore
 
 ### Community 130 - "ios_sim_screenshot.sh"
 Cohesion: 0.83
 Nodes (3): running(), ios_sim_screenshot.sh script, shot()
 
-### Community 131 - "Phase 3-11: 사용 가능 금액을 예산별로 나눠 보기 · 예산 조정 경고 (2026-11-17)"
-Cohesion: 0.50
-Nodes (4): Phase 3-11: 사용 가능 금액을 예산별로 나눠 보기 · 예산 조정 경고 (2026-11-17), 예산 조정 경고(예산대로 다 쓰면 마이너스일 때), 테스트, 홈 머리
-
 ### Community 132 - "PHASE2_NOTES.md"
-Cohesion: 0.13
-Nodes (14): Phase 2-7: iOS 앱 (2026-11-14), Phase 3-10: 외화 단위 오류 수정 · 외화 편의 (2026-11-17), Phase 3-6: 캘린더 모아 보기 · 예산 요약 수정 (2026-11-15), Phase 3-7: 통장 색 · 자주 쓰는 거래 · 잔고 부족 알림 · 지난 기간 대비 (2026-11-16), 고친 문제, 고친 문제: 돈 관리 머리의 "남는 예산"이 사용 가능 금액과 어긋나던 것, 고친 오류: 외화 계좌 화면에 "원"이 뜨던 것, 남은 일(iOS) (+6 more)
+Cohesion: 0.12
+Nodes (15): Android 다듬기, Phase 3-11: 사용 가능 금액을 예산별로 나눠 보기 · 예산 조정 경고 (2026-11-17), Phase 3-3: 이름(가칭)·아이콘 · Android 다듬기 (2026-11-14), Phase 3-6: 캘린더 모아 보기 · 예산 요약 수정 (2026-11-15), Phase 3-7: 통장 색 · 자주 쓰는 거래 · 잔고 부족 알림 · 지난 기간 대비 (2026-11-16), 고친 문제: 돈 관리 머리의 "남는 예산"이 사용 가능 금액과 어긋나던 것, 앱 아이콘: 깃털 만년필이 새겨진 금화, 앱 이름: 가칭 "페즈뱅크" (영문 PezBank) (+7 more)
 
-### Community 133 - "Fx"
-Cohesion: 0.08
-Nodes (11): AmountExpression, Fx, Currencies, CurrencyInfo, MoneyFormat, AmountExpressionTest, Android 다듬기, Phase 3-3: 이름(가칭)·아이콘 · Android 다듬기 (2026-11-14) (+3 more)
+### Community 133 - "MoneyFormat"
+Cohesion: 0.17
+Nodes (4): Currencies, CurrencyInfo, MoneyFormat, CommonSmokeTest
 
 ### Community 136 - "AllocMode"
 Cohesion: 0.67
@@ -587,61 +608,81 @@ Nodes (3): AllocMode, ADD, RELEASE
 Cohesion: 0.33
 Nodes (6): Phase 3-12: 예산 제안 설정 · 매일 고정 비용 · 빠른 입력 아이콘 (2026-11-17), 고정 비용 "매일", 예산 줄이기 제안 (사용자 결정), 캘린더에서 거래 추가: 제목에 날짜 (2026-11-18), 테스트, 홈 빠른 입력 아이콘(직접 그림, `ui/components/AppIcons.kt`)
 
-### Community 148 - "HomeScreen.kt"
+### Community 149 - "AccountFx"
 Cohesion: 0.20
-Nodes (8): Card(), DateField(), CalcRow(), FlowGraph(), HomeScreen(), Outgoing, OutRow(), PaydayQuestion()
-
-### Community 149 - "SettingsScreen.kt"
-Cohesion: 0.27
-Nodes (6): ValueRow(), ColorRow(), ColorSheet(), RadioRow(), SettingsScreen(), Title()
+Nodes (6): AccountFx, RateKind, LAST_RECORD, LIVE, MANUAL, RateSource
 
 ### Community 150 - "FinanceRepository.kt"
-Cohesion: 0.09
-Nodes (14): Category, CategoryKind, EXPENSE, INCOME, TransactionSource, ADJUSTMENT, BANK_SYNC, CARD_BILL (+6 more)
+Cohesion: 0.12
+Nodes (7): TransactionSource, ADJUSTMENT, BANK_SYNC, CARD_BILL, IMPORT, MANUAL, RECURRING
 
 ### Community 151 - "Phase 3-1: PC 창에 맞춘 화면 (2026-11-14)"
 Cohesion: 0.50
 Nodes (4): PC 조작, Phase 3-1: PC 창에 맞춘 화면 (2026-11-14), 넓은 창(840dp 이상) 배치, 테스트
 
-### Community 152 - "NSObject"
-Cohesion: 0.22
-Nodes (3): IosFileActions, NSObject, topViewController()
+### Community 152 - "ScreenTextReader"
+Cohesion: 0.29
+Nodes (5): rememberAndroidScreenTextReader(), ScreenTextReader, ScreenTextReader, NoScreenTextReader, ScreenTextReader
 
 ### Community 153 - "Platform.kt"
-Cohesion: 0.14
-Nodes (9): AppInfo, AppPlatform, ANDROID, DESKTOP, IOS, NoReceiptScanner, NoReminders, ReceiptScanner (+1 more)
+Cohesion: 0.16
+Nodes (6): rememberAndroidReceiptScanner(), ReceiptScanner, NoReceiptScanner, NoReminders, ReceiptScanner, ReminderControl
+
+### Community 155 - "Transaction"
+Cohesion: 0.10
+Nodes (14): BalanceForecast, Entry, QuickEntries, Shortfall, TransactionActions, Transaction, Entry, Folded (+6 more)
 
 ### Community 158 - "BudgetDialogTest.kt"
 Cohesion: 0.15
 Nodes (3): BudgetDialogTest, GoalFormTest, DefaultData
 
+### Community 159 - "OcrPage"
+Cohesion: 0.29
+Nodes (6): BalanceScreenParser, Match, OcrLine, OcrPage, StatementParser, Money
+
+### Community 161 - ".parse"
+Cohesion: 0.36
+Nodes (3): AmountExpression, AmountExpressionTest, 테스트
+
+### Community 162 - "FinanceData"
+Cohesion: 0.36
+Nodes (3): FinanceData, budgetName(), IosReminderControl
+
+### Community 163 - "LimitTarget"
+Cohesion: 0.40
+Nodes (5): LimitTarget, ACCOUNT, ALL, CATEGORY, SpendingLimit
+
+### Community 164 - "테스트 (176개 통과)"
+Cohesion: 0.40
+Nodes (5): Phase 2-6: 자동이체 · 앱 잠금 · 백업 알림 (2026-11-14), 반복 거래 "자동이체" (규칙별 선택, 기본 꺼짐), 백업 알림, 앱 잠금 (설정 → 보안), 테스트 (176개 통과)
+
+### Community 165 - "Phase 2-7: iOS 앱 (2026-11-14)"
+Cohesion: 0.50
+Nodes (4): Phase 2-7: iOS 앱 (2026-11-14), 고친 문제, 남은 일(iOS), 한 일
+
+### Community 166 - "Phase 3-10: 외화 단위 오류 수정 · 외화 편의 (2026-11-17)"
+Cohesion: 0.50
+Nodes (4): Phase 3-10: 외화 단위 오류 수정 · 외화 편의 (2026-11-17), 고친 오류: 외화 계좌 화면에 "원"이 뜨던 것, 추가, 테스트
+
 ### Community 168 - "Phase 2-4: 즉시 화면 전환 · CSV 내보내기/가져오기 (2026-11-13)"
 Cohesion: 0.33
 Nodes (6): CSV 가져오기 (설정 → 데이터), CSV 내보내기 (설정 → 데이터), Phase 2-4: 즉시 화면 전환 · CSV 내보내기/가져오기 (2026-11-13), 테스트, 화면 전환, ⚠️ 확인이 필요한 규칙 (제안 기본값으로 구현)
 
-### Community 170 - "테스트"
-Cohesion: 0.20
-Nodes (8): ReceiptParserTest, Phase 3-8: 카드 결제일 · 영수증 스캔 · 알림에서 완료 (2026-11-16), 고친 것, 알림에서 바로 완료 (Android), 영수증 사진 + 스캔으로 자동 입력 (Android), 카드 결제일 관리 (부채 계좌), 캘린더 버튼 이동, 테스트
-
-### Community 172 - "Phase 3-2: Android 편의 기능 (2026-11-14)"
+### Community 170 - "Phase 3-8: 카드 결제일 · 영수증 스캔 · 알림에서 완료 (2026-11-16)"
 Cohesion: 0.33
-Nodes (6): Phase 3-2: Android 편의 기능 (2026-11-14), 메모 추천 (모든 플랫폼 공용), 앱 바로가기, 자동 백업, 테스트, 홈 화면 위젯
+Nodes (6): Phase 3-8: 카드 결제일 · 영수증 스캔 · 알림에서 완료 (2026-11-16), 고친 것, 알림에서 바로 완료 (Android), 영수증 사진 + 스캔으로 자동 입력 (Android), 카드 결제일 관리 (부채 계좌), 캘린더 버튼 이동
 
-### Community 173 - "Phase 3-4: 탭 오류 수정 · 선택 칸 정리 · 지출 한도 (2026-11-15)"
-Cohesion: 0.33
-Nodes (6): Phase 3-4: 탭 오류 수정 · 선택 칸 정리 · 지출 한도 (2026-11-15), 고친 오류: "홈"을 눌렀는데 돈 관리 탭이 열림, 지출 한도 (경고·제한) — 돈 관리 → 지출 한도, 카테고리·계좌 선택 정리 (거래 입력, 반복 거래 편집), 테스트, ⚠️ 확인이 필요한 규칙 → Phase 3-5에서 결정됨
+### Community 172 - "MemoSuggestUiTest.kt"
+Cohesion: 0.18
+Nodes (7): MemoSuggestUiTest, Phase 3-2: Android 편의 기능 (2026-11-14), 메모 추천 (모든 플랫폼 공용), 앱 바로가기, 자동 백업, 테스트, 홈 화면 위젯
 
 ### Community 174 - "Filter"
 Cohesion: 0.40
 Nodes (5): Filter, ALL, EXPENSE, INCOME, MOVE
 
-### Community 175 - "Phase 2-2: 캘린더 확장 · 예정 거래 알림 · 미리보기 빌드 (2026-11-13)"
-Cohesion: 0.50
-Nodes (4): Phase 2-2: 캘린더 확장 · 예정 거래 알림 · 미리보기 빌드 (2026-11-13), 미리보기 빌드 (`preview`), 예정 거래 알림 (Android), 캘린더 (기획서 "추후 확장" 항목)
-
-### Community 178 - "CalendarDisplay"
-Cohesion: 0.50
-Nodes (4): CalendarDisplay, AMOUNT, BALANCE, DOT
+### Community 175 - ".balanceOn"
+Cohesion: 0.25
+Nodes (5): BalanceOnDateTest, Phase 2-2: 캘린더 확장 · 예정 거래 알림 · 미리보기 빌드 (2026-11-13), 미리보기 빌드 (`preview`), 예정 거래 알림 (Android), 캘린더 (기획서 "추후 확장" 항목)
 
 ### Community 182 - "BudgetKind"
 Cohesion: 0.50
@@ -656,24 +697,24 @@ Cohesion: 0.50
 Nodes (4): CalendarGrouping, CATEGORY, DATE, TYPE
 
 ## Knowledge Gaps
-- **110 isolated node(s):** `ALL`, `EXPENSE`, `INCOME`, `TRANSFER`, `ALL` (+105 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 875 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **116 isolated node(s):** `EXPENSE`, `INCOME`, `TRANSFER_OUT`, `TRANSFER_IN`, `COMPLETE_PLANNED` (+111 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 860 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **64 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Transaction` connect `Transaction` to `FinanceRepository`, `AssetsScreens.kt`, `.expense`, `RecurringAndBackupTest.kt`, `.actualBalance`, `Components.kt`, `LooinAppRoot.kt`, `.freshStart`, `DesktopWideLayoutTest.kt`, `Budget`, `TransactionType`, `HomeScreen.kt`, `FinanceRepository.kt`, `.suggest`, `FxTest.kt`, `Csv.kt`, `CommonSmokeTest`, `localdate`, `StatisticsCalculator`, `CsvImportTest`, `.plan`, `RedesignLogicTest`, `ReminderWorkerTest.kt`, `AccountRules`, `CalendarScreen.kt`, `TransactionQuery`, `StoreScreenshotTest.kt`, `WidgetContent`, `MainViewModel`, `LooinTheme`, `FinanceData`, `BackupReminderTest.kt`, `Backup.kt`, `.income`, `CalendarGroupingTest.kt`, `SmallLabel`, `RepositoryPersistenceTest.kt`, `CalendarScreen.kt`, `CardBillTest.kt`, `ForeignUiTest`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+- **Why does `Transaction` connect `Transaction` to `FinanceRepository`, `TransactionSheet.kt`, `.expense`, `RecurringAndBackupTest.kt`, `MoneyFormat`, `.actualBalance`, `AccountRole`, `Components.kt`, `LooinAppRoot.kt`, `.freshStart`, `DesktopWideLayoutTest.kt`, `Budget`, `TransactionType`, `AccountFx`, `FinanceRepository.kt`, `.suggest`, `CsvTest`, `Csv.kt`, `FinanceData`, `localdate`, `MemoSuggestUiTest.kt`, `.balanceOn`, `StatisticsCalculator`, `CsvImportTest`, `.plan`, `RedesignLogicTest.kt`, `ReminderWorkerTest.kt`, `Kind`, `CalendarScreen.kt`, `TransactionQuery`, `BackupCodec`, `WidgetContent`, `MainViewModel`, `LooinTheme`, `Fx`, `BackupReminderTest.kt`, `Backup.kt`, `.income`, `CalendarGroupingTest.kt`, `SmallLabel`, `RepositoryPersistenceTest.kt`, `CalendarScreen.kt`, `CardBillTest.kt`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Transaction` (e.g. with `.convertWithHistoricalRates()` and `.yenAccountShowsYenUnits()`) actually correct?**
   _`Transaction` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `ALL`, `EXPENSE`, `INCOME` to the rest of the system?**
-  _110 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `AssetsScreens.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.06386554621848739 - nodes in this community are weakly interconnected._
-- **Why does `Account` connect `Transaction` to `FinanceRepository`, `AssetsScreens.kt`, `RecurringAndBackupTest.kt`, `.actualBalance`, `.freshStart`, `DesktopWideLayoutTest.kt`, `FinanceRepository.kt`, `FxTest.kt`, `BudgetDialogTest.kt`, `AppFlowTest`, `Csv.kt`, `CommonSmokeTest`, `TabNavigationTest`, `localdate`, `AutoBackupTest`, `ChangeCodeUiTest.kt`, `.dataSurvivesReopenOnDesktop`, `CsvImportTest`, `CalendarAddAndToastTest.kt`, `ReminderWorkerTest.kt`, `AccountRules`, `CsvImportScreenTest.kt`, `StoreScreenshotTest.kt`, `WidgetContent`, `MainViewModel`, `ShortcutTest.kt`, `LooinTheme`, `FinanceData`, `Backup.kt`, `.income`, `CalendarGroupingTest.kt`, `SmallLabel`, `RepositoryPersistenceTest.kt`, `CalendarScreen.kt`, `CardBillTest.kt`, `ReceiptScanTest.kt`, `ForeignUiTest`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+- **What connects `EXPENSE`, `INCOME`, `TRANSFER_OUT` to the rest of the system?**
+  _116 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `TransactionSheet.kt` be split into smaller, more focused modules?**
+  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+- **Why does `Account` connect `LooinTheme` to `FinanceRepository`, `RecurringAndBackupTest.kt`, `MoneyFormat`, `.actualBalance`, `AccountRole`, `.freshStart`, `DesktopWideLayoutTest.kt`, `TransactionType`, `AccountFx`, `FinanceRepository.kt`, `Transaction`, `CsvTest`, `BudgetDialogTest.kt`, `AppFlowTest`, `Csv.kt`, `FinanceData`, `TabNavigationTest`, `localdate`, `AutoBackupTest`, `MemoSuggestUiTest.kt`, `ChangeCodeUiTest.kt`, `StatisticsCalculator`, `CsvImportTest`, `CalendarAddAndToastTest.kt`, `.balanceOn`, `ReminderWorkerTest.kt`, `Kind`, `CsvImportScreenTest.kt`, `BackupCodec`, `WidgetContent`, `MainViewModel`, `ShortcutTest.kt`, `Fx`, `Backup.kt`, `.income`, `CalendarGroupingTest.kt`, `SmallLabel`, `RepositoryPersistenceTest.kt`, `CalendarScreen.kt`, `CardBillTest.kt`, `ScreenshotImportUiTest.kt`, `ReceiptScanTest.kt`, `SavingsGoal`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `Account` (e.g. with `.convertWithHistoricalRates()` and `.foreignExpenseUsesLiveRate()`) actually correct?**
   _`Account` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Receipts.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.11052631578947368 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11375661375661375 - nodes in this community are weakly interconnected._
