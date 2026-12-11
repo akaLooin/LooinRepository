@@ -27,7 +27,7 @@ import com.looin.finance.ui.platform.KeyValueStore
 /**
  * 디자인 토큰 — "장부(ledger)" 테마.
  * 차분한 잉크 네이비(주 버튼·선택)와 청록(완료·여유) 위에, 종이처럼 옅은 회색 배경과 흰 카드로 정보를 묶는다.
- * 가계부 의미 색: 수입 = 파랑, 지출 = 코랄 빨강, 저축·이체 = 보라, 예정 = 호박색.
+ * 가계부 의미 색: 수입 = 파랑, 지출 = 코랄 빨강, 옮김 = 보라, 예정 = 호박색.
  * 사용자가 설정 → 색상에서 주요 색을 색 코드로 바꿀 수 있다([ColorRole], [ThemePrefs.colorOverrides]).
  * 다크에서는 그림자 대신 배경 밝기 차이로 층을 나눈다.
  */
@@ -142,7 +142,7 @@ enum class ColorRole(val label: String, val help: String) {
     ACCENT("강조 색", "완료 표시·예산 진행 막대"),
     INCOME("수입", "수입 금액·토요일"),
     EXPENSE("지출", "지출 금액·일요일"),
-    TRANSFER("저축 및 이체", "계좌 간 이동"),
+    TRANSFER("옮김", "계좌 간 이동"),
     PLANNED("예정", "예정 거래 표시");
 
     fun of(c: LooinColors): Color = when (this) {

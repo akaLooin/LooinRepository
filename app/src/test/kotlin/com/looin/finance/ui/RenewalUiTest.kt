@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -107,6 +108,9 @@ class RenewalUiTest {
             LooinTheme { HistoryScreen(state, vm, PaddingValues(), {}, today.toEpochDays().toLong(), {}, {}) }
         }
         await { vm.state.value.data.loaded }
+        // 처음엔 달력 → 맨 위 "전체"로 목록(달력 안에도 "전체" 거르기가 있어 첫 번째)
+        rule.onAllNodes(hasText("전체")).onFirst().performClick()
+        rule.waitForIdle()
         has("식비에 넣었다 뺌 2건")
         has("카페")
         has("800,000") // 옮김 합계

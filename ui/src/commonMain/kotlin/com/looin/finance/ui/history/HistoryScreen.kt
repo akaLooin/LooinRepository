@@ -56,7 +56,7 @@ private enum class Filter(val label: String) { ALL("전체"), EXPENSE("지출"),
 
 /**
  * 내역(리뉴얼): 월급 기간 단위 목록. 수입·지출·옮김 합계, 유형 거르기, 합하면 0원인 움직임은 한 줄로 접기.
- * "달력"을 누르면 예전 캘린더로 본다.
+ * 처음에는 달력으로 보이고, 전체·지출·수입·옮김을 누르면 목록으로 본다.
  */
 @Composable
 fun HistoryScreen(
@@ -72,7 +72,8 @@ fun HistoryScreen(
     val data = state.data
     var offset by rememberSaveable { mutableStateOf(0) }
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
-    var calendar by rememberSaveable { mutableStateOf(false) }
+    // 처음엔 달력(사용자 요청), 전체·지출·수입·옮김을 누르면 목록
+    var calendar by rememberSaveable { mutableStateOf(true) }
     val expanded = remember { mutableStateListOf<Long>() }
     val payday = state.settings.paydayDay
     val period = remember(offset, payday, state.today, state.settings.primaryBasis) {
@@ -84,8 +85,8 @@ fun HistoryScreen(
     Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = GUTTER, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChipPill("달력", calendar, { calendar = true })
             Filter.entries.forEach { f -> ChipPill(f.label, !calendar && filter == f, { filter = f; calendar = false }) }
-            ChipPill("달력", calendar, { calendar = !calendar })
         }
         if (calendar) {
             Box(Modifier.weight(1f)) {

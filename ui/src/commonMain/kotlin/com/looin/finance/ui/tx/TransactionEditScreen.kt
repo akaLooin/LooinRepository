@@ -319,7 +319,7 @@ fun TransactionEditScreen(
                 else -> {
                     AccountChips("출금 계좌", activeAccounts, fromId, recentAccounts(RecentPicks.Side.FROM), { newAccountFor = "from" }) { fromId = it; if (toId == it) toId = null }
                     AccountChips("입금 계좌 (넣을 자산)", activeAccounts.filter { it.id != fromId }, toId, recentAccounts(RecentPicks.Side.TO), { newAccountFor = "to" }) { toId = it }
-                    SmallLabel("계좌 간 저축·이체는 소비로 계산하지 않아요. 넣을 자산이 없으면 '+ 새 계좌'로 바로 만들 수 있어요.")
+                    SmallLabel("계좌 간 옮김는 소비로 계산하지 않아요. 넣을 자산이 없으면 '+ 새 계좌'로 바로 만들 수 있어요.")
                 }
             }
             if (fxCur != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

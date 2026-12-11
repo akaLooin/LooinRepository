@@ -76,7 +76,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-enum class CalendarFilter(val label: String) { ALL("전체"), INCOME("수입"), EXPENSE("지출"), TRANSFER("저축·이체") }
+enum class CalendarFilter(val label: String) { ALL("전체"), INCOME("수입"), EXPENSE("지출"), TRANSFER("옮김") }
 
 private fun Transaction.matches(f: CalendarFilter) = when (f) {
     CalendarFilter.ALL -> true
@@ -364,7 +364,7 @@ fun GroupedTransactions(txs: List<Transaction>, data: com.looin.finance.data.Fin
                 val t = l.first()
                 val cat = t.categoryId?.let { data.categoryById[it] }
                 val title = when {
-                    t.type == TransactionType.TRANSFER -> "저축 및 이체"
+                    t.type == TransactionType.TRANSFER -> "옮김"
                     t.type == TransactionType.ADJUSTMENT -> "잔고 조정"
                     cat != null -> cat.name + if (t.type == TransactionType.INCOME) " (수입)" else ""
                     else -> "미분류" + if (t.type == TransactionType.INCOME) " (수입)" else ""

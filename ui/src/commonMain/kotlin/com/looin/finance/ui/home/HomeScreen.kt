@@ -95,6 +95,7 @@ fun HomeScreen(
     val files = LocalFileActions.current
     val appInfo = LocalAppInfo.current
     var showPayday by remember { mutableStateOf(false) }
+    var showFree by remember { mutableStateOf(false) }
     val contentPadding = PaddingValues(start = GUTTER, end = GUTTER, top = padding.calculateTopPadding() + 4.dp, bottom = padding.calculateBottomPadding() + 32.dp)
 
     if (data.loaded && data.accounts.isEmpty()) {
@@ -126,6 +127,13 @@ fun HomeScreen(
     val paydayAnswer = ThemePrefs.paydayAnswers[regularPayday.toEpochDays().toLong()]?.let { LocalDate.fromEpochDays(it) }
     val forecast = AvailableFundsCalculator.untilPayday(data.accounts, txs, state.today, state.settings.paydayDay, data.goalStatuses,
         basis = ThemePrefs.dailyBasis, includeDaily = ThemePrefs.includeDailyEstimate, paydayOverride = paydayAnswer)
+    // 여윳돈: 지금 쓸 수 있는 돈 − 월급 전까지 나갈 돈(고정 지출·예정) − 저축 목표. 평소 생활비 예상은 따로(속도 비교)
+    val free = AvailableFundsCalculator.untilPayday(data.accounts, txs, state.today, state.settings.paydayDay, data.goalStatuses,
+        includeDaily = false, paydayOverride = paydayAnswer).amount
+    val days = forecast.days.coerceAtLeast(1)
+    val perDay = if (free > 0) free / days / 100 * 100 else 0L
+    val todaySpent = txs.filter { it.isCompleted && it.type == TransactionType.EXPENSE && it.effectiveDate == state.today && it.fromAccountId in
+        data.accounts.filter { a -> a.includeInAvailable }.map { a -> a.id } }.sumOf { it.amount }
     val payday = forecast.nextPayday
     val lastDay = LocalDate.fromEpochDays(payday.toEpochDays() - 1)
 
@@ -149,7 +157,8 @@ fun HomeScreen(
                 t.date.korean() + (if (t.date < state.today) " · 날짜 지남" else "") + if (isMove) " · 옮김" else " · 예정", t.amount, t.date, null, t, isMove))
         }
     }.sortedBy { it.firstDate }
-    val outgoingTotal = outgoing.sumOf { it.amount } + forecast.estimatedSpending
+    val outgoingTotal = outgoing.sumOf { it.amount }
+    val goalsReserved = cash - outgoingTotal - free
 
     // 하루하루 예상 잔고(그래프): 지금 − 저축 목표 − 그날까지 나갈 돈 − 평소 생활비(고르게)
     val savings = cash - forecast.amount - planned.sumOf { it.amount } - forecast.estimatedSpending
@@ -185,17 +194,30 @@ fun HomeScreen(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                SmallLabel("지금 쓸 수 있는 돈")
-                AmountText(cash, style = LooinType.bigAmount, color = if (cash < 0) c.danger else c.text,
-                    modifier = Modifier.semantics { contentDescription = "지금 쓸 수 있는 돈 ${MoneyFormat.format(cash)}" })
-                SmallLabel(if (spend.isEmpty()) "쓸 돈 통장이 없어요. 계좌 탭에서 실제로 쓰는 통장을 '쓸 돈'으로 정해 주세요."
-                    else spend.joinToString { it.name } + " 기준" + if (asideTotal > 0) " · 따로 둔 돈·저축 ${MoneyFormat.format(asideTotal)}은 빼고" else "",
-                    color = if (spend.isEmpty()) c.danger else c.textMuted)
+                // 메인: 여윳돈(월급 전날까지)과 하루에 쓸 수 있는 돈
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showFree = true }
+                    .semantics(mergeDescendants = true) { contentDescription = "여윳돈 ${MoneyFormat.format(free)}, 계산 근거 보기" }) {
+                    SmallLabel("여윳돈 · ${lastDay.month.number}월 ${lastDay.day}일(월급 전날)까지 ⓘ")
+                    AmountText(free, style = LooinType.bigAmount, color = if (free < 0) c.danger else c.text)
+                }
+                if (free >= 0) Text("하루 ${MoneyFormat.format(perDay)}씩 쓸 수 있어요", style = LooinType.bodyLg.copy(fontWeight = FontWeight.SemiBold), color = c.primary)
+                else Text("${MoneyFormat.format(-free)} 모자라요", style = LooinType.bodyLg.copy(fontWeight = FontWeight.SemiBold), color = c.danger)
+                if (todaySpent > 0) SmallLabel("오늘 ${MoneyFormat.format(todaySpent)} 썼어요" +
+                    if (perDay in 1 until todaySpent) " · 하루 몫보다 ${MoneyFormat.format(todaySpent - perDay)} 더 썼어요" else "",
+                    color = if (perDay in 1 until todaySpent) c.danger else c.textSecondary)
                 Spacer(Modifier.height(12.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showPayday = true }
-                    .semantics(mergeDescendants = true) { contentDescription = "월급 전날 예상 ${MoneyFormat.format(forecast.amount)}, 계산 근거 보기" }) {
-                    SmallLabel("↓ ${lastDay.month.number}월 ${lastDay.day}일(월급 전날) 예상 ⓘ", color = c.textSecondary)
-                    AmountText(forecast.amount, style = LooinType.monthTitle, color = if (forecast.amount < 0) c.danger else c.text)
+                // 계산 줄: 지금 쓸 수 있는 돈 − 나갈 돈 = 여윳돈
+                CalcRow("지금 쓸 수 있는 돈", cash, if (spend.isEmpty()) "쓸 돈 통장이 없어요. 계좌 탭에서 실제로 쓰는 통장을 '쓸 돈'으로 정해 주세요."
+                    else spend.joinToString { it.name } + if (asideTotal > 0) " · 따로 둔 돈·저축 ${MoneyFormat.format(asideTotal)}은 빼고" else "")
+                CalcRow("월급까지 나갈 돈", -outgoingTotal, "고정 지출·예정 ${outgoing.size}건 · 아래 목록")
+                if (goalsReserved > 0) CalcRow("저축 목표", -goalsReserved, null)
+                // 평소 속도와 비교(설정에서 끌 수 있음)
+                if (forecast.includeDaily && forecast.dailyAverage > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showPayday = true }.padding(vertical = 4.dp)) {
+                        SmallLabel("평소처럼 하루 ${MoneyFormat.format(forecast.dailyAverage)}씩 쓰면 월급 전날 ", color = c.textSecondary)
+                        SmallLabel(MoneyFormat.format(forecast.amount), color = if (forecast.amount < 0) c.danger else c.text, weight = FontWeight.Bold)
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 FlowGraph(path, Modifier.fillMaxWidth().height(72.dp))
@@ -207,9 +229,9 @@ fun HomeScreen(
                     }
                     SmallLabel("${lastDay.month.number}.${lastDay.day}")
                 }
-                if (forecast.amount < 0) {
+                if (free < 0) {
                     Spacer(Modifier.height(10.dp))
-                    Text("이대로면 월급 전날 ${MoneyFormat.format(-forecast.amount)} 모자라요.\n아래 나갈 돈을 줄이거나" +
+                    Text("이대로면 월급 전날 ${MoneyFormat.format(-free)} 모자라요.\n아래 나갈 돈을 줄이거나" +
                         (biggestAside?.let { ", ${it.name}에서 옮겨 오세요." } ?: " 쓸 돈 통장에 돈을 넣어 주세요."),
                         style = LooinType.body, color = c.danger,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.danger.copy(alpha = 0.08f)).padding(12.dp))
@@ -218,14 +240,12 @@ fun HomeScreen(
         }
         item {
             Section("월급까지 나갈 돈", dot = c.planned, trailing = { SmallLabel(MoneyFormat.format(outgoingTotal)) }) {
-                if (outgoing.isEmpty() && forecast.estimatedSpending == 0L) SmallLabel("월급 전까지 나갈 돈이 없어요. 고정 지출이나 예정 지출을 추가해 보세요.")
+                if (outgoing.isEmpty()) SmallLabel("월급 전까지 나갈 돈이 없어요. 고정 지출이나 예정 지출을 추가해 보세요.")
                 outgoing.forEach { o ->
                     OutRow(if (o.isMove) AppIcons.Transfer else AppIcons.Expense, if (o.isMove) c.transfer else c.expense, o.title, o.sub, o.amount) {
                         if (o.ruleId != null) onOpenRule(o.ruleId) else o.tx?.let(onOpenTx)
                     }
                 }
-                if (forecast.estimatedSpending > 0) OutRow(AppIcons.Expense, c.textMuted, "평소 생활비 (예상)",
-                    "${forecast.basisLabel} 하루 평균 ≈ ${MoneyFormat.format(forecast.dailyAverage)} × ${forecast.days}일", forecast.estimatedSpending) { showPayday = true }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextAction("+ 예정 지출", { onAddTx(TransactionType.EXPENSE, true) }, color = c.textSecondary)
                     TextAction("+ 고정 지출", { onOpenRule(null) }, color = c.textSecondary)
@@ -254,6 +274,8 @@ fun HomeScreen(
         }
     }
     if (showPayday) BreakdownSheet(forecast.breakdown) { showPayday = false }
+    if (showFree) BreakdownSheet(AvailableFundsCalculator.untilPayday(data.accounts, txs, state.today, state.settings.paydayDay, data.goalStatuses,
+        includeDaily = false, paydayOverride = paydayAnswer).breakdown.copy(title = "여윳돈")) { showFree = false }
 }
 
 @Composable
@@ -324,3 +346,16 @@ private fun PaydayQuestion(regular: LocalDate, today: LocalDate) {
 
 /** 금액 표시(원). 여러 화면에서 쓴다. */
 fun fmt(v: Long) = MoneyFormat.format(v)
+
+/** 여윳돈 계산 줄: 이름(+설명) · 금액(부호). */
+@Composable
+private fun CalcRow(label: String, amount: Long, sub: String?) {
+    val c = Looin.colors
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = LooinType.body, color = c.text)
+            if (sub != null) SmallLabel(sub)
+        }
+        AmountText(amount, style = LooinType.body.copy(fontWeight = FontWeight.SemiBold), color = if (amount < 0) c.textSecondary else c.text)
+    }
+}

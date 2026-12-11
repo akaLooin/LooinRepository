@@ -68,7 +68,7 @@ fun TransactionActionSheet(
     var confirmDelete by remember { mutableStateOf(false) }
     var viewPhoto by remember { mutableStateOf(false) }
     val title = when (tx.type) {
-        TransactionType.TRANSFER -> "저축 및 이체 ${MoneyFormat.format(tx.amount, tx.currency)}"
+        TransactionType.TRANSFER -> "옮김 ${MoneyFormat.format(tx.amount, tx.currency)}"
         TransactionType.ADJUSTMENT -> "잔고 조정"
         else -> tx.memo.ifBlank { data.categoryName(tx.categoryId) }
     }
@@ -81,7 +81,7 @@ fun TransactionActionSheet(
         when (mode) {
             "transferTo" -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val source = if (tx.type == TransactionType.TRANSFER) tx.fromAccountId else baseAccount
-                SmallLabel("${data.accountName(source)}에서 ${MoneyFormat.format(tx.amount, tx.currency)}을 옮겨요. 저축·이체는 소비로 계산하지 않아요.")
+                SmallLabel("${data.accountName(source)}에서 ${MoneyFormat.format(tx.amount, tx.currency)}을 옮겨요. 옮김는 소비로 계산하지 않아요.")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     data.accounts.filter { !it.archived && it.id != source && it.currency == tx.currency }.forEach { a ->
                         ChipPill(a.name, a.id == tx.toAccountId && tx.type == TransactionType.TRANSFER, { convert(TransactionType.TRANSFER, a.id) })

@@ -58,8 +58,8 @@ object WidgetData {
         val period = PeriodCalculator.periodContaining(today, com.looin.finance.core.period.PeriodBasis.PAYDAY, d.settings.paydayDay)
         // 앱 잠금을 켰으면 홈 화면에 금액을 보이지 않는다(누구나 볼 수 있으므로)
         val locked = AndroidKeyValueStore(context).get("lock.hash").orEmpty().isNotEmpty()
-        // 앱 홈과 같은 메인 숫자: 지금 쓸 수 있는 돈(쓸 돈 통장 잔액 합)
-        val available = AvailableFundsCalculator.calculate(d.accounts, d.transactions, d.budgets, period, d.goalStatuses).cash
+        // 앱 홈과 같은 메인 숫자: 여윳돈(쓸 돈 − 월급 전까지 나갈 돈)
+        val available = AvailableFundsCalculator.untilPayday(d.accounts, d.transactions, today, d.settings.paydayDay, d.goalStatuses, includeDaily = false).amount
         val spent = StatisticsCalculator.stats(period, d.transactions).expense
         return WidgetSummary(
             available = if (locked) null else available, spent = if (locked) null else spent,
@@ -98,7 +98,7 @@ internal fun WidgetContent(context: Context, s: WidgetSummary) {
             Text("D-${s.daysLeft}", style = TextStyle(color = expense, fontSize = 12.sp, fontWeight = FontWeight.Bold))
         }
         Spacer(GlanceModifier.height(6.dp))
-        Text(if (s.locked) "잠금 중" else "생활비로 지금 쓸 수 있는 돈", style = TextStyle(color = muted, fontSize = 12.sp))
+        Text(if (s.locked) "잠금 중" else "여윳돈 · 월급 전날까지", style = TextStyle(color = muted, fontSize = 12.sp))
         Text(
             when {
                 !s.hasAccounts -> "계좌를 등록하세요"
