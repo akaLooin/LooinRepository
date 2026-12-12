@@ -17,6 +17,7 @@ export * from "./ScreenHeader";
 export * from "./TimeGrid";
 export * from "./TodoRow";
 export * from "./icons";
+export { SidePanel } from "./SidePanel";
 export * from "./StubScreen";
 export * from "./Toast";
 export * from "./ReorderableList";

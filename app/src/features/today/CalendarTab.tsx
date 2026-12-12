@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dimensions, Pressable, View, type ViewInstance } from "react-native";
 import { AppText, Calendar, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Clock, Clover, DragScrollView, Search, useGlowOf, useToast, CalendarDays } from "../../components";
 import { usePrefs } from "../../data/prefs";
@@ -7,7 +7,7 @@ import { ddayLabel, deleteTodos, isDDayOn, nextOccurrence, moveTodos, selectActi
 import { addDays, fromMonthIndex, monthIndex, parseDay, pickAfterPaging, today, weekStart, type Day } from "../../lib/dates";
 import { categoryRank, eventBars, eventColors, importantDayColors, importantDays } from "../../lib/events";
 import { smoothLayout } from "../../lib/motion";
-import { takeHomeDay } from "../../lib/todoCalendar";
+import { subscribeHomeDay, takeHomeDay } from "../../lib/todoCalendar";
 import { tokens, useInsets, useTheme } from "../../theme";
 import { CalendarPager, calendarJustSwiped } from "../home/CalendarPager";
 import { CalendarFilterSheet } from "../home/HomeSheets";
@@ -74,6 +74,8 @@ export function CalendarTab() {
   const show = (d: Day) => { setSelected(d); setView({ y: parseDay(d).y, m: parseDay(d).m }); };
   // a day picked elsewhere (홈, search, 할 일 캘린더) opens here
   useFocusEffect(useCallback(() => { const d = takeHomeDay(); if (d) show(d); }, []));
+  // …and while this tab is already open (a second tap on 달력 asks for today)
+  useEffect(() => subscribeHomeDay(() => { const d = takeHomeDay(); if (d) show(d); }), []); // eslint-disable-line react-hooks/exhaustive-deps
   // 주 / 월 (as in the copy app): week pages show one row; paging moves the picked day by a week
   const [mode, setMode] = useState<"month" | "week">("month");
   const epochWeek = weekStart("2000-01-02", prefs.weekStartsSunday);

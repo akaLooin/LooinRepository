@@ -36,6 +36,9 @@ export type Prefs = {
   remindersPaused: string[]; // ids of 하루 알림 times switched off one by one
   moneyPayday: number; // 자산: 월급날 (1..31; 1 = the calendar month), user 2026-12-12; this phone only
   moneyView: "date" | "category"; // 자산: the spending list by date or by category
+  moneyCalendarId: string | null; // 지출 캘린더: the Google calendar read as spendings (user, 2026-12-12)
+  moneyCalDone: string[]; // its times marked as gone out: "<event id>|<period key>"
+  moneyCalCategory: Record<string, string>; // its events' categories picked by the owner
   font: FontFace; // 설정 → 화면 → 폰트
   feedMemoLines: number; // 피드에서 메모 줄 제한: 0 = 무제한 (feed is phase 2)
   // 할 일 캘린더: how many to-dos one day shows before "+n" (0 = 무제한)
@@ -92,7 +95,7 @@ export const DEFAULT_PREFS: Prefs = {
   calendarCategoryIds: null, calendarCategoryCount: 2, collapsibleCategories: false, collapsedCategoryIds: [], inputAtTop: false, checkColor: "white", cloverNumberColor: "white",
   smallTodoPhoto: false, showLikesInFeed: true,
   followApproval: false, likesTodo: "all", likesDiary: "all", chatFrom: "all", searchable: true,
-  notifyMarketing: false, notifyLikes: true, notifyFollowing: true, notifyChat: true, dailyReminders: true, remindersPaused: [], moneyPayday: 1, moneyView: "date",
+  notifyMarketing: false, notifyLikes: true, notifyFollowing: true, notifyChat: true, dailyReminders: true, remindersPaused: [], moneyPayday: 1, moneyView: "date", moneyCalendarId: null, moneyCalDone: [], moneyCalCategory: {},
   font: "pretendard", feedMemoLines: 0,
   timerMode: "stopwatch", pomodoroMinutes: 25, pomodoro: null, calendarKind: "basic", timelineHourHeight: 52, glowColor: "#00FF7F", glowMode: "follow", glowColors: {}, googleLinked: false, glowParticles: true, hybridMode: false, googleCalendars: [], googleEmail: null, googleEventColors: [], googleCalendarColorCount: 0, googleLabels: {}, googleReadOnlyCategoryIds: [], googleReadOnlyCalendarIds: [], googleAllCalendars: [], hiddenGoogleCalendarIds: [], quickAddCategory: null, homeShortcuts: null, skin: "default", ownedSkins: ["default", "twilight", "pixel", "love", "winter", "mecha", "ink"],
   monthCalendarMax: 10, weekCalendarMax: 0, // the original's defaults (user's screenshot of 설정 → 화면)

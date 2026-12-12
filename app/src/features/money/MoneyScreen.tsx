@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import {
-  AppText, ArrowUpDown, BottomSheet, Bus, Button, Calendar, Check, ChevronLeft, ChevronRight, ConfirmDialog, CreditCard, Ellipsis, Gift, House, Lock, Plus,
+  AppText, ArrowUpDown, BottomSheet, Bus, CalendarDays, Button, Calendar, Check, ChevronLeft, ChevronRight, ConfirmDialog, CreditCard, Ellipsis, Gift, House, Lock, Plus,
   ScreenHeader, Shield, ShoppingBag, Smartphone, Toggle, Tv, useToast, Utensils, X,
 } from "../../components";
-import { setPref, usePrefs } from "../../data/prefs";
+import { getPrefs, setPref, usePrefs } from "../../data/prefs";
+import { useMoneyPlans } from "./useMoneyPlans";
 import { deleteMoneyAccount, deleteMoneyPlan, saveMoneyAccount, saveMoneyPlan, toggleMoneyPlanDone, useDB } from "../../data/store";
 import type { MoneyAccount, MoneyPlan, MoneyRepeat } from "../../data/types";
 import { parseDay, today } from "../../lib/dates";
@@ -18,7 +19,14 @@ import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
  * them how much is free to spend this month, and per day for the days left. A page (/money) and the panel that comes
  * in from the right on 홈/달력.
  */
-type Sheet = { kind: "account"; item?: MoneyAccount } | { kind: "plan"; item?: MoneyPlan } | { kind: "payday" } | null;
+type Sheet = { kind: "account"; item?: MoneyAccount } | { kind: "plan"; item?: MoneyPlan } | { kind: "payday" } | { kind: "calendar" } | { kind: "calPlan"; item: MoneyPlan } | null;
+
+/** Mark a plan's times in this period as gone out; a 지출 캘린더 one keeps its mark on this phone. */
+function toggleDone(p: MoneyPlan, period: string) {
+  if (!p.eventId) return toggleMoneyPlanDone(p.id, period);
+  const k = `${p.eventId}|${period}`, cur = getPrefs().moneyCalDone;
+  setPref("moneyCalDone", cur.includes(k) ? cur.filter((x) => x !== k) : [...cur.slice(-300), k]);
+}
 
 const CATEGORY_ICONS: Record<string, typeof House> = {
   home: House, phone: Smartphone, sub: Tv, insure: Shield, loan: CreditCard, move: Bus, food: Utensils, life: ShoppingBag, gift: Gift, etc: Ellipsis,
@@ -27,7 +35,6 @@ const WD = "일월화수목금토";
 
 const byOrder = <T extends { sortOrder: number }>(xs: T[]) => [...xs].sort((a, b) => a.sortOrder - b.sortOrder);
 const accountsOf = (d: { money_accounts: MoneyAccount[] }) => d.money_accounts;
-const plansAll = (d: { money_plans: MoneyPlan[] }) => d.money_plans;
 
 export function MoneyScreen() {
   const insets = useInsets();
@@ -58,7 +65,7 @@ export function MoneyBody() {
   const { c } = useTheme();
   const insets = useInsets();
   const accounts = byOrder(useDB(accountsOf));
-  const allPlans = useDB(plansAll);
+  const { plans: allPlans, calendar, paydays, payday: paydayRule, fromCalendar } = useMoneyPlans();
   const [sheet, setSheet] = useState<Sheet>(null);
   const [toast, notice] = useToast();
   const prefs = usePrefs();
@@ -66,9 +73,11 @@ export function MoneyBody() {
   const [status, setStatus] = useState<"all" | "left" | "gone">("all");
   const [cat, setCat] = useState<string | null>(null);
   const now = new Date();
-  const s = summarize(accounts, allPlans, now, payday);
+  const s = summarize(accounts, allPlans, now, paydayRule);
   const month = s.period.key;
-  const months = planMonths(allPlans.filter((p) => p.direction === "out"), now, s.baseDate, payday);
+  const months = planMonths(allPlans.filter((p) => p.direction === "out"), now, s.baseDate, paydayRule);
+  const pd = s.period.startDate.getDate();
+  const basis = fromCalendar ? " (캘린더의 월급날 기준)" : payday === 1 ? " (1일 기준)" : ` (월급날 ${payday}일 기준)`;
   const usedCats = MONEY_CATEGORIES.filter((k) => months.some((pm) => pm.plan.category === k.id));
   const isGone = (pm: PlanMonth) => pm.left.length === 0;
   const shownPlans = months.filter((pm) => (status === "all" || (status === "left") !== isGone(pm)) && (!cat || pm.plan.category === cat));
@@ -94,18 +103,29 @@ export function MoneyBody() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: G, paddingBottom: insets.bottom + 40 }}>
         {/* this month's free money, the answer the page is for */}
         <View style={{ padding: 18, gap: 6, borderRadius: tokens.radius.lg, backgroundColor: s.free >= 0 ? c.accent : c.danger }} accessibilityLabel={`이번 달 여유 자금 ${won(s.free)}`}>
-          <AppText variant="helper" weight={700} raw={c.onAccent}>{payday === 1 ? `${now.getMonth() + 1}월에 자유롭게 쓸 수 있는 돈` : "이번 달(월급날부터) 자유롭게 쓸 수 있는 돈"}</AppText>
+          <AppText variant="helper" weight={700} raw={c.onAccent}>{!fromCalendar && payday === 1 ? `${now.getMonth() + 1}월에 자유롭게 쓸 수 있는 돈` : "이번 달(월급날부터) 자유롭게 쓸 수 있는 돈"}</AppText>
           <AppText raw={c.onAccent} style={{ fontFamily: fontFamily(800), fontSize: 34, lineHeight: 42 }}>{won(s.free)}</AppText>
           <AppText variant="helper" weight={600} raw={c.onAccent}>
             {s.free > 0 ? `남은 ${s.daysLeft}일 동안 하루 약 ${won(s.perDay)}` : s.free < 0 ? "나갈 돈이 쓸 수 있는 돈보다 많아요" : accounts.length ? "이번 달은 여유가 없어요" : "아래에 자산을 먼저 적어 주세요"}
           </AppText>
         </View>
+        {paydays.clashes.length ? (
+          // two paydays in one month on the 지출 캘린더: warned, and the payday picked by hand is used meanwhile
+          <View style={{ marginTop: 10, padding: 12, borderRadius: tokens.radius.md, borderWidth: 1, borderColor: c.danger }} accessibilityRole="alert">
+            <AppText variant="small" weight={800} color="danger">
+              {`캘린더에 월급날이 한 달에 두 번 이상 있어요: ${paydays.clashes.map((m) => `${Number(m.slice(5))}월 (${paydays.dates.filter((d) => d.startsWith(m)).map((d) => `${Number(d.slice(8))}일`).join(", ")})`).join(" · ")}`}
+            </AppText>
+            <AppText variant="small" color="textSecondary" style={{ marginTop: 2 }}>
+              {`'월급날' 라벨이 붙은 일정을 한 달에 하나만 남겨 주세요. 그때까지는 직접 정한 월급날(${payday === 1 ? "1일" : `${payday}일`})로 계산해요.`}
+            </AppText>
+          </View>
+        ) : null}
         <View style={{ marginTop: 10, padding: 14, gap: 6, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
           {/* where 이번 달 starts: the calendar month, or from payday (user, 2026-12-12) */}
-          <Pressable onPress={() => setSheet({ kind: "payday" })} accessibilityRole="button" accessibilityLabel={`한 달 기준 ${payday === 1 ? "매달 1일" : `월급날 ${payday}일`}, 바꾸기`}
+          <Pressable onPress={() => setSheet({ kind: "payday" })} accessibilityRole="button" accessibilityLabel={`한 달 기준 ${fromCalendar ? `캘린더 월급날 ${pd}일` : payday === 1 ? "매달 1일" : `월급날 ${payday}일`}, 바꾸기`}
             style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 6, marginBottom: 2, borderBottomWidth: 1, borderBottomColor: c.divider }}>
-            <AppText variant="small" color="textMuted" style={{ flex: 1 }}>{`${periodLabel(s.period)}${payday === 1 ? " (1일 기준)" : ` (월급날 ${payday}일 기준)`}`}</AppText>
-            <AppText variant="small" weight={700} color="textSecondary">{payday === 1 ? "월급날 정하기" : "바꾸기"}</AppText>
+            <AppText variant="small" color="textMuted" style={{ flex: 1 }}>{`${periodLabel(s.period)}${basis}`}</AppText>
+            <AppText variant="small" weight={700} color="textSecondary">{!fromCalendar && payday === 1 ? "월급날 정하기" : "바꾸기"}</AppText>
             <ChevronRight size={14} color={c.textSecondary} />
           </Pressable>
           <Line label="쓸 수 있는 자산" value={won(s.spendable)} />
@@ -128,6 +148,15 @@ export function MoneyBody() {
         ))}
 
         {section("이번 달 지출", `이번 달에 나갈 돈 모두 ${won(s.monthOut)}`, { label: "지출 추가", short: "지출", onPress: () => setSheet({ kind: "plan" }) })}
+        {/* 지출 캘린더: a Google calendar whose "<제목>: <금액>" events count as spendings (user, 2026-12-12) */}
+        <Pressable onPress={() => setSheet({ kind: "calendar" })} accessibilityRole="button" accessibilityLabel="지출 캘린더 연동"
+          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, paddingHorizontal: 12, marginBottom: 10, borderRadius: tokens.radius.md, borderWidth: 1, borderColor: c.divider, backgroundColor: pressed ? c.surfaceRow : "transparent" })}>
+          <CalendarDays size={16} color={c.textSecondary} />
+          <AppText variant="small" color="textSecondary" style={{ flex: 1 }} numberOfLines={1}>
+            {prefs.moneyCalendarId ? `구글 캘린더 '${prefs.googleAllCalendars.find((k) => k.id === prefs.moneyCalendarId)?.summary ?? "?"}'에서 ${calendar.plans.length}개 읽음${calendar.skipped.length ? ` · ${calendar.skipped.length}개는 못 읽음` : ""}` : "구글 캘린더에서 지출 읽어 오기"}
+          </AppText>
+          <ChevronRight size={14} color={c.textSecondary} />
+        </Pressable>
         {months.length === 0 ? <AppText variant="body" color="textMuted">월세, 통신비, 구독료처럼 반복해서 나가는 돈과 이번 달에 쓸 예정인 돈을 적어 보세요.</AppText> : null}
         {months.length ? (
           <>
@@ -163,7 +192,7 @@ export function MoneyBody() {
                         <AppText variant="helper" weight={800} style={{ flex: 1 }}>{`${k.label} · ${xs.length}`}</AppText>
                         <AppText variant="small" color="textMuted">{left === all ? won(all) : `${won(left)} 남음 / ${won(all)}`}</AppText>
                       </View>
-                      {xs.map((pm) => <PlanRow key={pm.plan.id} pm={pm} month={month} onEdit={() => setSheet({ kind: "plan", item: pm.plan })} />)}
+                      {xs.map((pm) => <PlanRow key={pm.plan.id} pm={pm} month={month} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />)}
                     </View>
                   );
                 })
@@ -171,7 +200,7 @@ export function MoneyBody() {
                   <View key={pm.plan.id}>
                     {status === "all" && isGone(pm) && (i === 0 || !isGone(shownPlans[i - 1]))
                       ? <AppText variant="helper" weight={800} color="textMuted" style={{ marginTop: 8, marginBottom: 6 }}>이미 나간 지출</AppText> : null}
-                    <PlanRow pm={pm} month={month} showCategory onEdit={() => setSheet({ kind: "plan", item: pm.plan })} />
+                    <PlanRow pm={pm} month={month} showCategory onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />
                   </View>
                 ))}
           </>
@@ -185,7 +214,9 @@ export function MoneyBody() {
       </ScrollView>
       {sheet?.kind === "account" ? <AccountSheet item={sheet.item} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "plan" ? <PlanSheet item={sheet.item} onClose={() => setSheet(null)} notice={notice} /> : null}
-      {sheet?.kind === "payday" ? <PaydaySheet value={payday} onClose={() => setSheet(null)} /> : null}
+      {sheet?.kind === "payday" ? <PaydaySheet value={payday} fromCalendar={fromCalendar} onClose={() => setSheet(null)} /> : null}
+      {sheet?.kind === "calendar" ? <CalendarPickSheet skipped={calendar.skipped} onClose={() => setSheet(null)} /> : null}
+      {sheet?.kind === "calPlan" ? <CalPlanSheet item={sheet.item} onClose={() => setSheet(null)} /> : null}
       {toast}
     </>
   );
@@ -222,7 +253,7 @@ function PlanRow({ pm, month, onEdit, showCategory }: { pm: PlanMonth; month: st
   const Icon = CATEGORY_ICONS[categoryOf(p.category).id];
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 58, paddingLeft: 10, paddingRight: 14, marginBottom: 6, borderRadius: tokens.radius.md, backgroundColor: c.surface, opacity: gone ? 0.6 : 1 }}>
-      <Pressable onPress={() => toggleMoneyPlanDone(p.id, month)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
+      <Pressable onPress={() => toggleDone(p, month)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
         accessibilityLabel={`${p.title} 이번 달 나갔어요`}
         style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", borderWidth: gone ? 0 : 2, borderColor: c.textMuted, backgroundColor: gone ? c.surfaceStrong : "transparent" }}>
         {gone ? <Check size={15} color={c.text} strokeWidth={3} /> : null}
@@ -240,6 +271,7 @@ function PlanRow({ pm, month, onEdit, showCategory }: { pm: PlanMonth; month: st
         <View style={{ flex: 1 }}>
           <AppText variant="body" weight={700} numberOfLines={1}>{p.title || "이름 없음"}</AppText>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            {p.eventId ? <CalendarDays size={11} color={c.textMuted} /> : null}
             {showCategory ? <Icon size={11} color={c.textMuted} /> : null}
             <AppText variant="small" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>{`${showCategory ? `${categoryOf(p.category).label} · ` : ""}${repeatLabel(p)}${times}${state}`}</AppText>
           </View>
@@ -250,14 +282,77 @@ function PlanRow({ pm, month, onEdit, showCategory }: { pm: PlanMonth; month: st
   );
 }
 
+/** 지출 캘린더: which Google calendar is read, and how its events are read. */
+function CalendarPickSheet({ skipped, onClose }: { skipped: string[]; onClose: () => void }) {
+  const { c } = useTheme();
+  const prefs = usePrefs();
+  const list = prefs.googleAllCalendars;
+  const pick = (id: string | null) => { setPref("moneyCalendarId", id); onClose(); };
+  const row = (id: string | null, label: string, color?: string) => (
+    <Pressable key={id ?? "none"} onPress={() => pick(id)} accessibilityRole="radio" accessibilityState={{ checked: prefs.moneyCalendarId === id }} accessibilityLabel={label}
+      style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 12, borderRadius: tokens.radius.md, backgroundColor: prefs.moneyCalendarId === id ? c.surfaceStrong : c.surface }}>
+      <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: color ?? "transparent", borderWidth: color ? 0 : 1, borderColor: c.textMuted }} />
+      <AppText variant="body" weight={prefs.moneyCalendarId === id ? 800 : 500} style={{ flex: 1 }} numberOfLines={1}>{label}</AppText>
+      {prefs.moneyCalendarId === id ? <Check size={18} color={c.text} strokeWidth={3} /> : null}
+    </Pressable>
+  );
+  return (
+    <BottomSheet visible onClose={onClose} title="지출 캘린더">
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 8 }}>
+        <AppText variant="body" color="textSecondary">
+          {"고른 구글 캘린더에 \"제목: 금액\" 모양으로 적힌 일정을 지출로 읽어요 (예: 넷플릭스: 17,000 · 월세: 50만). 반복이 없으면 한 번 나가는 돈, 반복이 있으면 그 반복대로 나가는 고정 지출이에요. 이름·금액·반복은 구글 캘린더에서 고치면 여기도 바뀌어요."}
+        </AppText>
+        {list.length === 0 ? <AppText variant="body" color="textMuted" style={{ paddingVertical: 8 }}>구글 캘린더가 연결되어 있지 않아요. 설정 → 구글 캘린더에서 먼저 연결해 주세요.</AppText> : null}
+        {list.length ? row(null, "연동 안 함") : null}
+        {list.map((k) => row(k.id, k.summary, k.color))}
+        {prefs.moneyCalendarId && skipped.length ? (
+          <View style={{ marginTop: 6, gap: 2 }}>
+            <AppText variant="helper" weight={700} color="textSecondary">{`"제목: 금액" 모양이 아니라 읽지 못한 일정 ${skipped.length}개`}</AppText>
+            {skipped.slice(0, 6).map((t, i) => <AppText key={i} variant="small" color="textMuted" numberOfLines={1}>{`· ${t}`}</AppText>)}
+          </View>
+        ) : null}
+      </ScrollView>
+    </BottomSheet>
+  );
+}
+
+/** A spending read from the 지출 캘린더: shown, with only its category to pick here. */
+function CalPlanSheet({ item, onClose }: { item: MoneyPlan; onClose: () => void }) {
+  const prefs = usePrefs();
+  const cal = prefs.googleAllCalendars.find((k) => k.id === prefs.moneyCalendarId)?.summary ?? "구글 캘린더";
+  const pickCat = (id: string) => { setPref("moneyCalCategory", { ...prefs.moneyCalCategory, [item.eventId!]: id }); onClose(); };
+  return (
+    <BottomSheet visible onClose={onClose} title={item.title}>
+      <View style={{ gap: 12 }}>
+        <View style={{ gap: 4 }}>
+          <AppText variant="bodyLg" weight={800}>{won(item.amount)}</AppText>
+          <AppText variant="body" color="textSecondary">{repeatLabel(item)}</AppText>
+        </View>
+        <AppText variant="small" color="textMuted">{`구글 캘린더 '${cal}'에서 읽은 지출이에요. 이름·금액·반복은 구글 캘린더(또는 립마크 달력)의 일정에서 고쳐 주세요.`}</AppText>
+        <View style={{ gap: 6 }}>
+          <AppText variant="helper" weight={700} color="textSecondary">분류</AppText>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {MONEY_CATEGORIES.map((k) => <Chip key={k.id} label={k.label} on={item.category === k.id} onPress={() => pickCat(k.id)} small icon={CATEGORY_ICONS[k.id]} />)}
+          </View>
+        </View>
+      </View>
+    </BottomSheet>
+  );
+}
+
 /** 월급날: 이번 달 runs from that day to the day before the next one (user, 2026-12-12). */
-function PaydaySheet({ value, onClose }: { value: number; onClose: () => void }) {
+function PaydaySheet({ value, fromCalendar, onClose }: { value: number; fromCalendar: boolean; onClose: () => void }) {
   const { c } = useTheme();
   const pick = (d: number) => { setPref("moneyPayday", d); onClose(); };
   return (
     <BottomSheet visible onClose={onClose} title="한 달 기준">
       <AppText variant="body" color="textSecondary" style={{ marginBottom: 12 }}>
         월급날을 고르면 그날부터 다음 월급날 전날까지를 한 달로 계산해요. 1일을 고르면 달력의 한 달(1일~말일) 그대로예요. 그달에 없는 날(예: 2월 30일)은 그달 마지막 날로 봐요.
+      </AppText>
+      <AppText variant="small" color={fromCalendar ? "text" : "textMuted"} weight={fromCalendar ? 700 : 400} style={{ marginBottom: 12 }}>
+        {fromCalendar
+          ? "지금은 지출 캘린더에서 '월급날' 라벨이 붙은 일정의 날짜로 계산하고 있어요. 그런 일정이 없어지면 여기서 고른 날로 계산해요."
+          : "지출 캘린더의 일정에 '월급날'이라는 이름의 라벨(색)을 붙이면 그 날짜를 월급날로 자동으로 써요."}
       </AppText>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (

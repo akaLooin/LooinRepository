@@ -1,0 +1,89 @@
+/**
+ * 지출 캘린더 (user, 2026-12-12): one Google calendar picked as the spending calendar. Its events titled
+ * "<제목>: <금액>" count as spendings: an event without a repeat is a one-time spending, a repeating one a fixed
+ * spending that follows the repeat. Read from the events already synced from Google; nothing is stored, so changing
+ * the event in Google Calendar changes the spending. Pure, for tests.
+ */
+import { addDays, type Day } from "./dates";
+import { expandEvents, repeatLabel as eventRepeatLabel, type CalEvent } from "./events";
+import type { MoneyPlan, MoneyRepeat } from "../data/types";
+
+/** "넷플릭스: 17,000", "월세 : 50만", "커피：4500원", "선물: 1.5만원" → { name, amount }; anything else → null. */
+export function parseSpendTitle(title: string): { name: string; amount: number } | null {
+  const m = /^(.+?)\s*[:：]\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(만)?\s*원?\s*$/.exec(title.trim());
+  if (!m) return null;
+  const name = m[1].trim();
+  let n = Number(m[2].replace(/,/g, ""));
+  if (m[3]) n *= 10_000;
+  if (!name || !Number.isFinite(n) || n <= 0) return null;
+  return { name, amount: Math.round(n) };
+}
+
+const GUESS: [RegExp, string][] = [
+  [/월세|관리비|전세|가스|전기|수도|이자/, "home"], [/통신|폰|휴대|인터넷|요금제/, "phone"],
+  [/넷플릭스|유튜브|구독|멜론|스포티파이|디즈니|티빙|웨이브|쿠팡|애플|구글|icloud|chatgpt|claude|notion/i, "sub"],
+  [/보험/, "insure"], [/카드|대출|할부|상환/, "loan"], [/교통|버스|지하철|택시|주유|기름|톨/, "move"],
+  [/식비|밥|커피|점심|저녁|배달|간식|장보기/, "food"], [/축의|조의|부조|선물|생일|경조/, "gift"],
+];
+/** A first guess at the category from the name (the owner can change it). */
+export const guessCategory = (name: string) => GUESS.find(([re]) => re.test(name))?.[1] ?? "etc";
+
+const KIND: Record<string, MoneyRepeat> = { daily: "daily", weekly: "weekly", monthly: "monthly", yearly: "yearly" };
+
+/** A label named like 월급날 (spaces ignored): its colour marks the payday events. */
+export const isPaydayLabel = (name: string | undefined) => !!name && /월급/.test(name.replace(/\s/g, ""));
+const sameColor = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+export type Paydays = { dates: Day[]; clashes: string[] };
+/**
+ * 월급날 from the 지출 캘린더 (user, 2026-12-12): its events coloured with a label named 월급날, with their times from
+ * `today` − 70 to + 70 days. `clashes` lists the months ("2026-12") with more than one payday, which the caller warns
+ * about (and then keeps the payday set by hand).
+ */
+export function calendarPaydays(events: CalEvent[], calendarId: string | null, labels: { hex: string; name?: string }[], today: Day): Paydays {
+  const hexes = labels.filter((l) => isPaydayLabel(l.name)).map((l) => l.hex);
+  if (!calendarId || !hexes.length) return { dates: [], clashes: [] };
+  const from = addDays(today, -70), to = addDays(today, 70);
+  const mine = events.filter((e) => e.googleCalendarId === calendarId && hexes.some((h) => sameColor(h, e.color)));
+  const dates = [...new Set(expandEvents(mine, from, to).map((x) => x.startDate))].filter((d) => d >= from && d <= to).sort();
+  const perMonth = new Map<string, number>();
+  for (const d of dates) perMonth.set(d.slice(0, 7), (perMonth.get(d.slice(0, 7)) ?? 0) + 1);
+  return { dates, clashes: [...perMonth].filter(([, n]) => n > 1).map(([m]) => m) };
+}
+
+export type CalendarSpendings = { plans: MoneyPlan[]; skipped: string[] };
+/**
+ * The spending calendar's events as spendings (id "cal:<event id>"), with their times from `today` − 70 to + 70 days
+ * (enough for this period and the next week). `done` holds "<event id>|<period key>" marks; `categories` the owner's
+ * choice per event. Titles that are not "<제목>: <금액>" are listed in `skipped`.
+ */
+export function calendarSpendings(events: CalEvent[], calendarId: string | null, today: Day, done: string[], categories: Record<string, string>, paydayHexes: string[] = []): CalendarSpendings {
+  if (!calendarId) return { plans: [], skipped: [] };
+  // payday events (the 월급날 label) are not spendings
+  const mine = events.filter((e) => e.googleCalendarId === calendarId && !paydayHexes.some((h) => sameColor(h, e.color)));
+  const from = addDays(today, -70), to = addDays(today, 70);
+  const byId = new Map(mine.map((e) => [e.id, e]));
+  const plans: MoneyPlan[] = [];
+  const skipped: string[] = [];
+  const extra = new Map<string, Day[]>(); // a time of a repeat changed on its own stays a time of that repeat
+  for (const e of mine) {
+    const series = e.instanceOf?.split("|")[0];
+    if (series && byId.has(series)) extra.set(series, [...(extra.get(series) ?? []), e.startDate]);
+  }
+  for (const e of mine) {
+    const series = e.instanceOf?.split("|")[0];
+    if (series && byId.has(series)) continue;
+    const parsed = parseSpendTitle(e.title);
+    if (!parsed) { skipped.push(e.title); continue; }
+    const dates = [...new Set([...expandEvents([e], from, to).map((x) => x.startDate), ...(extra.get(e.id) ?? [])])].filter((d) => d >= from && d <= to).sort();
+    const r = e.repeat;
+    plans.push({
+      id: `cal:${e.id}`, title: parsed.name, amount: parsed.amount, direction: "out",
+      repeat: r ? KIND[r.kind] : "once", every: r?.every ?? 1, start: e.startDate, noDate: false,
+      doneMonths: done.filter((k) => k.startsWith(`${e.id}|`)).map((k) => k.slice(e.id.length + 1)),
+      sortOrder: 0, category: categories[e.id] ?? guessCategory(parsed.name),
+      dates, eventId: e.id, label: r ? eventRepeatLabel(r, e.startDate) : undefined,
+    });
+  }
+  return { plans, skipped };
+}

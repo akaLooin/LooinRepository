@@ -8,6 +8,8 @@ import { ProfileTab } from "../../features/today/ProfileTab";
 import { TogetherScreen } from "../../features/today/TogetherScreen";
 import { onTabSwitch } from "../../lib/tabSwitch";
 import { setResumeTab, takeResumeTab } from "../../lib/resume";
+import { requestHomeDay } from "../../lib/todoCalendar";
+import { today } from "../../lib/dates";
 import { useFeature, useT } from "../../lib/appConfig";
 import type { TextKey } from "../../lib/remoteCatalog";
 import { BottomNav, DESIGN_TABS, SkinDecor, type Tab } from "../../components";
@@ -81,6 +83,8 @@ function DesignTabs() {
         <BottomNav items={tabItems} active={active} dots={{ together: unread > 0 }}
           onChange={(t) => {
             // between the four tabs only the shown one changes; from a screen under them (대화, 알림 …) the route goes back
+            // 달력 tapped again while it shows: back to today (user, 2026-12-12)
+            if (t === "calendar" && shown === "calendar") requestHomeDay(today());
             if (fromPath && t in HOSTED) setShown(t as Hosted);
             else if (path !== PATHS[t]) router.replace(PATHS[t] as never);
           }} />

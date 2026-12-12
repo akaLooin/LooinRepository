@@ -2,7 +2,7 @@ import { useInsets } from "../../theme";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
-import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X, ChevronUp, ChevronDown, ChevronRight, Wallet } from "../../components";
+import { AppText, Bell, BottomSheet, SidePanel, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X, ChevronUp, ChevronDown, ChevronRight, Wallet } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { moveEventCategory, saveEventCategory, selectEventCategories, useDB } from "../../data/store";
 import { EVENT_VISIBILITY, type EventVisibility } from "../../lib/events";
@@ -56,36 +56,45 @@ function ManageSheet({ open, onClose, go }: { open: boolean; onClose: () => void
   const [viewing, setViewing] = useState(false);
   const close = () => { setViewing(false); onClose(); };
   if (viewing) return <ViewSettings onBack={() => setViewing(false)} onClose={close} />;
-  const tiles: [string, string, typeof List, string][] = [
-    ["카테고리", "이름 · 색 · 공개 범위", Palette, "/categories"],
-    ["루틴", "반복하는 할 일", List, "/routines"],
-    ["디데이", "다가오는 날 세기", Sparkles, "/ddays"],
-    ["리마인더", "매일 알림 시간", Bell, "/reminders"],
+  // a list (user, 2026-12-12: a list from the right, drawn as a list, not as buttons), in small groups
+  type Row = { label: string; sub: string; Icon: typeof List; onPress: () => void; a11y?: string };
+  const groups: { title: string; rows: Row[] }[] = [
+    { title: "할 일", rows: [
+      { label: "카테고리", sub: "이름 · 색 · 공개 범위", Icon: Palette, onPress: go("/categories") },
+      { label: "루틴", sub: "반복하는 할 일", Icon: List, onPress: go("/routines") },
+    ] },
+    { title: "날짜 · 알림", rows: [
+      { label: "디데이", sub: "다가오는 날 세기", Icon: Sparkles, onPress: go("/ddays") },
+      { label: "리마인더", sub: "매일 알림 시간", Icon: Bell, onPress: go("/reminders") },
+    ] },
     // 자산 (user, 2026-12-12): only the owner sees it
-    ["자산", "이번 달 여유 자금", Wallet, "/money"],
-  ];
-  // a list, not tiles (user, 2026-12-12: more features will come), 보기 설정 last
-  const rows: [string, string, typeof List, () => void][] = [
-    ...tiles.map(([label, sub, Icon, href]) => [label, sub, Icon, go(href)] as [string, string, typeof List, () => void]),
-    ...(DESIGN_TRIAL ? [["보기 설정", "달력에 보일 것 · 공개 범위", CalendarDays, () => setViewing(true)] as [string, string, typeof List, () => void]] : []),
+    { title: "생활", rows: [{ label: "자산", sub: "이번 달 여유 자금 · 지출", Icon: Wallet, onPress: go("/money") }] },
+    ...(DESIGN_TRIAL ? [{ title: "보기", rows: [{ label: "보기 설정", sub: "달력에 보일 것 · 공개 범위", Icon: CalendarDays, onPress: () => setViewing(true), a11y: "보기 설정" }] }] : []),
   ];
   return (
-    <BottomSheet visible={open} onClose={close} title="관리">
-      <View style={{ borderRadius: tokens.radius.lg, backgroundColor: c.surface, overflow: "hidden" }}>
-        {rows.map(([label, sub, Icon, onPress], i) => (
-          <Pressable key={label} onPress={onPress} accessibilityRole="button" accessibilityLabel={label === "보기 설정" ? label : `${label} 관리`}
-            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 58, paddingHorizontal: 14,
-              borderTopWidth: i ? 1 : 0, borderTopColor: c.divider, backgroundColor: pressed ? c.surfaceRow : "transparent" })}>
-            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.surfaceStrong, alignItems: "center", justifyContent: "center" }}><Icon size={18} color={c.text} /></View>
-            <View style={{ flex: 1 }}>
-              <AppText variant="body" weight={700}>{label}</AppText>
-              <AppText variant="small" color="textMuted" numberOfLines={1}>{sub}</AppText>
-            </View>
-            <ChevronRight size={18} color={c.textMuted} />
-          </Pressable>
+    // from the right, as a list (user, 2026-12-12)
+    <SidePanel visible={open} onClose={close} title="관리">
+      <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+        {groups.map((g, gi) => (
+          <View key={g.title} style={{ marginTop: gi ? 18 : 4 }}>
+            <AppText variant="small" weight={700} color="textMuted" style={{ paddingHorizontal: 12, marginBottom: 2 }}>{g.title}</AppText>
+            {g.rows.map((r, i) => (
+              <Pressable key={r.label} onPress={r.onPress} accessibilityRole="button" accessibilityLabel={r.a11y ?? `${r.label} 관리`}
+                style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 54, paddingHorizontal: 12, borderRadius: tokens.radius.md, backgroundColor: pressed ? c.surfaceRow : "transparent" })}>
+                <r.Icon size={20} color={c.textSecondary} strokeWidth={1.9} />
+                <View style={{ flex: 1, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 8, borderTopWidth: i ? 1 : 0, borderTopColor: c.divider, paddingVertical: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="body" weight={600}>{r.label}</AppText>
+                    <AppText variant="small" color="textMuted" numberOfLines={1}>{r.sub}</AppText>
+                  </View>
+                  <ChevronRight size={16} color={c.textMuted} />
+                </View>
+              </Pressable>
+            ))}
+          </View>
         ))}
-      </View>
-    </BottomSheet>
+      </ScrollView>
+    </SidePanel>
   );
 }
 

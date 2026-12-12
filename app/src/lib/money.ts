@@ -41,6 +41,7 @@ export function normalizePlan(p: any): MoneyPlan {
 
 /** The days (1..31) of month `m` of year `y` on which a plan goes out; 0 = some time that month (no date). */
 export function occurrences(p: MoneyPlan, y: number, m: number): number[] {
+  if (p.dates) { const pre = `${y}-${pad(m)}-`; return p.dates.filter((d) => d.startsWith(pre)).map((d) => Number(d.slice(8, 10))); }
   const s = ymd(p.start);
   const n = dim(y, m);
   const every = Math.max(1, p.every);
@@ -64,6 +65,7 @@ export function occurrences(p: MoneyPlan, y: number, m: number): number[] {
 
 /** "매달 25일", "2주마다 (월)", "매년 3월 5일", "한 번 · 12월 24일", "이번 달 중" */
 export function repeatLabel(p: MoneyPlan): string {
+  if (p.label) return p.label;
   const s = ymd(p.start);
   const wd = "일월화수목금토"[new Date(s.y, s.m - 1, s.d).getDay()];
   const e = p.every;
@@ -82,16 +84,38 @@ export function repeatLabel(p: MoneyPlan): string {
  * "YYYY-MM") marks a plan as gone out for the period, so payday 1 keeps the marks of the first version.
  */
 export type Period = { start: string; end: string; key: string; startDate: Date; endDate: Date; days: number };
+/** 월급날: a day of the month, or the paydays read from the 지출 캘린더 (with the day to fall back on). */
+export type Payday = number | { dates: string[]; fallback: number };
 const payOn = (y: number, m: number, payday: number) => Math.min(Math.max(1, payday), dim(y, m));
-export function periodOf(now: Date, payday = 1): Period {
+const toDate = (k: string) => { const { y, m, d } = ymd(k); return new Date(y, m - 1, d); };
+const keyOf = (d: Date) => dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+const make = (startDate: Date, endDate: Date, key: string): Period => ({
+  start: keyOf(startDate), end: keyOf(endDate), key, startDate, endDate,
+  days: dayNo(endDate.getFullYear(), endDate.getMonth() + 1, endDate.getDate()) - dayNo(startDate.getFullYear(), startDate.getMonth() + 1, startDate.getDate()) + 1,
+});
+/**
+ * From the paydays on the calendar: the last one up to today to the day before the next one (a month later on the
+ * same day when the next is not on the calendar yet). Marks use the payday's date as the key. Null before the first.
+ */
+export function periodFromDates(now: Date, dates: string[]): Period | null {
+  const t = keyOf(now);
+  const past = dates.filter((d) => d <= t).sort();
+  if (!past.length) return null;
+  const last = past[past.length - 1];
+  const next = dates.filter((d) => d > t).sort()[0];
+  const s = toDate(last);
+  const end = next ? toDate(next) : new Date(s.getFullYear(), s.getMonth() + 1, Math.min(s.getDate(), dim(s.getFullYear(), s.getMonth() + 2)));
+  end.setDate(end.getDate() - 1);
+  return make(s, end, last);
+}
+export function periodOf(now: Date, payday: Payday = 1): Period {
+  if (typeof payday === "object") return periodFromDates(now, payday.dates) ?? periodOf(now, payday.fallback);
   let y = now.getFullYear(), m = now.getMonth() + 1;
   if (now.getDate() < payOn(y, m, payday)) { m -= 1; if (m < 1) { m = 12; y -= 1; } }
   const startDate = new Date(y, m - 1, payOn(y, m, payday));
   const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
   const endDate = new Date(ny, nm - 1, payOn(ny, nm, payday) - 1);
-  const k = (d: Date) => dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
-  const days = dayNo(endDate.getFullYear(), endDate.getMonth() + 1, endDate.getDate()) - dayNo(y, m, startDate.getDate()) + 1;
-  return { start: k(startDate), end: k(endDate), key: `${y}-${pad(m)}`, startDate, endDate, days };
+  return make(startDate, endDate, `${y}-${pad(m)}`);
 }
 /** "12월", or "12월 25일 ~ 1월 24일" with a payday. */
 export function periodLabel(pr: Period): string {
@@ -137,7 +161,7 @@ export function occurrenceState(p: MoneyPlan, date: string, pr: Period, baseDate
 
 export type PlanMonth = { plan: MoneyPlan; days: string[]; left: string[]; next: string; amountMonth: number; amountLeft: number; done: boolean };
 /** Every plan with times in the period, how many are still to go out, the next one, and the money for them. */
-export function planMonths(plans: MoneyPlan[], now: Date, baseDate: Date | null, payday = 1): PlanMonth[] {
+export function planMonths(plans: MoneyPlan[], now: Date, baseDate: Date | null, payday: Payday = 1): PlanMonth[] {
   const pr = periodOf(now, payday);
   const out: PlanMonth[] = [];
   for (const p of plans) {
@@ -172,7 +196,7 @@ export type MonthSummary = {
   period: Period;
 };
 
-export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date, payday = 1): MonthSummary {
+export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date, payday: Payday = 1): MonthSummary {
   const baseDate = baseDateOf(accounts);
   const period = periodOf(now, payday);
   const total = accounts.reduce((s, a) => s + a.amount, 0);
@@ -190,7 +214,7 @@ export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Dat
 
 export type Upcoming = { plan: MoneyPlan; date: string; inDays: number };
 /** 곧 빠져나갈 돈: times from today over the next `days` days (ones marked or already out of the amounts skipped). */
-export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, days = 7, payday = 1): Upcoming[] {
+export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, days = 7, payday: Payday = 1): Upcoming[] {
   const out: Upcoming[] = [];
   const nowPr = periodOf(now, payday);
   for (let i = 0; i <= days; i++) {

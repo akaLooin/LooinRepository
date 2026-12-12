@@ -21,6 +21,7 @@ import { useEventMarks } from "../../lib/calendarView";
 import { EventCheck, useHybrid } from "../events/EventCheck";
 import { summarize, upcoming, won } from "../../lib/money";
 import { openMoney } from "../../lib/moneyDrawer";
+import { useMoneyPlans } from "../money/useMoneyPlans";
 
 const G = tokens.layout.gutter;
 const greetingKey = (h: number): TextKey => (h < 5 ? "home.greeting.night" : h < 12 ? "home.greeting.morning" : h < 18 ? "home.greeting.afternoon" : "home.greeting.evening");
@@ -44,7 +45,8 @@ export function HomeDash() {
   const ddays = useDB(selectDDays);
   const profile = useDB((d) => d.profile);
   const moneyAccounts = useDB((d) => d.money_accounts);
-  const moneyPlans = useDB((d) => d.money_plans);
+  const money = useMoneyPlans();
+  const moneyPlans = money.plans;
   const all = useDB(selectCategories);
   const config = useAppConfig(); // a notice the admin panel put on 홈
   // wording, shown cards and counts from the admin app
@@ -117,8 +119,8 @@ export function HomeDash() {
   const moneyCard = () => {
     if (!moneyAccounts.length && !moneyPlans.length) return null;
     const nowDate = new Date();
-    const s = summarize(moneyAccounts, moneyPlans, nowDate, prefs.moneyPayday);
-    const soon = upcoming(moneyPlans, nowDate, s.baseDate, 7, prefs.moneyPayday).filter((u) => u.plan.direction === "out").slice(0, 3);
+    const s = summarize(moneyAccounts, moneyPlans, nowDate, money.payday);
+    const soon = upcoming(moneyPlans, nowDate, s.baseDate, 7, money.payday).filter((u) => u.plan.direction === "out").slice(0, 3);
     return card(<>
       {cardTitle("자산", "자세히")}
       <AppText variant="helper" color="textMuted">이번 달 여유 자금</AppText>
