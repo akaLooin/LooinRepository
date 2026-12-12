@@ -99,6 +99,6 @@ export type MoneyAccount = { id: string; name: string; amount: number; spendable
 export type MoneyRepeat = "once" | "daily" | "weekly" | "monthly" | "yearly";
 export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; repeat: MoneyRepeat; every: number; start: string; noDate: boolean; doneMonths: string[]; sortOrder: number; category: string;
   /** 지출 캘린더 (read from a Google event, never stored): its times, the event, and the event's repeat in words */
-  dates?: string[]; eventId?: string; label?: string };
+  dates?: string[]; doneDates?: string[]; eventId?: string; label?: string };
 
 export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[]; money_accounts: MoneyAccount[]; money_plans: MoneyPlan[] };

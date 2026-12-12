@@ -5,7 +5,7 @@
  * the event in Google Calendar changes the spending. Pure, for tests.
  */
 import { addDays, type Day } from "./dates";
-import { expandEvents, repeatLabel as eventRepeatLabel, type CalEvent } from "./events";
+import { eventDone, expandEvents, repeatLabel as eventRepeatLabel, type CalEvent } from "./events";
 import type { MoneyPlan, MoneyRepeat } from "../data/types";
 
 /** "17,000", "50만", "1.5만원", "4500원" → a whole number of won, or null. */
@@ -74,9 +74,12 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
   const plans: MoneyPlan[] = [];
   const skipped: string[] = [];
   const extra = new Map<string, Day[]>(); // a time of a repeat changed on its own stays a time of that repeat
+  const extraDone = new Map<string, Day[]>();
   for (const e of mine) {
     const series = e.instanceOf?.split("|")[0];
-    if (series && byId.has(series)) extra.set(series, [...(extra.get(series) ?? []), e.startDate]);
+    if (!series || !byId.has(series)) continue;
+    extra.set(series, [...(extra.get(series) ?? []), e.startDate]);
+    if (eventDone(e)) extraDone.set(series, [...(extraDone.get(series) ?? []), e.startDate]);
   }
   for (const e of mine) {
     const series = e.instanceOf?.split("|")[0];
@@ -84,14 +87,17 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
     const amount = parseSpendMemo(e.memo);
     if (amount === null) { skipped.push(e.title); continue; }
     const parsed = { name: e.title.trim() || "이름 없음", amount };
-    const dates = [...new Set([...expandEvents([e], from, to).map((x) => x.startDate), ...(extra.get(e.id) ?? [])])].filter((d) => d >= from && d <= to).sort();
+    const times = expandEvents([e], from, to);
+    const dates = [...new Set([...times.map((x) => x.startDate), ...(extra.get(e.id) ?? [])])].filter((d) => d >= from && d <= to).sort();
+    // 하이브리드 모드: a time checked off on the calendar has gone out (user, 2026-12-12)
+    const doneDates = [...times.filter((x) => eventDone(x)).map((x) => x.startDate), ...(extraDone.get(e.id) ?? [])];
     const r = e.repeat;
     plans.push({
       id: `cal:${e.id}`, title: parsed.name, amount: parsed.amount, direction: "out",
       repeat: r ? KIND[r.kind] : "once", every: r?.every ?? 1, start: e.startDate, noDate: false,
       doneMonths: done.filter((k) => k.startsWith(`${e.id}|`)).map((k) => k.slice(e.id.length + 1)),
       sortOrder: 0, category: categories[e.id] ?? guessCategory(parsed.name),
-      dates, eventId: e.id, label: r ? eventRepeatLabel(r, e.startDate) : undefined,
+      dates, doneDates, eventId: e.id, label: r ? eventRepeatLabel(r, e.startDate) : undefined,
     });
   }
   return { plans, skipped };

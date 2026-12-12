@@ -152,6 +152,7 @@ export type OccurrenceState = "left" | "done" | "before";
  */
 export function occurrenceState(p: MoneyPlan, date: string, pr: Period, baseDate: Date | null): OccurrenceState {
   if (p.doneMonths.includes(pr.key)) return "done";
+  if (date && p.doneDates?.includes(date)) return "done"; // checked off on the calendar (하이브리드 모드)
   if (date && baseDate) {
     const b = dayKey(baseDate.getFullYear(), baseDate.getMonth() + 1, baseDate.getDate());
     if (b >= pr.start && date < b) return "before";

@@ -248,7 +248,8 @@ function PlanRow({ pm, month, onEdit, showCategory }: { pm: PlanMonth; month: st
   const { plan: p, days, left, amountMonth, done, next } = pm;
   const gone = left.length === 0;
   const times = days.length > 1 ? ` · ${days.length}번${left.length && left.length < days.length ? `(${left.length}번 남음)` : ""}` : "";
-  const state = done ? " · 나갔어요" : gone ? " · 반영됨" : "";
+  const checked = p.doneDates?.filter((d) => days.includes(d)).length ?? 0;
+  const state = done ? " · 나갔어요" : gone && checked ? " · 달력에서 체크함" : gone ? " · 반영됨" : "";
   const nd = next ? new Date(Number(next.slice(0, 4)), Number(next.slice(5, 7)) - 1, Number(next.slice(8, 10))) : null;
   const Icon = CATEGORY_ICONS[categoryOf(p.category).id];
   return (

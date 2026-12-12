@@ -79,3 +79,18 @@ t("지출 캘린더: 월급날 from the events with the 월급날 label; two in 
   assert.deepEqual(calendarPaydays(events, "money@cal", [{ hex: "#7986CB", name: "급여" }], "2026-12-12").dates, []);
   assert.equal(calendarPaydays(events, "money@cal", [{ hex: "#7986CB", name: "월급 날" }], "2026-12-12").dates.length, 3);
 });
+t("지출 캘린더: a time checked off on the calendar (하이브리드 모드) has gone out", () => {
+  const events = [
+    ev("c", "헬스: 30000", "2026-12-01", { repeat: { kind: "weekly", weekdays: [1, 3] }, doneDates: ["2026-12-14"] }),
+    ev("b", "선물: 5만", "2026-12-12", { doneDates: ["2026-12-12"] }),
+    ev("s", "보험: 30000", "2026-11-05", { repeat: { kind: "monthly" }, skipDates: ["2026-12-15"] }),
+    ev("s2", "보험: 30000", "2026-12-14", { instanceOf: "s|2026-12-15", doneDates: ["2026-12-14"] }),
+  ];
+  const { plans } = calendarSpendings(events, "money@cal", "2026-12-12", [], {});
+  const at = new Date(2026, 11, 15);
+  const s = summarize([{ id: "x", name: "통장", amount: 1_000_000, spendable: true, sortOrder: 0, updatedAt: new Date(2026, 11, 12).toISOString() }], plans, at);
+  // 헬스 left: 16,21,23,28,30 (the 14th checked) = 5 × 30,000; 선물 checked; 보험's moved time checked
+  assert.equal(s.leftOut, 5 * 30_000);
+  const pm = planMonths(plans, at, s.baseDate);
+  assert.equal(pm.find((x) => x.plan.title === "선물")!.left.length, 0);
+});
