@@ -85,4 +85,15 @@ export type Reminder = { id: string; timeOfDay: string }; // "HH:MM", every day
 /** 메모장 (메인 앱, 2026-12-07): notes of one's own, many of them; pinned ones first, then the latest changed. */
 export type Note = { id: string; title: string; body: string; pinned?: boolean; color?: string | null; updatedAt: string; createdAt?: string };
 
-export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[] };
+/**
+ * 자산 (메인 앱, user 2026-12-12; only the owner sees it): money where it is now (an account, cash, savings...). Only
+ * `spendable` ones count toward this month's free money. `updatedAt` = when its amount was last set.
+ */
+export type MoneyAccount = { id: string; name: string; amount: number; spendable: boolean; sortOrder: number; updatedAt: string };
+/**
+ * A planned outflow: 고정 지출 (`month` null: every month, on `day`) or 예상 지출 (`month` "YYYY-MM": that month only,
+ * `day` optional). `doneMonths` = months it was marked as gone out. `direction` "in" is kept for later (expected income).
+ */
+export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; month: string | null; day: number | null; doneMonths: string[]; sortOrder: number };
+
+export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[]; money_accounts: MoneyAccount[]; money_plans: MoneyPlan[] };

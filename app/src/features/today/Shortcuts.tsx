@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import {
-  AppText, Archive, Bell, BottomSheet, CalendarRange, Check, Clover, FileText, List, Palette, ReorderableList, Search, Settings, Sparkles, Users,
+  AppText, Archive, Bell, BottomSheet, CalendarRange, Check, Clover, FileText, List, Palette, ReorderableList, Search, Settings, Sparkles, Users, Wallet,
 } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { selectActiveCategories, useDB } from "../../data/store";
@@ -19,6 +19,7 @@ export const SHORTCUTS: { id: string; label: string; icon: Icon | "clover"; go: 
   { id: "categories", label: "카테고리", icon: "clover", go: () => router.push("/categories" as never) },
   { id: "ddays", label: "디데이", icon: Sparkles, go: () => router.push("/ddays" as never) },
   { id: "reminders", label: "리마인더", icon: Bell, go: () => router.push("/reminders" as never) },
+  { id: "money", label: "자산", icon: Wallet, go: () => router.push("/money" as never) },
   { id: "friends", label: "친구", icon: Users, go: () => router.push("/people" as never) },
   { id: "search", label: "검색", icon: Search, go: () => router.push("/search" as never) },
   { id: "display", label: "화면 설정", icon: Palette, go: () => router.push("/settings/display" as never) },

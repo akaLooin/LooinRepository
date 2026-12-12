@@ -17,7 +17,7 @@ import { applyRemoteSettings, getPrefs, settingsDirty, settingsSent } from "./pr
 import { fromSettingsRow, toSettingsRow } from "./prefsRow";
 import { seed } from "./seed";
 import { applyPull, emptyOutbox, pendingCount, push, settle, sinceFor, track, upgradeOutbox, type Outbox, type Remote } from "./sync";
-import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility } from "./types";
+import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility, MoneyAccount, MoneyPlan } from "./types";
 import { deleteEventIn, eventDoneDay, expandEvents, liftSpans, saveEventIn, seriesOf, shiftStart, type EventCategory, type EventScope } from "../lib/events";
 import { sortNotes } from "../lib/notes";
 
@@ -55,7 +55,7 @@ function persistSoon() {
   }, 300);
 }
 
-const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", bio: "" }, categories: [], todos: [], routines: [], ddays: [], diaries: [], reminders: [], event_categories: [], events: [], notes: [] });
+const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", bio: "" }, categories: [], todos: [], routines: [], ddays: [], diaries: [], reminders: [], event_categories: [], events: [], notes: [], money_accounts: [], money_plans: [] });
 
 /** Loads this device's copy for the session, then (cloud) syncs. */
 export async function startSession(next: Session) {
@@ -64,7 +64,7 @@ export async function startSession(next: Session) {
   const saved = await AsyncStorage.getItem(storageKey()).catch(() => null);
   const parsed = saved ? JSON.parse(saved) : null;
   db = parsed?.db ?? (next.mode === "demo" ? seed() : emptyDB(next.userId));
-  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [] }; // copies saved by older versions
+  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [], money_accounts: db.money_accounts ?? [], money_plans: db.money_plans ?? [] }; // copies saved by older versions
   outbox = upgradeOutbox(parsed?.outbox);
   liftOldSpans();
   lastPulled = parsed?.lastPulled ?? null;
@@ -714,6 +714,48 @@ export function saveNote(input: Partial<Note> & { id?: string }): string {
   set({ ...db, notes: [...db.notes, { title: "", body: "", pinned: false, color: null, ...input, id, updatedAt: at, createdAt: at }] });
   return id;
 }
+// 자산 (메인 앱, user 2026-12-12)
+export function saveMoneyAccount(input: Partial<MoneyAccount> & { id?: string }): string {
+  const at = now();
+  const old = input.id ? db.money_accounts.find((a) => a.id === input.id) : undefined;
+  if (old) {
+    // the day the amounts were last set moves only when the amount itself changes
+    const amountChanged = input.amount !== undefined && input.amount !== old.amount;
+    set({ ...db, money_accounts: db.money_accounts.map((a) => (a.id === old.id ? { ...a, ...input, id: a.id, updatedAt: amountChanged ? at : a.updatedAt } : a)) });
+    return old.id;
+  }
+  const id = input.id ?? newId();
+  const sortOrder = Math.max(0, ...db.money_accounts.map((a) => a.sortOrder)) + 1;
+  set({ ...db, money_accounts: [...db.money_accounts, { name: "", amount: 0, spendable: true, sortOrder, ...input, id, updatedAt: at }] });
+  return id;
+}
+export function deleteMoneyAccount(id: string) {
+  set({ ...db, money_accounts: db.money_accounts.filter((a) => a.id !== id) });
+}
+export function saveMoneyPlan(input: Partial<MoneyPlan> & { id?: string }): string {
+  const old = input.id ? db.money_plans.find((p) => p.id === input.id) : undefined;
+  if (old) {
+    set({ ...db, money_plans: db.money_plans.map((p) => (p.id === old.id ? { ...p, ...input, id: p.id } : p)) });
+    return old.id;
+  }
+  const id = input.id ?? newId();
+  const sortOrder = Math.max(0, ...db.money_plans.map((p) => p.sortOrder)) + 1;
+  set({ ...db, money_plans: [...db.money_plans, { title: "", amount: 0, direction: "out", month: null, day: null, doneMonths: [], sortOrder, ...input, id }] });
+  return id;
+}
+export function deleteMoneyPlan(id: string) {
+  set({ ...db, money_plans: db.money_plans.filter((p) => p.id !== id) });
+}
+/** Mark a plan as gone out this month, or not. */
+export function toggleMoneyPlanDone(id: string, month: string) {
+  set({ ...db, money_plans: db.money_plans.map((p) => {
+    if (p.id !== id) return p;
+    const done = new Set(p.doneMonths);
+    if (done.has(month)) done.delete(month); else done.add(month);
+    return { ...p, doneMonths: [...done].sort().slice(-24) };
+  }) });
+}
+
 export function deleteNote(id: string) {
   set({ ...db, notes: db.notes.filter((n) => n.id !== id) });
 }

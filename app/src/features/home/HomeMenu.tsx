@@ -2,7 +2,7 @@ import { useInsets } from "../../theme";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
-import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X, ChevronUp, ChevronDown } from "../../components";
+import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X, ChevronUp, ChevronDown, Wallet } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { moveEventCategory, saveEventCategory, selectEventCategories, useDB } from "../../data/store";
 import { EVENT_VISIBILITY, type EventVisibility } from "../../lib/events";
@@ -61,6 +61,8 @@ function ManageSheet({ open, onClose, go }: { open: boolean; onClose: () => void
     ["루틴", "반복하는 할 일", List, "/routines"],
     ["디데이", "다가오는 날 세기", Sparkles, "/ddays"],
     ["리마인더", "매일 알림 시간", Bell, "/reminders"],
+    // 자산 (user, 2026-12-12): only the owner sees it
+    ["자산", "이번 달 여유 자금", Wallet, "/money"],
   ];
   return (
     <BottomSheet visible={open} onClose={close} title="관리">
