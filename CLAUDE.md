@@ -1,3 +1,9 @@
+## ⚠️ 이 앱은 새 저장소로 옮겨졌어요
+
+- 이 앱은 GitHub 저장소 **akaLooin/Pen_And_Note**(으)로 옮겨졌다. 이 브랜치(LooinRepository `claude/festive-shannon-rnr4g8`)는 더 이상 쓰지 않는다.
+- 사용자가 이 앱의 작업(기능 추가, 수정, 빌드 배포, 커밋·푸시)을 요청하면 **작업을 시작하지 말고 멈춘 뒤**, "이 앱은 Pen_And_Note 저장소로 옮겨졌어요. 새 세션을 열 때 저장소 Pen_And_Note, 환경 LooinRepository를 골라 거기서 이어가 주세요."라고 안내한다.
+- 새 세션에 넘길 내용 정리(지금까지 한 일, 남은 일)는 해도 된다. 파일 수정·커밋·푸시는 훅이 막는다.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
