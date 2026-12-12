@@ -1,0 +1,58 @@
+# Puts the 립마크 MCP server (supabase/functions/lipmark-mcp) on Supabase whenever it changes on the work branch, so
+# no PC is needed (user, 2026-12-11: "PC 사용은 지금 어려운데"). Steps for the user: the function's README.
+# Needs the repository secret SUPABASE_ACCESS_TOKEN (supabase.com → Account → Access Tokens). The project comes from
+# SUPABASE_PROJECT_REF, or else from the SUPABASE_URL secret the admin settings copy already uses. Without them the
+# job skips. To try again after adding a secret: Actions → 립마크 MCP deploy → the last run → Re-run all jobs.
+# The function's own secrets (LIPMARK_MCP_TOKEN, LIPMARK_MCP_USER_ID) are set in the Supabase dashboard, not here.
+name: 립마크 MCP deploy
+on:
+  push:
+    branches: [claude/replica-skill-install-ll9jb4]
+    paths: ["supabase/functions/lipmark-mcp/**", ".github/workflows/deploy-lipmark-mcp.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-lipmark-mcp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      PROJECT_URL: ${{ secrets.SUPABASE_URL }}
+    steps:
+      - name: Which project
+        id: ref
+        run: |
+          ref="$PROJECT_REF"
+          if [ -z "$ref" ] && [ -n "$PROJECT_URL" ]; then
+            ref="$(printf '%s' "$PROJECT_URL" | sed -E 's#^https?://([a-z0-9]+)\.supabase\.co.*#\1#')"
+          fi
+          if ! printf '%s' "$ref" | grep -Eq '^[a-z0-9]{20}$'; then ref=""; fi
+          # the project id stays out of the public run log (the repository is public)
+          if [ -n "$ref" ]; then echo "::add-mask::$ref"; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - name: No secrets yet
+        if: env.SUPABASE_ACCESS_TOKEN == '' || steps.ref.outputs.ref == ''
+        run: echo "SUPABASE_ACCESS_TOKEN or the project (SUPABASE_PROJECT_REF / SUPABASE_URL) is not set; nothing deployed."
+      - uses: actions/checkout@v4
+        if: env.SUPABASE_ACCESS_TOKEN != '' && steps.ref.outputs.ref != ''
+      - uses: actions/setup-node@v4
+        if: env.SUPABASE_ACCESS_TOKEN != '' && steps.ref.outputs.ref != ''
+        with:
+          node-version: 22
+      - name: Tests
+        if: env.SUPABASE_ACCESS_TOKEN != '' && steps.ref.outputs.ref != ''
+        run: node supabase/functions/lipmark-mcp/core.test.ts
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && steps.ref.outputs.ref != ''
+        with:
+          version: latest
+      - name: Deploy
+        if: env.SUPABASE_ACCESS_TOKEN != '' && steps.ref.outputs.ref != ''
+        run: supabase functions deploy lipmark-mcp --no-verify-jwt --use-api --remote="${{ steps.ref.outputs.ref }}" --yes
