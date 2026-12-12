@@ -1,0 +1,35 @@
+# Checks that SQL run by hand in the Supabase SQL editor took effect: asks for each new column with the publishable
+# key (the same secrets as "admin settings copy"). Rows stay private (RLS); only "the column exists" is learned:
+# a missing column fails before any row is read. The log lists OK / MISSING per column. Runs when this file changes
+# and by hand (Actions → schema check → Run workflow).
+name: schema check
+on:
+  push:
+    branches: [claude/replica-skill-install-ll9jb4]
+    paths: [.github/workflows/schema-check.yml]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+    steps:
+      - name: Columns
+        if: env.SUPABASE_URL != '' && env.SUPABASE_KEY != ''
+        run: |
+          fail=0
+          for item in \
+            "20261212000000 money_accounts id" \
+            "20261213000000 money_plans category" \
+            "20261214000000 money_records id" \
+            "20261214000000 money_accounts is_main" \
+            "20261214000000 money_plans account_id" \
+            "20261215000000 events spend_amount" \
+            "20261215000000 events spend_account_id"; do
+            set -- $item
+            body=$(curl -s "$SUPABASE_URL/rest/v1/$2?select=$3&limit=0" -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
+            if echo "$body" | grep -qE '"(42703|42P01|PGRST204|PGRST205)"'; then echo "MISSING $1 $2.$3"; fail=1; else echo "OK      $1 $2.$3"; fi
+          done
+          exit $fail
