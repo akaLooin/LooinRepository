@@ -1,3 +1,7 @@
+## 공유 뇌
+
+- 지난 일이나 진행 중인 작업 얘기가 나오면 먼저 Claude 문서 '공유 뇌 (메인)'을 읽고, 필요하면 그 달 기록 '공유 뇌 기록 YYYY년 M월'을 볼 것. 문서는 claude.ai 아티팩트 폴더 '공유 뇌'에 있음.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
