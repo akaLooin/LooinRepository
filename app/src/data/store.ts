@@ -20,6 +20,7 @@ import { applyPull, emptyOutbox, pendingCount, push, settle, sinceFor, track, up
 import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility, MoneyAccount, MoneyPlan } from "./types";
 import { deleteEventIn, eventDoneDay, expandEvents, liftSpans, saveEventIn, seriesOf, shiftStart, type EventCategory, type EventScope } from "../lib/events";
 import { sortNotes } from "../lib/notes";
+import { normalizePlan } from "../lib/money";
 
 // ── session: demo (sample data, this device only) or cloud (signed in, synced) ──
 type Session = { mode: "demo" } | { mode: "cloud"; userId: string; remote: Remote };
@@ -64,7 +65,7 @@ export async function startSession(next: Session) {
   const saved = await AsyncStorage.getItem(storageKey()).catch(() => null);
   const parsed = saved ? JSON.parse(saved) : null;
   db = parsed?.db ?? (next.mode === "demo" ? seed() : emptyDB(next.userId));
-  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [], money_accounts: db.money_accounts ?? [], money_plans: db.money_plans ?? [] }; // copies saved by older versions
+  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [], money_accounts: db.money_accounts ?? [], money_plans: (db.money_plans ?? []).map(normalizePlan) }; // copies saved by older versions
   outbox = upgradeOutbox(parsed?.outbox);
   liftOldSpans();
   lastPulled = parsed?.lastPulled ?? null;
@@ -740,7 +741,7 @@ export function saveMoneyPlan(input: Partial<MoneyPlan> & { id?: string }): stri
   }
   const id = input.id ?? newId();
   const sortOrder = Math.max(0, ...db.money_plans.map((p) => p.sortOrder)) + 1;
-  set({ ...db, money_plans: [...db.money_plans, { title: "", amount: 0, direction: "out", month: null, day: null, doneMonths: [], sortOrder, ...input, id }] });
+  set({ ...db, money_plans: [...db.money_plans, { title: "", amount: 0, direction: "out", repeat: "monthly", every: 1, start: today(), noDate: false, doneMonths: [], sortOrder, ...input, id }] });
   return id;
 }
 export function deleteMoneyPlan(id: string) {

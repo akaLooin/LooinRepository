@@ -91,9 +91,12 @@ export type Note = { id: string; title: string; body: string; pinned?: boolean; 
  */
 export type MoneyAccount = { id: string; name: string; amount: number; spendable: boolean; sortOrder: number; updatedAt: string };
 /**
- * A planned outflow: 고정 지출 (`month` null: every month, on `day`) or 예상 지출 (`month` "YYYY-MM": that month only,
- * `day` optional). `doneMonths` = months it was marked as gone out. `direction` "in" is kept for later (expected income).
+ * A planned outflow. `repeat` + `every` (user, 2026-12-12: every day, every few weeks, every year...): "once" on
+ * `start` (or, with `noDate`, some time in that month), "daily"/"weekly" every `every` days/weeks from `start`,
+ * "monthly" on `start`'s day every `every` months, "yearly" on `start`'s day and month. `doneMonths` = months whose
+ * times were marked as gone out. `direction` "in" is kept for later (expected income).
  */
-export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; month: string | null; day: number | null; doneMonths: string[]; sortOrder: number };
+export type MoneyRepeat = "once" | "daily" | "weekly" | "monthly" | "yearly";
+export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; repeat: MoneyRepeat; every: number; start: string; noDate: boolean; doneMonths: string[]; sortOrder: number };
 
 export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[]; money_accounts: MoneyAccount[]; money_plans: MoneyPlan[] };

@@ -5,6 +5,8 @@ import { closeNotes, dragNotes, notesProgress, releaseNotes, setNotesWidth, useN
 import { tokens, useInsets, useTheme } from "../../theme";
 import { NoteEditor } from "./NoteEditScreen";
 import { NotesList } from "./NotesScreen";
+import { closeMoney, dragMoney, moneyProgress, releaseMoney, useMoneyShown } from "../../lib/moneyDrawer";
+import { MoneyBody, MoneyPanelHeader } from "../money/MoneyScreen";
 
 /**
  * 메모장 (메인 앱, user 2026-12-07): a page as wide as the screen that comes in from the left while the app moves out
@@ -24,7 +26,11 @@ export function NotesDrawerHost() {
  */
 export function NotesPushed({ children }: { children: React.ReactNode }) {
   const width = useNotesWidth();
-  const translateX = notesProgress.interpolate({ inputRange: [0, 1], outputRange: [0, width] });
+  // 메모장 pushes it to the right, 자산 to the left
+  const translateX = Animated.subtract(
+    notesProgress.interpolate({ inputRange: [0, 1], outputRange: [0, width] }),
+    moneyProgress.interpolate({ inputRange: [0, 1], outputRange: [0, width] }),
+  );
   return (
     <Animated.View style={{ flex: 1, transform: [{ translateX }] }} onLayout={(e) => setNotesWidth(e.nativeEvent.layout.width)}>
       {children}
@@ -73,6 +79,39 @@ function Panel({ width }: { width: number }) {
             <NotesList onOpen={setEditing} />
           </>
         )}
+      </Animated.View>
+    </View>
+  );
+}
+
+/** 자산 from the right (user, 2026-12-12): the same kind of panel as 메모장, on the other side. */
+export function MoneyDrawerHost() {
+  const shown = useMoneyShown();
+  const width = useNotesWidth();
+  if (!shown) return null;
+  return <MoneyPanel width={width} />;
+}
+
+function MoneyPanel({ width }: { width: number }) {
+  const { c } = useTheme();
+  const insets = useInsets();
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { closeMoney(); return true; });
+    return () => sub.remove();
+  }, []);
+  // a swipe to the right on the panel pushes it back
+  const swipe = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => g.dx > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+    onPanResponderMove: (_, g) => dragMoney(-g.dx, 1),
+    onPanResponderRelease: (_, g) => releaseMoney(-g.dx, -g.vx, 1),
+    onPanResponderTerminate: (_, g) => releaseMoney(-g.dx, -g.vx, 1),
+  })).current.panHandlers;
+  const translateX = moneyProgress.interpolate({ inputRange: [0, 1], outputRange: [width, 0] });
+  return (
+    <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}>
+      <Animated.View {...swipe} style={{ position: "absolute", left: 0, top: 0, bottom: 0, width, backgroundColor: c.bg, transform: [{ translateX }], paddingTop: insets.top }}>
+        <MoneyPanelHeader onClose={closeMoney} />
+        <MoneyBody />
       </Animated.View>
     </View>
   );

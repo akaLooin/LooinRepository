@@ -4,6 +4,8 @@ import type { CalEvent, Category, EventCategory, DDay, Diary, MoneyAccount, Mone
 export type Table = "categories" | "routines" | "todos" | "ddays" | "diaries" | "reminders" | "event_categories" | "events" | "notes" | "money_accounts" | "money_plans";
 export const TABLES: Table[] = ["categories", "routines", "todos", "ddays", "diaries", "reminders", "event_categories", "events", "notes", "money_accounts", "money_plans"]; // push order (parents first)
 
+import { normalizePlan } from "../lib/money";
+
 type Row = Record<string, unknown>;
 const n = (v: unknown) => (v === undefined ? null : v);
 const u = <T,>(v: T | null | undefined) => (v === null ? undefined : v) as T | undefined;
@@ -78,7 +80,7 @@ export const toRow = {
   money_accounts: (a: MoneyAccount, user_id: string): Row => ({ id: a.id, user_id, name: a.name.slice(0, 40), amount: Math.round(a.amount), spendable: a.spendable,
     sort_order: a.sortOrder, amount_at: a.updatedAt }),
   money_plans: (p: MoneyPlan, user_id: string): Row => ({ id: p.id, user_id, title: p.title.slice(0, 60), amount: Math.max(0, Math.round(p.amount)), direction: p.direction,
-    month: p.month, day: p.day, done_months: p.doneMonths, sort_order: p.sortOrder }),
+    repeat: p.repeat, every: Math.max(1, Math.round(p.every)), start: p.start, no_date: p.noDate, done_months: p.doneMonths, sort_order: p.sortOrder }),
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -135,7 +137,7 @@ export const fromRow = {
   notes: (r: R): Note => ({ id: r.id, title: r.title ?? "", body: r.body ?? "", pinned: !!r.pinned, color: r.color ?? null, updatedAt: r.updated_at ?? new Date().toISOString(), createdAt: r.created_at ?? undefined }),
   money_accounts: (r: R): MoneyAccount => ({ id: r.id, name: r.name ?? "", amount: Number(r.amount ?? 0), spendable: r.spendable !== false, sortOrder: Number(r.sort_order ?? 0),
     updatedAt: r.amount_at ?? r.updated_at ?? new Date().toISOString() }),
-  money_plans: (r: R): MoneyPlan => ({ id: r.id, title: r.title ?? "", amount: Number(r.amount ?? 0), direction: r.direction === "in" ? "in" : "out",
-    month: typeof r.month === "string" ? r.month : null, day: r.day == null ? null : Number(r.day), doneMonths: Array.isArray(r.done_months) ? r.done_months.map(String) : [],
-    sortOrder: Number(r.sort_order ?? 0) }),
+  money_plans: (r: R): MoneyPlan => normalizePlan({ id: r.id, title: r.title ?? "", amount: Number(r.amount ?? 0), direction: r.direction === "in" ? "in" : "out",
+    repeat: r.repeat, every: r.every, start: r.start, noDate: !!r.no_date, month: r.month, day: r.day,
+    doneMonths: Array.isArray(r.done_months) ? r.done_months.map(String) : [], sortOrder: Number(r.sort_order ?? 0) }),
 };

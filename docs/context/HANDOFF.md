@@ -1,6 +1,6 @@
 # HANDOFF — 지금 어디까지 왔나
 
-마지막 갱신: 2026-12-07 · 브랜치 `claude/replica-skill-install-ll9jb4` (main보다 앞섬, PR 없음)
+마지막 갱신: 2026-12-12 · 브랜치 `claude/replica-skill-install-ll9jb4` (main보다 앞섬, PR 없음)
 
 ## 한 줄 요약
 **이름(11-21)**: 메인 앱 = 립마크(Lib Mark, 디자인 앱 빌드), 복사 앱 = 기존 앱, 관리자 앱 = 립마크 관리자, 원본 앱 = todo mate. 아이콘 `app/assets/libmark/`(노트 + 초록 리본 책갈피 + 별 표시, 관리자는 주황 리본); 이름·아이콘은 새 APK부터(메인·관리자). 메인 앱 공지사항은 관리자 앱에서 쓴 것만(복사 앱의 기본 공지 숨김), 관리 메뉴에서 할 일 캘린더 뺌.
@@ -11,7 +11,7 @@
 **메모장(12-07, SQL 20261130000000)**: 표 `notes`(동기화 TABLES에 추가, `pull_changes`에 notes), `features/notes/`(목록 `/notes`, 편집 `/notes/[id]`, 적는 대로 저장), 홈·달력 탭 오른쪽으로 밀면 손가락을 따라 왼쪽 탭처럼 들어오는 화면 폭 메모장(앱 전체가 오른쪽으로 밀려남: 루트 `NotesPushed` + `NotesDrawerHost`, 상태 `lib/notesDrawer.ts`, 안에서 목록·편집, 왼쪽으로 밀기·✕·뒤로 = 닫기; `/notes` 화면도 남아 있음). 12-05 새 APK 설치 완료.
 **12-08 (요약)**: 하이브리드 모드(일정 체크: `EventCheck`, `toggleEventDone`, 여러 날은 공유·`doneEachDay`), 일정 카테고리 순서(보기 설정 화살표 = 달력·편집 목록 순서), 왼쪽 캘린더 색 `HeadBox`, 시간 바퀴 가운데 맞춤, 공휴일 빨간 날, 스킨 7개(`mecha`, `ink`), 서버 `fields_hash`로 같은 PATCH 건너뜀. SQL은 20261203000000까지 실행 완료. 자세한 건 build-log.
 **12-09**: 스티커 새로 = 마크 친구들(`components/Sticker.tsx`, id `mark.*`, 옛 클로버는 `StickerClover.tsx`로 복사 앱 전용, 서로의 id를 같은 이름으로 그림). 일기 오늘의 노래(`Diary.song`, SQL 20261204000000 — PC-TODO 31, `features/diary/song.tsx`, `lib/song.ts`). 푸시 문구 mark.* 인식(push 재배포 완료). SQL 20261204000000 실행 완료.
-**12-11~12**: 메모장 패널 타이핑 수정, 하루 알림 켜기/끄기·아침점심저녁(`prefs.dailyReminders/remindersPaused`). **자산(12-12, 나만 보기)**: 표 `money_accounts`·`money_plans`(SQL 20261212000000 — PC-TODO 33), 계산 `lib/money.ts`(테스트 `test-money.ts`), 화면 `features/money/MoneyScreen.tsx`(`/money`). 다음 단계 후보: 예상 수입, 결제일 달력 표시·알림, 지출 기록.
+**12-11~12**: 메모장 패널 타이핑 수정, 하루 알림 켜기/끄기·아침점심저녁(`prefs.dailyReminders/remindersPaused`). **자산(12-12, 나만 보기)**: 표 `money_accounts`·`money_plans`(SQL 20261212000000 — PC-TODO 33), 계산 `lib/money.ts`(테스트 `test-money.ts`), 화면 `features/money/MoneyScreen.tsx`(`/money`), 반복(매일·N주마다·매년 등, `occurrences`), 쉼표 입력, 오른쪽→왼쪽 밀기 = 자산 창(`lib/moneyDrawer.ts`, `MoneyDrawerHost`), 홈 자산 카드, ≡ 메뉴 목록형. 다음 단계 후보: 예상 수입, 결제일 달력 표시·알림, 지출 기록.
 todo mate 개인용 재구현(Expo + Supabase).
 
 ## 진행 현황 (`replica/features.csv`의 clone 열)
@@ -42,11 +42,6 @@ todo mate 개인용 재구현(Expo + Supabase).
 - 친구·대화·스티커·할 일 캘린더·푸시✅·피드·일기(기분 온도·임시 저장)·크루 1·2차
 - SQL 실행 완료 ✅: 20261107000000 ~ 20261109000200. 20261118000000_events도 실행 ✅. **미실행/미확인**: 20261120000000_important, 20261109000300_crews2, 20261112000000_my_features
 - 이용자 PC 할 일: push 재배포 + Webhook crew_messages(backend.md 17), `npm.cmd install` 후 새 APK(새 네이티브 부품: clipboard·keyboard-controller·reanimated·media-library)
-
-## 3단계 (11-12): 디데이 당일 포함, 루틴 종료 없음, 사진 크게 보기, 뽀모도로, 검색, 알림 탭, 날짜로 끌어 옮기기
-
-## 4단계 (11-18~20): 일정 · 시간표 · 중요한 날 · 별 모양
-- 일정 = `events` 표(`lib/events.ts`, `features/events/`), 시간표 `/events/[date]`(하루씩 넘기기, 늘이기·꾹 옮기기 `lib/eventDrag.ts`, 1분 휠 `TimeGrid`). 중요한 날 = 할 일 체크 꾹(`toggleImportant`)·일정 강조, 빛 효과 `components/Highlight.tsx`(`glowColor`, 기본 #00FF7F). SQL 미실행 표/열은 폰에서 대기(`missingTable`/`missingColumn`). 자세한 건 `replica/build-log.md`
 
 ## 5단계: 출시 리디자인 (2026-11-21~)
 - 디자인 앱(`DESIGN_TRIAL`) 구조·관리자 앱·속도·끌기 등 자세한 내용은 `replica/build-log.md`의 "HANDOFF에서 옮김 (11-23)"

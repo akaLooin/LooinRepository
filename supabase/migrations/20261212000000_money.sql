@@ -21,8 +21,10 @@ create table if not exists money_plans (
   title text not null default '' check (char_length(title) <= 60),
   amount bigint not null default 0 check (amount >= 0),
   direction text not null default 'out' check (direction in ('out', 'in')),
-  month text check (month is null or month ~ '^[0-9]{4}-[0-9]{2}$'),
-  day smallint check (day is null or day between 1 and 31),
+  repeat text not null default 'monthly' check (repeat in ('once', 'daily', 'weekly', 'monthly', 'yearly')),
+  every smallint not null default 1 check (every between 1 and 365),
+  start date not null default current_date,
+  no_date boolean not null default false,
   done_months text[] not null default '{}',
   sort_order int not null default 0,
   created_at timestamptz not null default now(),
@@ -30,6 +32,11 @@ create table if not exists money_plans (
   deleted_at timestamptz
 );
 create index if not exists money_plans_sync on money_plans (user_id, updated_at);
+-- 반복 (12-12 두 번째): 처음 버전을 이미 실행했어도 칸이 생기게
+alter table money_plans add column if not exists repeat text not null default 'monthly';
+alter table money_plans add column if not exists every smallint not null default 1;
+alter table money_plans add column if not exists start date not null default current_date;
+alter table money_plans add column if not exists no_date boolean not null default false;
 
 drop trigger if exists money_accounts_updated on money_accounts;
 create trigger money_accounts_updated before update on money_accounts

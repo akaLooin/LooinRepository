@@ -18,7 +18,7 @@ import { loadPrefs, usePrefs } from "../data/prefs";
 import { KeyboardRoot } from "../components/KeyboardSpacer";
 import { PhotoViewerHost } from "../components/PhotoViewer";
 import { PortalHost } from "../components/Portal";
-import { NotesDrawerHost, NotesPushed } from "../features/notes/NotesDrawer";
+import { MoneyDrawerHost, NotesDrawerHost, NotesPushed } from "../features/notes/NotesDrawer";
 import { UpdateCurtain } from "../components/UpdateCurtain";
 import { AuthGate } from "../features/auth/AuthGate";
 import { AdminApp } from "../features/admin/AdminApp";
@@ -87,6 +87,8 @@ function Shell() {
         {/* the main app's sheets, drawn above every screen in the app's own window */}
         {/* 메모장: the side panel pulled in from 홈/달력 (main app) */}
         {DESIGN_TRIAL && !ADMIN_APP ? <NotesDrawerHost /> : null}
+        {/* 자산: the side panel pulled in from the right (main app) */}
+        {DESIGN_TRIAL && !ADMIN_APP ? <MoneyDrawerHost /> : null}
         <PortalHost />
         {/* 지금 업데이트: 립마크's own screen while a new version comes in (main app) */}
         {DESIGN_TRIAL ? <UpdateCurtain /> : null}

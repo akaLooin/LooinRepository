@@ -2,7 +2,7 @@ import { useInsets } from "../../theme";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
-import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X, ChevronUp, ChevronDown, Wallet } from "../../components";
+import { AppText, Bell, BottomSheet, CalendarDays, ChevronLeft, List, Palette, PopupMenu, Sparkles, Toggle, X, ChevronUp, ChevronDown, ChevronRight, Wallet } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { moveEventCategory, saveEventCategory, selectEventCategories, useDB } from "../../data/store";
 import { EVENT_VISIBILITY, type EventVisibility } from "../../lib/events";
@@ -64,30 +64,26 @@ function ManageSheet({ open, onClose, go }: { open: boolean; onClose: () => void
     // 자산 (user, 2026-12-12): only the owner sees it
     ["자산", "이번 달 여유 자금", Wallet, "/money"],
   ];
+  // a list, not tiles (user, 2026-12-12: more features will come), 보기 설정 last
+  const rows: [string, string, typeof List, () => void][] = [
+    ...tiles.map(([label, sub, Icon, href]) => [label, sub, Icon, go(href)] as [string, string, typeof List, () => void]),
+    ...(DESIGN_TRIAL ? [["보기 설정", "달력에 보일 것 · 공개 범위", CalendarDays, () => setViewing(true)] as [string, string, typeof List, () => void]] : []),
+  ];
   return (
     <BottomSheet visible={open} onClose={close} title="관리">
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-        {tiles.map(([label, sub, Icon, href]) => (
-          <Pressable key={href} onPress={go(href)} accessibilityRole="button" accessibilityLabel={`${label} 관리`}
-            style={({ pressed }) => ({ width: "48%", flexGrow: 1, padding: 14, gap: 10, borderRadius: tokens.radius.lg, backgroundColor: pressed ? c.surfaceRow : c.surface })}>
-            <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.surfaceStrong, alignItems: "center", justifyContent: "center" }}><Icon size={19} color={c.text} /></View>
-            <View>
+      <View style={{ borderRadius: tokens.radius.lg, backgroundColor: c.surface, overflow: "hidden" }}>
+        {rows.map(([label, sub, Icon, onPress], i) => (
+          <Pressable key={label} onPress={onPress} accessibilityRole="button" accessibilityLabel={label === "보기 설정" ? label : `${label} 관리`}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 58, paddingHorizontal: 14,
+              borderTopWidth: i ? 1 : 0, borderTopColor: c.divider, backgroundColor: pressed ? c.surfaceRow : "transparent" })}>
+            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.surfaceStrong, alignItems: "center", justifyContent: "center" }}><Icon size={18} color={c.text} /></View>
+            <View style={{ flex: 1 }}>
               <AppText variant="body" weight={700}>{label}</AppText>
               <AppText variant="small" color="textMuted" numberOfLines={1}>{sub}</AppText>
             </View>
+            <ChevronRight size={18} color={c.textMuted} />
           </Pressable>
         ))}
-        {/* 보기 설정 (user, 2026-11-23): which Google calendars the 달력 tab shows */}
-        {DESIGN_TRIAL ? (
-          <Pressable onPress={() => setViewing(true)} accessibilityRole="button" accessibilityLabel="보기 설정"
-            style={({ pressed }) => ({ width: "48%", flexGrow: 1, padding: 14, gap: 10, borderRadius: tokens.radius.lg, backgroundColor: pressed ? c.surfaceRow : c.surface })}>
-            <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.surfaceStrong, alignItems: "center", justifyContent: "center" }}><CalendarDays size={19} color={c.text} /></View>
-            <View>
-              <AppText variant="body" weight={700}>보기 설정</AppText>
-              <AppText variant="small" color="textMuted" numberOfLines={1}>달력에 보일 것 · 공개 범위</AppText>
-            </View>
-          </Pressable>
-        ) : null}
       </View>
     </BottomSheet>
   );

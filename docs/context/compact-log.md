@@ -99,3 +99,21 @@
   - 9c3829e fix: a long diary scrolls with the keyboard up (the text field no longer takes the drag) and follows the new line when writing at the end
   - 383ec86 docs: HANDOFF back near its size (Google and 12-08 details moved to the build log)
   - bb7ccf8 feat: 립마크's own stickers (마크 친구들: the app's check star with a face and a librarian's marking-note prop each; old clover ids drawn as their 마크, the copy app keeps its clovers); the diary's 오늘의 노래 (title, singer, a link; ▶ plays it or searches YouTube; friends see it)
+
+## 2026-12-12 04:14 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD 70a6e60
+- 커밋 안 된 파일: 13개
+  - `pp/scripts/test-money.ts`
+  - `app/src/app/_layout.tsx`
+  - `app/src/data/rows.ts`
+  - `app/src/data/store.ts`
+  - `app/src/data/types.ts`
+  - `app/src/features/home/HomeMenu.tsx`
+  - `app/src/features/money/MoneyScreen.tsx`
+  - `app/src/features/notes/NotesDrawer.tsx`
+  - `app/src/features/notes/useNotesSwipe.ts`
+  - `app/src/lib/money.ts`
+- 최근 커밋:
+  - 70a6e60 merge: lipmark-mcp from the remote branch
+  - c52f801 feat: 자산 (only the owner sees it): accounts entered by hand, the month's fixed and expected spending, and this month's free money with a per-day amount; tables money_accounts and money_plans (SQL 20261212000000)
+  - db7b30b fix: lipmark-mcp easier to connect and to trace

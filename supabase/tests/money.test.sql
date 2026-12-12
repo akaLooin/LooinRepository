@@ -10,7 +10,7 @@ insert into auth.users (id) values ('00000000-0000-0000-0000-0000b0b0b001'), ('0
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000b0b0b001');
 insert into money_accounts (id, user_id, name, amount) values ('b0b00000-0000-0000-0000-000000000001', auth.uid(), '월급 통장', 1500000);
-insert into money_plans (id, user_id, title, amount, day) values ('b0b00000-0000-0000-0000-000000000002', auth.uid(), '월세', 500000, 25);
+insert into money_plans (id, user_id, title, amount, repeat, every, start) values ('b0b00000-0000-0000-0000-000000000002', auth.uid(), '헬스', 30000, 'weekly', 2, '2026-12-03');
 do $$ begin
   assert jsonb_array_length(pull_changes('1970-01-01')->'money_accounts') = 1, 'my accounts come with the sync';
   assert jsonb_array_length(pull_changes('1970-01-01')->'money_plans') = 1, 'my plans come with the sync';

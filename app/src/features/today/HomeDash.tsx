@@ -19,6 +19,8 @@ import { agendaSort } from "./AgendaList";
 import { useNotesSwipe } from "../notes/useNotesSwipe";
 import { useEventMarks } from "../../lib/calendarView";
 import { EventCheck, useHybrid } from "../events/EventCheck";
+import { summarize, upcoming, won } from "../../lib/money";
+import { openMoney } from "../../lib/moneyDrawer";
 
 const G = tokens.layout.gutter;
 const greetingKey = (h: number): TextKey => (h < 5 ? "home.greeting.night" : h < 12 ? "home.greeting.morning" : h < 18 ? "home.greeting.afternoon" : "home.greeting.evening");
@@ -41,6 +43,8 @@ export function HomeDash() {
   const cats = useDB(selectActiveCategories);
   const ddays = useDB(selectDDays);
   const profile = useDB((d) => d.profile);
+  const moneyAccounts = useDB((d) => d.money_accounts);
+  const moneyPlans = useDB((d) => d.money_plans);
   const all = useDB(selectCategories);
   const config = useAppConfig(); // a notice the admin panel put on 홈
   // wording, shown cards and counts from the admin app
@@ -108,6 +112,36 @@ export function HomeDash() {
       {more ? <ChevronRight size={16} color={c.textMuted} /> : null}
     </View>
   );
+
+  // 자산 under 할 일: this month's free money and what goes out in the next 7 days (user, 2026-12-12)
+  const moneyCard = () => {
+    if (!moneyAccounts.length && !moneyPlans.length) return null;
+    const nowDate = new Date();
+    const s = summarize(moneyAccounts, moneyPlans, nowDate);
+    const soon = upcoming(moneyPlans, nowDate, s.baseDate, 7).filter((u) => u.plan.direction === "out").slice(0, 3);
+    return card(<>
+      {cardTitle("자산", "자세히")}
+      <AppText variant="helper" color="textMuted">이번 달 여유 자금</AppText>
+      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 2 }}>
+        <AppText variant="monthTitle" weight={700} color={s.free < 0 ? "danger" : "text"}>{won(s.free)}</AppText>
+        {s.free > 0 && s.daysLeft ? <AppText variant="small" color="textMuted">{`하루 ${won(s.perDay)}`}</AppText> : null}
+      </View>
+      {soon.length ? (
+        <View style={{ marginTop: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.sectionLine }}>
+          <AppText variant="helper" weight={700} style={{ marginBottom: 2 }}>곧 나갈 돈</AppText>
+          {soon.map((u) => (
+            <View key={`${u.plan.id}-${u.date}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 }}>
+              <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: u.inDays === 0 ? c.dday + "33" : c.surfaceStrong }}>
+                <AppText variant="small" weight={700} color={u.inDays === 0 ? "dday" : "textSecondary"}>{u.inDays === 0 ? "오늘" : u.inDays === 1 ? "내일" : `${u.inDays}일 뒤`}</AppText>
+              </View>
+              <AppText variant="body" style={{ flex: 1 }} numberOfLines={1}>{u.plan.title}</AppText>
+              <AppText variant="body" weight={600}>{won(u.plan.amount)}</AppText>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </>, openMoney, "자산 열기");
+  };
 
   const cards: Record<HomeCard, () => React.ReactNode> = {
     today: () => (on("home.todayCard") ? card(<>
@@ -218,7 +252,7 @@ export function HomeDash() {
           </View>
         ) : null}
         {/* cards in the order set in the admin app (home_order) */}
-        {config.homeOrder.map((k) => <Fragment key={k}>{cards[k]()}</Fragment>)}
+        {config.homeOrder.map((k) => <Fragment key={k}>{cards[k]()}{k === "today" ? moneyCard() : null}</Fragment>)}
         </View>
       </ScrollView>
       {on("home.quickAdd") ? <QuickAdd day={now} cats={cats} lastId={prefs.quickAddCategory} notice={notice} /> : null}
