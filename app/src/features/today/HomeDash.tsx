@@ -117,8 +117,8 @@ export function HomeDash() {
   const moneyCard = () => {
     if (!moneyAccounts.length && !moneyPlans.length) return null;
     const nowDate = new Date();
-    const s = summarize(moneyAccounts, moneyPlans, nowDate);
-    const soon = upcoming(moneyPlans, nowDate, s.baseDate, 7).filter((u) => u.plan.direction === "out").slice(0, 3);
+    const s = summarize(moneyAccounts, moneyPlans, nowDate, prefs.moneyPayday);
+    const soon = upcoming(moneyPlans, nowDate, s.baseDate, 7, prefs.moneyPayday).filter((u) => u.plan.direction === "out").slice(0, 3);
     return card(<>
       {cardTitle("자산", "자세히")}
       <AppText variant="helper" color="textMuted">이번 달 여유 자금</AppText>

@@ -27,7 +27,7 @@ const REPEATS: MoneyRepeat[] = ["once", "daily", "weekly", "monthly", "yearly"];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function normalizePlan(p: any): MoneyPlan {
   const base = { id: p.id, title: p.title ?? "", amount: Number(p.amount ?? 0), direction: p.direction === "in" ? "in" as const : "out" as const,
-    doneMonths: Array.isArray(p.doneMonths) ? p.doneMonths : [], sortOrder: Number(p.sortOrder ?? 0) };
+    doneMonths: Array.isArray(p.doneMonths) ? p.doneMonths : [], sortOrder: Number(p.sortOrder ?? 0), category: typeof p.category === "string" && p.category ? p.category : "etc" };
   if (REPEATS.includes(p.repeat) && typeof p.start === "string" && /^\d{4}-\d{2}-\d{2}/.test(p.start)) {
     return { ...base, repeat: p.repeat, every: Math.max(1, Number(p.every) || 1), start: p.start.slice(0, 10), noDate: !!p.noDate };
   }
@@ -76,31 +76,80 @@ export function repeatLabel(p: MoneyPlan): string {
   }
 }
 
+/**
+ * 이번 달 = from payday to the day before the next payday (user, 2026-12-12: 월급날을 기준으로 한 달). Payday 1 is the
+ * calendar month. A payday past the month's end (31 in February) falls on its last day. `key` (the start's month,
+ * "YYYY-MM") marks a plan as gone out for the period, so payday 1 keeps the marks of the first version.
+ */
+export type Period = { start: string; end: string; key: string; startDate: Date; endDate: Date; days: number };
+const payOn = (y: number, m: number, payday: number) => Math.min(Math.max(1, payday), dim(y, m));
+export function periodOf(now: Date, payday = 1): Period {
+  let y = now.getFullYear(), m = now.getMonth() + 1;
+  if (now.getDate() < payOn(y, m, payday)) { m -= 1; if (m < 1) { m = 12; y -= 1; } }
+  const startDate = new Date(y, m - 1, payOn(y, m, payday));
+  const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+  const endDate = new Date(ny, nm - 1, payOn(ny, nm, payday) - 1);
+  const k = (d: Date) => dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const days = dayNo(endDate.getFullYear(), endDate.getMonth() + 1, endDate.getDate()) - dayNo(y, m, startDate.getDate()) + 1;
+  return { start: k(startDate), end: k(endDate), key: `${y}-${pad(m)}`, startDate, endDate, days };
+}
+/** "12월", or "12월 25일 ~ 1월 24일" with a payday. */
+export function periodLabel(pr: Period): string {
+  const a = pr.startDate, b = pr.endDate;
+  return a.getDate() === 1 && b.getDate() === daysInMonth(b) && a.getMonth() === b.getMonth()
+    ? `${a.getMonth() + 1}월` : `${a.getMonth() + 1}월 ${a.getDate()}일 ~ ${b.getMonth() + 1}월 ${b.getDate()}일`;
+}
+
+/**
+ * The times of a plan in a period, as "YYYY-MM-DD" ("" = some time in the plan's month, no date: it belongs to the
+ * period that holds that month's 15th).
+ */
+export function occurrencesIn(p: MoneyPlan, pr: Period): string[] {
+  const out: string[] = [];
+  const a = pr.startDate;
+  for (let i = 0; i < 2; i++) {
+    const d0 = new Date(a.getFullYear(), a.getMonth() + i, 1);
+    const y = d0.getFullYear(), m = d0.getMonth() + 1;
+    for (const d of occurrences(p, y, m)) {
+      if (d === 0) { const mid = dayKey(y, m, 15); if (mid >= pr.start && mid <= pr.end) out.push(""); continue; }
+      const k = dayKey(y, m, d);
+      if (k >= pr.start && k <= pr.end) out.push(k);
+    }
+  }
+  return out;
+}
+
 export type OccurrenceState = "left" | "done" | "before";
 /**
- * One time of a plan this month:
- * - "done": the plan's times this month were marked as gone out;
- * - "before": its day came before the day the amounts were last set (the same month), so it is already out of them;
+ * One time of a plan in the period:
+ * - "done": the plan's times in this period were marked as gone out;
+ * - "before": its day came before the day the amounts were last set (in this period), so it is already out of them;
  * - "left": still to go out (counted against the free money). A time with no date is left until marked.
  */
-export function occurrenceState(p: MoneyPlan, day: number, now: Date, baseDate: Date | null): OccurrenceState {
-  if (p.doneMonths.includes(monthKey(now))) return "done";
-  if (day > 0 && baseDate && monthKey(baseDate) === monthKey(now) && day < baseDate.getDate()) return "before";
+export function occurrenceState(p: MoneyPlan, date: string, pr: Period, baseDate: Date | null): OccurrenceState {
+  if (p.doneMonths.includes(pr.key)) return "done";
+  if (date && baseDate) {
+    const b = dayKey(baseDate.getFullYear(), baseDate.getMonth() + 1, baseDate.getDate());
+    if (b >= pr.start && date < b) return "before";
+  }
   return "left";
 }
 
-export type PlanMonth = { plan: MoneyPlan; days: number[]; left: number[]; amountMonth: number; amountLeft: number; done: boolean };
-/** Every plan with times this month, how many of them are still to go out, and the money for them. */
-export function planMonths(plans: MoneyPlan[], now: Date, baseDate: Date | null): PlanMonth[] {
-  const y = now.getFullYear(), m = now.getMonth() + 1;
+export type PlanMonth = { plan: MoneyPlan; days: string[]; left: string[]; next: string; amountMonth: number; amountLeft: number; done: boolean };
+/** Every plan with times in the period, how many are still to go out, the next one, and the money for them. */
+export function planMonths(plans: MoneyPlan[], now: Date, baseDate: Date | null, payday = 1): PlanMonth[] {
+  const pr = periodOf(now, payday);
   const out: PlanMonth[] = [];
   for (const p of plans) {
-    const days = occurrences(p, y, m);
+    const days = occurrencesIn(p, pr);
     if (!days.length) continue;
-    const left = days.filter((d) => occurrenceState(p, d, now, baseDate) === "left");
-    out.push({ plan: p, days, left, amountMonth: p.amount * days.length, amountLeft: p.amount * left.length, done: p.doneMonths.includes(monthKey(now)) });
+    const left = days.filter((d) => occurrenceState(p, d, pr, baseDate) === "left");
+    const next = left.find((d) => d !== "") ?? (left.length ? "" : days[days.length - 1]);
+    out.push({ plan: p, days, left, next, amountMonth: p.amount * days.length, amountLeft: p.amount * left.length, done: p.doneMonths.includes(pr.key) });
   }
-  return out.sort((a, b) => (a.days[0] || 99) - (b.days[0] || 99) || a.plan.sortOrder - b.plan.sortOrder);
+  // still to go first, by the next day (no date last); then the ones already out
+  const rank = (x: PlanMonth) => (x.left.length ? 0 : 1);
+  return out.sort((a, b) => rank(a) - rank(b) || (a.next || "9").localeCompare(b.next || "9") || a.plan.sortOrder - b.plan.sortOrder);
 }
 
 /** The day the amounts were last set (the latest change of any account), or null with no accounts. */
@@ -113,48 +162,55 @@ export function baseDateOf(accounts: MoneyAccount[]): Date | null {
 export type MonthSummary = {
   total: number; // every account
   spendable: number; // accounts that count toward free money
-  leftOut: number; // planned outflows still to go this month
+  leftOut: number; // planned outflows still to go this period
   leftIn: number; // (later) expected income still to come
   free: number; // spendable + leftIn - leftOut
-  daysLeft: number; // today included
+  daysLeft: number; // today included, to the period's end
   perDay: number; // free / daysLeft, 0 when nothing is free
-  monthOut: number; // everything planned to go out this month
+  monthOut: number; // everything planned to go out this period
   baseDate: Date | null;
+  period: Period;
 };
 
-export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date): MonthSummary {
+export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date, payday = 1): MonthSummary {
   const baseDate = baseDateOf(accounts);
+  const period = periodOf(now, payday);
   const total = accounts.reduce((s, a) => s + a.amount, 0);
   const spendable = accounts.filter((a) => a.spendable).reduce((s, a) => s + a.amount, 0);
   let leftOut = 0, leftIn = 0, monthOut = 0;
-  for (const pm of planMonths(plans, now, baseDate)) {
+  for (const pm of planMonths(plans, now, baseDate, payday)) {
     if (pm.plan.direction === "in") leftIn += pm.amountLeft;
     else { leftOut += pm.amountLeft; monthOut += pm.amountMonth; }
   }
   const free = spendable + leftIn - leftOut;
-  const daysLeft = daysInMonth(now) - now.getDate() + 1;
-  return { total, spendable, leftOut, leftIn, free, daysLeft, perDay: free > 0 ? Math.floor(free / daysLeft) : 0, monthOut, baseDate };
+  const e = period.endDate;
+  const daysLeft = dayNo(e.getFullYear(), e.getMonth() + 1, e.getDate()) - dayNo(now.getFullYear(), now.getMonth() + 1, now.getDate()) + 1;
+  return { total, spendable, leftOut, leftIn, free, daysLeft, perDay: free > 0 ? Math.floor(free / daysLeft) : 0, monthOut, baseDate, period };
 }
 
 export type Upcoming = { plan: MoneyPlan; date: string; inDays: number };
-/** 곧 빠져나갈 돈: times from today over the next `days` days (this month's marked or already-out ones skipped). */
-export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, days = 7): Upcoming[] {
+/** 곧 빠져나갈 돈: times from today over the next `days` days (ones marked or already out of the amounts skipped). */
+export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, days = 7, payday = 1): Upcoming[] {
   const out: Upcoming[] = [];
-  const t0 = dayNo(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  for (let i = 0; i < 2; i++) {
-    const d0 = new Date(now.getFullYear(), now.getMonth() + i, 1);
-    const y = d0.getFullYear(), m = d0.getMonth() + 1;
-    const ref = i === 0 ? now : d0;
+  const nowPr = periodOf(now, payday);
+  for (let i = 0; i <= days; i++) {
+    const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate();
+    const pr = periodOf(t, payday);
     for (const p of plans) {
-      if (p.direction !== "out") continue;
-      for (const d of occurrences(p, y, m)) {
-        if (d === 0) continue;
-        const k = dayNo(y, m, d) - t0;
-        if (k < 0 || k > days) continue;
-        if (occurrenceState(p, d, ref, i === 0 ? baseDate : null) !== "left") continue;
-        out.push({ plan: p, date: dayKey(y, m, d), inDays: k });
-      }
+      if (p.direction !== "out" || !occurrences(p, y, m).includes(d)) continue;
+      if (occurrenceState(p, dayKey(y, m, d), pr, pr.key === nowPr.key ? baseDate : null) !== "left") continue;
+      out.push({ plan: p, date: dayKey(y, m, d), inDays: i });
     }
   }
-  return out.sort((a, b) => a.inDays - b.inDays);
+  return out;
 }
+
+/** 지출 분류 (user, 2026-12-12: categories and filters so a long list stays readable). */
+export const MONEY_CATEGORIES = [
+  { id: "home", label: "주거" }, { id: "phone", label: "통신" }, { id: "sub", label: "구독" }, { id: "insure", label: "보험" },
+  { id: "loan", label: "대출·카드" }, { id: "move", label: "교통" }, { id: "food", label: "식비" }, { id: "life", label: "생활" },
+  { id: "gift", label: "경조사" }, { id: "etc", label: "기타" },
+] as const;
+export type MoneyCategoryId = (typeof MONEY_CATEGORIES)[number]["id"];
+export const categoryOf = (id: string | undefined) => MONEY_CATEGORIES.find((c) => c.id === id) ?? MONEY_CATEGORIES[MONEY_CATEGORIES.length - 1];

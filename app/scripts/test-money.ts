@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { commaDigits, normalizePlan, occurrences, parseWon, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
+import { categoryOf, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
 import type { MoneyAccount, MoneyPlan, MoneyRepeat } from "../src/data/types";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
@@ -7,7 +7,7 @@ const now = new Date(2026, 11, 12, 10, 0); // Sat 12 Dec 2026 (31 days)
 const acc = (id: string, amount: number, spendable = true, at = new Date(2026, 11, 10, 9).toISOString()): MoneyAccount =>
   ({ id, name: id, amount, spendable, sortOrder: 0, updatedAt: at });
 const plan = (id: string, amount: number, repeat: MoneyRepeat, start: string, every = 1, extra: Partial<MoneyPlan> = {}): MoneyPlan =>
-  ({ id, title: id, amount, direction: "out", repeat, every, start, noDate: false, doneMonths: [], sortOrder: 0, ...extra });
+  ({ id, title: id, amount, direction: "out", repeat, every, start, noDate: false, doneMonths: [], sortOrder: 0, category: "etc", ...extra });
 
 t("자산: repeats — daily, every 2 weeks, monthly on the 31st, yearly, once", () => {
   assert.equal(occurrences(plan("a", 1, "daily", "2026-12-01"), 2026, 12).length, 31);
@@ -55,4 +55,31 @@ t("자산: amounts typed with commas; plans of the first version become repeats"
   assert.deepEqual(normalizePlan({ id: "x", title: "월세", amount: 1, month: null, day: 25 }).start, "2026-01-25");
   const once = normalizePlan({ id: "y", title: "선물", amount: 1, month: "2026-12", day: null });
   assert.equal(once.repeat, "once"); assert.equal(once.noDate, true);
+});
+t("자산: 한 달 = from payday to the day before the next one (1 = the calendar month)", () => {
+  const p1 = periodOf(now, 1);
+  assert.deepEqual([p1.start, p1.end, p1.key, p1.days], ["2026-12-01", "2026-12-31", "2026-12", 31]);
+  assert.equal(periodLabel(p1), "12월");
+  const p25 = periodOf(now, 25); // the 12th is before the 25th: the period began on 25 Nov
+  assert.deepEqual([p25.start, p25.end, p25.key], ["2026-11-25", "2026-12-24", "2026-11"]);
+  assert.deepEqual([periodOf(new Date(2026, 11, 25), 25).start, periodOf(new Date(2026, 11, 25), 25).end], ["2026-12-25", "2027-01-24"]);
+  assert.equal(periodLabel(p25), "11월 25일 ~ 12월 24일");
+  const feb = periodOf(new Date(2027, 1, 28), 31); // no 31 Feb: payday falls on the 28th
+  assert.deepEqual([feb.start, feb.end], ["2027-02-28", "2027-03-30"]);
+  assert.deepEqual([periodOf(new Date(2027, 0, 5), 10).start, periodOf(new Date(2027, 0, 5), 10).end], ["2026-12-10", "2027-01-09"]);
+});
+t("자산: payday month — plans across two calendar months, days left to the next payday", () => {
+  const plans = [plan("월세", 500_000, "monthly", "2026-01-01"), plan("넷플릭스", 17_000, "monthly", "2026-01-20"), plan("커피", 1_000, "daily", "2026-12-01")];
+  const at = new Date(2026, 11, 26); // payday 25: 25 Dec .. 24 Jan
+  const s = summarize([acc("통장", 2_000_000, true, new Date(2026, 11, 25, 9).toISOString())], plans, at, 25);
+  // 월세 on 1 Jan, 넷플릭스 on 20 Jan; 26 Dec .. 24 Jan = 30 days left
+  assert.equal(s.daysLeft, 30);
+  assert.equal(s.leftOut, 500_000 + 17_000 + 31 * 1_000); // coffee from the 25th (the base day itself counts as left)
+  const pm = planMonths(plans, at, s.baseDate, 25);
+  assert.deepEqual(pm.map((x) => x.plan.title), ["커피", "월세", "넷플릭스"]); // by the next day
+  assert.equal(pm.find((x) => x.plan.title === "월세")!.next, "2027-01-01");
+  // marked for the period under its key (the start's month)
+  const marked = summarize([acc("통장", 2_000_000)], [plan("월세", 500_000, "monthly", "2026-01-01", 1, { doneMonths: ["2026-12"] })], at, 25);
+  assert.equal(marked.leftOut, 0);
+  assert.equal(categoryOf("zzz").id, "etc");
 });

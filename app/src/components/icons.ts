@@ -7,4 +7,5 @@ export {
   Heart, Search, Ellipsis, Crown, Thermometer, CalendarRange, Palette, CalendarDays, CalendarCheck, Sparkles,
   // the main app's own to-do menu glyphs (not the original's)
   Music, SkipForward, CalendarClock, AlarmClock, StickyNote, CopyPlus, CalendarPlus, PenLine, ImageOff, ScanText, Timer, Repeat, Camera, Inbox, Sunrise, Tag, NotebookPen, Stamp, Droplet, RefreshCw, MapPin, Video, Paperclip, Wallet, PiggyBank,
+  Smartphone, Tv, Bus, Utensils, ShoppingBag, CreditCard, Gift, ArrowUpDown,
 } from "lucide-react-native";

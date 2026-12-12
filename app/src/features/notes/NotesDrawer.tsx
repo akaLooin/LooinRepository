@@ -26,14 +26,15 @@ export function NotesDrawerHost() {
  */
 export function NotesPushed({ children }: { children: React.ReactNode }) {
   const width = useNotesWidth();
-  // 메모장 pushes it to the right, 자산 to the left
-  const translateX = Animated.subtract(
-    notesProgress.interpolate({ inputRange: [0, 1], outputRange: [0, width] }),
-    moneyProgress.interpolate({ inputRange: [0, 1], outputRange: [0, width] }),
-  );
+  // 메모장 pushes it to the right, 자산 to the left: two plain transforms, one inside the other (no Animated.subtract,
+  // which the phone's native animation driver did not follow)
+  const notesX = notesProgress.interpolate({ inputRange: [0, 1], outputRange: [0, width] });
+  const moneyX = moneyProgress.interpolate({ inputRange: [0, 1], outputRange: [0, -width] });
   return (
-    <Animated.View style={{ flex: 1, transform: [{ translateX }] }} onLayout={(e) => setNotesWidth(e.nativeEvent.layout.width)}>
-      {children}
+    <Animated.View style={{ flex: 1, transform: [{ translateX: notesX }] }} onLayout={(e) => setNotesWidth(e.nativeEvent.layout.width)}>
+      <Animated.View style={{ flex: 1, transform: [{ translateX: moneyX }] }}>
+        {children}
+      </Animated.View>
     </Animated.View>
   );
 }

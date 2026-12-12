@@ -741,7 +741,7 @@ export function saveMoneyPlan(input: Partial<MoneyPlan> & { id?: string }): stri
   }
   const id = input.id ?? newId();
   const sortOrder = Math.max(0, ...db.money_plans.map((p) => p.sortOrder)) + 1;
-  set({ ...db, money_plans: [...db.money_plans, { title: "", amount: 0, direction: "out", repeat: "monthly", every: 1, start: today(), noDate: false, doneMonths: [], sortOrder, ...input, id }] });
+  set({ ...db, money_plans: [...db.money_plans, { title: "", amount: 0, direction: "out", repeat: "monthly", every: 1, start: today(), noDate: false, doneMonths: [], sortOrder, category: "etc", ...input, id }] });
   return id;
 }
 export function deleteMoneyPlan(id: string) {

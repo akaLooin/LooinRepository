@@ -80,7 +80,7 @@ export const toRow = {
   money_accounts: (a: MoneyAccount, user_id: string): Row => ({ id: a.id, user_id, name: a.name.slice(0, 40), amount: Math.round(a.amount), spendable: a.spendable,
     sort_order: a.sortOrder, amount_at: a.updatedAt }),
   money_plans: (p: MoneyPlan, user_id: string): Row => ({ id: p.id, user_id, title: p.title.slice(0, 60), amount: Math.max(0, Math.round(p.amount)), direction: p.direction,
-    repeat: p.repeat, every: Math.max(1, Math.round(p.every)), start: p.start, no_date: p.noDate, done_months: p.doneMonths, sort_order: p.sortOrder }),
+    repeat: p.repeat, every: Math.max(1, Math.round(p.every)), start: p.start, no_date: p.noDate, done_months: p.doneMonths, sort_order: p.sortOrder, category: p.category }),
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -139,5 +139,5 @@ export const fromRow = {
     updatedAt: r.amount_at ?? r.updated_at ?? new Date().toISOString() }),
   money_plans: (r: R): MoneyPlan => normalizePlan({ id: r.id, title: r.title ?? "", amount: Number(r.amount ?? 0), direction: r.direction === "in" ? "in" : "out",
     repeat: r.repeat, every: r.every, start: r.start, noDate: !!r.no_date, month: r.month, day: r.day,
-    doneMonths: Array.isArray(r.done_months) ? r.done_months.map(String) : [], sortOrder: Number(r.sort_order ?? 0) }),
+    doneMonths: Array.isArray(r.done_months) ? r.done_months.map(String) : [], sortOrder: Number(r.sort_order ?? 0), category: r.category }),
 };

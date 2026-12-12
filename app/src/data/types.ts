@@ -97,6 +97,6 @@ export type MoneyAccount = { id: string; name: string; amount: number; spendable
  * times were marked as gone out. `direction` "in" is kept for later (expected income).
  */
 export type MoneyRepeat = "once" | "daily" | "weekly" | "monthly" | "yearly";
-export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; repeat: MoneyRepeat; every: number; start: string; noDate: boolean; doneMonths: string[]; sortOrder: number };
+export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; repeat: MoneyRepeat; every: number; start: string; noDate: boolean; doneMonths: string[]; sortOrder: number; category: string };
 
 export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[]; money_accounts: MoneyAccount[]; money_plans: MoneyPlan[] };
