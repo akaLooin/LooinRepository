@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="statusBarColor">#0E0F12</color>
-    <color name="actionButtonColor">#7CF2A4</color>
-    <color name="actionButtonBorderColor">#3348C78A</color>
-    <color name="actionButtonPressedColor">#4FD487</color>
-    <color name="actionButtonTextColor">#0E0F12</color>
-</resources>
