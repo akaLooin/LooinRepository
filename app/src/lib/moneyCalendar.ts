@@ -1,6 +1,6 @@
 /**
- * 지출 캘린더 (user, 2026-12-12): one Google calendar picked as the spending calendar. Its events titled
- * "<제목>: <금액>" count as spendings: an event without a repeat is a one-time spending, a repeating one a fixed
+ * 지출 캘린더 (user, 2026-12-12): one Google calendar picked as the spending calendar. Its events with a line
+ * "지출 금액: <금액>" in the description count as spendings, named by their title: an event without a repeat is a one-time spending, a repeating one a fixed
  * spending that follows the repeat. Read from the events already synced from Google; nothing is stored, so changing
  * the event in Google Calendar changes the spending. Pure, for tests.
  */
@@ -8,15 +8,23 @@ import { addDays, type Day } from "./dates";
 import { expandEvents, repeatLabel as eventRepeatLabel, type CalEvent } from "./events";
 import type { MoneyPlan, MoneyRepeat } from "../data/types";
 
-/** "넷플릭스: 17,000", "월세 : 50만", "커피：4500원", "선물: 1.5만원" → { name, amount }; anything else → null. */
-export function parseSpendTitle(title: string): { name: string; amount: number } | null {
-  const m = /^(.+?)\s*[:：]\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(만)?\s*원?\s*$/.exec(title.trim());
+/** "17,000", "50만", "1.5만원", "4500원" → a whole number of won, or null. */
+export function parseAmount(text: string): number | null {
+  const m = /^([0-9][0-9,]*(?:\.[0-9]+)?)\s*(만)?\s*원?$/.exec(text.trim());
   if (!m) return null;
-  const name = m[1].trim();
-  let n = Number(m[2].replace(/,/g, ""));
-  if (m[3]) n *= 10_000;
-  if (!name || !Number.isFinite(n) || n <= 0) return null;
-  return { name, amount: Math.round(n) };
+  let n = Number(m[1].replace(/,/g, ""));
+  if (m[2]) n *= 10_000;
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+}
+/**
+ * The amount in an event's description: a line "지출 금액: 17,000원" (user, 2026-12-12: the title stays the title).
+ * Google sends descriptions as HTML at times, so tags are taken out first.
+ */
+export function parseSpendMemo(memo: string | undefined): number | null {
+  if (!memo) return null;
+  const text = memo.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ");
+  const m = /지출\s*금액\s*[:：]?\s*([0-9][0-9,]*(?:\.[0-9]+)?\s*(?:만)?\s*원?)/.exec(text);
+  return m ? parseAmount(m[1]) : null;
 }
 
 const GUESS: [RegExp, string][] = [
@@ -55,7 +63,7 @@ export type CalendarSpendings = { plans: MoneyPlan[]; skipped: string[] };
 /**
  * The spending calendar's events as spendings (id "cal:<event id>"), with their times from `today` − 70 to + 70 days
  * (enough for this period and the next week). `done` holds "<event id>|<period key>" marks; `categories` the owner's
- * choice per event. Titles that are not "<제목>: <금액>" are listed in `skipped`.
+ * choice per event. Events without the amount line are listed in `skipped`.
  */
 export function calendarSpendings(events: CalEvent[], calendarId: string | null, today: Day, done: string[], categories: Record<string, string>, paydayHexes: string[] = []): CalendarSpendings {
   if (!calendarId) return { plans: [], skipped: [] };
@@ -73,8 +81,9 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
   for (const e of mine) {
     const series = e.instanceOf?.split("|")[0];
     if (series && byId.has(series)) continue;
-    const parsed = parseSpendTitle(e.title);
-    if (!parsed) { skipped.push(e.title); continue; }
+    const amount = parseSpendMemo(e.memo);
+    if (amount === null) { skipped.push(e.title); continue; }
+    const parsed = { name: e.title.trim() || "이름 없음", amount };
     const dates = [...new Set([...expandEvents([e], from, to).map((x) => x.startDate), ...(extra.get(e.id) ?? [])])].filter((d) => d >= from && d <= to).sort();
     const r = e.repeat;
     plans.push({

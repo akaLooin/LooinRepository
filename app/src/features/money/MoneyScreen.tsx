@@ -300,14 +300,14 @@ function CalendarPickSheet({ skipped, onClose }: { skipped: string[]; onClose: (
     <BottomSheet visible onClose={onClose} title="지출 캘린더">
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 8 }}>
         <AppText variant="body" color="textSecondary">
-          {"고른 구글 캘린더에 \"제목: 금액\" 모양으로 적힌 일정을 지출로 읽어요 (예: 넷플릭스: 17,000 · 월세: 50만). 반복이 없으면 한 번 나가는 돈, 반복이 있으면 그 반복대로 나가는 고정 지출이에요. 이름·금액·반복은 구글 캘린더에서 고치면 여기도 바뀌어요."}
+          {"고른 구글 캘린더의 일정 중 설명(메모)에 \"지출 금액: 17,000원\"처럼 적힌 일정을 지출로 읽어요. 이름은 일정 제목 그대로예요 (금액은 50만, 1.5만원처럼 써도 돼요). 반복이 없으면 한 번 나가는 돈, 반복이 있으면 그 반복대로 나가는 고정 지출이에요. 이름·금액·반복은 구글 캘린더에서 고치면 여기도 바뀌어요."}
         </AppText>
         {list.length === 0 ? <AppText variant="body" color="textMuted" style={{ paddingVertical: 8 }}>구글 캘린더가 연결되어 있지 않아요. 설정 → 구글 캘린더에서 먼저 연결해 주세요.</AppText> : null}
         {list.length ? row(null, "연동 안 함") : null}
         {list.map((k) => row(k.id, k.summary, k.color))}
         {prefs.moneyCalendarId && skipped.length ? (
           <View style={{ marginTop: 6, gap: 2 }}>
-            <AppText variant="helper" weight={700} color="textSecondary">{`"제목: 금액" 모양이 아니라 읽지 못한 일정 ${skipped.length}개`}</AppText>
+            <AppText variant="helper" weight={700} color="textSecondary">{`설명에 "지출 금액"이 없어 읽지 못한 일정 ${skipped.length}개`}</AppText>
             {skipped.slice(0, 6).map((t, i) => <AppText key={i} variant="small" color="textMuted" numberOfLines={1}>{`· ${t}`}</AppText>)}
           </View>
         ) : null}

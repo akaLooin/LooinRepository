@@ -12,8 +12,13 @@ import { dragMoney, releaseMoney } from "../../lib/moneyDrawer";
 export function useNotesSwipe() {
   const side = useRef<"notes" | "money">("notes");
   return useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 18 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
-    onPanResponderGrant: (_, g) => { side.current = g.dx >= 0 ? "notes" : "money"; },
+    // the side is picked here: on the phone PanResponder sets dx back to 0 when it grants (React Native's
+    // onResponderGrant), so a grant-time check always said 메모장 (user, 2026-12-12: the 자산 swipe did nothing)
+    onMoveShouldSetPanResponder: (_, g) => {
+      const ok = Math.abs(g.dx) > 18 && Math.abs(g.dx) > Math.abs(g.dy) * 2;
+      if (ok) side.current = g.dx >= 0 ? "notes" : "money";
+      return ok;
+    },
     onPanResponderMove: (_, g) => (side.current === "notes" ? dragNotes(Math.max(0, g.dx), 0) : dragMoney(Math.max(0, -g.dx), 0)),
     onPanResponderRelease: (_, g) => (side.current === "notes" ? releaseNotes(g.dx, g.vx, 0) : releaseMoney(-g.dx, -g.vx, 0)),
     onPanResponderTerminate: (_, g) => (side.current === "notes" ? releaseNotes(g.dx, g.vx, 0) : releaseMoney(-g.dx, -g.vx, 0)),

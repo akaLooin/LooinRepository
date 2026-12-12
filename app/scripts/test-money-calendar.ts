@@ -1,20 +1,23 @@
 import assert from "node:assert/strict";
-import { calendarPaydays, calendarSpendings, guessCategory, parseSpendTitle } from "../src/lib/moneyCalendar";
+import { calendarPaydays, calendarSpendings, guessCategory, parseSpendMemo } from "../src/lib/moneyCalendar";
 import { periodOf, summarize, planMonths, repeatLabel } from "../src/lib/money";
 import type { CalEvent } from "../src/lib/events";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
-const ev = (id: string, title: string, startDate: string, extra: Partial<CalEvent> = {}): CalEvent =>
-  ({ id, title, startDate, endDate: startDate, allDay: true, color: "#000000", memo: "", googleCalendarId: "money@cal", ...extra });
+// "넷플릭스: 17,000" here is shorthand for an event titled 넷플릭스 with "지출 금액: 17,000원" in its description
+const ev = (id: string, title: string, startDate: string, extra: Partial<CalEvent> = {}): CalEvent => {
+  const m = /^(.+?): (.+)$/.exec(title);
+  return { id, title: m ? m[1] : title, startDate, endDate: startDate, allDay: true, color: "#000000", memo: m ? `메모\n지출 금액: ${m[2]}원` : "", googleCalendarId: "money@cal", ...extra };
+};
 
-t("지출 캘린더: titles read as <제목>: <금액>", () => {
-  assert.deepEqual(parseSpendTitle("넷플릭스: 17,000"), { name: "넷플릭스", amount: 17_000 });
-  assert.deepEqual(parseSpendTitle("월세 : 50만"), { name: "월세", amount: 500_000 });
-  assert.deepEqual(parseSpendTitle("선물：1.5만원"), { name: "선물", amount: 15_000 });
-  assert.deepEqual(parseSpendTitle("커피: 4500원"), { name: "커피", amount: 4_500 });
-  assert.equal(parseSpendTitle("팀 회의"), null);
-  assert.equal(parseSpendTitle("회의: 3시"), null);
-  assert.equal(parseSpendTitle(": 1000"), null);
+t("지출 캘린더: the amount from the description line 지출 금액", () => {
+  assert.equal(parseSpendMemo("지출 금액: 17,000원"), 17_000);
+  assert.equal(parseSpendMemo("자동이체\n지출 금액 : 50만\n카드 결제"), 500_000);
+  assert.equal(parseSpendMemo("<p>메모</p><p>지출금액：1.5만원</p>"), 15_000);
+  assert.equal(parseSpendMemo("지출 금액 4500"), 4_500);
+  assert.equal(parseSpendMemo("지출 금액: 미정"), null);
+  assert.equal(parseSpendMemo("17,000원"), null);
+  assert.equal(parseSpendMemo(undefined), null);
   assert.equal(guessCategory("넷플릭스"), "sub");
   assert.equal(guessCategory("동생 생일 선물"), "gift");
   assert.equal(guessCategory("무언가"), "etc");
