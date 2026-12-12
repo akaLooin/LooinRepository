@@ -117,3 +117,11 @@
   - 70a6e60 merge: lipmark-mcp from the remote branch
   - c52f801 feat: 자산 (only the owner sees it): accounts entered by hand, the month's fixed and expected spending, and this month's free money with a per-day amount; tables money_accounts and money_plans (SQL 20261212000000)
   - db7b30b fix: lipmark-mcp easier to connect and to trace
+
+## 2026-12-12 11:57 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD 328e9ec
+- 커밋 안 된 파일: 0개
+- 최근 커밋:
+  - 328e9ec feat: 자산 기록 (지출 / 수입 / 옮김) with balances counted from them, one 주 계좌, account order, the account each spending leaves (지출 계좌 in the calendar description, else the 주 계좌); the circle checks the calendar too and takes the money out of that account (SQL 20261214000000)
+  - 19fd690 feat: a 지출 캘린더 event checked off in 하이브리드 모드 counts as gone out in 자산
+  - d6a34af fix: the right-to-left swipe opens 자산 on the phone (the side is picked before React Native's grant sets dx to 0); feat: 지출 캘린더 reads the amount from "지출 금액: ??원" in the description, the title stays the name
