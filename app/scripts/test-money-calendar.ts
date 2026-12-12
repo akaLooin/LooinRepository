@@ -129,3 +129,23 @@ t("지출 계좌: the account named in the description, else the 주 계좌; che
   // 21 Dec is not a time of the repeat: left out
   assert.deepEqual(deductions, [{ accountId: "C", amount: 17_000, date: "2026-11-20" }, { accountId: "C", amount: 17_000, date: "2026-12-20" }, { accountId: "A", amount: 50_000, date: "2026-12-12" }]);
 });
+
+t("지출 금액 · 지출 계좌 written in the event sheet win over the description; a deleted account falls back to the 주 계좌", () => {
+  const accounts = [
+    { id: "A", name: "월급 통장", amount: 0, spendable: true, sortOrder: 1, updatedAt: "2026-12-01T00:00:00.000Z", isMain: true },
+    { id: "C", name: "카드 통장", amount: 0, spendable: true, sortOrder: 2, updatedAt: "2026-12-01T00:00:00.000Z" },
+  ];
+  const events = [
+    ev("s", "적금", "2026-12-10", { spendAmount: 100_000, spendAccountId: "C", doneDates: ["2026-12-10"] }),
+    ev("o", "옛 방식: 9000", "2026-12-11", { spendAmount: 12_000, memo: "지출 금액: 9000\n지출 계좌: 카드" }),
+    ev("d", "지운 계좌", "2026-12-12", { spendAmount: 3_000, spendAccountId: "gone" }),
+    ev("z", "금액 없음", "2026-12-12"),
+  ];
+  const { plans, skipped } = calendarSpendings(events, "money@cal", "2026-12-12", [], {});
+  assert.deepEqual(plans.map((p) => [p.title, p.amount]), [["적금", 100_000], ["옛 방식", 12_000], ["지운 계좌", 3_000]]);
+  assert.deepEqual(skipped, ["금액 없음"]);
+  const { deductions, missing } = spendAccounts(plans, events, accounts);
+  assert.deepEqual(plans.map((p) => p.accountId), ["C", "C", "A"]);
+  assert.deepEqual(missing, []);
+  assert.deepEqual(deductions, [{ accountId: "C", amount: 100_000, date: "2026-12-10" }]);
+});

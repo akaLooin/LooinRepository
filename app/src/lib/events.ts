@@ -44,6 +44,10 @@ export type CalEvent = {
   instanceOf?: string;
   /** 구글 캘린더 (2026-11-23): the Google calendar it is kept in; null/undefined = only in 립마크 (picked per event) */
   googleCalendarId?: string | null;
+  /** 지출 캘린더 (user, 2026-12-12): an event in the spending calendar, its amount (won) and the account it leaves
+   * (a 자산 account id; null/undefined = the 주 계좌), written under the description in the event sheet */
+  spendAmount?: number | null;
+  spendAccountId?: string | null;
   /** on a shown time of a repeating event: the stored event's id and the day this time starts */
   seriesId?: string;
   occurrence?: Day;

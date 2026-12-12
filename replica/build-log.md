@@ -110,3 +110,16 @@ The user saw text and icons bigger than the original. Sizes had been measured as
 
 ### 4단계 (11-18~20): 일정 · 시간표 · 중요한 날 · 별 모양
 - 일정 = `events` 표(`lib/events.ts`, `features/events/`), 시간표 `/events/[date]`(하루씩 넘기기, 늘이기·꾹 옮기기 `lib/eventDrag.ts`, 1분 휠 `TimeGrid`). 중요한 날 = 할 일 체크 꾹(`toggleImportant`)·일정 강조, 빛 효과 `components/Highlight.tsx`(`glowColor`, 기본 #00FF7F). SQL 미실행 표/열은 폰에서 대기(`missingTable`/`missingColumn`). 자세한 건 `replica/build-log.md`
+
+
+## HANDOFF에서 옮김 (12-12)
+
+**12-11~12**: 메모장 패널 타이핑 수정, 하루 알림 켜기/끄기·아침점심저녁(`prefs.dailyReminders/remindersPaused`). **자산(12-12, 나만 보기)**: 표 `money_accounts`·`money_plans`(SQL 20261212000000 — PC-TODO 33), 계산 `lib/money.ts`(테스트 `test-money.ts`), 화면 `features/money/MoneyScreen.tsx`(`/money`), 반복(매일·N주마다·매년 등, `occurrences`), 쉼표 입력, 오른쪽→왼쪽 밀기 = 자산 창(`lib/moneyDrawer.ts`, `MoneyDrawerHost`; 방향은 onMoveShouldSet에서 정함, 폰은 grant 때 dx=0), 홈 자산 카드, ≡ 메뉴 목록형, 월급날 기준 한 달(`periodOf`, prefs `moneyPayday` 이 폰만), 지출 분류(`category`, SQL 20261213000000 — PC-TODO 34)·남은/나간 거르기·날짜순/분류별, 지출 시트 달력은 따로 단계. 지출 캘린더(구글 캘린더 하나, 설명의 "지출 금액: ??원" = 지출·제목 = 이름, 반복 = 고정, `lib/moneyCalendar.ts`, `useMoneyPlans`, prefs `moneyCalendarId/moneyCalDone/moneyCalCategory`), 하이브리드 체크한 날 = 나간 돈(`doneDates`), '월급날' 라벨 일정 = 월급날(한 달에 둘이면 경고 후 직접 정한 날). 기록 지출/수입/옮김(표 `money_records`, SQL 20261214000000 — PC-TODO 35), 잔액 = 직접 적은 금액 ± 그 뒤 기록 − 체크한 캘린더 지출(`accountBalance`), 주 계좌 하나(`isMain`)·계좌 순서(`moveMoneyAccount`), 지출의 계좌(`accountId`, 캘린더는 설명 '지출 계좌: ??' 없으면 주 계좌, `spendAccounts`), 동그라미 = 기록 남김·캘린더 지출은 달력 체크도. ≡ 메뉴 = 오른쪽 패널 목록(`components/SidePanel.tsx`), 달력 탭 다시 누르면 오늘. 다음 단계 후보: 예상 수입, 결제일 달력 표시·알림, 지출 기록.
+
+**친구(11-24, SQL 20261128000000)**: 친구 = 서로 팔로우(`are_friends`, `Person.isFriend`), 반응·응원은 친구만, 응원 = `cheer()` RPC(하루 한 번, 알림 type `cheer`, 푸시 문구 `payload.ts`), 친구 화면 확성기 버튼, 커뮤니티·사람 목록에 친구 탭. **일정 공개 범위(11-26, SQL 20261129000000)**: `event_categories.visibility`(기본 private, friends 추가), `friend_events()` RPC(제목·시간만), 보기 설정에 카테고리별 나만/친구/팔로워/전체, 친구 화면에 그날 일정.
+
+**메모장(12-07, SQL 20261130000000)**: 표 `notes`(동기화 TABLES에 추가, `pull_changes`에 notes), `features/notes/`(목록 `/notes`, 편집 `/notes/[id]`, 적는 대로 저장), 홈·달력 탭 오른쪽으로 밀면 손가락을 따라 왼쪽 탭처럼 들어오는 화면 폭 메모장(앱 전체가 오른쪽으로 밀려남: 루트 `NotesPushed` + `NotesDrawerHost`, 상태 `lib/notesDrawer.ts`, 안에서 목록·편집, 왼쪽으로 밀기·✕·뒤로 = 닫기; `/notes` 화면도 남아 있음). 12-05 새 APK 설치 완료.
+
+**12-08 (요약)**: 하이브리드 모드(일정 체크: `EventCheck`, `toggleEventDone`, 여러 날은 공유·`doneEachDay`), 일정 카테고리 순서(보기 설정 화살표 = 달력·편집 목록 순서), 왼쪽 캘린더 색 `HeadBox`, 시간 바퀴 가운데 맞춤, 공휴일 빨간 날, 스킨 7개(`mecha`, `ink`), 서버 `fields_hash`로 같은 PATCH 건너뜀. SQL은 20261203000000까지 실행 완료. 자세한 건 build-log.
+
+**12-09**: 스티커 새로 = 마크 친구들(`components/Sticker.tsx`, id `mark.*`, 옛 클로버는 `StickerClover.tsx`로 복사 앱 전용, 서로의 id를 같은 이름으로 그림). 일기 오늘의 노래(`Diary.song`, SQL 20261204000000 — PC-TODO 31, `features/diary/song.tsx`, `lib/song.ts`). 푸시 문구 mark.* 인식(push 재배포 완료). SQL 20261204000000 실행 완료.

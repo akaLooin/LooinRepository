@@ -9,6 +9,7 @@ import { deleteEvent, findEvent, saveEvent, saveEventCategory, selectEventCatego
 import { addDays, daysBetween, parseDay, today, WEEKDAY_LABELS, weekday, type Day } from "../../lib/dates";
 import { ALARM_CHOICES, alarmLabel, alarmsOf, type EventGuest, clock, eventProblem, eventTimeLabel, fromMinutes, REPEAT_LABELS, repeatLabel, toMinutes, type CalEvent, type EventRepeat } from "../../lib/events";
 import { DESIGN_TRIAL } from "../../lib/variant";
+import { SpendFields } from "./SpendFields";
 import { googleColorChoices, isGoogleColor, isReadOnlyEvent, labelChoices } from "../../lib/googleColors";
 import { fontFamily, onColor, tokens, useTheme } from "../../theme";
 
@@ -536,6 +537,9 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
           <View style={{ paddingTop: 12 }}>{icon(FileText)}</View>
           <View style={{ flex: 1 }}><MemoInput value={e.memo} onChangeText={(memo) => put({ memo })} placeholder="설명 추가" /></View>
         </View>
+        {DESIGN_TRIAL && e.googleCalendarId && e.googleCalendarId === prefs.moneyCalendarId ? (
+          <SpendFields amount={e.spendAmount} accountId={e.spendAccountId} onChange={put} />
+        ) : null}
         {/* an event already saved can be deleted right here (user, 2026-11-23: without going into the timeline) */}
         {saved ? (
           <Pressable onPress={() => setAsking(true)} accessibilityRole="button" accessibilityLabel="일정 삭제"

@@ -1,6 +1,7 @@
 /**
- * 지출 캘린더 (user, 2026-12-12): one Google calendar picked as the spending calendar. Its events with a line
- * "지출 금액: <금액>" in the description count as spendings, named by their title: an event without a repeat is a one-time spending, a repeating one a fixed
+ * 지출 캘린더 (user, 2026-12-12): one Google calendar picked as the spending calendar. Its events with a 지출 금액
+ * (written under the description in the event sheet; older ones: a line "지출 금액: <금액>" in the description) count
+ * as spendings, named by their title: an event without a repeat is a one-time spending, a repeating one a fixed
  * spending that follows the repeat. Read from the events already synced from Google; nothing is stored, so changing
  * the event in Google Calendar changes the spending. Pure, for tests.
  */
@@ -103,7 +104,7 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
   for (const e of mine) {
     const series = e.instanceOf?.split("|")[0];
     if (series && byId.has(series)) continue;
-    const amount = parseSpendMemo(e.memo);
+    const amount = e.spendAmount && e.spendAmount > 0 ? e.spendAmount : parseSpendMemo(e.memo);
     if (amount === null) { skipped.push(e.title); continue; }
     const parsed = { name: e.title.trim() || "이름 없음", amount };
     const times = expandEvents([e], from, to);
@@ -117,14 +118,16 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
       doneMonths: done.filter((k) => k.startsWith(`${e.id}|`)).map((k) => k.slice(e.id.length + 1)),
       sortOrder: 0, category: categories[e.id] ?? guessCategory(parsed.name),
       dates, doneDates, eventId: e.id, label: r ? eventRepeatLabel(r, e.startDate) : undefined,
-      accountName: parseSpendAccount(e.memo) ?? undefined, dateIds: extraIds.get(e.id),
+      ...(e.spendAccountId ? { accountId: e.spendAccountId } : {}),
+      accountName: e.spendAccountId ? undefined : parseSpendAccount(e.memo) ?? undefined, dateIds: extraIds.get(e.id),
     });
   }
   return { plans, skipped };
 }
 
 /**
- * 지출 계좌 (user, 2026-12-12): each calendar spending's account — the one its description names, else the 주 계좌 —
+ * 지출 계좌 (user, 2026-12-12): each calendar spending's account — the one picked in the event sheet, else the one an
+ * older description names, else the 주 계좌 (also when the picked account was deleted) —
  * and every time checked off on the calendar as money that left that account (all checks, not only this period's).
  * `missing` lists names that match no account (those go to the 주 계좌).
  */
@@ -135,9 +138,10 @@ export function spendAccounts(plans: MoneyPlan[], events: CalEvent[], accounts: 
   const missing = new Set<string>();
   for (const p of plans) {
     if (!p.eventId) continue;
-    const named = p.accountName ? findAccount(p.accountName, accounts) : null;
-    if (p.accountName && !named) missing.add(p.accountName);
-    const acc = named ?? main;
+    const picked = p.accountId ? accounts.find((a) => a.id === p.accountId) ?? null : null;
+    const named = !picked && p.accountName ? findAccount(p.accountName, accounts) : null;
+    if (!picked && p.accountName && !named) missing.add(p.accountName);
+    const acc = picked ?? named ?? main;
     p.accountId = acc?.id ?? null;
     if (!acc) continue;
     const e = byId.get(p.eventId);

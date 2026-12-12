@@ -70,6 +70,7 @@ Supabase 웹 → 프로젝트 → SQL Editor → New query → 파일 내용 전
 
 34. ✅ (12-12) 지출 분류 칸: **SQL** `supabase\migrations\20261213000000_money_category.sql` (PC에서 `git pull` 후 메모장으로 열어 복사 → SQL Editor). 실행 전엔 새로 적거나 고친 지출이 폰에서 기다렸다가, 실행 후 서버로 올라감
 35. ✅ (12-12) 자산 기록·주 계좌·지출 계좌: **SQL** `supabase\migrations\20261214000000_money_records.sql` (PC에서 `git pull` 후 메모장으로 열어 복사 → SQL Editor). 실행 전엔 기록과 고친 계좌·지출이 폰에서 기다렸다가 실행 후 올라감
+36. [ ] (12-12) 일정의 지출 금액·지출 계좌: **SQL** `supabase\migrations\20261215000000_event_spend.sql` (PC에서 `git pull` 후 메모장으로 열어 복사 → SQL Editor). 실행 전엔 금액·계좌를 적은 일정이 폰에서 기다렸다가 실행 후 올라감
 ## F. 립마크를 Claude에 연결 (2026-12-11, `supabase\functions\lipmark-mcp\README.md`, 폰 브라우저로도 가능)
 이용자 요청 (2026-12-11): Claude가 립마크 할 일을 직접 보게 "직접 연결". PC 없이도 되게 GitHub Actions가 배포함. 순서와 명령은 위 README.
 - [x] ✅ (12-12 연결 확인: Claude가 카테고리를 읽음) Supabase Edge Functions → Secrets: `LIPMARK_MCP_TOKEN`(SQL로 만든 64자, 연결 주소의 일부라 비밀번호처럼 보관), `LIPMARK_MCP_USER_ID`(Authentication → Users의 내 UID)

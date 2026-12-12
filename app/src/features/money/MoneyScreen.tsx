@@ -298,7 +298,7 @@ export function MoneyBody() {
       {sheet?.kind === "plan" ? <PlanSheet item={sheet.item} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "payday" ? <PaydaySheet value={payday} fromCalendar={fromCalendar} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === "calendar" ? <CalendarPickSheet skipped={calendar.skipped} onClose={() => setSheet(null)} /> : null}
-      {sheet?.kind === "calPlan" ? <CalPlanSheet item={sheet.item} accountName={sheet.item.accountId ? accName(sheet.item.accountId) : null} onClose={() => setSheet(null)} /> : null}
+      {sheet?.kind === "calPlan" ? <CalPlanSheet item={sheet.item} accountName={sheet.item.accountId ? accName(sheet.item.accountId) : null} isMain={!!sheet.item.accountId && sheet.item.accountId === mainAccount(accounts)?.id} onClose={() => setSheet(null)} /> : null}
       {toast}
     </>
   );
@@ -383,14 +383,14 @@ function CalendarPickSheet({ skipped, onClose }: { skipped: string[]; onClose: (
     <BottomSheet visible onClose={onClose} title="지출 캘린더">
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 8 }}>
         <AppText variant="body" color="textSecondary">
-          {"고른 구글 캘린더의 일정 중 설명(메모)에 \"지출 금액: 17,000원\"처럼 적힌 일정을 지출로 읽어요. 이름은 일정 제목 그대로예요 (금액은 50만, 1.5만원처럼 써도 돼요). 반복이 없으면 한 번 나가는 돈, 반복이 있으면 그 반복대로 나가는 고정 지출이에요. 이름·금액·반복은 구글 캘린더에서 고치면 여기도 바뀌어요."}
+          {"립마크 달력에서 이 캘린더의 일정을 만들거나 열면 설명 아래에 '지출 금액'과 '지출 계좌'가 나와요. 금액을 적은 일정이 지출이 되고, 이름은 일정 제목 그대로예요. 반복이 없으면 한 번 나가는 돈, 반복이 있으면 그 반복대로 나가는 고정 지출이에요. 계좌를 고르지 않으면 주 계좌에서 나가요."}
         </AppText>
         {list.length === 0 ? <AppText variant="body" color="textMuted" style={{ paddingVertical: 8 }}>구글 캘린더가 연결되어 있지 않아요. 설정 → 구글 캘린더에서 먼저 연결해 주세요.</AppText> : null}
         {list.length ? row(null, "연동 안 함") : null}
         {list.map((k) => row(k.id, k.summary, k.color))}
         {prefs.moneyCalendarId && skipped.length ? (
           <View style={{ marginTop: 6, gap: 2 }}>
-            <AppText variant="helper" weight={700} color="textSecondary">{`설명에 "지출 금액"이 없어 읽지 못한 일정 ${skipped.length}개`}</AppText>
+            <AppText variant="helper" weight={700} color="textSecondary">{`지출 금액을 적지 않은 일정 ${skipped.length}개`}</AppText>
             {skipped.slice(0, 6).map((t, i) => <AppText key={i} variant="small" color="textMuted" numberOfLines={1}>{`· ${t}`}</AppText>)}
           </View>
         ) : null}
@@ -400,7 +400,7 @@ function CalendarPickSheet({ skipped, onClose }: { skipped: string[]; onClose: (
 }
 
 /** A spending read from the 지출 캘린더: shown, with only its category to pick here. */
-function CalPlanSheet({ item, accountName, onClose }: { item: MoneyPlan; accountName: string | null; onClose: () => void }) {
+function CalPlanSheet({ item, accountName, isMain, onClose }: { item: MoneyPlan; accountName: string | null; isMain: boolean; onClose: () => void }) {
   const prefs = usePrefs();
   const cal = prefs.googleAllCalendars.find((k) => k.id === prefs.moneyCalendarId)?.summary ?? "구글 캘린더";
   const pickCat = (id: string) => { setPref("moneyCalCategory", { ...prefs.moneyCalCategory, [item.eventId!]: id }); onClose(); };
@@ -410,10 +410,10 @@ function CalPlanSheet({ item, accountName, onClose }: { item: MoneyPlan; account
         <View style={{ gap: 4 }}>
           <AppText variant="bodyLg" weight={800}>{won(item.amount)}</AppText>
           <AppText variant="body" color="textSecondary">{repeatLabel(item)}</AppText>
-          <AppText variant="body" color="textSecondary">{accountName ? `나가는 계좌: ${accountName}${item.accountName ? "" : " (주 계좌)"}` : "나가는 계좌 없음 (자산에 계좌를 먼저 더해 주세요)"}</AppText>
+          <AppText variant="body" color="textSecondary">{accountName ? `나가는 계좌: ${accountName}${isMain ? " (주 계좌)" : ""}` : "나가는 계좌 없음 (자산에 계좌를 먼저 더해 주세요)"}</AppText>
           {item.accountName && accountName && accountName.replace(/\s/g, "") !== item.accountName.replace(/\s/g, "") ? <AppText variant="small" color="textMuted">{`설명의 '지출 계좌: ${item.accountName}'로 찾았어요`}</AppText> : null}
         </View>
-        <AppText variant="small" color="textMuted">{`구글 캘린더 '${cal}'에서 읽은 지출이에요. 이름·금액·반복·계좌는 구글 캘린더(또는 립마크 달력)의 일정에서 고쳐 주세요. 설명에 '지출 계좌: 계좌 이름'을 적으면 그 계좌에서, 없으면 주 계좌에서 빠져나가요.`}</AppText>
+        <AppText variant="small" color="textMuted">{`구글 캘린더 '${cal}'의 일정에서 읽은 지출이에요. 이름·반복은 일정에서, 지출 금액·지출 계좌는 립마크 달력에서 그 일정을 열어 설명 아래에서 고쳐 주세요. 계좌를 고르지 않으면 주 계좌에서 빠져나가요.`}</AppText>
         <View style={{ gap: 6 }}>
           <AppText variant="helper" weight={700} color="textSecondary">분류</AppText>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>

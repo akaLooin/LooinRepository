@@ -68,6 +68,9 @@ export const toRow = {
     ...(e.doneDates !== undefined ? { done_dates: e.doneDates } : {}),
     // 날마다 따로 체크 (SQL 20261203000000): sent once set
     ...(e.doneEachDay !== undefined ? { done_each_day: e.doneEachDay } : {}),
+    // 지출 금액 · 지출 계좌 (SQL 20261215000000): sent once written
+    ...(e.spendAmount !== undefined ? { spend_amount: e.spendAmount } : {}),
+    ...(e.spendAccountId !== undefined ? { spend_account_id: e.spendAccountId } : {}),
     // "new" = make a meeting, "" = take it off (the server asks Google and keeps the link it makes)
     ...(e.meetLink !== undefined ? { meet_link: e.meetLink } : {}),
   }),
@@ -133,6 +136,8 @@ export const fromRow = {
     ...(r.instance_of ? { instanceOf: String(r.instance_of) } : {}),
     ...(Array.isArray(r.done_dates) && r.done_dates.length ? { doneDates: r.done_dates.map(String) } : {}),
     ...(r.done_each_day ? { doneEachDay: true } : {}),
+    ...(r.spend_amount != null && Number(r.spend_amount) > 0 ? { spendAmount: Number(r.spend_amount) } : {}),
+    ...(r.spend_account_id ? { spendAccountId: String(r.spend_account_id) } : {}),
   }),
   event_categories: (r: R): EventCategory => ({ id: r.id, title: r.title, color: r.color ?? "#4A90E2", sortOrder: Number(r.sort_order ?? 0),
     ...(r.visibility === "public" || r.visibility === "followers" || r.visibility === "friends" || r.visibility === "private" ? { visibility: r.visibility } : {}) }),
