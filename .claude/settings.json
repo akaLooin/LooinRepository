@@ -5,11 +5,17 @@
         "source": "github",
         "repo": "DietrichGebert/ponytail"
       }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
     }
   },
   "enabledPlugins": {
     "ponytail@ponytail": true,
-    "frontend-design@anthropic-plugin-directory": true
+    "impeccable@impeccable": true
   },
   "hooks": {
     "PreToolUse": [
