@@ -47,11 +47,24 @@ object ScreenOcr {
                 .addOnSuccessListener { cont.resume(it) }
                 .addOnFailureListener { cont.resume(null) }
         }
-        val lines = text?.textBlocks.orEmpty().flatMap { b -> b.lines }.mapNotNull { l ->
-            val r = l.boundingBox ?: return@mapNotNull null
-            OcrLine(l.text, r.left, r.top, r.right, r.bottom)
-        }
+        val lines = text?.textBlocks.orEmpty().flatMap { b -> b.lines }.flatMap { l -> split(l) }
         return OcrPage(bitmap.width, bitmap.height, lines)
+    }
+}
+
+/** 한 줄로 읽혔어도 단어 사이가 크게 벌어져 있으면(왼쪽 이름 ↔ 오른쪽 금액) 나눈다. */
+private fun split(l: Text.Line): List<OcrLine> {
+    val r = l.boundingBox ?: return emptyList()
+    val els = l.elements.filter { it.boundingBox != null }
+    if (els.size < 2) return listOf(OcrLine(l.text, r.left, r.top, r.right, r.bottom))
+    val gap = (r.bottom - r.top).coerceAtLeast(1) * 2
+    val groups = mutableListOf(mutableListOf(els.first()))
+    for (e in els.drop(1)) {
+        if (e.boundingBox!!.left - groups.last().last().boundingBox!!.right > gap) groups += mutableListOf(e) else groups.last() += e
+    }
+    return groups.map { g ->
+        OcrLine(g.joinToString(" ") { it.text }, g.minOf { it.boundingBox!!.left }, g.minOf { it.boundingBox!!.top },
+            g.maxOf { it.boundingBox!!.right }, g.maxOf { it.boundingBox!!.bottom })
     }
 }
 

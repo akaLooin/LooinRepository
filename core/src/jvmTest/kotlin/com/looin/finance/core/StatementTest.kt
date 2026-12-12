@@ -160,4 +160,33 @@ class StatementTest {
         assertEquals(Kind.EXPENSE to 10L, p[8].kind to p[8].target)  // 기억해 둔 이름
         assertEquals(Kind.INCOME, p[9].kind)
     }
+
+    /** 토스 화면을 옮겨 적음: 상단 잔액·이자 받기·광고 아래 거래 하나. 글자 읽기가 이름과 금액을 한 줄로 붙인 경우. */
+    @Test fun tossTopOfListWithMergedLines() {
+        fun l(t: String, x1: Int, y: Int, x2: Int) = OcrLine(t, x1, y, x2, y + 50)
+        val base = listOf(
+            l("카드", 735, 50, 815), l("관리", 948, 50, 1025),
+            l("토스뱅크 1000-0000-0000", 68, 248, 486), OcrLine("189,600원", 68, 318, 465, 395),
+            l("이자 28원", 188, 525, 378), l("받기", 908, 528, 970),
+            l("전체", 58, 752, 128), l("AD", 68, 858, 118),
+            l("무신사 최대 30% 쿠폰", 205, 955, 620), l("무신사 2026 결산 빅세일 • AD", 205, 1012, 652),
+            l("12월 12일", 68, 1133, 214),
+        )
+        val separate = base + listOf(
+            l("키워봐요 31일적금 저금", 215, 1215, 660), l("-5,000원", 818, 1248, 1012),
+            l("(6723)", 215, 1280, 358), l("189,600원", 848, 1308, 1012), l("10:07", 215, 1340, 305),
+        )
+        val merged = base + listOf(
+            l("키워봐요 31일적금 저금 -5,000원", 215, 1230, 1012),
+            l("(6723)", 215, 1280, 358), l("10:07 189,600윈", 215, 1325, 1012),
+        )
+        for (lines in listOf(separate, merged)) {
+            val row = StatementParser.parse(listOf(OcrPage(1080, 1404, lines)), LocalDate(2026, 12, 12)).single()
+            assertEquals(LocalDate(2026, 12, 12), row.date)
+            assertEquals(-5_000L, row.amount)
+            assertEquals(189_600L, row.balance)
+            assertTrue(row.name.startsWith("키워봐요 31일적금 저금"))
+            assertEquals(StatementImport.key("키워봐요 31일적금 저금"), StatementImport.key(row.name))
+        }
+    }
 }

@@ -37,20 +37,32 @@ data class StatementRow(
  * 여러 장이면 겹치는 거래(날짜·시각·금액·잔액이 같음)는 하나로.
  */
 object StatementParser {
+    /** 읽은 글자와 위치를 글로(잘 안 읽힐 때 Claude 에게 붙여 넣어 원인을 찾는 용도). */
+    fun dump(pages: List<OcrPage>): String = buildString {
+        appendLine("페즈뱅크 읽은 글자 v1")
+        pages.forEachIndexed { i, p ->
+            appendLine("# ${i + 1}장 ${p.width}x${p.height}")
+            p.lines.sortedWith(compareBy({ it.top }, { it.left })).forEach { appendLine("${it.left},${it.top},${it.right},${it.bottom} | ${it.text}") }
+        }
+    }
+
     private val DATE_KO = Regex("""^(\d{1,2})월\s*(\d{1,2})일""")
     private val DATE_DOT = Regex("""^(?:(\d{4})[.\-/])?(\d{1,2})[.\-/](\d{1,2})\.?(?:\s*\(.\))?$""")
-    private val TIME = Regex("""^(\d{1,2}):(\d{2})(?::\d{2})?(.*)$""")
-    private val MONEY = Regex("""^([+\-−–—~])?\s*([\d,]+)\s*(원|JPY|엔)$""")
+    private val TIME = Regex("""^(\d{1,2})[:;](\d{2})(?::\d{2})?(.*)$""")
+    // "원"을 "윈·웜"으로 잘못 읽거나 쉼표를 마침표로 읽는 경우도 받는다
+    private val MONEY = Regex("""^([+\-−–—~])?\s*(\d{1,3}(?:[,.]\d{3})+|\d+)\s*(원|윈|웜|JPY|엔)$""")
+    /** 한 줄로 붙어 읽힌 "이름 … -5,000원" / "10:07 189,600원" 의 끝 금액. */
+    private val TRAIL = Regex("""^(.*\S)\s+([+\-−–—]?\s*(?:\d{1,3}(?:[,.]\d{3})+|\d+)\s*(?:원|윈|웜|JPY))$""")
     private val GROUP_TOTAL = Regex("""·\s*\d+개""")
 
     data class Money(val value: Long, val sign: Int?, val unit: String)
 
     fun money(text: String): Money? {
         val m = MONEY.find(text.trim().removePrefix("잔액").replace(" ", "")) ?: return null
-        val digits = m.groupValues[2].replace(",", "")
+        val digits = m.groupValues[2].replace(",", "").replace(".", "")
         if (digits.isEmpty() || digits.length > 13) return null
         val sign = when (m.groupValues[1]) { "" -> null; "+" -> 1; else -> -1 }
-        return Money(digits.toLong(), sign, if (m.groupValues[3] == "원") "KRW" else "JPY")
+        return Money(digits.toLong(), sign, if (m.groupValues[3] in setOf("원", "윈", "웜")) "KRW" else "JPY")
     }
 
     private fun dateOf(text: String, today: LocalDate): LocalDate? {
@@ -64,11 +76,22 @@ object StatementParser {
         return runCatching { LocalDate(year, mo, d) }.getOrNull()
     }
 
+    /** 글자 읽기가 왼쪽 이름과 오른쪽 금액을 한 줄로 붙였으면 둘로 나눈다(위치는 글자 수 비율로 어림). */
+    fun splitMerged(l: OcrLine): List<OcrLine> {
+        val t = l.text.trim()
+        val m = TRAIL.find(t) ?: return listOf(l)
+        val head = m.groupValues[1]
+        val w = l.right - l.left
+        val cut = l.left + w * head.length / t.length
+        val start = l.right - w * m.groupValues[2].length / t.length
+        return listOf(OcrLine(head, l.left, l.top, cut, l.bottom), OcrLine(m.groupValues[2], start, l.top, l.right, l.bottom))
+    }
+
     fun parse(pages: List<OcrPage>, today: LocalDate): List<StatementRow> {
         val rows = mutableListOf<StatementRow>()
         var carryDate: LocalDate? = null
         for (page in pages) {
-            val lines = page.lines.filter { it.text.isNotBlank() }.sortedWith(compareBy({ it.top }, { it.left }))
+            val lines = page.lines.filter { it.text.isNotBlank() }.flatMap { splitMerged(it) }.sortedWith(compareBy({ it.top }, { it.left }))
             val mid = page.width / 2
             val statusBar = page.height * 0.05
             fun isRight(l: OcrLine) = l.centerX > mid

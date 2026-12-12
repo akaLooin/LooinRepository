@@ -100,6 +100,7 @@ fun StatementImportScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit,
                         ChipPill(if (pages.isEmpty()) "스크린샷 고르기" else "다른 스크린샷 고르기", pages.isEmpty(), {
                             reader.pick { p, err -> error = err; if (p.isNotEmpty()) { pages = p; saved = null } }
                         }, enabled = reader.supported)
+                        if (pages.isNotEmpty()) CopyDump(pages)
                     }
                     if (!reader.supported) SmallLabel("이 기기에서는 스크린샷 읽기를 쓸 수 없어요(Android 전용).", color = c.danger)
                     error?.let { SmallLabel(it, color = c.danger) }
@@ -112,7 +113,7 @@ fun StatementImportScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit,
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             accounts.forEach { a -> ChipPill(a.name, a.id == accountId, { accountId = a.id }) }
                         }
-                        SmallLabel(if (rows.isEmpty()) "거래를 찾지 못했어요. 거래내역 화면(날짜·시각·금액이 보이는 화면)인지 확인해 주세요."
+                        SmallLabel(if (rows.isEmpty()) "거래를 찾지 못했어요. 거래내역 화면(날짜·시각·금액이 보이는 화면)인지 확인해 주세요. 맞는데도 안 되면 '읽은 글자 복사'를 눌러 Claude에게 붙여 넣어 주세요."
                         else "${rows.size}건을 읽었어요 · 기록할 것 ${toSave.size}건. 항목을 누르면 바꿀 수 있어요.",
                             color = if (rows.isEmpty()) c.danger else c.textSecondary)
                         if (rows.any { it.mismatch }) SmallLabel("⚠ 표시는 잔액으로 맞춰 보니 숫자가 어긋난 거래예요. 금액을 확인해 주세요.", color = c.danger)
@@ -254,6 +255,7 @@ fun BalanceSyncScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, ini
                     ChipPill(if (pages.isEmpty()) "스크린샷 고르기" else "다른 스크린샷 고르기", pages.isEmpty(), {
                         reader.pick { p, err -> error = err; if (p.isNotEmpty()) pages = p }
                     }, enabled = reader.supported)
+                    if (pages.isNotEmpty()) CopyDump(pages)
                     if (!reader.supported) SmallLabel("이 기기에서는 스크린샷 읽기를 쓸 수 없어요(Android 전용).", color = c.danger)
                     error?.let { SmallLabel(it, color = c.danger) }
                     if (pages.isNotEmpty() && rows.isEmpty()) SmallLabel("앱의 계좌 이름을 화면에서 찾지 못했어요. 계좌 이름이 은행 앱과 같은지 확인해 주세요.", color = c.danger)
@@ -279,4 +281,15 @@ fun BalanceSyncScreen(state: UiState, vm: MainViewModel, onBack: () -> Unit, ini
             vm.syncBalances(chosen.associate { it.first.id to it.third }) { onBack() }
         }, Modifier.padding(horizontal = GUTTER, vertical = 12.dp), enabled = chosen.isNotEmpty(), strong = true)
     }
+}
+
+/** 잘 안 읽힐 때: 읽은 글자와 위치를 복사해 Claude 와의 대화에 붙여 넣으면 원인을 찾을 수 있다. */
+@Suppress("DEPRECATION")
+@Composable
+private fun CopyDump(pages: List<OcrPage>) {
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var copied by remember(pages) { mutableStateOf(false) }
+    ChipPill(if (copied) "✓ 복사했어요" else "읽은 글자 복사", copied, {
+        clipboard.setText(androidx.compose.ui.text.AnnotatedString(StatementParser.dump(pages))); copied = true
+    })
 }
