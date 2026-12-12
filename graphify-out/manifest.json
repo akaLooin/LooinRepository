@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "app/src/main/kotlin/com/looin/finance/receipt/ScreenText.kt": {
-    "mtime": 1796978137.4323153,
-    "seen": 1796978442.9327562,
-    "ast_hash": "ff2c89ae56e83ab75bce195a48358f52",
+    "mtime": 1797040311.2578597,
+    "seen": 1797040633.7346416,
+    "ast_hash": "67235f567518fbb8c616f6681657bd6f",
     "semantic_hash": ""
   },
   "app/src/test/kotlin/com/looin/finance/ui/ScreenshotImportUiTest.kt": {
@@ -1584,21 +1584,21 @@
     "semantic_hash": ""
   },
   "core/src/commonMain/kotlin/com/looin/finance/core/statement/Statement.kt": {
-    "mtime": 1796978213.9169762,
-    "seen": 1796978442.9328148,
-    "ast_hash": "9455d3d25c6238bc4184d539b2e05a25",
+    "mtime": 1797040179.3600001,
+    "seen": 1797040633.7347393,
+    "ast_hash": "3dfd7386e5c5bda1edd64f699911e995",
     "semantic_hash": ""
   },
   "core/src/jvmTest/kotlin/com/looin/finance/core/StatementTest.kt": {
-    "mtime": 1796977947.9458432,
-    "seen": 1796978442.9328363,
-    "ast_hash": "bbf11410c00a7db2b5d1cf67b42522d4",
+    "mtime": 1797040179.3616085,
+    "seen": 1797040633.7347674,
+    "ast_hash": "a5b8cac2fabda1d1eb4f3570e43e0bf9",
     "semantic_hash": ""
   },
   "ui/src/commonMain/kotlin/com/looin/finance/ui/importer/ScreenshotImport.kt": {
-    "mtime": 1796978108.0893698,
-    "seen": 1796978442.93289,
-    "ast_hash": "d026454aaa6b360be6ada6450e5f7a25",
+    "mtime": 1797040263.4818275,
+    "seen": 1797040633.7348323,
+    "ast_hash": "12ee17efb645fcfe25da72d990139d1c",
     "semantic_hash": ""
   }
 }
