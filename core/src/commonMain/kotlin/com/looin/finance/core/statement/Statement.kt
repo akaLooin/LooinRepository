@@ -50,9 +50,10 @@ object StatementParser {
     private val DATE_DOT = Regex("""^(?:(\d{4})[.\-/])?(\d{1,2})[.\-/](\d{1,2})\.?(?:\s*\(.\))?$""")
     private val TIME = Regex("""^(\d{1,2})[:;](\d{2})(?::\d{2})?(.*)$""")
     // "원"을 "윈·웜"으로 잘못 읽거나 쉼표를 마침표로 읽는 경우도 받는다
-    private val MONEY = Regex("""^([+\-−–—~])?\s*(\d{1,3}(?:[,.]\d{3})+|\d+)\s*(원|윈|웜|JPY|엔)$""")
+    // "원"이 빠지고 숫자만 읽히는 경우("-5,000", "189,600")도 받되, 그때는 부호나 천 단위 쉼표가 있어야 한다
+    private val MONEY = Regex("""^([+\-−–—~])?\s*(\d{1,3}(?:[,.]\d{3})+|\d+)\s*(원|윈|웜|JPY|엔)?$""")
     /** 한 줄로 붙어 읽힌 "이름 … -5,000원" / "10:07 189,600원" 의 끝 금액. */
-    private val TRAIL = Regex("""^(.*\S)\s+([+\-−–—]?\s*(?:\d{1,3}(?:[,.]\d{3})+|\d+)\s*(?:원|윈|웜|JPY))$""")
+    private val TRAIL = Regex("""^(.*\S)\s+([+\-−–—]?\s*(?:\d{1,3}(?:[,.]\d{3})+\s*(?:원|윈|웜|JPY)?|\d+\s*(?:원|윈|웜|JPY)))$""")
     private val GROUP_TOTAL = Regex("""·\s*\d+개""")
 
     data class Money(val value: Long, val sign: Int?, val unit: String)
@@ -62,7 +63,9 @@ object StatementParser {
         val digits = m.groupValues[2].replace(",", "").replace(".", "")
         if (digits.isEmpty() || digits.length > 13) return null
         val sign = when (m.groupValues[1]) { "" -> null; "+" -> 1; else -> -1 }
-        return Money(digits.toLong(), sign, if (m.groupValues[3] in setOf("원", "윈", "웜")) "KRW" else "JPY")
+        val unit = m.groupValues[3]
+        if (unit.isEmpty() && sign == null && !m.groupValues[2].contains(',') && !m.groupValues[2].contains('.')) return null
+        return Money(digits.toLong(), sign, if (unit == "JPY" || unit == "엔") "JPY" else "KRW")
     }
 
     private fun dateOf(text: String, today: LocalDate): LocalDate? {
@@ -148,7 +151,8 @@ object BalanceScreenParser {
 
     private fun norm(s: String) = s.replace(" ", "").replace("·", "").lowercase()
 
-    private val TOKEN = Regex("""(?<![\d,])([\d]{1,3}(?:,\d{3})+|\d+)\s*(원|JPY)""")
+    // 원이 빠져 읽혀도 천 단위 쉼표가 있으면 원화 잔액으로 본다
+    private val TOKEN = Regex("""(?<![\d,\-])(\d{1,3}(?:,\d{3})+(?![\d,])\s*(원|JPY)?|\d+\s*(원|JPY))""")
 
     /** [accounts]: (id, 이름, 통화). */
     fun match(pages: List<OcrPage>, accounts: List<Triple<Long, String, String>>): List<Match> {
@@ -158,7 +162,9 @@ object BalanceScreenParser {
             // 금액 조각(한 줄에 "118,360 JPY 973,463원" 처럼 둘이 붙어 있을 수 있음). 이자·부호 붙은 줄은 빼고
             data class Tok(val line: OcrLine, val value: Long, val unit: String)
             val toks = lines.filter { !it.text.contains("이자") && !it.text.trim().startsWith("+") && !it.text.trim().startsWith("-") }
-                .flatMap { l -> TOKEN.findAll(l.text).map { m -> Tok(l, m.groupValues[1].replace(",", "").toLong(), if (m.groupValues[2] == "원") "KRW" else "JPY") } }
+                .flatMap { l -> TOKEN.findAll(l.text).map { m ->
+                    val unit = m.groupValues[2].ifEmpty { m.groupValues[3] }
+                    Tok(l, m.groupValues[1].filter { it.isDigit() }.toLong(), if (unit == "JPY") "JPY" else "KRW") } }
             val used = mutableSetOf<Tok>()
             // 이름이 긴 계좌부터(짧은 이름이 긴 이름의 일부일 때 잘못 짝짓지 않게)
             for ((id, name, cur) in accounts.sortedByDescending { it.second.length }) {

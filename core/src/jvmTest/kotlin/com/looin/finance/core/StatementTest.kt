@@ -189,4 +189,55 @@ class StatementTest {
             assertEquals(StatementImport.key("키워봐요 31일적금 저금"), StatementImport.key(row.name))
         }
     }
+
+    /** 휴대폰이 실제로 읽은 글자(원이 빠짐) 그대로. 계좌번호만 바꿈. */
+    @Test fun tossRealReadWithoutWonSign() {
+        val dump = """
+652,50,1038,104 | 카드 후 관리
+54,52,104,102 | ←
+57,252,495,287 | 토스뱅크 1000-0000-0000
+73,320,462,401 | 189,600
+188,529,377,572 | 이자 28원
+896,532,983,572 | 받기
+57,754,167,795 | 전체 v
+68,867,116,894 | AD
+204,957,620,1000 | 무신사 최대 30% 쿠폰
+84,991,150,1010 | MUSINSA
+192,1019,650,1055 | 무신사 2026 결산 빅세일 AD
+70,1139,212,1170 | 12월 12일
+216,1220,658,1263 | 키워봐요 31일적금 저금
+818,1251,1006,1299 | -5,000
+216,1286,357,1328 | (6723)
+849,1314,1009,1350 | 189,600
+216,1347,302,1377 | 10:07
+"""
+        val lines = dump.trim().lines().map { ln ->
+            val (pos, text) = ln.split(" | ", limit = 2)
+            val (a, b, c, d) = pos.split(",").map { it.toInt() }
+            OcrLine(text, a, b, c, d)
+        }
+        val row = StatementParser.parse(listOf(OcrPage(1080, 1412, lines)), LocalDate(2026, 12, 12)).single()
+        assertEquals(LocalDate(2026, 12, 12), row.date)
+        assertEquals("10:07", row.time)
+        assertEquals("키워봐요 31일적금 저금 (6723)", row.name)
+        assertEquals(-5_000L, row.amount)
+        assertEquals(189_600L, row.balance)
+    }
+
+    @Test fun moneyWithoutUnitNeedsSignOrComma() {
+        assertEquals(-5_000L, StatementParser.money("-5,000")!!.let { it.value * it.sign!! })
+        assertEquals(189_600L, StatementParser.money("189,600")!!.value)
+        assertEquals(null, StatementParser.money("6723"))
+        assertEquals(null, StatementParser.money("(6723)"))
+        assertEquals(15L, StatementParser.money("15원")!!.value)
+    }
+
+    @Test fun balanceScreenWithoutWonSign() {
+        val p = OcrPage(1080, 2400, listOf(
+            OcrLine("Secret Money", 240, 700, 480, 740), OcrLine("1,310,155", 240, 750, 440, 790),
+            OcrLine("토스뱅크 1000-0000-0000", 200, 300, 600, 340),
+        ))
+        val m = BalanceScreenParser.match(listOf(p), listOf(Triple(2L, "Secret Money", "KRW")))
+        assertEquals(1_310_155L, m.single().balance)
+    }
 }
