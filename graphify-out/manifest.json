@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "server/src/test/kotlin/world/looin/server/WorldFeaturesTest.kt": {
-    "mtime": 1796713158.0868475,
-    "seen": 1796713288.2461534,
-    "ast_hash": "4d3accd97a0343600a06e4f8b1c5bd45",
+    "mtime": 1797037262.988737,
+    "seen": 1797037387.972523,
+    "ast_hash": "88115d9c80c0b7bdeb11a257445bb7d4",
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/world/looin/app/ui/Notices.kt": {
