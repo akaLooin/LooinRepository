@@ -126,7 +126,8 @@ class WorldFeaturesTest {
         }.bodyAsText())
         assertEquals(p.score - 1, voted.score)
         assertEquals(p.downs + 1, voted.downs)
-        repeat(6) { app.repo.votePost(p.id, 1) }
+        // 시작 점수가 무작위라, "베스트" 기준(5점)을 넘을 만큼 추천한다
+        repeat(maxOf(6, 6 - p.score)) { app.repo.votePost(p.id, 1) }
         val best = LooinJson.decodeFromString(ListSerializer(Post.serializer()), client.get("/api/spaces/${dc.id}/posts?sort=best") { bearerAuth(token) }.bodyAsText())
         assertTrue(best.all { it.score >= 5 } && best.any { it.id == p.id })
     }
