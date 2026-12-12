@@ -68,7 +68,7 @@ Supabase 웹 → 프로젝트 → SQL Editor → New query → 파일 내용 전
 32. [x] ✅ (12-09 배포 완료) 새 스티커("mark.*")로 반응하면 푸시 문구가 "스티커로"가 되게: 푸시 함수 다시 올리기 `git pull` → `npx.cmd supabase functions deploy push --no-verify-jwt --project-ref <ref>` (안 하면 문구에 스티커 이름표가 그대로 보임)
 33. ✅ (12-12) 자산 저장 칸: **SQL** `supabase\migrations\20261212000000_money.sql` (PC에서 `git pull` 후 메모장으로 열어 복사 → SQL Editor). 실행 전엔 자산·지출이 폰에만 저장되고, 실행 후 서버에 올라가 다른 폰에서도 보임(본인만)
 
-34. [ ] (12-12) 지출 분류 칸: **SQL** `supabase\migrations\20261213000000_money_category.sql` (PC에서 `git pull` 후 메모장으로 열어 복사 → SQL Editor). 실행 전엔 새로 적거나 고친 지출이 폰에서 기다렸다가, 실행 후 서버로 올라감
+34. ✅ (12-12) 지출 분류 칸: **SQL** `supabase\migrations\20261213000000_money_category.sql` (PC에서 `git pull` 후 메모장으로 열어 복사 → SQL Editor). 실행 전엔 새로 적거나 고친 지출이 폰에서 기다렸다가, 실행 후 서버로 올라감
 ## F. 립마크를 Claude에 연결 (2026-12-11, `supabase\functions\lipmark-mcp\README.md`, 폰 브라우저로도 가능)
 이용자 요청 (2026-12-11): Claude가 립마크 할 일을 직접 보게 "직접 연결". PC 없이도 되게 GitHub Actions가 배포함. 순서와 명령은 위 README.
 - [x] ✅ (12-12 연결 확인: Claude가 카테고리를 읽음) Supabase Edge Functions → Secrets: `LIPMARK_MCP_TOKEN`(SQL로 만든 64자, 연결 주소의 일부라 비밀번호처럼 보관), `LIPMARK_MCP_USER_ID`(Authentication → Users의 내 UID)
