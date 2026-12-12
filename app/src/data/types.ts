@@ -89,7 +89,9 @@ export type Note = { id: string; title: string; body: string; pinned?: boolean; 
  * 자산 (메인 앱, user 2026-12-12; only the owner sees it): money where it is now (an account, cash, savings...). Only
  * `spendable` ones count toward this month's free money. `updatedAt` = when its amount was last set.
  */
-export type MoneyAccount = { id: string; name: string; amount: number; spendable: boolean; sortOrder: number; updatedAt: string };
+export type MoneyAccount = { id: string; name: string; amount: number; spendable: boolean; sortOrder: number; updatedAt: string; isMain?: boolean };
+/** 자산 기록 (user, 2026-12-12): 지출 / 수입 / 옮김. A plan marked as gone out leaves one (planId + planPeriod). */
+export type MoneyRecord = { id: string; kind: "out" | "in" | "move"; amount: number; accountId: string | null; toAccountId: string | null; title: string; category: string; day: string; planId: string | null; planPeriod: string | null; recordedAt: string };
 /**
  * A planned outflow. `repeat` + `every` (user, 2026-12-12: every day, every few weeks, every year...): "once" on
  * `start` (or, with `noDate`, some time in that month), "daily"/"weekly" every `every` days/weeks from `start`,
@@ -98,7 +100,11 @@ export type MoneyAccount = { id: string; name: string; amount: number; spendable
  */
 export type MoneyRepeat = "once" | "daily" | "weekly" | "monthly" | "yearly";
 export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; repeat: MoneyRepeat; every: number; start: string; noDate: boolean; doneMonths: string[]; sortOrder: number; category: string;
+  /** the account it goes out of (none = the 주 계좌) */
+  accountId?: string | null;
   /** 지출 캘린더 (read from a Google event, never stored): its times, the event, and the event's repeat in words */
-  dates?: string[]; doneDates?: string[]; eventId?: string; label?: string };
+  dates?: string[]; doneDates?: string[]; eventId?: string; label?: string;
+  /** 지출 캘린더: "지출 계좌" as written, and the event behind each time (a time changed on its own is its own event) */
+  accountName?: string; dateIds?: Record<string, string> };
 
-export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[]; money_accounts: MoneyAccount[]; money_plans: MoneyPlan[] };
+export type DB = { profile: Profile; categories: Category[]; todos: Todo[]; routines: Routine[]; ddays: DDay[]; diaries: Diary[]; reminders: Reminder[]; event_categories: EventCategory[]; events: CalEvent[]; notes: Note[]; money_accounts: MoneyAccount[]; money_plans: MoneyPlan[]; money_records: MoneyRecord[] };

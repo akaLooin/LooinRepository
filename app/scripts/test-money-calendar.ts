@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { calendarPaydays, calendarSpendings, guessCategory, parseSpendMemo } from "../src/lib/moneyCalendar";
-import { periodOf, summarize, planMonths, repeatLabel } from "../src/lib/money";
+import { calendarPaydays, calendarSpendings, findAccount, guessCategory, parseSpendAccount, parseSpendMemo, spendAccounts } from "../src/lib/moneyCalendar";
+import { accountBalance, mainAccount, periodOf, summarize, planMonths, repeatLabel } from "../src/lib/money";
 import type { CalEvent } from "../src/lib/events";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
@@ -93,4 +93,39 @@ t("지출 캘린더: a time checked off on the calendar (하이브리드 모드)
   assert.equal(s.leftOut, 5 * 30_000);
   const pm = planMonths(plans, at, s.baseDate);
   assert.equal(pm.find((x) => x.plan.title === "선물")!.left.length, 0);
+});
+t("자산 기록: a balance = the amount written by hand ± the records after it − calendar checks from that day", () => {
+  const a = { id: "A", name: "월급 통장", amount: 1_000_000, spendable: true, sortOrder: 1, updatedAt: "2026-12-10T09:00:00.000Z", isMain: true };
+  const b = { id: "B", name: "적금", amount: 0, spendable: false, sortOrder: 2, updatedAt: "2026-12-10T09:00:00.000Z" };
+  const rec = (kind: "out" | "in" | "move", amount: number, at: string, accountId = "A", toAccountId: string | null = null) =>
+    ({ id: at + kind, kind, amount, accountId, toAccountId, title: "", category: "etc", day: at.slice(0, 10), planId: null, planPeriod: null, recordedAt: at });
+  const records = [rec("out", 5_000, "2026-12-09T10:00:00.000Z"), rec("out", 12_000, "2026-12-11T10:00:00.000Z"), rec("in", 300_000, "2026-12-12T10:00:00.000Z"), rec("move", 100_000, "2026-12-12T11:00:00.000Z", "A", "B")];
+  const ded = [{ accountId: "A", amount: 17_000, date: "2026-12-10" }, { accountId: "A", amount: 9_000, date: "2026-12-05" }];
+  assert.equal(accountBalance(a, records, ded), 1_000_000 - 12_000 + 300_000 - 100_000 - 17_000);
+  assert.equal(accountBalance(b, records, ded), 100_000);
+  assert.equal(mainAccount([b, a])!.id, "A");
+  assert.equal(mainAccount([{ ...a, isMain: false }, b])!.id, "A"); // none marked: the first by order
+});
+t("지출 계좌: the account named in the description, else the 주 계좌; checks become money gone from it", () => {
+  assert.equal(parseSpendAccount("지출 금액: 17,000원\n지출 계좌: 카드 통장"), "카드 통장");
+  assert.equal(parseSpendAccount("<p>지출계좌：토스</p><p>메모</p>"), "토스");
+  assert.equal(parseSpendAccount("지출 금액: 1000"), null);
+  const accounts = [
+    { id: "A", name: "월급 통장", amount: 0, spendable: true, sortOrder: 1, updatedAt: "2026-12-01T00:00:00.000Z", isMain: true },
+    { id: "C", name: "카드 통장", amount: 0, spendable: true, sortOrder: 2, updatedAt: "2026-12-01T00:00:00.000Z" },
+  ];
+  assert.equal(findAccount("카드통장", accounts)!.id, "C");
+  assert.equal(findAccount("카드", accounts)!.id, "C");
+  assert.equal(findAccount("없는 계좌", accounts), null);
+  const events = [
+    ev("n", "넷플릭스: 17000", "2026-01-20", { repeat: { kind: "monthly" }, memo: "지출 금액: 17000\n지출 계좌: 카드 통장", doneDates: ["2026-11-20", "2026-12-20", "2026-12-21"] }),
+    ev("g", "선물: 5만", "2026-12-12", { doneDates: ["2026-12-12"] }),
+    ev("x", "헬스: 30000", "2026-12-01", { memo: "지출 금액: 30000\n지출 계좌: 없는 계좌" }),
+  ];
+  const { plans } = calendarSpendings(events, "money@cal", "2026-12-12", [], {});
+  const { deductions, missing } = spendAccounts(plans, events, accounts);
+  assert.deepEqual(plans.map((p) => p.accountId), ["C", "A", "A"]);
+  assert.deepEqual(missing, ["없는 계좌"]);
+  // 21 Dec is not a time of the repeat: left out
+  assert.deepEqual(deductions, [{ accountId: "C", amount: 17_000, date: "2026-11-20" }, { accountId: "C", amount: 17_000, date: "2026-12-20" }, { accountId: "A", amount: 50_000, date: "2026-12-12" }]);
 });

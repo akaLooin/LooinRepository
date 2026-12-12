@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import {
-  AppText, ArrowUpDown, BottomSheet, Bus, CalendarDays, Button, Calendar, Check, ChevronLeft, ChevronRight, ConfirmDialog, CreditCard, Ellipsis, Gift, House, Lock, Plus,
+  AppText, ArrowRight, ArrowUpDown, BottomSheet, Bus, CalendarDays, Button, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ConfirmDialog, Minus, CreditCard, Ellipsis, Gift, House, Lock, Plus,
   ScreenHeader, Shield, ShoppingBag, Smartphone, Toggle, Tv, useToast, Utensils, X,
 } from "../../components";
 import { getPrefs, setPref, usePrefs } from "../../data/prefs";
 import { useMoneyPlans } from "./useMoneyPlans";
-import { deleteMoneyAccount, deleteMoneyPlan, saveMoneyAccount, saveMoneyPlan, toggleMoneyPlanDone, useDB } from "../../data/store";
-import type { MoneyAccount, MoneyPlan, MoneyRepeat } from "../../data/types";
+import { deleteMoneyAccount, deleteMoneyPlan, deleteMoneyRecord, moveMoneyAccount, saveMoneyAccount, saveMoneyPlan, saveMoneyRecord, toggleEventDone, toggleMoneyPlanDone, useDB } from "../../data/store";
+import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../../data/types";
 import { parseDay, today } from "../../lib/dates";
-import { categoryOf, commaDigits, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
+import { accountBalance, categoryOf, commaDigits, mainAccount, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
 
@@ -19,14 +19,8 @@ import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
  * them how much is free to spend this month, and per day for the days left. A page (/money) and the panel that comes
  * in from the right on 홈/달력.
  */
-type Sheet = { kind: "account"; item?: MoneyAccount } | { kind: "plan"; item?: MoneyPlan } | { kind: "payday" } | { kind: "calendar" } | { kind: "calPlan"; item: MoneyPlan } | null;
-
-/** Mark a plan's times in this period as gone out; a 지출 캘린더 one keeps its mark on this phone. */
-function toggleDone(p: MoneyPlan, period: string) {
-  if (!p.eventId) return toggleMoneyPlanDone(p.id, period);
-  const k = `${p.eventId}|${period}`, cur = getPrefs().moneyCalDone;
-  setPref("moneyCalDone", cur.includes(k) ? cur.filter((x) => x !== k) : [...cur.slice(-300), k]);
-}
+type Sheet = { kind: "account"; item?: MoneyAccount; balance?: number } | { kind: "plan"; item?: MoneyPlan } | { kind: "payday" } | { kind: "calendar" } | { kind: "calPlan"; item: MoneyPlan }
+  | { kind: "record"; item?: MoneyRecord } | null;
 
 const CATEGORY_ICONS: Record<string, typeof House> = {
   home: House, phone: Smartphone, sub: Tv, insure: Shield, loan: CreditCard, move: Bus, food: Utensils, life: ShoppingBag, gift: Gift, etc: Ellipsis,
@@ -65,7 +59,10 @@ export function MoneyBody() {
   const { c } = useTheme();
   const insets = useInsets();
   const accounts = byOrder(useDB(accountsOf));
-  const { plans: allPlans, calendar, paydays, payday: paydayRule, fromCalendar } = useMoneyPlans();
+  const { plans: allPlans, calendar, paydays, payday: paydayRule, fromCalendar, records, deductions, missingAccounts } = useMoneyPlans();
+  const [ordering, setOrdering] = useState(false);
+  const balanceOf = (a: MoneyAccount) => accountBalance(a, records, deductions);
+  const main = mainAccount(accounts);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [toast, notice] = useToast();
   const prefs = usePrefs();
@@ -73,7 +70,7 @@ export function MoneyBody() {
   const [status, setStatus] = useState<"all" | "left" | "gone">("all");
   const [cat, setCat] = useState<string | null>(null);
   const now = new Date();
-  const s = summarize(accounts, allPlans, now, paydayRule);
+  const s = summarize(accounts, allPlans, now, paydayRule, records, deductions);
   const month = s.period.key;
   const months = planMonths(allPlans.filter((p) => p.direction === "out"), now, s.baseDate, paydayRule);
   const pd = s.period.startDate.getDate();
@@ -82,14 +79,53 @@ export function MoneyBody() {
   const isGone = (pm: PlanMonth) => pm.left.length === 0;
   const shownPlans = months.filter((pm) => (status === "all" || (status === "left") !== isGone(pm)) && (!cat || pm.plan.category === cat));
   const G = tokens.layout.gutter;
+  const accName = (id: string | null | undefined) => accounts.find((a) => a.id === id)?.name ?? "계좌 없음";
+  // 기록 of this period: written ones, and the calendar spendings checked off (from the calendar)
+  const periodRecords = records.filter((r) => r.day >= s.period.start && r.day <= s.period.end);
+  const calChecked = allPlans.filter((p) => p.eventId).flatMap((p) => (p.doneDates ?? []).filter((d) => d >= s.period.start && d <= s.period.end).map((d) => ({ p, d })));
+  type Line = { key: string; day: string; kind: MoneyRecord["kind"]; title: string; amount: number; account: string; onPress: () => void; fromCalendar?: boolean };
+  const lines: Line[] = [
+    ...periodRecords.map((r) => ({ key: r.id, day: r.day, kind: r.kind, title: r.title || (r.kind === "move" ? "옮김" : r.kind === "in" ? "수입" : "지출"), amount: r.amount,
+      account: r.kind === "move" ? `${accName(r.accountId)} → ${accName(r.toAccountId)}` : accName(r.accountId), onPress: () => setSheet({ kind: "record", item: r }) })),
+    ...calChecked.map(({ p, d }) => ({ key: `${p.id}|${d}`, day: d, kind: "out" as const, title: p.title, amount: p.amount, account: accName(p.accountId), onPress: () => setSheet({ kind: "calPlan", item: p }), fromCalendar: true })),
+  ].sort((a, b) => b.day.localeCompare(a.day) || a.key.localeCompare(b.key));
+  const recOut = lines.filter((l) => l.kind === "out").reduce((n, l) => n + l.amount, 0);
+  const recIn = lines.filter((l) => l.kind === "in").reduce((n, l) => n + l.amount, 0);
+  /**
+   * The circle: a written spending leaves a 지출 record from its account (or the 주 계좌); a 지출 캘린더 one checks off
+   * its times up to today on the calendar too (하이브리드 모드, user 2026-12-12), or takes the checks off again.
+   */
+  const toggleDone = (pm: PlanMonth) => {
+    const p = pm.plan;
+    if (!p.eventId) {
+      const acc = p.accountId && accounts.some((a) => a.id === p.accountId) ? p.accountId : main?.id ?? null;
+      return toggleMoneyPlanDone(p.id, month, { amount: pm.amountLeft, accountId: acc });
+    }
+    if (p.doneMonths.includes(month)) { // a mark kept on this phone by the earlier version
+      const k = `${p.eventId}|${month}`;
+      return setPref("moneyCalDone", getPrefs().moneyCalDone.filter((x) => x !== k));
+    }
+    const t = today();
+    const one = (d: string) => { const own = p.dateIds?.[d]; toggleEventDone(own ? { id: own, startDate: d } : { id: `${p.eventId}~${d}`, occurrence: d, startDate: d }); };
+    const due = pm.left.filter((d) => d && d <= t);
+    const checked = pm.days.filter((d) => d && p.doneDates?.includes(d));
+    if (due.length) due.forEach(one);
+    else if (checked.length) checked.forEach(one);
+    else notice("다가올 지출은 그날이 되면 체크할 수 있어요");
+  };
   const base = s.baseDate ? `${s.baseDate.getMonth() + 1}월 ${s.baseDate.getDate()}일` : null;
 
-  const section = (title: string, sub: string | null, add: { label: string; short: string; onPress: () => void }) => (
+  const section = (title: string, sub: string | null, add: { label: string; short: string; onPress: () => void }, extra?: { label: string; short: string; onPress: () => void }) => (
     <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 18, marginBottom: 8 }}>
       <View style={{ flex: 1 }}>
         <AppText variant="bodyLg" weight={800}>{title}</AppText>
         {sub ? <AppText variant="small" color="textMuted">{sub}</AppText> : null}
       </View>
+      {extra ? (
+        <Pressable onPress={extra.onPress} accessibilityRole="button" accessibilityLabel={extra.label} style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, justifyContent: "center" }}>
+          <AppText variant="small" weight={700} color="textSecondary">{extra.short}</AppText>
+        </Pressable>
+      ) : null}
       <Pressable onPress={add.onPress} accessibilityRole="button" accessibilityLabel={add.label}
         style={{ flexDirection: "row", alignItems: "center", gap: 4, height: 32, paddingHorizontal: 10, borderRadius: 16, backgroundColor: c.surface }}>
         <Plus size={14} color={c.text} strokeWidth={2.6} />
@@ -134,18 +170,37 @@ export function MoneyBody() {
           <Line label="여유 자금" value={won(s.free)} strong />
         </View>
 
-        {section("자산", base ? `전체 ${won(s.total)} · ${base}에 적은 금액` : "통장, 현금, 적금 같은 지금 있는 돈", { label: "자산 추가", short: "자산", onPress: () => setSheet({ kind: "account" }) })}
+        {section("자산", base ? `전체 ${won(s.total)}` : "통장, 현금, 적금 같은 지금 있는 돈", { label: "자산 추가", short: "자산", onPress: () => setSheet({ kind: "account" }) },
+          accounts.length > 1 ? { label: ordering ? "순서 바꾸기 끝내기" : "계좌 순서 바꾸기", short: ordering ? "완료" : "순서", onPress: () => setOrdering(!ordering) } : undefined)}
         {accounts.length === 0 ? <AppText variant="body" color="textMuted">아직 없어요. 통장 잔액부터 적어 보세요.</AppText> : null}
-        {accounts.map((a) => (
-          <Pressable key={a.id} onPress={() => setSheet({ kind: "account", item: a })} accessibilityRole="button" accessibilityLabel={`${a.name} ${won(a.amount)}, 고치기`}
-            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, paddingHorizontal: 14, marginBottom: 8, borderRadius: tokens.radius.md, backgroundColor: pressed ? c.surfaceRow : c.surface })}>
-            <View style={{ flex: 1 }}>
-              <AppText variant="body" weight={700} numberOfLines={1}>{a.name || "이름 없음"}</AppText>
-              {!a.spendable ? <AppText variant="small" color="textMuted">여유 자금에 넣지 않아요</AppText> : null}
+        {accounts.map((a, i) => {
+          const bal = balanceOf(a);
+          return (
+            <View key={a.id} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <Pressable onPress={() => (ordering ? null : setSheet({ kind: "account", item: a, balance: bal }))} accessibilityRole="button" accessibilityLabel={`${a.name}${a.id === main?.id ? " (주 계좌)" : ""} ${won(bal)}, 고치기`}
+                style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, paddingHorizontal: 14, borderRadius: tokens.radius.md, backgroundColor: pressed && !ordering ? c.surfaceRow : c.surface })}>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <AppText variant="body" weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>{a.name || "이름 없음"}</AppText>
+                    {a.id === main?.id ? (
+                      <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, backgroundColor: c.accent }}><AppText variant="small" weight={800} raw={c.onAccent}>주 계좌</AppText></View>
+                    ) : null}
+                  </View>
+                  {!a.spendable ? <AppText variant="small" color="textMuted">여유 자금에 넣지 않아요</AppText> : null}
+                </View>
+                <AppText variant="body" weight={800} color={a.spendable ? "text" : "textMuted"}>{won(bal)}</AppText>
+              </Pressable>
+              {ordering ? (
+                <View style={{ gap: 4 }}>
+                  <Pressable onPress={() => moveMoneyAccount(a.id, -1)} disabled={i === 0} hitSlop={4} accessibilityRole="button" accessibilityLabel={`${a.name} 위로`}
+                    style={{ width: 34, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: c.surface, opacity: i === 0 ? 0.35 : 1 }}><ChevronUp size={18} color={c.text} /></Pressable>
+                  <Pressable onPress={() => moveMoneyAccount(a.id, 1)} disabled={i === accounts.length - 1} hitSlop={4} accessibilityRole="button" accessibilityLabel={`${a.name} 아래로`}
+                    style={{ width: 34, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: c.surface, opacity: i === accounts.length - 1 ? 0.35 : 1 }}><ChevronDown size={18} color={c.text} /></Pressable>
+                </View>
+              ) : null}
             </View>
-            <AppText variant="body" weight={800} color={a.spendable ? "text" : "textMuted"}>{won(a.amount)}</AppText>
-          </Pressable>
-        ))}
+          );
+        })}
 
         {section("이번 달 지출", `이번 달에 나갈 돈 모두 ${won(s.monthOut)}`, { label: "지출 추가", short: "지출", onPress: () => setSheet({ kind: "plan" }) })}
         {/* 지출 캘린더: a Google calendar whose "<제목>: <금액>" events count as spendings (user, 2026-12-12) */}
@@ -192,7 +247,7 @@ export function MoneyBody() {
                         <AppText variant="helper" weight={800} style={{ flex: 1 }}>{`${k.label} · ${xs.length}`}</AppText>
                         <AppText variant="small" color="textMuted">{left === all ? won(all) : `${won(left)} 남음 / ${won(all)}`}</AppText>
                       </View>
-                      {xs.map((pm) => <PlanRow key={pm.plan.id} pm={pm} month={month} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />)}
+                      {xs.map((pm) => <PlanRow key={pm.plan.id} pm={pm} month={month} onToggle={() => toggleDone(pm)} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />)}
                     </View>
                   );
                 })
@@ -200,23 +255,50 @@ export function MoneyBody() {
                   <View key={pm.plan.id}>
                     {status === "all" && isGone(pm) && (i === 0 || !isGone(shownPlans[i - 1]))
                       ? <AppText variant="helper" weight={800} color="textMuted" style={{ marginTop: 8, marginBottom: 6 }}>이미 나간 지출</AppText> : null}
-                    <PlanRow pm={pm} month={month} showCategory onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />
+                    <PlanRow pm={pm} month={month} showCategory onToggle={() => toggleDone(pm)} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />
                   </View>
                 ))}
           </>
         ) : null}
+        {/* 기록: 지출 / 수입 / 옮김 (user, 2026-12-12) */}
+        {section("기록", lines.length ? `이번 달 지출 ${won(recOut)} · 수입 ${won(recIn)}` : "쓴 돈, 들어온 돈, 계좌끼리 옮긴 돈", { label: "기록 추가", short: "기록", onPress: () => setSheet({ kind: "record" }) })}
+        {lines.length === 0 ? <AppText variant="body" color="textMuted">아직 이번 달 기록이 없어요. 지출을 동그라미로 표시하거나 달력에서 체크해도 여기에 남아요.</AppText> : null}
+        {lines.map((l, i) => {
+          const head = i === 0 || lines[i - 1].day !== l.day;
+          const d = parseDay(l.day);
+          const KindIcon = l.kind === "in" ? Plus : l.kind === "move" ? ArrowRight : Minus;
+          return (
+            <View key={l.key}>
+              {head ? <AppText variant="small" weight={700} color="textMuted" style={{ marginTop: i ? 10 : 0, marginBottom: 4 }}>{`${d.m}월 ${d.d}일 (${WD[new Date(d.y, d.m - 1, d.d).getDay()]})`}</AppText> : null}
+              <Pressable onPress={l.onPress} accessibilityRole="button" accessibilityLabel={`${l.title} ${l.kind === "in" ? "수입" : l.kind === "move" ? "옮김" : "지출"} ${won(l.amount)}, ${l.account}`}
+                style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, paddingHorizontal: 12, marginBottom: 6, borderRadius: tokens.radius.md, backgroundColor: pressed ? c.surfaceRow : c.surface })}>
+                <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceStrong }}><KindIcon size={14} color={c.text} strokeWidth={2.6} /></View>
+                <View style={{ flex: 1 }}>
+                  <AppText variant="body" weight={700} numberOfLines={1}>{l.title}</AppText>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                    {l.fromCalendar ? <CalendarDays size={11} color={c.textMuted} /> : null}
+                    <AppText variant="small" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>{l.fromCalendar ? `달력에서 체크 · ${l.account}` : l.account}</AppText>
+                  </View>
+                </View>
+                <AppText variant="body" weight={800} color={l.kind === "in" ? "accent" : "text"}>{`${l.kind === "in" ? "+" : l.kind === "out" ? "-" : ""}${won(l.amount)}`}</AppText>
+              </Pressable>
+            </View>
+          );
+        })}
         <View style={{ flexDirection: "row", gap: 8, marginTop: 18, alignItems: "flex-start" }}>
           <Lock size={14} color={c.textMuted} />
           <AppText variant="small" color="textMuted" style={{ flex: 1 }}>
-            자산은 나만 볼 수 있어요. 자산 금액을 고친 날보다 앞선 지출은 이미 빠져나간 걸로 봐요. 그 뒤에 나간 지출은 자산 금액을 고치거나, 금액에 이미 반영했다면 동그라미를 눌러 표시해 주세요.
+            {"자산은 나만 볼 수 있어요. 계좌 잔액은 직접 적은 금액에서 그 뒤의 기록과 달력에서 체크한 지출을 더하고 빼서 계산해요. 금액을 직접 다시 적으면 그때부터 새로 계산해요. 지출의 동그라미를 누르면 그 계좌(정하지 않았으면 주 계좌)에서 빠져나가요."}
+            {missingAccounts.length ? `\n지출 캘린더의 '지출 계좌'와 이름이 맞는 계좌가 없어 주 계좌로 계산했어요: ${missingAccounts.join(", ")}` : ""}
           </AppText>
         </View>
       </ScrollView>
-      {sheet?.kind === "account" ? <AccountSheet item={sheet.item} onClose={() => setSheet(null)} notice={notice} /> : null}
-      {sheet?.kind === "plan" ? <PlanSheet item={sheet.item} onClose={() => setSheet(null)} notice={notice} /> : null}
+      {sheet?.kind === "account" ? <AccountSheet item={sheet.item} balance={sheet.balance} onClose={() => setSheet(null)} notice={notice} /> : null}
+      {sheet?.kind === "record" ? <RecordSheet item={sheet.item} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
+      {sheet?.kind === "plan" ? <PlanSheet item={sheet.item} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "payday" ? <PaydaySheet value={payday} fromCalendar={fromCalendar} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === "calendar" ? <CalendarPickSheet skipped={calendar.skipped} onClose={() => setSheet(null)} /> : null}
-      {sheet?.kind === "calPlan" ? <CalPlanSheet item={sheet.item} onClose={() => setSheet(null)} /> : null}
+      {sheet?.kind === "calPlan" ? <CalPlanSheet item={sheet.item} accountName={sheet.item.accountId ? accName(sheet.item.accountId) : null} onClose={() => setSheet(null)} /> : null}
       {toast}
     </>
   );
@@ -243,7 +325,7 @@ function Chip({ label, on, onPress, small, icon: Icon }: { label: string; on: bo
 }
 
 /** One spending: the done circle, when it goes out next, the name with how it repeats, and the money this month. */
-function PlanRow({ pm, month, onEdit, showCategory }: { pm: PlanMonth; month: string; onEdit: () => void; showCategory?: boolean }) {
+function PlanRow({ pm, onEdit, onToggle, showCategory }: { pm: PlanMonth; month: string; onEdit: () => void; onToggle: () => void; showCategory?: boolean }) {
   const { c } = useTheme();
   const { plan: p, days, left, amountMonth, done, next } = pm;
   const gone = left.length === 0;
@@ -254,7 +336,7 @@ function PlanRow({ pm, month, onEdit, showCategory }: { pm: PlanMonth; month: st
   const Icon = CATEGORY_ICONS[categoryOf(p.category).id];
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 58, paddingLeft: 10, paddingRight: 14, marginBottom: 6, borderRadius: tokens.radius.md, backgroundColor: c.surface, opacity: gone ? 0.6 : 1 }}>
-      <Pressable onPress={() => toggleDone(p, month)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
+      <Pressable onPress={onToggle} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
         accessibilityLabel={`${p.title} 이번 달 나갔어요`}
         style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", borderWidth: gone ? 0 : 2, borderColor: c.textMuted, backgroundColor: gone ? c.surfaceStrong : "transparent" }}>
         {gone ? <Check size={15} color={c.text} strokeWidth={3} /> : null}
@@ -318,7 +400,7 @@ function CalendarPickSheet({ skipped, onClose }: { skipped: string[]; onClose: (
 }
 
 /** A spending read from the 지출 캘린더: shown, with only its category to pick here. */
-function CalPlanSheet({ item, onClose }: { item: MoneyPlan; onClose: () => void }) {
+function CalPlanSheet({ item, accountName, onClose }: { item: MoneyPlan; accountName: string | null; onClose: () => void }) {
   const prefs = usePrefs();
   const cal = prefs.googleAllCalendars.find((k) => k.id === prefs.moneyCalendarId)?.summary ?? "구글 캘린더";
   const pickCat = (id: string) => { setPref("moneyCalCategory", { ...prefs.moneyCalCategory, [item.eventId!]: id }); onClose(); };
@@ -328,8 +410,10 @@ function CalPlanSheet({ item, onClose }: { item: MoneyPlan; onClose: () => void 
         <View style={{ gap: 4 }}>
           <AppText variant="bodyLg" weight={800}>{won(item.amount)}</AppText>
           <AppText variant="body" color="textSecondary">{repeatLabel(item)}</AppText>
+          <AppText variant="body" color="textSecondary">{accountName ? `나가는 계좌: ${accountName}${item.accountName ? "" : " (주 계좌)"}` : "나가는 계좌 없음 (자산에 계좌를 먼저 더해 주세요)"}</AppText>
+          {item.accountName && accountName && accountName.replace(/\s/g, "") !== item.accountName.replace(/\s/g, "") ? <AppText variant="small" color="textMuted">{`설명의 '지출 계좌: ${item.accountName}'로 찾았어요`}</AppText> : null}
         </View>
-        <AppText variant="small" color="textMuted">{`구글 캘린더 '${cal}'에서 읽은 지출이에요. 이름·금액·반복은 구글 캘린더(또는 립마크 달력)의 일정에서 고쳐 주세요.`}</AppText>
+        <AppText variant="small" color="textMuted">{`구글 캘린더 '${cal}'에서 읽은 지출이에요. 이름·금액·반복·계좌는 구글 캘린더(또는 립마크 달력)의 일정에서 고쳐 주세요. 설명에 '지출 계좌: 계좌 이름'을 적으면 그 계좌에서, 없으면 주 계좌에서 빠져나가요.`}</AppText>
         <View style={{ gap: 6 }}>
           <AppText variant="helper" weight={700} color="textSecondary">분류</AppText>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -337,6 +421,102 @@ function CalPlanSheet({ item, onClose }: { item: MoneyPlan; onClose: () => void 
           </View>
         </View>
       </View>
+    </BottomSheet>
+  );
+}
+
+const RECORD_KINDS: [MoneyRecord["kind"], string][] = [["out", "지출"], ["in", "수입"], ["move", "옮김"]];
+/** 기록 한 줄: 지출 (from an account) / 수입 (into one) / 옮김 (from one account to another). */
+function RecordSheet({ item, accounts, mainId, onClose, notice }: { item?: MoneyRecord; accounts: MoneyAccount[]; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
+  const { c } = useTheme();
+  const [kind, setKind] = useState<MoneyRecord["kind"]>(item?.kind ?? "out");
+  const [amount, setAmount] = useState(item ? String(item.amount) : "");
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [category, setCategory] = useState(item?.category ?? "etc");
+  const [from, setFrom] = useState<string | null>(item?.accountId ?? mainId);
+  const [to, setTo] = useState<string | null>(item?.toAccountId ?? accounts.find((a) => a.id !== (item?.accountId ?? mainId))?.id ?? null);
+  const [day, setDay] = useState(item?.day ?? today());
+  const [picking, setPicking] = useState(false);
+  const [ym, setYm] = useState(() => ({ y: parseDay(day).y, m: parseDay(day).m }));
+  const [asking, setAsking] = useState(false);
+  const shift = (k: number) => setYm(({ y, m }) => { const d = new Date(y, m - 1 + k, 1); return { y: d.getFullYear(), m: d.getMonth() + 1 }; });
+  const save = () => {
+    const n = parseWon(amount);
+    if (n === null || n <= 0) return notice("금액을 숫자로 적어 주세요");
+    if (!from) return notice(kind === "in" ? "들어온 계좌를 골라 주세요" : "계좌를 골라 주세요");
+    if (kind === "move" && (!to || to === from)) return notice("받는 계좌를 다른 계좌로 골라 주세요");
+    saveMoneyRecord({ id: item?.id, kind, amount: n, title: title.trim(), category: kind === "out" ? category : "etc", accountId: from, toAccountId: kind === "move" ? to : null, day });
+    onClose();
+  };
+  const accountChips = (value: string | null, set: (v: string) => void, except?: string | null) => (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+      {accounts.filter((a) => a.id !== except).map((a) => <Chip key={a.id} label={`${a.name || "이름 없음"}${a.id === mainId ? " · 주" : ""}`} on={value === a.id} onPress={() => set(a.id)} small />)}
+    </View>
+  );
+  const d = parseDay(day);
+  return (
+    <BottomSheet visible onClose={onClose} title={picking ? "날짜 고르기" : item ? "기록 고치기" : "기록 추가"} onBack={picking ? () => setPicking(false) : undefined}>
+      {picking ? (
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <AppText variant="body" weight={700} style={{ flex: 1 }}>{`${ym.y}년 ${ym.m}월`}</AppText>
+            <Pressable onPress={() => shift(-1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="이전 달"><ChevronLeft size={20} color={c.text} /></Pressable>
+            <Pressable onPress={() => shift(1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="다음 달"><ChevronRight size={20} color={c.text} /></Pressable>
+          </View>
+          <Calendar picker year={ym.y} month={ym.m} today={today()} selected={day} onSelect={(x) => { setDay(x); setPicking(false); }} />
+          <Button kind="sheetBlock" label="돌아가기" onPress={() => setPicking(false)} />
+        </View>
+      ) : (
+      <>
+      <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12, paddingBottom: 4 }}>
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          {RECORD_KINDS.map(([v, label]) => (
+            <Pressable key={v} onPress={() => setKind(v)} accessibilityRole="radio" accessibilityState={{ checked: kind === v }} accessibilityLabel={label}
+              style={{ flex: 1, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: kind === v ? c.selectedBg : c.surfaceButton }}>
+              <AppText variant="helper" weight={700} color={kind === v ? "onSelected" : "text"}>{label}</AppText>
+            </Pressable>
+          ))}
+        </View>
+        <Field label="금액 (원)" value={amount} onChange={setAmount} placeholder="예: 12,000" kind="won" />
+        <Field label="내용" value={title} onChange={setTitle} placeholder={kind === "in" ? "예: 월급, 용돈, 환불" : kind === "move" ? "예: 적금 넣기" : "예: 점심, 커피, 장보기"} />
+        {accounts.length === 0 ? <AppText variant="body" color="textMuted">자산에 계좌를 먼저 더해 주세요.</AppText> : (
+          <>
+            <View style={{ gap: 6 }}>
+              <AppText variant="helper" weight={700} color="textSecondary">{kind === "in" ? "들어온 계좌" : kind === "move" ? "보내는 계좌" : "나간 계좌"}</AppText>
+              {accountChips(from, (v) => { setFrom(v); if (v === to) setTo(accounts.find((a) => a.id !== v)?.id ?? null); })}
+            </View>
+            {kind === "move" ? (
+              <View style={{ gap: 6 }}>
+                <AppText variant="helper" weight={700} color="textSecondary">받는 계좌</AppText>
+                {accounts.length > 1 ? accountChips(to, setTo, from) : <AppText variant="small" color="textMuted">옮기려면 계좌가 둘 이상 있어야 해요</AppText>}
+              </View>
+            ) : null}
+          </>
+        )}
+        {kind === "out" ? (
+          <View style={{ gap: 6 }}>
+            <AppText variant="helper" weight={700} color="textSecondary">분류</AppText>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              {MONEY_CATEGORIES.map((k) => <Chip key={k.id} label={k.label} on={category === k.id} onPress={() => setCategory(k.id)} small icon={CATEGORY_ICONS[k.id]} />)}
+            </View>
+          </View>
+        ) : null}
+        <Pressable onPress={() => { setYm({ y: d.y, m: d.m }); setPicking(true); }} accessibilityRole="button" accessibilityLabel={`날짜 ${d.m}월 ${d.d}일`}
+          style={{ height: 50, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 }}>
+          <AppText variant="body" style={{ flex: 1 }}>날짜</AppText>
+          <AppText variant="body" weight={700}>{day === today() ? `오늘 · ${d.m}월 ${d.d}일` : `${d.m}월 ${d.d}일`}</AppText>
+          <ChevronRight size={18} color={c.text} />
+        </Pressable>
+        {item?.planId ? <AppText variant="small" color="textMuted">지출의 동그라미로 남은 기록이에요. 지우면 그 지출의 '나갔어요' 표시는 그대로예요.</AppText> : null}
+      </ScrollView>
+      <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
+        {item ? <View style={{ flex: 1 }}><Button kind="danger" label="지우기" onPress={() => setAsking(true)} /></View> : null}
+        <View style={{ flex: 1 }}><Button kind="sheetPrimary" label="저장" onPress={save} /></View>
+      </View>
+      </>
+      )}
+      <ConfirmDialog visible={asking} message="이 기록을 지울까요?" cancel="취소" ok="지우기" danger onCancel={() => setAsking(false)}
+        onOk={() => { setAsking(false); if (item) deleteMoneyRecord(item.id); onClose(); }} />
     </BottomSheet>
   );
 }
@@ -385,16 +565,19 @@ function Field({ label, value, onChange, placeholder, kind = "text" }: { label: 
   );
 }
 
-function AccountSheet({ item, onClose, notice }: { item?: MoneyAccount; onClose: () => void; notice: (s: string) => void }) {
+function AccountSheet({ item, balance, onClose, notice }: { item?: MoneyAccount; balance?: number; onClose: () => void; notice: (s: string) => void }) {
+  const shown = balance ?? item?.amount;
   const [name, setName] = useState(item?.name ?? "");
-  const [amount, setAmount] = useState(item ? String(item.amount) : "");
+  const [amount, setAmount] = useState(shown !== undefined ? String(shown) : "");
   const [spendable, setSpendable] = useState(item?.spendable ?? true);
+  const [isMain, setIsMain] = useState(item?.isMain ?? false);
   const [asking, setAsking] = useState(false);
   const save = () => {
     const n = parseWon(amount);
     if (!name.trim()) return notice("이름을 적어 주세요");
     if (n === null) return notice("금액을 숫자로 적어 주세요");
-    saveMoneyAccount({ id: item?.id, name: name.trim(), amount: n, spendable });
+    // the amount as shown left alone: the balance keeps counting from the records; changed: it starts over from here
+    saveMoneyAccount({ id: item?.id, name: name.trim(), ...(item && n === shown ? {} : { amount: n }), spendable, ...(isMain ? { isMain: true } : item?.isMain ? {} : { isMain: false }) });
     onClose();
   };
   return (
@@ -408,6 +591,13 @@ function AccountSheet({ item, onClose, notice }: { item?: MoneyAccount; onClose:
             <AppText variant="small" color="textMuted">적금·비상금처럼 쓰지 않을 돈은 꺼 두세요</AppText>
           </View>
           <Toggle value={spendable} onChange={setSpendable} label="여유 자금에 넣기" />
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <AppText variant="body" weight={700}>주 계좌</AppText>
+            <AppText variant="small" color="textMuted">{item?.isMain ? "지금 주 계좌예요. 다른 계좌를 주 계좌로 정하면 바뀌어요" : "계좌를 정하지 않은 지출이 여기서 빠져나가요 (하나만)"}</AppText>
+          </View>
+          <Toggle value={isMain || !!item?.isMain} onChange={(v) => { if (!item?.isMain) setIsMain(v); }} label="주 계좌" />
         </View>
         <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
           {item ? <View style={{ flex: 1 }}><Button kind="danger" label="지우기" onPress={() => setAsking(true)} /></View> : null}
@@ -424,7 +614,7 @@ const REPEAT_CHOICES: [MoneyRepeat, string, string][] = [
   ["once", "한 번", ""], ["daily", "매일", "일"], ["weekly", "매주", "주"], ["monthly", "매달", "달"], ["yearly", "매년", "년"],
 ];
 
-function PlanSheet({ item, onClose, notice }: { item?: MoneyPlan; onClose: () => void; notice: (s: string) => void }) {
+function PlanSheet({ item, accounts, mainId, onClose, notice }: { item?: MoneyPlan; accounts: MoneyAccount[]; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
   const { c } = useTheme();
   const [title, setTitle] = useState(item?.title ?? "");
   const [amount, setAmount] = useState(item ? String(item.amount) : "");
@@ -432,6 +622,7 @@ function PlanSheet({ item, onClose, notice }: { item?: MoneyPlan; onClose: () =>
   const [every, setEvery] = useState(String(item?.every ?? 1));
   const [start, setStart] = useState(item?.start ?? today());
   const [category, setCategory] = useState(item?.category ?? "etc");
+  const [accountId, setAccountId] = useState<string | null>(item?.accountId ?? null);
   const [noDate, setNoDate] = useState(item?.noDate ?? false);
   const [picking, setPicking] = useState(false);
   const [ym, setYm] = useState(() => ({ y: parseDay(start).y, m: parseDay(start).m }));
@@ -445,7 +636,7 @@ function PlanSheet({ item, onClose, notice }: { item?: MoneyPlan; onClose: () =>
     const e = Math.max(1, Math.min(365, Number(every) || 1));
     if (!title.trim()) return notice("이름을 적어 주세요");
     if (n === null) return notice("금액을 숫자로 적어 주세요");
-    saveMoneyPlan({ id: item?.id, title: title.trim(), amount: n, repeat, every: repeat === "once" ? 1 : e, start, noDate: repeat === "once" && noDate, category });
+    saveMoneyPlan({ id: item?.id, title: title.trim(), amount: n, repeat, every: repeat === "once" ? 1 : e, start, noDate: repeat === "once" && noDate, category, accountId });
     onClose();
   };
   return (
@@ -472,6 +663,15 @@ function PlanSheet({ item, onClose, notice }: { item?: MoneyPlan; onClose: () =>
             {MONEY_CATEGORIES.map((k) => <Chip key={k.id} label={k.label} on={category === k.id} onPress={() => setCategory(k.id)} small icon={CATEGORY_ICONS[k.id]} />)}
           </View>
         </View>
+        {accounts.length ? (
+          <View style={{ gap: 6 }}>
+            <AppText variant="helper" weight={700} color="textSecondary">나가는 계좌</AppText>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              <Chip label={`주 계좌${mainId ? ` (${accounts.find((a) => a.id === mainId)?.name ?? ""})` : ""}`} on={!accountId} onPress={() => setAccountId(null)} small />
+              {accounts.filter((a) => a.id !== mainId).map((a) => <Chip key={a.id} label={a.name || "이름 없음"} on={accountId === a.id} onPress={() => setAccountId(a.id)} small />)}
+            </View>
+          </View>
+        ) : null}
         <View style={{ gap: 6 }}>
           <AppText variant="helper" weight={700} color="textSecondary">언제 나가요?</AppText>
           <View style={{ flexDirection: "row", gap: 6 }}>

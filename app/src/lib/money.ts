@@ -1,5 +1,5 @@
 // 자산 · 이번 달 여유 자금 (메인 앱, user 2026-12-12). Pure: no React Native imports.
-import type { MoneyAccount, MoneyPlan, MoneyRepeat } from "../data/types";
+import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../data/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const monthKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
@@ -197,11 +197,37 @@ export type MonthSummary = {
   period: Period;
 };
 
-export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date, payday: Payday = 1): MonthSummary {
+/** A 지출 캘린더 time checked off on the calendar: it left this account on that day. */
+export type Deduction = { accountId: string; amount: number; date: string };
+const dayOfIso = (iso: string) => { const d = new Date(iso); return dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+/**
+ * 계좌 잔액 (user, 2026-12-12): the amount last written by hand, plus the records written after it (지출 −, 수입 +,
+ * 옮김 from − / to +), minus the calendar spendings checked off from that day on. Writing the amount by hand again
+ * starts it over.
+ */
+export function accountBalance(a: MoneyAccount, records: MoneyRecord[] = [], deductions: Deduction[] = []): number {
+  let n = a.amount;
+  for (const r of records) {
+    if (r.recordedAt <= a.updatedAt) continue;
+    if (r.kind === "out" && r.accountId === a.id) n -= r.amount;
+    else if (r.kind === "in" && r.accountId === a.id) n += r.amount;
+    else if (r.kind === "move") { if (r.accountId === a.id) n -= r.amount; if (r.toAccountId === a.id) n += r.amount; }
+  }
+  const from = dayOfIso(a.updatedAt);
+  for (const d of deductions) if (d.accountId === a.id && d.date >= from) n -= d.amount;
+  return n;
+}
+/** The 주 계좌, or the first account when none is marked. */
+export function mainAccount(accounts: MoneyAccount[]): MoneyAccount | null {
+  return accounts.find((a) => a.isMain) ?? [...accounts].sort((a, b) => a.sortOrder - b.sortOrder)[0] ?? null;
+}
+
+export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date, payday: Payday = 1, records: MoneyRecord[] = [], deductions: Deduction[] = []): MonthSummary {
   const baseDate = baseDateOf(accounts);
   const period = periodOf(now, payday);
-  const total = accounts.reduce((s, a) => s + a.amount, 0);
-  const spendable = accounts.filter((a) => a.spendable).reduce((s, a) => s + a.amount, 0);
+  const bal = (a: MoneyAccount) => accountBalance(a, records, deductions);
+  const total = accounts.reduce((s, a) => s + bal(a), 0);
+  const spendable = accounts.filter((a) => a.spendable).reduce((s, a) => s + bal(a), 0);
   let leftOut = 0, leftIn = 0, monthOut = 0;
   for (const pm of planMonths(plans, now, baseDate, payday)) {
     if (pm.plan.direction === "in") leftIn += pm.amountLeft;

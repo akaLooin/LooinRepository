@@ -5,7 +5,9 @@
  * the event in Google Calendar changes the spending. Pure, for tests.
  */
 import { addDays, type Day } from "./dates";
-import { eventDone, expandEvents, repeatLabel as eventRepeatLabel, type CalEvent } from "./events";
+import { eventDone, expandEvents, repeatLabel as eventRepeatLabel, repeatsOn, type CalEvent } from "./events";
+import type { MoneyAccount } from "../data/types";
+import { mainAccount, type Deduction } from "./money";
 import type { MoneyPlan, MoneyRepeat } from "../data/types";
 
 /** "17,000", "50만", "1.5만원", "4500원" → a whole number of won, or null. */
@@ -22,9 +24,24 @@ export function parseAmount(text: string): number | null {
  */
 export function parseSpendMemo(memo: string | undefined): number | null {
   if (!memo) return null;
-  const text = memo.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ");
+  const text = plain(memo);
   const m = /지출\s*금액\s*[:：]?\s*([0-9][0-9,]*(?:\.[0-9]+)?\s*(?:만)?\s*원?)/.exec(text);
   return m ? parseAmount(m[1]) : null;
+}
+
+const plain = (memo: string) => memo.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li)>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ");
+/** "지출 계좌: 월급 통장" in the description → "월급 통장" (to the end of that line). */
+export function parseSpendAccount(memo: string | undefined): string | null {
+  if (!memo) return null;
+  const m = /지출\s*계좌\s*[:：]?\s*([^\n]+)/.exec(plain(memo));
+  const name = m?.[1].trim();
+  return name ? name.slice(0, 40) : null;
+}
+const norm = (s: string) => s.replace(/\s/g, "").toLowerCase();
+/** The account a name means: the same name (spaces and case aside), else one that contains it; null when none. */
+export function findAccount(name: string, accounts: MoneyAccount[]): MoneyAccount | null {
+  const n = norm(name);
+  return accounts.find((a) => norm(a.name) === n) ?? accounts.find((a) => norm(a.name).includes(n) || (n.includes(norm(a.name)) && norm(a.name).length > 1)) ?? null;
 }
 
 const GUESS: [RegExp, string][] = [
@@ -75,10 +92,12 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
   const skipped: string[] = [];
   const extra = new Map<string, Day[]>(); // a time of a repeat changed on its own stays a time of that repeat
   const extraDone = new Map<string, Day[]>();
+  const extraIds = new Map<string, Record<string, string>>();
   for (const e of mine) {
     const series = e.instanceOf?.split("|")[0];
     if (!series || !byId.has(series)) continue;
     extra.set(series, [...(extra.get(series) ?? []), e.startDate]);
+    extraIds.set(series, { ...(extraIds.get(series) ?? {}), [e.startDate]: e.id });
     if (eventDone(e)) extraDone.set(series, [...(extraDone.get(series) ?? []), e.startDate]);
   }
   for (const e of mine) {
@@ -98,7 +117,34 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
       doneMonths: done.filter((k) => k.startsWith(`${e.id}|`)).map((k) => k.slice(e.id.length + 1)),
       sortOrder: 0, category: categories[e.id] ?? guessCategory(parsed.name),
       dates, doneDates, eventId: e.id, label: r ? eventRepeatLabel(r, e.startDate) : undefined,
+      accountName: parseSpendAccount(e.memo) ?? undefined, dateIds: extraIds.get(e.id),
     });
   }
   return { plans, skipped };
+}
+
+/**
+ * 지출 계좌 (user, 2026-12-12): each calendar spending's account — the one its description names, else the 주 계좌 —
+ * and every time checked off on the calendar as money that left that account (all checks, not only this period's).
+ * `missing` lists names that match no account (those go to the 주 계좌).
+ */
+export function spendAccounts(plans: MoneyPlan[], events: CalEvent[], accounts: MoneyAccount[]): { deductions: Deduction[]; missing: string[] } {
+  const main = mainAccount(accounts);
+  const byId = new Map(events.map((e) => [e.id, e]));
+  const deductions: Deduction[] = [];
+  const missing = new Set<string>();
+  for (const p of plans) {
+    if (!p.eventId) continue;
+    const named = p.accountName ? findAccount(p.accountName, accounts) : null;
+    if (p.accountName && !named) missing.add(p.accountName);
+    const acc = named ?? main;
+    p.accountId = acc?.id ?? null;
+    if (!acc) continue;
+    const e = byId.get(p.eventId);
+    const days = new Set<string>();
+    if (e) for (const d of e.doneDates ?? []) if (e.repeat ? repeatsOn(e, d) : d === e.startDate) days.add(d);
+    for (const [d, id] of Object.entries(p.dateIds ?? {})) { const x = byId.get(id); if (x && eventDone(x)) days.add(d); }
+    for (const d of days) deductions.push({ accountId: acc.id, amount: p.amount, date: d });
+  }
+  return { deductions, missing: [...missing] };
 }

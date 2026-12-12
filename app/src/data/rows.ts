@@ -1,8 +1,8 @@
 // Local objects (camelCase) <-> Supabase rows (snake_case). Field lists follow supabase/migrations.
-import type { CalEvent, Category, EventCategory, DDay, Diary, MoneyAccount, MoneyPlan, Note, Profile, Reminder, Routine, Todo } from "./types";
+import type { CalEvent, Category, EventCategory, DDay, Diary, MoneyAccount, MoneyPlan, MoneyRecord, Note, Profile, Reminder, Routine, Todo } from "./types";
 
-export type Table = "categories" | "routines" | "todos" | "ddays" | "diaries" | "reminders" | "event_categories" | "events" | "notes" | "money_accounts" | "money_plans";
-export const TABLES: Table[] = ["categories", "routines", "todos", "ddays", "diaries", "reminders", "event_categories", "events", "notes", "money_accounts", "money_plans"]; // push order (parents first)
+export type Table = "categories" | "routines" | "todos" | "ddays" | "diaries" | "reminders" | "event_categories" | "events" | "notes" | "money_accounts" | "money_plans" | "money_records";
+export const TABLES: Table[] = ["categories", "routines", "todos", "ddays", "diaries", "reminders", "event_categories", "events", "notes", "money_accounts", "money_plans", "money_records"]; // push order (parents first)
 
 import { normalizePlan } from "../lib/money";
 
@@ -78,9 +78,11 @@ export const toRow = {
   notes: (n: Note, user_id: string): Row => ({ id: n.id, user_id, title: n.title.slice(0, 100), body: n.body.slice(0, 20000), pinned: !!n.pinned, color: n.color ?? null }),
   // 자산 (SQL 20261212000000): only the owner reads them
   money_accounts: (a: MoneyAccount, user_id: string): Row => ({ id: a.id, user_id, name: a.name.slice(0, 40), amount: Math.round(a.amount), spendable: a.spendable,
-    sort_order: a.sortOrder, amount_at: a.updatedAt }),
+    sort_order: a.sortOrder, amount_at: a.updatedAt, is_main: !!a.isMain }),
   money_plans: (p: MoneyPlan, user_id: string): Row => ({ id: p.id, user_id, title: p.title.slice(0, 60), amount: Math.max(0, Math.round(p.amount)), direction: p.direction,
-    repeat: p.repeat, every: Math.max(1, Math.round(p.every)), start: p.start, no_date: p.noDate, done_months: p.doneMonths, sort_order: p.sortOrder, category: p.category }),
+    repeat: p.repeat, every: Math.max(1, Math.round(p.every)), start: p.start, no_date: p.noDate, done_months: p.doneMonths, sort_order: p.sortOrder, category: p.category, account_id: p.accountId ?? null }),
+  money_records: (r: MoneyRecord, user_id: string): Row => ({ id: r.id, user_id, kind: r.kind, amount: Math.max(0, Math.round(r.amount)), account_id: r.accountId, to_account_id: r.toAccountId,
+    title: r.title.slice(0, 60), category: r.category || "etc", day: r.day, plan_id: r.planId, plan_period: r.planPeriod, recorded_at: r.recordedAt }),
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -136,8 +138,11 @@ export const fromRow = {
     ...(r.visibility === "public" || r.visibility === "followers" || r.visibility === "friends" || r.visibility === "private" ? { visibility: r.visibility } : {}) }),
   notes: (r: R): Note => ({ id: r.id, title: r.title ?? "", body: r.body ?? "", pinned: !!r.pinned, color: r.color ?? null, updatedAt: r.updated_at ?? new Date().toISOString(), createdAt: r.created_at ?? undefined }),
   money_accounts: (r: R): MoneyAccount => ({ id: r.id, name: r.name ?? "", amount: Number(r.amount ?? 0), spendable: r.spendable !== false, sortOrder: Number(r.sort_order ?? 0),
-    updatedAt: r.amount_at ?? r.updated_at ?? new Date().toISOString() }),
+    updatedAt: r.amount_at ?? r.updated_at ?? new Date().toISOString(), isMain: !!r.is_main }),
   money_plans: (r: R): MoneyPlan => normalizePlan({ id: r.id, title: r.title ?? "", amount: Number(r.amount ?? 0), direction: r.direction === "in" ? "in" : "out",
     repeat: r.repeat, every: r.every, start: r.start, noDate: !!r.no_date, month: r.month, day: r.day,
-    doneMonths: Array.isArray(r.done_months) ? r.done_months.map(String) : [], sortOrder: Number(r.sort_order ?? 0), category: r.category }),
+    doneMonths: Array.isArray(r.done_months) ? r.done_months.map(String) : [], sortOrder: Number(r.sort_order ?? 0), category: r.category, accountId: r.account_id ?? null }),
+  money_records: (r: R): MoneyRecord => ({ id: r.id, kind: r.kind === "in" || r.kind === "move" ? r.kind : "out", amount: Number(r.amount ?? 0), accountId: r.account_id ?? null,
+    toAccountId: r.to_account_id ?? null, title: r.title ?? "", category: r.category ?? "etc", day: String(r.day ?? "").slice(0, 10), planId: r.plan_id ?? null, planPeriod: r.plan_period ?? null,
+    recordedAt: r.recorded_at ?? r.created_at ?? new Date().toISOString() }),
 };

@@ -119,7 +119,7 @@ export function HomeDash() {
   const moneyCard = () => {
     if (!moneyAccounts.length && !moneyPlans.length) return null;
     const nowDate = new Date();
-    const s = summarize(moneyAccounts, moneyPlans, nowDate, money.payday);
+    const s = summarize(moneyAccounts, moneyPlans, nowDate, money.payday, money.records, money.deductions);
     const soon = upcoming(moneyPlans, nowDate, s.baseDate, 7, money.payday).filter((u) => u.plan.direction === "out").slice(0, 3);
     return card(<>
       {cardTitle("자산", "자세히")}

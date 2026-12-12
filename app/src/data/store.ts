@@ -17,7 +17,7 @@ import { applyRemoteSettings, getPrefs, settingsDirty, settingsSent } from "./pr
 import { fromSettingsRow, toSettingsRow } from "./prefsRow";
 import { seed } from "./seed";
 import { applyPull, emptyOutbox, pendingCount, push, settle, sinceFor, track, upgradeOutbox, type Outbox, type Remote } from "./sync";
-import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility, MoneyAccount, MoneyPlan } from "./types";
+import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility, MoneyAccount, MoneyPlan, MoneyRecord } from "./types";
 import { deleteEventIn, eventDoneDay, expandEvents, liftSpans, saveEventIn, seriesOf, shiftStart, type EventCategory, type EventScope } from "../lib/events";
 import { sortNotes } from "../lib/notes";
 import { normalizePlan } from "../lib/money";
@@ -56,7 +56,7 @@ function persistSoon() {
   }, 300);
 }
 
-const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", bio: "" }, categories: [], todos: [], routines: [], ddays: [], diaries: [], reminders: [], event_categories: [], events: [], notes: [], money_accounts: [], money_plans: [] });
+const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", bio: "" }, categories: [], todos: [], routines: [], ddays: [], diaries: [], reminders: [], event_categories: [], events: [], notes: [], money_accounts: [], money_plans: [], money_records: [] });
 
 /** Loads this device's copy for the session, then (cloud) syncs. */
 export async function startSession(next: Session) {
@@ -65,7 +65,7 @@ export async function startSession(next: Session) {
   const saved = await AsyncStorage.getItem(storageKey()).catch(() => null);
   const parsed = saved ? JSON.parse(saved) : null;
   db = parsed?.db ?? (next.mode === "demo" ? seed() : emptyDB(next.userId));
-  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [], money_accounts: db.money_accounts ?? [], money_plans: (db.money_plans ?? []).map(normalizePlan) }; // copies saved by older versions
+  db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [], money_accounts: db.money_accounts ?? [], money_plans: (db.money_plans ?? []).map(normalizePlan), money_records: db.money_records ?? [] }; // copies saved by older versions
   outbox = upgradeOutbox(parsed?.outbox);
   liftOldSpans();
   lastPulled = parsed?.lastPulled ?? null;
@@ -719,19 +719,51 @@ export function saveNote(input: Partial<Note> & { id?: string }): string {
 export function saveMoneyAccount(input: Partial<MoneyAccount> & { id?: string }): string {
   const at = now();
   const old = input.id ? db.money_accounts.find((a) => a.id === input.id) : undefined;
+  // 주 계좌 (user, 2026-12-12): just one; the first account is it until another is picked
+  const mainOff = (xs: MoneyAccount[], keep: string) => (input.isMain ? xs.map((a) => (a.id !== keep && a.isMain ? { ...a, isMain: false } : a)) : xs);
   if (old) {
     // the day the amounts were last set moves only when the amount itself changes
     const amountChanged = input.amount !== undefined && input.amount !== old.amount;
-    set({ ...db, money_accounts: db.money_accounts.map((a) => (a.id === old.id ? { ...a, ...input, id: a.id, updatedAt: amountChanged ? at : a.updatedAt } : a)) });
+    set({ ...db, money_accounts: mainOff(db.money_accounts.map((a) => (a.id === old.id ? { ...a, ...input, id: a.id, updatedAt: amountChanged ? at : a.updatedAt } : a)), old.id) });
     return old.id;
   }
   const id = input.id ?? newId();
   const sortOrder = Math.max(0, ...db.money_accounts.map((a) => a.sortOrder)) + 1;
-  set({ ...db, money_accounts: [...db.money_accounts, { name: "", amount: 0, spendable: true, sortOrder, ...input, id, updatedAt: at }] });
+  const isMain = input.isMain ?? !db.money_accounts.some((a) => a.isMain);
+  set({ ...db, money_accounts: mainOff([...db.money_accounts, { name: "", amount: 0, spendable: true, sortOrder, ...input, isMain, id, updatedAt: at }], id) });
   return id;
 }
 export function deleteMoneyAccount(id: string) {
-  set({ ...db, money_accounts: db.money_accounts.filter((a) => a.id !== id) });
+  const gone = db.money_accounts.find((a) => a.id === id);
+  let rest = db.money_accounts.filter((a) => a.id !== id);
+  // the 주 계좌 deleted: the first one left takes over
+  if (gone?.isMain && rest.length && !rest.some((a) => a.isMain)) {
+    const first = [...rest].sort((a, b) => a.sortOrder - b.sortOrder)[0];
+    rest = rest.map((a) => (a.id === first.id ? { ...a, isMain: true } : a));
+  }
+  set({ ...db, money_accounts: rest });
+}
+/** 계좌 순서 (user, 2026-12-12): one place up (-1) or down (+1). */
+export function moveMoneyAccount(id: string, dir: -1 | 1) {
+  const xs = [...db.money_accounts].sort((a, b) => a.sortOrder - b.sortOrder);
+  const i = xs.findIndex((a) => a.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= xs.length) return;
+  [xs[i], xs[j]] = [xs[j], xs[i]];
+  const order = new Map(xs.map((a, k) => [a.id, k + 1]));
+  set({ ...db, money_accounts: db.money_accounts.map((a) => (a.sortOrder === order.get(a.id) ? a : { ...a, sortOrder: order.get(a.id)! })) });
+}
+export function saveMoneyRecord(input: Partial<MoneyRecord> & { id?: string }): string {
+  const old = input.id ? db.money_records.find((r) => r.id === input.id) : undefined;
+  if (old) {
+    set({ ...db, money_records: db.money_records.map((r) => (r.id === old.id ? { ...r, ...input, id: r.id } : r)) });
+    return old.id;
+  }
+  const id = input.id ?? newId();
+  set({ ...db, money_records: [...db.money_records, { kind: "out", amount: 0, accountId: null, toAccountId: null, title: "", category: "etc", day: today(), planId: null, planPeriod: null, recordedAt: now(), ...input, id }] });
+  return id;
+}
+export function deleteMoneyRecord(id: string) {
+  set({ ...db, money_records: db.money_records.filter((r) => r.id !== id) });
 }
 export function saveMoneyPlan(input: Partial<MoneyPlan> & { id?: string }): string {
   const old = input.id ? db.money_plans.find((p) => p.id === input.id) : undefined;
@@ -747,14 +779,22 @@ export function saveMoneyPlan(input: Partial<MoneyPlan> & { id?: string }): stri
 export function deleteMoneyPlan(id: string) {
   set({ ...db, money_plans: db.money_plans.filter((p) => p.id !== id) });
 }
-/** Mark a plan as gone out this month, or not. */
-export function toggleMoneyPlanDone(id: string, month: string) {
-  set({ ...db, money_plans: db.money_plans.map((p) => {
-    if (p.id !== id) return p;
-    const done = new Set(p.doneMonths);
-    if (done.has(month)) done.delete(month); else done.add(month);
-    return { ...p, doneMonths: [...done].sort().slice(-24) };
-  }) });
+/**
+ * Mark a plan as gone out this period, or not. Marking it leaves a 지출 record for what was still to go out (`out`:
+ * the amount and its account), so the money leaves that account (user, 2026-12-12); unmarking takes the record away.
+ */
+export function toggleMoneyPlanDone(id: string, month: string, out?: { amount: number; accountId: string | null }) {
+  const p = db.money_plans.find((x) => x.id === id);
+  if (!p) return;
+  const on = !p.doneMonths.includes(month);
+  const done = new Set(p.doneMonths);
+  if (on) done.add(month); else done.delete(month);
+  const plans = db.money_plans.map((x) => (x.id === id ? { ...x, doneMonths: [...done].sort().slice(-24) } : x));
+  let records = db.money_records.filter((r) => !(r.planId === id && r.planPeriod === month));
+  if (on && out && out.amount > 0) {
+    records = [...records, { id: newId(), kind: "out", amount: out.amount, accountId: out.accountId, toAccountId: null, title: p.title, category: p.category, day: today(), planId: id, planPeriod: month, recordedAt: now() }];
+  }
+  set({ ...db, money_plans: plans, money_records: records });
 }
 
 export function deleteNote(id: string) {
