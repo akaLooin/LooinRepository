@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { categoryOf, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
+import { categoryOf, inFreeMoney, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
 import type { MoneyAccount, MoneyPlan, MoneyRepeat } from "../src/data/types";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
@@ -82,4 +82,28 @@ t("자산: payday month — plans across two calendar months, days left to the n
   const marked = summarize([acc("통장", 2_000_000)], [plan("월세", 500_000, "monthly", "2026-01-01", 1, { doneMonths: ["2026-12"] })], at, 25);
   assert.equal(marked.leftOut, 0);
   assert.equal(categoryOf("zzz").id, "etc");
+});
+
+t("자산: spendings from an account not counted as spendable money stay out of the free money and 곧 나갈 돈", () => {
+  const accounts = [
+    { id: "A", name: "월급 통장", amount: 1_000_000, spendable: true, sortOrder: 1, updatedAt: "2026-12-01T00:00:00.000Z", isMain: true },
+    { id: "S", name: "적금", amount: 500_000, spendable: false, sortOrder: 2, updatedAt: "2026-12-01T00:00:00.000Z" },
+  ];
+  const plan = (id: string, accountId: string | null) => ({ id, title: id, amount: 100_000, direction: "out" as const, repeat: "once" as const, every: 1, start: "2026-12-20", noDate: false, doneMonths: [], sortOrder: 0, category: "etc", accountId });
+  const plans = [plan("main", null), plan("saving", "S"), plan("gone-account", "X")];
+  assert.equal(inFreeMoney(plans[1], accounts), false);
+  assert.equal(inFreeMoney(plans[2], accounts), true); // a deleted account: the 주 계좌
+  const now = new Date(2026, 11, 14);
+  const s = summarize(accounts, plans, now, 1);
+  assert.equal(s.leftOut, 200_000);
+  assert.equal(s.free, 800_000);
+  const soon = upcoming(plans, now, s.baseDate, 7, 1, accounts).map((u) => u.plan.id);
+  assert.deepEqual(soon, ["main", "gone-account"]);
+  assert.equal(upcoming(plans, now, s.baseDate, 7, 1).length, 3);
+});
+
+t("자산: a spending keeps its account (나가는 계좌) through normalizePlan (restart, pull)", () => {
+  const p = normalizePlan({ id: "x", title: "t", amount: 1, direction: "out", repeat: "monthly", every: 1, start: "2026-12-01", noDate: false, doneMonths: [], sortOrder: 0, category: "etc", accountId: "S" });
+  assert.equal(p.accountId, "S");
+  assert.equal(normalizePlan({ ...p, accountId: null }).accountId, undefined);
 });

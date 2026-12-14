@@ -27,7 +27,9 @@ const REPEATS: MoneyRepeat[] = ["once", "daily", "weekly", "monthly", "yearly"];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function normalizePlan(p: any): MoneyPlan {
   const base = { id: p.id, title: p.title ?? "", amount: Number(p.amount ?? 0), direction: p.direction === "in" ? "in" as const : "out" as const,
-    doneMonths: Array.isArray(p.doneMonths) ? p.doneMonths : [], sortOrder: Number(p.sortOrder ?? 0), category: typeof p.category === "string" && p.category ? p.category : "etc" };
+    doneMonths: Array.isArray(p.doneMonths) ? p.doneMonths : [], sortOrder: Number(p.sortOrder ?? 0), category: typeof p.category === "string" && p.category ? p.category : "etc",
+    // 나가는 계좌: kept through a restart and a pull (it was dropped here, so the spending fell back to the 주 계좌)
+    ...(typeof p.accountId === "string" && p.accountId ? { accountId: p.accountId } : {}) };
   if (REPEATS.includes(p.repeat) && typeof p.start === "string" && /^\d{4}-\d{2}-\d{2}/.test(p.start)) {
     return { ...base, repeat: p.repeat, every: Math.max(1, Number(p.every) || 1), start: p.start.slice(0, 10), noDate: !!p.noDate };
   }
@@ -222,6 +224,15 @@ export function mainAccount(accounts: MoneyAccount[]): MoneyAccount | null {
   return accounts.find((a) => a.isMain) ?? [...accounts].sort((a, b) => a.sortOrder - b.sortOrder)[0] ?? null;
 }
 
+/**
+ * Whether a spending (or income) counts toward the free money (user, 2026-12-14): its account (none picked = the 주
+ * 계좌) must be one that counts (spendable). Money leaving a savings account does not take from this month's money.
+ */
+export function inFreeMoney(p: Pick<MoneyPlan, "accountId">, accounts: MoneyAccount[]): boolean {
+  const acc = (p.accountId ? accounts.find((a) => a.id === p.accountId) : undefined) ?? mainAccount(accounts);
+  return !acc || acc.spendable;
+}
+
 export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date, payday: Payday = 1, records: MoneyRecord[] = [], deductions: Deduction[] = []): MonthSummary {
   const baseDate = baseDateOf(accounts);
   const period = periodOf(now, payday);
@@ -229,7 +240,7 @@ export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Dat
   const total = accounts.reduce((s, a) => s + bal(a), 0);
   const spendable = accounts.filter((a) => a.spendable).reduce((s, a) => s + bal(a), 0);
   let leftOut = 0, leftIn = 0, monthOut = 0;
-  for (const pm of planMonths(plans, now, baseDate, payday)) {
+  for (const pm of planMonths(plans.filter((p) => inFreeMoney(p, accounts)), now, baseDate, payday)) {
     if (pm.plan.direction === "in") leftIn += pm.amountLeft;
     else { leftOut += pm.amountLeft; monthOut += pm.amountMonth; }
   }
@@ -240,9 +251,13 @@ export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Dat
 }
 
 export type Upcoming = { plan: MoneyPlan; date: string; inDays: number };
-/** 곧 빠져나갈 돈: times from today over the next `days` days (ones marked or already out of the amounts skipped). */
-export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, days = 7, payday: Payday = 1): Upcoming[] {
+/**
+ * 곧 빠져나갈 돈: times from today over the next `days` days (ones marked or already out of the amounts skipped). Given
+ * `accounts`, only spendings counted in the free money (see inFreeMoney).
+ */
+export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, days = 7, payday: Payday = 1, accounts?: MoneyAccount[]): Upcoming[] {
   const out: Upcoming[] = [];
+  if (accounts) plans = plans.filter((p) => inFreeMoney(p, accounts));
   const nowPr = periodOf(now, payday);
   for (let i = 0; i <= days; i++) {
     const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);

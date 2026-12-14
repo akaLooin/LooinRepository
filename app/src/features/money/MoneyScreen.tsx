@@ -9,7 +9,7 @@ import { useMoneyPlans } from "./useMoneyPlans";
 import { deleteMoneyAccount, deleteMoneyPlan, deleteMoneyRecord, moveMoneyAccount, saveMoneyAccount, saveMoneyPlan, saveMoneyRecord, toggleEventDone, toggleMoneyPlanDone, useDB } from "../../data/store";
 import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../../data/types";
 import { parseDay, today } from "../../lib/dates";
-import { accountBalance, categoryOf, commaDigits, mainAccount, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
+import { accountBalance, categoryOf, commaDigits, inFreeMoney, mainAccount, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
 
@@ -20,7 +20,7 @@ import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
  * in from the right on 홈/달력.
  */
 type Sheet = { kind: "account"; item?: MoneyAccount; balance?: number } | { kind: "plan"; item?: MoneyPlan } | { kind: "payday" } | { kind: "calendar" } | { kind: "calPlan"; item: MoneyPlan }
-  | { kind: "record"; item?: MoneyRecord } | null;
+  | { kind: "record"; item?: MoneyRecord; start?: MoneyRecord["kind"] } | null;
 
 const CATEGORY_ICONS: Record<string, typeof House> = {
   home: House, phone: Smartphone, sub: Tv, insure: Shield, loan: CreditCard, move: Bus, food: Utensils, life: ShoppingBag, gift: Gift, etc: Ellipsis,
@@ -170,6 +170,17 @@ export function MoneyBody() {
           <Line label="여유 자금" value={won(s.free)} strong />
         </View>
 
+        {/* 빠른 기록 (user, 2026-12-14): 지출 · 수입 · 옮김 right above the accounts */}
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
+          {([["out", "지출", Minus, c.danger], ["in", "수입", Plus, c.accent], ["move", "옮김", ArrowUpDown, c.info]] as const).map(([k, label, I, tint]) => (
+            <Pressable key={k} onPress={() => setSheet({ kind: "record", start: k })} accessibilityRole="button" accessibilityLabel={`${label} 기록하기`}
+              style={({ pressed }) => ({ flex: 1, height: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: tokens.radius.md, backgroundColor: pressed ? c.surfaceButton : c.surface })}>
+              <I size={18} color={tint} strokeWidth={2.6} />
+              <AppText variant="body" weight={700}>{label}</AppText>
+            </Pressable>
+          ))}
+        </View>
+
         {section("자산", base ? `전체 ${won(s.total)}` : "통장, 현금, 적금 같은 지금 있는 돈", { label: "자산 추가", short: "자산", onPress: () => setSheet({ kind: "account" }) },
           accounts.length > 1 ? { label: ordering ? "순서 바꾸기 끝내기" : "계좌 순서 바꾸기", short: ordering ? "완료" : "순서", onPress: () => setOrdering(!ordering) } : undefined)}
         {accounts.length === 0 ? <AppText variant="body" color="textMuted">아직 없어요. 통장 잔액부터 적어 보세요.</AppText> : null}
@@ -247,7 +258,7 @@ export function MoneyBody() {
                         <AppText variant="helper" weight={800} style={{ flex: 1 }}>{`${k.label} · ${xs.length}`}</AppText>
                         <AppText variant="small" color="textMuted">{left === all ? won(all) : `${won(left)} 남음 / ${won(all)}`}</AppText>
                       </View>
-                      {xs.map((pm) => <PlanRow key={pm.plan.id} pm={pm} month={month} onToggle={() => toggleDone(pm)} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />)}
+                      {xs.map((pm) => <PlanRow key={pm.plan.id} pm={pm} month={month} outside={!inFreeMoney(pm.plan, accounts)} onToggle={() => toggleDone(pm)} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />)}
                     </View>
                   );
                 })
@@ -255,7 +266,7 @@ export function MoneyBody() {
                   <View key={pm.plan.id}>
                     {status === "all" && isGone(pm) && (i === 0 || !isGone(shownPlans[i - 1]))
                       ? <AppText variant="helper" weight={800} color="textMuted" style={{ marginTop: 8, marginBottom: 6 }}>이미 나간 지출</AppText> : null}
-                    <PlanRow pm={pm} month={month} showCategory onToggle={() => toggleDone(pm)} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />
+                    <PlanRow pm={pm} month={month} showCategory outside={!inFreeMoney(pm.plan, accounts)} onToggle={() => toggleDone(pm)} onEdit={() => setSheet(pm.plan.eventId ? { kind: "calPlan", item: pm.plan } : { kind: "plan", item: pm.plan })} />
                   </View>
                 ))}
           </>
@@ -294,7 +305,7 @@ export function MoneyBody() {
         </View>
       </ScrollView>
       {sheet?.kind === "account" ? <AccountSheet item={sheet.item} balance={sheet.balance} onClose={() => setSheet(null)} notice={notice} /> : null}
-      {sheet?.kind === "record" ? <RecordSheet item={sheet.item} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
+      {sheet?.kind === "record" ? <RecordSheet item={sheet.item} start={sheet.start} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "plan" ? <PlanSheet item={sheet.item} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "payday" ? <PaydaySheet value={payday} fromCalendar={fromCalendar} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === "calendar" ? <CalendarPickSheet skipped={calendar.skipped} onClose={() => setSheet(null)} /> : null}
@@ -325,7 +336,7 @@ function Chip({ label, on, onPress, small, icon: Icon }: { label: string; on: bo
 }
 
 /** One spending: the done circle, when it goes out next, the name with how it repeats, and the money this month. */
-function PlanRow({ pm, onEdit, onToggle, showCategory }: { pm: PlanMonth; month: string; onEdit: () => void; onToggle: () => void; showCategory?: boolean }) {
+function PlanRow({ pm, onEdit, onToggle, showCategory, outside }: { pm: PlanMonth; month: string; onEdit: () => void; onToggle: () => void; showCategory?: boolean; outside?: boolean }) {
   const { c } = useTheme();
   const { plan: p, days, left, amountMonth, done, next } = pm;
   const gone = left.length === 0;
@@ -356,7 +367,7 @@ function PlanRow({ pm, onEdit, onToggle, showCategory }: { pm: PlanMonth; month:
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             {p.eventId ? <CalendarDays size={11} color={c.textMuted} /> : null}
             {showCategory ? <Icon size={11} color={c.textMuted} /> : null}
-            <AppText variant="small" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>{`${showCategory ? `${categoryOf(p.category).label} · ` : ""}${repeatLabel(p)}${times}${state}`}</AppText>
+            <AppText variant="small" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>{`${outside ? "여유 자금 제외 · " : ""}${showCategory ? `${categoryOf(p.category).label} · ` : ""}${repeatLabel(p)}${times}${state}`}</AppText>
           </View>
         </View>
         <AppText variant="body" weight={800}>{won(amountMonth)}</AppText>
@@ -427,9 +438,9 @@ function CalPlanSheet({ item, accountName, isMain, onClose }: { item: MoneyPlan;
 
 const RECORD_KINDS: [MoneyRecord["kind"], string][] = [["out", "지출"], ["in", "수입"], ["move", "옮김"]];
 /** 기록 한 줄: 지출 (from an account) / 수입 (into one) / 옮김 (from one account to another). */
-function RecordSheet({ item, accounts, mainId, onClose, notice }: { item?: MoneyRecord; accounts: MoneyAccount[]; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
+function RecordSheet({ item, start, accounts, mainId, onClose, notice }: { item?: MoneyRecord; start?: MoneyRecord["kind"]; accounts: MoneyAccount[]; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
   const { c } = useTheme();
-  const [kind, setKind] = useState<MoneyRecord["kind"]>(item?.kind ?? "out");
+  const [kind, setKind] = useState<MoneyRecord["kind"]>(item?.kind ?? start ?? "out");
   const [amount, setAmount] = useState(item ? String(item.amount) : "");
   const [title, setTitle] = useState(item?.title ?? "");
   const [category, setCategory] = useState(item?.category ?? "etc");
