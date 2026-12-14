@@ -24,6 +24,14 @@
     ]
   },
   "enabledPlugins": {
-    "frontend-design@anthropic-plugin-directory": true
+    "impeccable@impeccable": true
+  },
+  "extraKnownMarketplaces": {
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    }
   }
 }
