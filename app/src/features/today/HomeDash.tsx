@@ -22,6 +22,7 @@ import { EventCheck, useHybrid } from "../events/EventCheck";
 import { summarize, upcoming, won } from "../../lib/money";
 import { openMoney } from "../../lib/moneyDrawer";
 import { useMoneyPlans } from "../money/useMoneyPlans";
+import { DailyAskCard } from "../money/DailyAsk";
 
 const G = tokens.layout.gutter;
 const greetingKey = (h: number): TextKey => (h < 5 ? "home.greeting.night" : h < 12 ? "home.greeting.morning" : h < 18 ? "home.greeting.afternoon" : "home.greeting.evening");
@@ -254,7 +255,8 @@ export function HomeDash() {
           </View>
         ) : null}
         {/* cards in the order set in the admin app (home_order) */}
-        {config.homeOrder.map((k) => <Fragment key={k}>{cards[k]()}{k === "today" ? moneyCard() : null}</Fragment>)}
+        {config.homeOrder.map((k) => <Fragment key={k}>{cards[k]()}{k === "today" ? moneyCard() : null}
+            {k === "today" ? <DailyAskCard style={{ marginTop: 14, ...frame }} max={3} /> : null}</Fragment>)}
         </View>
       </ScrollView>
       {on("home.quickAdd") ? <QuickAdd day={now} cats={cats} lastId={prefs.quickAddCategory} notice={notice} /> : null}

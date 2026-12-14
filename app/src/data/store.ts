@@ -20,7 +20,7 @@ import { applyPull, emptyOutbox, pendingCount, push, settle, sinceFor, track, up
 import type { CalEvent, Category, DB, DDay, Diary, Note, Profile, Reminder, Routine, Todo, Visibility, MoneyAccount, MoneyPlan, MoneyRecord } from "./types";
 import { deleteEventIn, eventDoneDay, expandEvents, liftSpans, saveEventIn, seriesOf, shiftStart, type EventCategory, type EventScope } from "../lib/events";
 import { sortNotes } from "../lib/notes";
-import { normalizePlan } from "../lib/money";
+import { normalizePlan, trimDone } from "../lib/money";
 
 // ── session: demo (sample data, this device only) or cloud (signed in, synced) ──
 type Session = { mode: "demo" } | { mode: "cloud"; userId: string; remote: Remote };
@@ -789,11 +789,26 @@ export function toggleMoneyPlanDone(id: string, month: string, out?: { amount: n
   const on = !p.doneMonths.includes(month);
   const done = new Set(p.doneMonths);
   if (on) done.add(month); else done.delete(month);
-  const plans = db.money_plans.map((x) => (x.id === id ? { ...x, doneMonths: [...done].sort().slice(-24) } : x));
+  const plans = db.money_plans.map((x) => (x.id === id ? { ...x, doneMonths: trimDone([...done], today()) } : x));
   let records = db.money_records.filter((r) => !(r.planId === id && r.planPeriod === month));
   if (on && out && out.amount > 0) {
     records = [...records, { id: newId(), kind: "out", amount: out.amount, accountId: out.accountId, toAccountId: null, title: p.title, category: p.category, day: today(), planId: id, planPeriod: month, recordedAt: now() }];
   }
+  set({ ...db, money_plans: plans, money_records: records });
+}
+
+/**
+ * 매일 묻기 (user, 2026-12-14): one day of a daily fixed spending answered. "나갔어요" leaves a 지출 record from its
+ * account on that day; "안 나갔어요" only marks the day, so it no longer counts as still to go out.
+ */
+export function answerDailySpend(id: string, date: string, gone: boolean, accountId: string | null) {
+  const p = db.money_plans.find((x) => x.id === id);
+  if (!p) return;
+  const keys = p.doneMonths.filter((k) => k !== `d:${date}` && k !== `x:${date}`);
+  keys.push(`${gone ? "d" : "x"}:${date}`);
+  const plans = db.money_plans.map((x) => (x.id === id ? { ...x, doneMonths: trimDone(keys, today()) } : x));
+  let records = db.money_records.filter((r) => !(r.planId === id && r.planPeriod === `d:${date}`));
+  if (gone && p.amount > 0) records = [...records, { id: newId(), kind: "out", amount: p.amount, accountId, toAccountId: null, title: p.title, category: p.category, day: date, planId: id, planPeriod: `d:${date}`, recordedAt: now() }];
   set({ ...db, money_plans: plans, money_records: records });
 }
 

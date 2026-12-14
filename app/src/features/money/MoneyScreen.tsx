@@ -6,10 +6,12 @@ import {
 } from "../../components";
 import { getPrefs, setPref, usePrefs } from "../../data/prefs";
 import { useMoneyPlans } from "./useMoneyPlans";
+import { DailyAskCard } from "./DailyAsk";
+import { replanNotifications } from "../../data/notifications";
 import { deleteMoneyAccount, deleteMoneyPlan, deleteMoneyRecord, moveMoneyAccount, saveMoneyAccount, saveMoneyPlan, saveMoneyRecord, toggleEventDone, toggleMoneyPlanDone, useDB } from "../../data/store";
 import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../../data/types";
 import { parseDay, today } from "../../lib/dates";
-import { accountBalance, categoryOf, commaDigits, inFreeMoney, mainAccount, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
+import { accountBalance, categoryOf, commaDigits, inFreeMoney, isDailyPlan, mainAccount, MONEY_ASK_AT, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
 
@@ -145,6 +147,7 @@ export function MoneyBody() {
             {s.free > 0 ? `남은 ${s.daysLeft}일 동안 하루 약 ${won(s.perDay)}` : s.free < 0 ? "나갈 돈이 쓸 수 있는 돈보다 많아요" : accounts.length ? "이번 달은 여유가 없어요" : "아래에 자산을 먼저 적어 주세요"}
           </AppText>
         </View>
+        <DailyAskCard style={{ marginTop: 10 }} max={20} />
         {paydays.clashes.length ? (
           // two paydays in one month on the 지출 캘린더: warned, and the payday picked by hand is used meanwhile
           <View style={{ marginTop: 10, padding: 12, borderRadius: tokens.radius.md, borderWidth: 1, borderColor: c.danger }} accessibilityRole="alert">
@@ -298,6 +301,16 @@ export function MoneyBody() {
         })}
         <View style={{ flexDirection: "row", gap: 8, marginTop: 18, alignItems: "flex-start" }}>
           <Lock size={14} color={c.textMuted} />
+        {allPlans.some(isDailyPlan) ? (
+          // 매일 묻기 알림 (user, 2026-12-14): an evening notice while a daily fixed spending of that day is not answered
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
+            <View style={{ flex: 1 }}>
+              <AppText variant="body" weight={700}>매일 지출 확인 알림</AppText>
+              <AppText variant="small" color="textMuted">{`매일 나가는 지출이 있는 날 밤 ${Number(MONEY_ASK_AT.slice(0, 2)) - 12}시에 나갔는지 물어봐요`}</AppText>
+            </View>
+            <Toggle value={prefs.moneyDailyAsk} onChange={(v) => { setPref("moneyDailyAsk", v); replanNotifications(); }} label="매일 지출 확인 알림" />
+          </View>
+        ) : null}
           <AppText variant="small" color="textMuted" style={{ flex: 1 }}>
             {"자산은 나만 볼 수 있어요. 계좌 잔액은 직접 적은 금액에서 그 뒤의 기록과 달력에서 체크한 지출을 더하고 빼서 계산해요. 금액을 직접 다시 적으면 그때부터 새로 계산해요. 지출의 동그라미를 누르면 그 계좌(정하지 않았으면 주 계좌)에서 빠져나가요."}
             {missingAccounts.length ? `\n지출 캘린더의 '지출 계좌'와 이름이 맞는 계좌가 없어 주 계좌로 계산했어요: ${missingAccounts.join(", ")}` : ""}
@@ -305,7 +318,7 @@ export function MoneyBody() {
         </View>
       </ScrollView>
       {sheet?.kind === "account" ? <AccountSheet item={sheet.item} balance={sheet.balance} onClose={() => setSheet(null)} notice={notice} /> : null}
-      {sheet?.kind === "record" ? <RecordSheet item={sheet.item} start={sheet.start} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
+      {sheet?.kind === "record" ? <RecordSheet item={sheet.item} start={sheet.start} accounts={accounts} balanceOf={balanceOf} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "plan" ? <PlanSheet item={sheet.item} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "payday" ? <PaydaySheet value={payday} fromCalendar={fromCalendar} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === "calendar" ? <CalendarPickSheet skipped={calendar.skipped} onClose={() => setSheet(null)} /> : null}
@@ -438,7 +451,7 @@ function CalPlanSheet({ item, accountName, isMain, onClose }: { item: MoneyPlan;
 
 const RECORD_KINDS: [MoneyRecord["kind"], string][] = [["out", "지출"], ["in", "수입"], ["move", "옮김"]];
 /** 기록 한 줄: 지출 (from an account) / 수입 (into one) / 옮김 (from one account to another). */
-function RecordSheet({ item, start, accounts, mainId, onClose, notice }: { item?: MoneyRecord; start?: MoneyRecord["kind"]; accounts: MoneyAccount[]; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
+function RecordSheet({ item, start, accounts, balanceOf, mainId, onClose, notice }: { item?: MoneyRecord; start?: MoneyRecord["kind"]; accounts: MoneyAccount[]; balanceOf: (a: MoneyAccount) => number; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
   const { c } = useTheme();
   const [kind, setKind] = useState<MoneyRecord["kind"]>(item?.kind ?? start ?? "out");
   const [amount, setAmount] = useState(item ? String(item.amount) : "");
@@ -459,9 +472,23 @@ function RecordSheet({ item, start, accounts, mainId, onClose, notice }: { item?
     saveMoneyRecord({ id: item?.id, kind, amount: n, title: title.trim(), category: kind === "out" ? category : "etc", accountId: from, toAccountId: kind === "move" ? to : null, day });
     onClose();
   };
+  // 계좌 고르기 as a list (user, 2026-12-14): name, 주 계좌 mark and balance on each row, a check on the picked one
   const accountChips = (value: string | null, set: (v: string) => void, except?: string | null) => (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-      {accounts.filter((a) => a.id !== except).map((a) => <Chip key={a.id} label={`${a.name || "이름 없음"}${a.id === mainId ? " · 주" : ""}`} on={value === a.id} onPress={() => set(a.id)} small />)}
+    <View accessibilityRole="radiogroup" style={{ borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, overflow: "hidden" }}>
+      {accounts.filter((a) => a.id !== except).map((a, i) => {
+        const on = value === a.id;
+        return (
+          <Pressable key={a.id} onPress={() => set(a.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${a.name || "이름 없음"}${a.id === mainId ? " (주 계좌)" : ""}`}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderTopColor: c.divider, backgroundColor: pressed ? c.surfaceButton : "transparent" })}>
+            <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: on ? c.accent : c.textMuted, alignItems: "center", justifyContent: "center" }}>
+              {on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent }} /> : null}
+            </View>
+            <AppText variant="body" weight={on ? 700 : 400} numberOfLines={1} style={{ flex: 1 }}>{a.name || "이름 없음"}</AppText>
+            {a.id === mainId ? <AppText variant="small" weight={700} color="textSecondary">주 계좌</AppText> : null}
+            <AppText variant="small" color="textMuted">{won(balanceOf(a))}</AppText>
+          </Pressable>
+        );
+      })}
     </View>
   );
   const d = parseDay(day);

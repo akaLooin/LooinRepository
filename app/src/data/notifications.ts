@@ -5,6 +5,9 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { planNotifications } from "../lib/notificationPlan";
+import { today } from "../lib/dates";
+import { MONEY_ASK_AT } from "../lib/money";
+import { calendarSpendings } from "../lib/moneyCalendar";
 import { isOpenChat } from "../lib/push";
 import type { DB } from "./types";
 import { getPrefs } from "./prefs";
@@ -117,7 +120,9 @@ async function drain() {
       // Only touch what changed since the last run. Re-scheduling everything after every tap, drag or check kept the
       // phone busy for a moment after each change (user: a moved to-do could not be opened right away).
       const p = getPrefs();
-      const plan = planNotifications(db, new Date(), { reminders: p.dailyReminders, paused: p.remindersPaused });
+      const cal = p.moneyDailyAsk && p.moneyCalendarId ? calendarSpendings(db.events ?? [], p.moneyCalendarId, today(), [...p.moneyCalDone, ...p.moneyCalSkip], {}).plans : [];
+      const moneyDaily = p.moneyDailyAsk ? { plans: [...(db.money_plans ?? []), ...cal], at: MONEY_ASK_AT } : undefined;
+      const plan = planNotifications(db, new Date(), { reminders: p.dailyReminders, paused: p.remindersPaused, moneyDaily });
       const want = new Map(plan.map((n) => [n.key, `${+n.at}|${n.title}|${n.body}`]));
       if (!scheduledKnown) {
         scheduled.clear();

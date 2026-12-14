@@ -3,6 +3,8 @@ import { isVirtual, todosForDay } from "../data/occurrences";
 import type { DB } from "../data/types";
 import { addDays, toDay } from "./dates";
 import { alarmTimes, clock, expandEvents } from "./events";
+import type { MoneyPlan } from "../data/types";
+import { isDailyPlan, occurrences, won } from "./money";
 
 export type PlannedNotification = { key: string; at: Date; title: string; body: string };
 
@@ -20,7 +22,15 @@ export function partOfDay(hhmm: string): "아침" | "점심" | "오후" | "저�
 }
 const REMINDER_TITLE = { 아침: "좋은 아침, 오늘 할 일", 점심: "점심 체크, 오늘 할 일", 오후: "오후 체크, 오늘 할 일", 저녁: "하루 마무리, 오늘 할 일" } as const;
 
-export type PlanOptions = { reminders?: boolean; paused?: string[] };
+export type PlanOptions = { reminders?: boolean; paused?: string[];
+  /** 매일 묻기 (user, 2026-12-14): the spendings (written + read from the 지출 캘린더) and the time ("HH:MM") to ask */
+  moneyDaily?: { plans: MoneyPlan[]; at: string } };
+
+/** The daily fixed spendings of a day not answered yet (for the evening question). */
+export function dailyLeftOn(plans: MoneyPlan[], day: string): MoneyPlan[] {
+  const [y, m, d] = day.split("-").map(Number);
+  return plans.filter((p) => isDailyPlan(p) && occurrences(p, y, m).includes(d) && !p.doneMonths.includes(`d:${day}`) && !p.doneMonths.includes(`x:${day}`) && !p.doneDates?.includes(day));
+}
 
 export function planNotifications(db: DB, now: Date, opts: PlanOptions = {}): PlannedNotification[] {
   const remindersOn = opts.reminders !== false;
@@ -62,6 +72,20 @@ export function planNotifications(db: DB, now: Date, opts: PlanOptions = {}): Pl
       if (at <= now) return;
       out.push({ key: i ? `event:${e.id}:${i}` : `event:${e.id}`, at, title: e.title, body: e.allDay ? "오늘 종일 일정" : `${clock(e.startTime ?? "00:00", false)} 시작` });
     });
+  }
+  // 매일 묻기: one evening notice a day while a daily fixed spending of that day is not answered
+  if (opts.moneyDaily) {
+    const [hh, mm] = opts.moneyDaily.at.split(":").map(Number);
+    for (let i = 0; i < DAYS_AHEAD; i++) {
+      const day = addDays(todayDay, i);
+      const left = dailyLeftOn(opts.moneyDaily.plans, day);
+      if (!left.length) continue;
+      const [y, m, d] = day.split("-").map(Number);
+      const at = new Date(y, m - 1, d, hh, mm);
+      if (at <= now) continue;
+      const first = `${left[0].title} ${won(left[0].amount)}`;
+      out.push({ key: `money:${day}`, at, title: "오늘 나간 돈 확인", body: `${first}${left.length > 1 ? ` 외 ${left.length - 1}개` : ""}, 오늘 나갔나요?` });
+    }
   }
   return out.sort((a, b) => +a.at - +b.at).slice(0, MAX);
 }

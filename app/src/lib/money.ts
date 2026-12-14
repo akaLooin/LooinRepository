@@ -145,7 +145,7 @@ export function occurrencesIn(p: MoneyPlan, pr: Period): string[] {
   return out;
 }
 
-export type OccurrenceState = "left" | "done" | "before";
+export type OccurrenceState = "left" | "done" | "before" | "skip";
 /**
  * One time of a plan in the period:
  * - "done": the plan's times in this period were marked as gone out;
@@ -155,6 +155,9 @@ export type OccurrenceState = "left" | "done" | "before";
 export function occurrenceState(p: MoneyPlan, date: string, pr: Period, baseDate: Date | null): OccurrenceState {
   if (p.doneMonths.includes(pr.key)) return "done";
   if (date && p.doneDates?.includes(date)) return "done"; // checked off on the calendar (하이브리드 모드)
+  // 매일 묻기 (user, 2026-12-14): one day answered "나갔어요" (d:) or "안 나갔어요" (x:)
+  if (date && p.doneMonths.includes(`d:${date}`)) return "done";
+  if (date && p.doneMonths.includes(`x:${date}`)) return "skip";
   if (date && baseDate) {
     const b = dayKey(baseDate.getFullYear(), baseDate.getMonth() + 1, baseDate.getDate());
     if (b >= pr.start && date < b) return "before";
@@ -270,6 +273,44 @@ export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, d
     }
   }
   return out;
+}
+
+/** When the evening question rings (매일 묻기). */
+export const MONEY_ASK_AT = "21:00";
+/** A fixed spending that goes out every day (or every few days): asked about each day (user, 2026-12-14). */
+export const isDailyPlan = (p: MoneyPlan) => p.direction === "out" && p.repeat === "daily" && !p.noDate;
+
+export type DailyAsk = { plan: MoneyPlan; date: string };
+/**
+ * 매일 묻기 (user, 2026-12-14): the times of daily fixed spendings from the last `back` days up to today that are not
+ * answered yet (checked, or "안 나갔어요"), newest first. Days before the balances were last written are not asked
+ * (they are already in them).
+ */
+export function dailyAsks(plans: MoneyPlan[], now: Date, baseDate: Date | null, payday: Payday = 1, back = 7): DailyAsk[] {
+  const out: DailyAsk[] = [];
+  const b = baseDate ? dayKey(baseDate.getFullYear(), baseDate.getMonth() + 1, baseDate.getDate()) : null;
+  for (let i = 0; i <= back; i++) {
+    const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate();
+    const date = dayKey(y, m, d);
+    if (b && date < b) break;
+    const pr = periodOf(t, payday);
+    for (const p of plans) {
+      if (!isDailyPlan(p) || !occurrences(p, y, m).includes(d)) continue;
+      if (occurrenceState(p, date, pr, null) === "left") out.push({ plan: p, date });
+    }
+  }
+  return out;
+}
+
+/** doneMonths kept short: the last 24 month keys and the day answers of the last 100 days. */
+export function trimDone(keys: string[], todayKey: string): string[] {
+  const [y, m, d] = todayKey.split("-").map(Number);
+  const t = new Date(y, m - 1, d - 100);
+  const from = dayKey(t.getFullYear(), t.getMonth() + 1, t.getDate());
+  const months = keys.filter((k) => !/^[dx]:/.test(k)).sort().slice(-24);
+  const days = keys.filter((k) => /^[dx]:/.test(k) && k.slice(2) >= from).sort();
+  return [...months, ...days];
 }
 
 /** 지출 분류 (user, 2026-12-12: categories and filters so a long list stays readable). */

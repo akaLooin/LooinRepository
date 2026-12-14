@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { categoryOf, inFreeMoney, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
+import { categoryOf, dailyAsks, inFreeMoney, trimDone, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
 import type { MoneyAccount, MoneyPlan, MoneyRepeat } from "../src/data/types";
+import { planNotifications } from "../src/lib/notificationPlan";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
 const now = new Date(2026, 11, 12, 10, 0); // Sat 12 Dec 2026 (31 days)
@@ -106,4 +107,25 @@ t("자산: a spending keeps its account (나가는 계좌) through normalizePlan
   const p = normalizePlan({ id: "x", title: "t", amount: 1, direction: "out", repeat: "monthly", every: 1, start: "2026-12-01", noDate: false, doneMonths: [], sortOrder: 0, category: "etc", accountId: "S" });
   assert.equal(p.accountId, "S");
   assert.equal(normalizePlan({ ...p, accountId: null }).accountId, undefined);
+});
+
+t("자산 매일 묻기: unanswered days of daily spendings, newest first; answered ones (d: / x:) drop out of the asks and of what is left", () => {
+  const lunch: MoneyPlan = { id: "l", title: "점심", amount: 8_000, direction: "out", repeat: "daily", every: 1, start: "2026-12-01", noDate: false, doneMonths: ["d:2026-12-13", "x:2026-12-12"], sortOrder: 0, category: "food" };
+  const rent: MoneyPlan = { ...lunch, id: "r", title: "월세", repeat: "monthly", doneMonths: [] };
+  const now = new Date(2026, 11, 14);
+  const asks = dailyAsks([lunch, rent], now, null, 1, 3);
+  assert.deepEqual(asks.map((a) => a.date), ["2026-12-14", "2026-12-11"]);
+  // balances written on the 12th: days before are not asked
+  assert.deepEqual(dailyAsks([lunch], now, new Date(2026, 11, 12, 10), 1, 7).map((a) => a.date), ["2026-12-14"]);
+  const pm = planMonths([lunch], now, null, 1)[0];
+  assert.equal(pm.left.includes("2026-12-12"), false);
+  assert.equal(pm.left.includes("2026-12-13"), false);
+  assert.equal(pm.left.includes("2026-12-14"), true);
+  const kept = trimDone(["2026-11", "d:2026-01-01", "x:2026-12-01", "2026-12"], "2026-12-14");
+  assert.deepEqual(kept, ["2026-11", "2026-12", "x:2026-12-01"]);
+  const bell = planNotifications({ todos: [], reminders: [], events: [], categories: [], routines: [] } as never, new Date(2026, 11, 14, 10), { reminders: false, moneyDaily: { plans: [lunch, rent], at: "21:00" } }).filter((n) => n.key.startsWith("money:"));
+  assert.equal(bell[0].key, "money:2026-12-14");
+  assert.equal(bell[0].body, "점심 8,000원, 오늘 나갔나요?");
+  assert.equal(bell[0].at.getHours(), 21);
+  assert.equal(planNotifications({ todos: [], reminders: [], events: [], categories: [], routines: [] } as never, new Date(2026, 11, 14, 10), { moneyDaily: { plans: [{ ...lunch, doneMonths: ["x:2026-12-14"] }], at: "21:00" } }).filter((n) => n.key === "money:2026-12-14").length, 0);
 });

@@ -15,16 +15,16 @@ export function useMoneyPlans() {
   const accounts = useDB((d) => d.money_accounts);
   const records = useDB((d) => d.money_records);
   const events = useDB((d) => d.events);
-  const { moneyCalendarId, moneyCalDone, moneyCalCategory, googleLabels, moneyPayday } = usePrefs();
+  const { moneyCalendarId, moneyCalDone, moneyCalSkip, moneyCalCategory, googleLabels, moneyPayday } = usePrefs();
   const day = today();
   return useMemo(() => {
     const labels = moneyCalendarId ? googleLabels[moneyCalendarId] ?? [] : [];
     const paydays = calendarPaydays(events, moneyCalendarId, labels, day);
-    const calendar = calendarSpendings(events, moneyCalendarId, day, moneyCalDone, moneyCalCategory, labels.filter((l) => isPaydayLabel(l.name)).map((l) => l.hex));
+    const calendar = calendarSpendings(events, moneyCalendarId, day, [...moneyCalDone, ...moneyCalSkip], moneyCalCategory, labels.filter((l) => isPaydayLabel(l.name)).map((l) => l.hex));
     const fromCalendar = paydays.dates.length > 0 && paydays.clashes.length === 0;
     const payday: Payday = fromCalendar ? { dates: paydays.dates, fallback: moneyPayday } : moneyPayday;
     // 지출 계좌: which account each calendar spending leaves, and the checked ones as money gone from it
     const { deductions, missing } = spendAccounts(calendar.plans, events, accounts);
     return { plans: [...plans, ...calendar.plans], calendar, paydays, payday, fromCalendar, records, deductions, missingAccounts: missing };
-  }, [plans, accounts, records, events, moneyCalendarId, moneyCalDone, moneyCalCategory, googleLabels, moneyPayday, day]);
+  }, [plans, accounts, records, events, moneyCalendarId, moneyCalDone, moneyCalSkip, moneyCalCategory, googleLabels, moneyPayday, day]);
 }
