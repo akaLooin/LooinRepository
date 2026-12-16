@@ -123,3 +123,9 @@ The user saw text and icons bigger than the original. Sizes had been measured as
 **12-08 (요약)**: 하이브리드 모드(일정 체크: `EventCheck`, `toggleEventDone`, 여러 날은 공유·`doneEachDay`), 일정 카테고리 순서(보기 설정 화살표 = 달력·편집 목록 순서), 왼쪽 캘린더 색 `HeadBox`, 시간 바퀴 가운데 맞춤, 공휴일 빨간 날, 스킨 7개(`mecha`, `ink`), 서버 `fields_hash`로 같은 PATCH 건너뜀. SQL은 20261203000000까지 실행 완료. 자세한 건 build-log.
 
 **12-09**: 스티커 새로 = 마크 친구들(`components/Sticker.tsx`, id `mark.*`, 옛 클로버는 `StickerClover.tsx`로 복사 앱 전용, 서로의 id를 같은 이름으로 그림). 일기 오늘의 노래(`Diary.song`, SQL 20261204000000 — PC-TODO 31, `features/diary/song.tsx`, `lib/song.ts`). 푸시 문구 mark.* 인식(push 재배포 완료). SQL 20261204000000 실행 완료.
+
+## HANDOFF에서 옮김 (12-16)
+
+**11-23 1~11차(요약)**: 아래 내비게이션 바(`expo-navigation-bar`, 다음 APK), 메인 앱 시트 = 앱 안(`Portal`), 스킨(`theme/skins.ts`), 달력 넘김 `CalendarPager`, 일정 반복·일정 카테고리(`saveEventIn`/`deleteEventIn`), 강조 색, 입력칸 `useOwnText`, 디데이 빛·안내, 일기 낭만 농도, 지금 업데이트(`lib/updateNow.ts`, `UpdateCurtain`), 시작 화면 초록(새 APK부터), 막대 순서 강조→종일→시간, 보기만 구글 일정(`isReadOnlyEvent`). 차수별 자세한 건 `replica/build-log.md`.
+
+**속도 점검(12-16)**: 큰 데이터(할 일 3,600·일정 2,000·일기 400)를 넣고 CPU 6배 느리게 한 웹 빌드로 측정. 느렸던 곳: 반복 일정 펼치기(첫 계산 ~1초) → `repeatDays`(날짜 수 계산), 달력 칸마다 모든 막대·할 일 훑기 → 페이지 거르기·`rowBars` 메모·`todosForDay`/`eventsOn` 날짜 색인, 탭마다 1.5MB 전체 저장 → 표마다 저장(`localCopy.ts`)·0.7초 모으기, 1분마다 동기화가 바뀐 게 없어도 화면 전체를 다시 그림 → `applyPull`이 같으면 그대로. 달력 탭 긴 작업 2.4초→1.5초, 다음 달 1.2초→0.6초(6배 느린 상태 기준). 남은 건 화면 그리기 자체. 저장 형식 확인은 `e2e/saved-copy.js`.

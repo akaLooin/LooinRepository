@@ -82,7 +82,7 @@ export function CalendarPager({ index, onIndexChange, renderPage, gutter = 0 }: 
         // drawn again with the screen (the picked day, the stars), and the strip's own height when it changes
         extraData={renderPage}
         getItemLayout={(_, k) => ({ length: w, offset: w * k, index: k })} initialScrollIndex={indexOf(index)}
-        windowSize={5} initialNumToRender={3} maxToRenderPerBatch={3} directionalLockEnabled nestedScrollEnabled
+        windowSize={3} initialNumToRender={1} maxToRenderPerBatch={1} directionalLockEnabled nestedScrollEnabled
         decelerationRate="fast" scrollEventThrottle={16}
         onScrollBeginDrag={() => { swipedAt = Date.now();  }}
         onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}

@@ -1,4 +1,4 @@
-import { memo, useCallback, useId, useRef, useState } from "react";
+import { memo, useCallback, useId, useMemo, useRef, useState } from "react";
 import type { ViewInstance as ViewType } from "react-native";
 import { Animated, Pressable, View } from "react-native";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
@@ -189,6 +189,12 @@ export function Calendar({ year, month, today, selected, onSelect, state, picker
   const latest = useRef(onSelect);
   latest.current = onSelect;
   const pick = useCallback((d: Day) => latest.current?.(d), []);
+  // only the bars that reach this page (speed, user 2026-12-16: each row went through every event of every year)
+  const gridFirst = grid.flat().find((d) => d) ?? "", gridLast = [...grid.flat()].reverse().find((d) => d) ?? "";
+  const pageSpans = useMemo(() => (spans?.length && gridFirst ? spans.filter((b) => b.start <= gridLast && b.end >= gridFirst) : spans), [spans, gridFirst, gridLast]);
+  // each row's bars, worked out again only when the bars or the page change (not on every tap of a date)
+  const rowBars = useMemo(() => grid.map((row) => (!picker && spans?.length ? rowSegments(row, pageSpans ?? [], long ? LONG_LANES : 2, !long || !!boxed) : null)),
+    [grid.map((r) => r.join()).join("|"), pageSpans, picker, long, boxed]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View onLayout={width ? undefined : (e) => setW(e.nativeEvent.layout.width)}>
       <View style={{ flexDirection: "row", marginBottom: picker ? 10 : 5, marginHorizontal: -bleed }}>
@@ -197,7 +203,7 @@ export function Calendar({ year, month, today, selected, onSelect, state, picker
         ))}
       </View>
       {grid.map((row, i) => {
-        const bars = !picker && spans?.length ? rowSegments(row, spans, long ? LONG_LANES : 2, !long || !!boxed) : null;
+        const bars = rowBars[i];
         // 할 일 캘린더: a row with event lines grows by their height, so the lines sit under the date circles
         // instead of over them (user)
         // 메인 앱 (user, 2026-11-23): every row keeps the room of two lines, so a month with event lines is as tall as

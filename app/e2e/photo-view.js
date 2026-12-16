@@ -12,16 +12,16 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeA
   // a diary with one photo on today's date, written straight into the demo store
   await p.evaluate((png) => {
     const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const raw = JSON.parse(localStorage.getItem("todomate:demo") || "null");
-    if (raw) { raw.db.diaries = [{ id: "e2e-diary", date: day, body: "사진 일기", visibility: "private", imagePaths: [png] }]; localStorage.setItem("todomate:demo", JSON.stringify(raw)); }
+    // the saved copy keeps each table under its own key (version 2)
+    if (localStorage.getItem("todomate:demo")) localStorage.setItem("todomate:demo:diaries", JSON.stringify([{ id: "e2e-diary", date: day, body: "사진 일기", visibility: "private", imagePaths: [png] }]));
   }, PNG);
   await p.reload({ waitUntil: "networkidle" });
   await p.waitForTimeout(700);
   if (!(await p.getByRole("button", { name: "오늘의 일기 보기" }).count())) {
     // the store had not been saved yet on first load: save once through the UI
     await p.getByRole("button", { name: "일기 쓰기" }).first().click(); await p.waitForTimeout(400);
-    await p.getByLabel("일기 내용").fill("사진 일기"); await p.getByRole("button", { name: "완료" }).click(); await p.waitForTimeout(600);
-    await p.evaluate((png) => { const raw = JSON.parse(localStorage.getItem("todomate:demo")); raw.db.diaries[0].imagePaths = [png]; localStorage.setItem("todomate:demo", JSON.stringify(raw)); }, PNG);
+    await p.getByLabel("일기 내용").fill("사진 일기"); await p.getByRole("button", { name: "완료" }).click(); await p.waitForTimeout(1200);
+    await p.evaluate((png) => { const d = JSON.parse(localStorage.getItem("todomate:demo:diaries")); d[0].imagePaths = [png]; localStorage.setItem("todomate:demo:diaries", JSON.stringify(d)); }, PNG);
     await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(700);
   }
   await p.getByRole("button", { name: "오늘의 일기 보기" }).click();

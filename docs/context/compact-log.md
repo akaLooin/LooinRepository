@@ -125,3 +125,21 @@
   - 328e9ec feat: 자산 기록 (지출 / 수입 / 옮김) with balances counted from them, one 주 계좌, account order, the account each spending leaves (지출 계좌 in the calendar description, else the 주 계좌); the circle checks the calendar too and takes the money out of that account (SQL 20261214000000)
   - 19fd690 feat: a 지출 캘린더 event checked off in 하이브리드 모드 counts as gone out in 자산
   - d6a34af fix: the right-to-left swipe opens 자산 on the phone (the side is picked before React Native's grant sets dx to 0); feat: 지출 캘린더 reads the amount from "지출 금액: ??원" in the description, the title stays the name
+
+## 2026-12-16 05:19 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD aef97d1
+- 커밋 안 된 파일: 11개
+  - `pp/package.json`
+  - `app/scripts/test-sync.ts`
+  - `app/src/components/Calendar.tsx`
+  - `app/src/data/occurrences.ts`
+  - `app/src/data/store.ts`
+  - `app/src/data/sync.ts`
+  - `app/src/features/home/CalendarPager.tsx`
+  - `app/src/lib/events.ts`
+  - `app/src/widget/taskHandler.tsx`
+  - `app/scripts/test-repeat-days.ts`
+- 최근 커밋:
+  - aef97d1 feat: 매일 묻기 for daily fixed spendings (나갔어요 / 안 나갔어요 on 자산 and home, an evening notice while unanswered); the record sheet picks accounts from a list
+  - 8579be1 Merge branch 'claude/replica-skill-install-ll9jb4' of https://github.com/akaLooin/LooinRepository into claude/replica-skill-install-ll9jb4
+  - 50544a4 feat: spendings from an account kept out of the free money stay out of it and of 곧 나갈 돈; quick 지출 / 수입 / 옮김 buttons above the accounts; fix: a written spending keeps its account after a restart or a pull

@@ -12,6 +12,7 @@ import { isUploaded, rememberLocal } from "../lib/photoPaths";
 import { smoothLayout } from "../lib/motion";
 import { moveSpan } from "../lib/spans";
 import { refreshWidget, setWidgetSource, takeWidgetChecks } from "../lib/widget";
+import { markWritten, readCopy, removeCopy, writeCopy } from "./localCopy";
 import { rescheduleNotifications } from "./notifications";
 import { applyRemoteSettings, getPrefs, settingsDirty, settingsSent } from "./prefs";
 import { fromSettingsRow, toSettingsRow } from "./prefsRow";
@@ -48,13 +49,20 @@ function notificationsSoon() {
 
 const storageKey = () => (session.mode === "cloud" ? `todomate:${session.userId}` : "todomate:demo");
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
+let widgetFrom: DB | null = null;
+/** Saved a moment after the last change (only the tables that changed, see localCopy), and at once when the app is left. */
+function persistNow() {
+  if (persistTimer) { clearTimeout(persistTimer); persistTimer = null; }
+  writeCopy(storageKey(), { db, outbox, lastPulled }).catch(() => {});
+  // the home-screen widget follows the app (its to-dos and categories only)
+  if (!widgetFrom || widgetFrom.todos !== db.todos || widgetFrom.categories !== db.categories || widgetFrom.routines !== db.routines) refreshWidget(db);
+  widgetFrom = db;
+}
 function persistSoon() {
   if (persistTimer) clearTimeout(persistTimer);
-  persistTimer = setTimeout(() => {
-    AsyncStorage.setItem(storageKey(), JSON.stringify({ v: 1, db, outbox, lastPulled })).catch(() => {});
-    refreshWidget(db); // the home-screen widget follows the app
-  }, 300);
+  persistTimer = setTimeout(persistNow, 700);
 }
+AppState.addEventListener("change", (s) => { if (s !== "active" && persistTimer) persistNow(); });
 
 const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", bio: "" }, categories: [], todos: [], routines: [], ddays: [], diaries: [], reminders: [], event_categories: [], events: [], notes: [], money_accounts: [], money_plans: [], money_records: [] });
 
@@ -62,13 +70,17 @@ const emptyDB = (userId: string): DB => ({ profile: { id: userId, nickname: "", 
 export async function startSession(next: Session) {
   stopSync();
   session = next;
-  const saved = await AsyncStorage.getItem(storageKey()).catch(() => null);
-  const parsed = saved ? JSON.parse(saved) : null;
+  const parsed = await readCopy(storageKey()).catch(() => null);
   db = parsed?.db ?? (next.mode === "demo" ? seed() : emptyDB(next.userId));
   db = { ...db, routines: db.routines ?? [], diaries: db.diaries ?? [], reminders: db.reminders ?? [], event_categories: db.event_categories ?? [], events: db.events ?? [], notes: db.notes ?? [], money_accounts: db.money_accounts ?? [], money_plans: (db.money_plans ?? []).map(normalizePlan), money_records: db.money_records ?? [] }; // copies saved by older versions
-  outbox = upgradeOutbox(parsed?.outbox);
+  outbox = upgradeOutbox(parsed?.outbox as Parameters<typeof upgradeOutbox>[0]);
   liftOldSpans();
   lastPulled = parsed?.lastPulled ?? null;
+  // A version 2 copy is already in storage: write a table again only when it changes. With no copy, or one in the
+  // old one-entry form, every table is written at the next save (the old form is written in the new one right away).
+  if (parsed?.v === 2) markWritten(storageKey(), db);
+  else if (parsed) persistSoon();
+  widgetFrom = null;
   notify();
   notificationsSoon();
   await setWidgetSource(storageKey());
@@ -92,7 +104,7 @@ async function applyWidgetChecks() {
 /** Signing out forgets this device's copy (the server keeps everything). */
 export async function endSession() {
   stopSync();
-  if (session.mode === "cloud") await AsyncStorage.removeItem(storageKey()).catch(() => {});
+  if (session.mode === "cloud") await removeCopy(storageKey());
   await setWidgetSource(null);
   refreshWidget(null);
   session = { mode: "demo" };
@@ -131,19 +143,21 @@ export async function syncNow() {
     if (session !== s) return;
     const pending = settingsDirty();
     if (pending && s.remote.upsertSettings && (await s.remote.upsertSettings(toSettingsRow(getPrefs(), s.userId)))) settingsSent(pending);
+    const pendingBefore = pendingCount(outbox);
     const { sent, rejected } = await push({ db, outbox, lastPulled }, s.remote, s.userId);
     if (session !== s) return; // signed out meanwhile
     outbox = settle(outbox, sent);
     const pulled = await s.remote.pull(sinceFor(lastPulled));
     if (session !== s) return;
+    const before = db;
     db = applyPull(db, outbox, pulled);
     liftOldSpans();
     const remoteSettings = (pulled.tables as Record<string, Record<string, unknown>[] | undefined>).user_settings?.[0];
     if (remoteSettings) applyRemoteSettings(fromSettingsRow(remoteSettings));
     lastPulled = pulled.serverTime;
-    notify();
-    persistSoon();
-    notificationsSoon();
+    // nothing new from the server: no redraw and no new notices; the copy is saved when something was sent
+    if (db !== before) { notify(); notificationsSoon(); }
+    if (db !== before || pendingCount(outbox) !== pendingBefore) persistSoon();
     setStatus({ state: "idle", lastSyncedAt: new Date().toISOString(), rejected: [...status.rejected, ...rejected].slice(-20) });
     const eventsSent = Object.keys(sent.upsert.events).length + Object.keys(sent.remove.events).length + Object.keys(sent.upsert.event_categories).length > 0;
     synced.forEach((f) => { try { f({ eventsSent }); } catch { /* a listener's trouble is its own */ } });

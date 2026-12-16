@@ -109,6 +109,49 @@ export function repeatsOn(e: Pick<CalEvent, "startDate" | "repeat">, day: Day): 
   return m === sm && d === sd && (y - sy) % n === 0;
 }
 
+const DAY_MS = 86_400_000;
+const dayNum = (d: Day) => { const [y, m, dd] = d.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, dd) / DAY_MS); };
+const numDay = (n: number): Day => { const t = new Date(n * DAY_MS); return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`; };
+/**
+ * The days from `first` to `last` (inclusive) on which a repeating event starts a time: the same days as repeatsOn,
+ * counted with whole numbers instead of parsing every day of the range (speed, user 2026-12-16).
+ */
+export function repeatDays(e: Pick<CalEvent, "startDate" | "repeat">, first: Day, last: Day): Day[] {
+  const r = e.repeat;
+  if (!r) return [];
+  const s = dayNum(e.startDate);
+  let a = Math.max(dayNum(first), s);
+  const b = dayNum(r.until && r.until < last ? r.until : last);
+  const n = Math.max(1, r.every ?? 1);
+  const out: Day[] = [];
+  if (a > b) return out;
+  if (r.kind === "daily") {
+    a += ((s - a) % n + n) % n;
+    for (let k = a; k <= b; k += n) out.push(numDay(k));
+    return out;
+  }
+  if (r.kind === "weekly") {
+    const swd = ((s + 4) % 7 + 7) % 7; // 1970-01-01 was a Thursday
+    const days = new Set(r.weekdays?.length ? r.weekdays : [swd]);
+    for (let k = a; k <= b; k++) {
+      if (!days.has(((k + 4) % 7 + 7) % 7)) continue;
+      if (Math.floor((k - s + swd) / 7) % n === 0) out.push(numDay(k));
+    }
+    return out;
+  }
+  const [sy, sm, sd] = e.startDate.split("-").map(Number);
+  const A = numDay(a), B = numDay(b);
+  const [ay, am] = A.split("-").map(Number);
+  const [by, bm] = B.split("-").map(Number);
+  for (let y = ay, m = am; y < by || (y === by && m <= bm); m === 12 ? (y++, m = 1) : m++) {
+    if (r.kind === "monthly" ? ((y - sy) * 12 + (m - sm)) % n !== 0 : m !== sm || (y - sy) % n !== 0) continue;
+    if (sd > new Date(Date.UTC(y, m, 0)).getUTCDate()) continue; // no such day this month
+    const d = `${y}-${String(m).padStart(2, "0")}-${String(sd).padStart(2, "0")}`;
+    if (d >= A && d <= B) out.push(d);
+  }
+  return out;
+}
+
 /**
  * The events as shown from `from` to `to`: a repeating event becomes one event per time (id `series~day`, with
  * seriesId and occurrence); the others stay as they are. Times that started before `from` but still run are kept.
@@ -121,8 +164,8 @@ export function expandEvents(events: CalEvent[], from: Day, to: Day): CalEvent[]
     const skip = new Set(e.skipDates ?? []);
     const first = addDays(from, -len) > e.startDate ? addDays(from, -len) : e.startDate;
     const last = e.repeat.until && e.repeat.until < to ? e.repeat.until : to;
-    for (let d = first; d <= last; d = addDays(d, 1)) {
-      if (skip.has(d) || !repeatsOn(e, d)) continue;
+    for (const d of repeatDays(e, first, last)) {
+      if (skip.has(d)) continue;
       out.push({ ...e, id: `${e.id}~${d}`, seriesId: e.id, occurrence: d, startDate: d, endDate: addDays(d, len) });
     }
   }
@@ -190,14 +233,48 @@ export const eventOn = (e: Pick<CalEvent, "startDate" | "endDate">, day: Day) =>
  * on each of its days (user, 2026-11-20). */
 export const inBand = (e: CalEvent) => e.allDay;
 
+/**
+ * The events by day, built the second time the same list is asked about (speed, user 2026-12-16: each date cell went
+ * through every event of every year). Events longer than LONG_DAYS are kept apart and looked through each time.
+ */
+const LONG_DAYS = 62;
+type EventIndex = { calls: number; byDay?: Map<Day, CalEvent[]>; long?: CalEvent[]; sorted: Map<Day, CalEvent[]> };
+const eventIndexes = new WeakMap<CalEvent[], EventIndex>();
+function eventIndex(events: CalEvent[]): EventIndex {
+  let ix = eventIndexes.get(events);
+  if (!ix) { ix = { calls: 0, sorted: new Map() }; eventIndexes.set(events, ix); }
+  ix.calls++;
+  if (ix.calls === 2 && !ix.byDay) {
+    const byDay = new Map<Day, CalEvent[]>(), long: CalEvent[] = [];
+    for (const e of events) {
+      const len = e.endDate > e.startDate ? daysBetween(e.startDate, e.endDate) : 0;
+      if (len > LONG_DAYS) { long.push(e); continue; }
+      for (let i = 0, d = e.startDate; i <= len; i++, d = addDays(d, 1)) {
+        let l = byDay.get(d);
+        if (!l) byDay.set(d, (l = []));
+        l.push(e);
+      }
+    }
+    ix.byDay = byDay;
+    ix.long = long;
+  }
+  return ix;
+}
+
 /** The day's events: band events first (longest first), then by start time. */
 export function eventsOn(events: CalEvent[], day: Day): CalEvent[] {
-  return events.filter((e) => eventOn(e, day)).sort((a, b) =>
+  const ix = events.length > 100 ? eventIndex(events) : null;
+  const hit = ix?.sorted.get(day);
+  if (hit) return hit.slice();
+  const on = ix?.byDay ? [...(ix.byDay.get(day) ?? []), ...ix.long!.filter((e) => eventOn(e, day))] : events.filter((e) => eventOn(e, day));
+  const list = on.sort((a, b) =>
     Number(inBand(b)) - Number(inBand(a))
     || (inBand(a) ? daysBetween(b.startDate, b.endDate) - daysBetween(a.startDate, a.endDate) : 0)
     || (a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : 0)
     || toMinutes(a.startTime ?? "00:00") - toMinutes(b.startTime ?? "00:00")
     || (a.title < b.title ? -1 : 1));
+  if (ix?.byDay) ix.sorted.set(day, list);
+  return ix?.byDay ? list.slice() : list;
 }
 
 /** Bars for the month calendar (the same shape the 긴 할 일 bars had). Events have no check, so never "done". */

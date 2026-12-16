@@ -9,6 +9,8 @@ const out = process.argv[2];
   const r = {};
   await p.goto("http://localhost:8765/", { waitUntil: "networkidle" });
   // Nov 10 should show the monthly routine as a to-do; Nov 7 the Saturday one
+  // (go to November with the arrow first: only the months beside the shown one are drawn)
+  while (!(await p.getByText("2026년 11월").count())) { await p.getByRole("button", { name: "이전", exact: true }).first().click(); await p.waitForTimeout(500); }
   await p.getByLabel("11월 10일", { exact: true }).click();
   await p.waitForTimeout(200);
   r.payday = await p.getByText("💵 월급날").count();

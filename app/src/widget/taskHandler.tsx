@@ -2,15 +2,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WidgetTaskHandlerProps } from "react-native-android-widget";
 import type { DB } from "../data/types";
 import { today } from "../lib/dates";
+import { readCopy } from "../data/localCopy";
 import { ACTIVE_KEY, QUEUE_KEY, toggleQueued, widgetModel } from "./model";
 import { TodayWidget } from "./TodayWidget";
 
 /** Reads what the app saved on the phone (the widget runs on its own, the app may be closed). */
 export async function loadWidgetModel() {
   const [key, queueRaw] = await Promise.all([AsyncStorage.getItem(ACTIVE_KEY), AsyncStorage.getItem(QUEUE_KEY)]);
-  const saved = key ? await AsyncStorage.getItem(key) : null;
   let db: DB | null = null;
-  try { db = saved ? (JSON.parse(saved).db as DB) : null; } catch { db = null; }
+  try { db = key ? (await readCopy(key))?.db ?? null : null; } catch { db = null; }
   let queue: string[] = [];
   try { queue = queueRaw ? JSON.parse(queueRaw) : []; } catch { queue = []; }
   return { db, queue };

@@ -41,6 +41,7 @@ const tick = () => ++counter;
 export function track(prev: DB, next: DB, outbox: Outbox): Outbox {
   const o: Outbox = { upsert: { ...outbox.upsert }, remove: { ...outbox.remove }, profile: outbox.profile };
   for (const t of TABLES) {
+    if (prev[t] === next[t]) continue; // untouched table: nothing to look through
     const before = new Map(((prev[t] ?? []) as { id: string }[]).map((r) => [r.id, r]));
     const after = new Map(((next[t] ?? []) as { id: string }[]).map((r) => [r.id, r]));
     let up = o.upsert[t], rm = o.remove[t];
@@ -117,26 +118,61 @@ export function settle(outbox: Outbox, sent: PushPlan): Outbox {
   return o;
 }
 
-/** Applies pulled rows. Rows with local changes still waiting to be pushed are left alone. */
+/** Nothing set: a missing field reads like null, false or an empty list (rows from the server vs this phone's). */
+const unset = (v: unknown) => v == null || v === false || (Array.isArray(v) && v.length === 0);
+/** Same content, with a missing field counted as the same as null, false or [] (see unset). */
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a === undefined || b === undefined) return unset(a) && unset(b);
+  if (a == null || b == null) return a == b; // eslint-disable-line eqeqeq
+  if (typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) {
+    const y = b as unknown[];
+    return a.length === y.length && a.every((v, i) => sameValue(v, y[i]));
+  }
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
+  for (const k in x) if (!sameValue(x[k], y[k])) return false;
+  for (const k in y) if (!(k in x) && !unset(y[k])) return false;
+  return true;
+}
+
+/**
+ * Applies pulled rows. Rows with local changes still waiting to be pushed are left alone. A pulled row with the same
+ * content as this phone's keeps the phone's object, and a table with nothing new keeps its array, and nothing new at all
+ * returns `db` itself (speed, user 2026-12-16: every pull, once a minute and after each change, gave the whole app
+ * new data to redraw, save and plan notices for, even when the rows were the ones just sent).
+ */
 export function applyPull(db: DB, outbox: Outbox, pulled: PullResult): DB {
-  const next: DB = { ...db };
+  let next: DB | null = null;
   for (const t of TABLES) {
     const rows = pulled.tables[t];
     if (!rows?.length) continue;
-    const map = new Map(((db[t] ?? []) as { id: string }[]).map((r) => [r.id, r as unknown]));
+    const list = (db[t] ?? []) as { id: string }[];
+    const map = new Map(list.map((r) => [r.id, r as unknown]));
+    let changed = false;
     for (const raw of rows) {
       const id = raw.id as string;
       if (outbox.upsert[t][id] || outbox.remove[t][id]) continue;
-      if (raw.deleted_at) map.delete(id);
+      if (raw.deleted_at) { if (map.delete(id)) changed = true; continue; }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      else map.set(id, (fromRow[t] as (r: any) => unknown)(raw));
+      const row = (fromRow[t] as (r: any) => unknown)(raw);
+      const had = map.get(id);
+      if (had !== undefined && sameValue(had, row)) continue;
+      map.set(id, row);
+      changed = true;
     }
+    if (!changed) continue;
+    next = next ?? { ...db };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (next as any)[t] = [...map.values()];
   }
   const p = pulled.tables.profiles?.[0];
-  if (p && !outbox.profile) next.profile = fromRow.profiles(p);
-  return next;
+  if (p && !outbox.profile) {
+    const profile = fromRow.profiles(p);
+    if (!sameValue(profile, db.profile)) { next = next ?? { ...db }; next.profile = profile; }
+  }
+  return next ?? db;
 }
 
 /** Ask a little earlier than the last pull so rows committed during it are not missed. Upserts make repeats harmless. */

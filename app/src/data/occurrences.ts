@@ -20,10 +20,36 @@ export const isVirtual = (id: string) => id.startsWith("r:");
  * To-dos for a day, including routine occurrences that have no row yet (shown as virtual rows).
  * A row exists once the user touches the occurrence (checks, edits, moves, skips).
  */
+/**
+ * The to-dos by day, built once per version of the list (speed, user 2026-12-16: every calendar cell, the home
+ * cards and the notices asked for a day by going through every to-do, twice). Same results and order as a scan.
+ */
+type DayIndex = { byDay: Map<Day, Todo[]>; spans: Todo[]; pos: Map<Todo, number>; touched: Map<Day, Set<string>> };
+const dayIndexes = new WeakMap<Todo[], DayIndex>();
+function dayIndex(todos: Todo[]): DayIndex {
+  let ix = dayIndexes.get(todos);
+  if (ix) return ix;
+  ix = { byDay: new Map(), spans: [], pos: new Map(), touched: new Map() };
+  todos.forEach((t, i) => {
+    if (t.routineId && t.routineDate) { let s = ix!.touched.get(t.routineDate); if (!s) ix!.touched.set(t.routineDate, (s = new Set())); s.add(t.routineId); }
+    if (t.isSkipped || !t.date) return;
+    if (t.endDate && t.endDate > t.date) { ix!.spans.push(t); ix!.pos.set(t, i); return; }
+    let l = ix!.byDay.get(t.date);
+    if (!l) ix!.byDay.set(t.date, (l = []));
+    l.push(t);
+    ix!.pos.set(t, i);
+  });
+  dayIndexes.set(todos, ix);
+  return ix;
+}
+
 export function todosForDay(d: DB, day: Day): Todo[] {
   // a multi-day to-do is on every day from its start to its end
-  const real = d.todos.filter((t) => onDay(t, day) && !t.isSkipped);
-  const touched = new Set(d.todos.filter((t) => t.routineId && t.routineDate === day).map((t) => t.routineId));
+  const ix = dayIndex(d.todos);
+  const one = ix.byDay.get(day) ?? [];
+  const spans = ix.spans.length ? ix.spans.filter((t) => onDay(t, day)) : [];
+  const real = spans.length ? [...one, ...spans].sort((a, b) => ix.pos.get(a)! - ix.pos.get(b)!) : [...one];
+  const touched = ix.touched.get(day) ?? new Set<string>();
   const virtual: Todo[] = d.routines
     .filter((r) => !r.manualAdd && !touched.has(r.id) && occursOn(r, day))
     .map((r) => ({

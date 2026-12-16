@@ -139,4 +139,20 @@ const t = async (name: string, fn: () => Promise<void>) => { await fn(); console
     await sync(B, server);
     assert.equal(B.db.todos.find((x) => x.id === "t9")?.isImportant, true);
   });
+  await t("a pull with nothing new keeps the same data (no redraw); a row sent and pulled back keeps this phone's object", async () => {
+    const srv = fakeServer();
+    const C = device();
+    edit(C, (db) => ({ ...db, categories: [cat], todos: [{ ...todo, id: "same1" }] }));
+    const mine = C.db.todos[0];
+    await sync(C, srv);
+    assert.equal(C.db.todos[0], mine);
+    const before = C.db;
+    await sync(C, srv);
+    assert.equal(C.db, before);
+    // a real change from another phone still comes in
+    srv.rows.todos.set("same1", { ...srv.rows.todos.get("same1")!, title: "바뀜", updated_at: now() });
+    await sync(C, srv);
+    assert.equal(C.db.todos[0].title, "바뀜");
+    assert.notEqual(C.db, before);
+  });
 })().catch((e) => { console.error(e); process.exit(1); });

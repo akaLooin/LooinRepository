@@ -134,9 +134,9 @@ const { chromium } = require("playwright");
   await shot("events-next-day");
   // an event over midnight is a block on both days, not a 종일 chip
   await p.evaluate(({ a, b2 }) => {
-    const s = JSON.parse(localStorage.getItem("todomate:demo"));
-    s.db.events.push({ id: "e-night", title: "야간 작업", startDate: a, endDate: b2, allDay: false, startTime: "22:00", endTime: "02:00", color: "#7B61FF", memo: "", alarmMinutes: null });
-    localStorage.setItem("todomate:demo", JSON.stringify(s));
+    const ev = JSON.parse(localStorage.getItem("todomate:demo:events") || "[]");
+    ev.push({ id: "e-night", title: "야간 작업", startDate: a, endDate: b2, allDay: false, startTime: "22:00", endTime: "02:00", color: "#7B61FF", memo: "", alarmMinutes: null });
+    localStorage.setItem("todomate:demo:events", JSON.stringify(ev));
   }, { a: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`, b2: `${t2.getFullYear()}-${String(t2.getMonth() + 1).padStart(2, "0")}-${String(t2.getDate()).padStart(2, "0")}` });
   await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(800);
   r.overnightToday = await p.getByRole("button", { name: /^야간 작업, / }).count(); // the reload opens today again: 22:00–24:00
@@ -155,8 +155,8 @@ const { chromium } = require("playwright");
   const hourPx = (await p.getByRole("button", { name: `${dl(t2)} 03:00에 일정 추가` }).boundingBox()).y - (await p.getByRole("button", { name: `${dl(t2)} 02:00에 일정 추가` }).boundingBox()).y;
   await p.mouse.move(hh.x + hh.width / 2, hh.y + hh.height / 2); await p.mouse.down();
   for (let i = 1; i <= 6; i++) await p.mouse.move(hh.x + hh.width / 2, hh.y + hh.height / 2 + (hourPx * i) / 6);
-  await p.mouse.up(); await p.waitForTimeout(600);
-  r.overnightStretched = await p.evaluate(() => JSON.parse(localStorage.getItem("todomate:demo")).db.events.find((e) => e.id === "e-night")?.endTime);
+  await p.mouse.up(); await p.waitForTimeout(1200); // the copy is saved a moment after the last change
+  r.overnightStretched = await p.evaluate(() => JSON.parse(localStorage.getItem("todomate:demo:events")).find((e) => e.id === "e-night")?.endTime);
   // hold the overnight event and move it up an hour: the whole event moves; the time shows on the left meanwhile
   await p.getByRole("button", { name: /^야간 작업, / }).scrollIntoViewIfNeeded();
   const ob = await p.getByRole("button", { name: /^야간 작업, / }).boundingBox();
@@ -164,8 +164,8 @@ const { chromium } = require("playwright");
   for (let i = 1; i <= 6; i++) await p.mouse.move(ob.x + 40, ob.y + ob.height / 2 - (hourPx * i) / 6);
   r.timeLabelWhileMoving = await p.getByLabel(/^끝 02:00$/).count();
   await shot("events-drag-label");
-  await p.mouse.up(); await p.waitForTimeout(600);
-  r.overnightMoved = await p.evaluate(() => { const e = JSON.parse(localStorage.getItem("todomate:demo")).db.events.find((x) => x.id === "e-night"); return `${e.startDate} ${e.startTime}–${e.endDate} ${e.endTime}`; });
+  await p.mouse.up(); await p.waitForTimeout(1200);
+  r.overnightMoved = await p.evaluate(() => { const e = JSON.parse(localStorage.getItem("todomate:demo:events")).find((x) => x.id === "e-night"); return `${e.startDate} ${e.startTime}–${e.endDate} ${e.endTime}`; });
   await p.getByRole("button", { name: "뒤로 가기" }).click();
   await p.waitForTimeout(600);
   await p.getByRole("button", { name: "캘린더 종류: 일정 캘린더" }).click();
@@ -174,9 +174,9 @@ const { chromium } = require("playwright");
   await p.waitForTimeout(600);
   r.backToTodos = await p.getByText("리스트 메뉴").count();
   await p.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem("todomate:demo"));
-    s.db.todos[0] = { ...s.db.todos[0], title: "옛 여러 날", date: "2026-11-03", endDate: "2026-11-05" };
-    localStorage.setItem("todomate:demo", JSON.stringify(s));
+    const td = JSON.parse(localStorage.getItem("todomate:demo:todos"));
+    td[0] = { ...td[0], title: "옛 여러 날", date: "2026-11-03", endDate: "2026-11-05" };
+    localStorage.setItem("todomate:demo:todos", JSON.stringify(td));
   });
   await p.reload({ waitUntil: "networkidle" });
   await p.waitForTimeout(600);

@@ -46,3 +46,4 @@ node e2e/slice.js /tmp/shots                              # second argument: whe
 | rm.js | reminders add/duplicate/delete, to-do alarm |
 
 Unit tests (no browser): `npm test`.
+| saved-copy.js | the saved copy: first save writes every table, reload keeps a new to-do, an old one-entry copy still loads and is rewritten |
