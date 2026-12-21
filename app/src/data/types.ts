@@ -99,7 +99,12 @@ export type MoneyRecord = { id: string; kind: "out" | "in" | "move"; amount: num
  * times were marked as gone out. `direction` "in" is kept for later (expected income).
  */
 export type MoneyRepeat = "once" | "daily" | "weekly" | "monthly" | "yearly";
-export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in"; repeat: MoneyRepeat; every: number; start: string; noDate: boolean; doneMonths: string[]; sortOrder: number; category: string;
+/**
+ * `direction` "move" = 이체: money moved from `accountId` (none = the 주 계좌) to `toAccountId` on its dates (user,
+ * 2026-12-21). "budget" = 예산: `amount` kept aside each month for spendings of `category` (user, 2026-12-21); its
+ * dates and repeat are not used.
+ */
+export type MoneyPlan = { id: string; title: string; amount: number; direction: "out" | "in" | "move" | "budget"; toAccountId?: string | null; repeat: MoneyRepeat; every: number; start: string; noDate: boolean; doneMonths: string[]; sortOrder: number; category: string;
   /** the account it goes out of (none = the 주 계좌) */
   accountId?: string | null;
   /** 지출 캘린더 (read from a Google event, never stored): its times, the event, and the event's repeat in words */

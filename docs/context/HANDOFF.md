@@ -12,7 +12,7 @@
 **12-08·09**: 하이브리드 모드(`EventCheck`, `toggleEventDone`), 일정 카테고리 순서, 스킨 7개, 스티커 마크 친구들(`components/Sticker.tsx`), 일기 오늘의 노래. SQL은 20261204000000까지 실행 완료. 자세한 건 build-log.
 **12-11~12**: 메모장 패널 타이핑 수정, 하루 알림(`prefs.dailyReminders/remindersPaused`). **자산(12-12, 나만 보기, SQL 33~36 실행 완료)**: 계산 `lib/money.ts`·`lib/moneyCalendar.ts`(테스트 `test-money*.ts`), 화면 `features/money/MoneyScreen.tsx`, 훅 `useMoneyPlans`, 오른쪽→왼쪽 밀기 = 자산 창(`lib/moneyDrawer.ts`). 월급날 기준 한 달, 분류·거르기, 기록 지출/수입/옮김(`money_records`), 잔액 = 직접 적은 금액 ± 그 뒤 기록 − 체크한 캘린더 지출, 주 계좌·순서. 지출 캘린더 = 구글 캘린더 하나, 일정 시트 설명 아래 **지출 금액·지출 계좌**(`events.spend_amount/spend_account_id`, `features/events/SpendFields.tsx`, 립마크에만; 옛 설명 '지출 금액: ??원'도 읽음), 하이브리드 체크 = 나간 돈, '월급날' 라벨 = 월급날. 여유 자금 안 넣는 계좌의 지출은 계산·곧 나갈 돈에서 뺌(`inFreeMoney`), 요약 아래 빠른 기록 버튼, 매일 지출 묻기(`dailyAsks`, `features/money/DailyAsk.tsx`, doneMonths `d:/x:날짜`, 캘린더는 prefs `moneyCalSkip`, 밤 9시 알림 `money:날짜`), 기록 계좌 = 목록. ≡ 메뉴 = 오른쪽 패널(`components/SidePanel.tsx`), 달력 탭 다시 누르면 오늘. 자세한 건 build-log "HANDOFF에서 옮김 (12-12)". 다음 후보: 예상 수입, 결제일 알림.
 **속도(12-16)**: 기기 저장 = 표마다 따로(`data/localCopy.ts`, v2, 옛 v1도 읽음), 0.7초 모아 저장·나갈 때 바로; 받은 게 같으면 화면 안 다시 그림(`applyPull`); 날짜별 색인(`todosForDay`, `eventsOn`), 반복 일정 계산 `repeatDays`; 달력 넘김 앞뒤 한 달만 그림. 측정 도구는 build-log.
-**12-21**: 시작=끝 일정 허용(SQL 37, `Block.end` = 실제 끝, 그리기만 최소 20분), 숨긴 캘린더는 홈에서도 숨김(`useCalendarEvents`).
+**12-21**: 시작=끝 일정 허용(SQL 37, `Block.end` = 실제 끝, 그리기만 최소 20분), 숨긴 캘린더는 홈에서도 숨김(`useCalendarEvents`). 자산: 이체 계획(`direction` move, `toAccountId`, `freeSign`)·예산(`direction` budget, `budgetStates`, `BudgetCard`), SQL 38.
 todo mate 개인용 재구현(Expo + Supabase).
 
 ## 진행 현황 (`replica/features.csv`의 clone 열)

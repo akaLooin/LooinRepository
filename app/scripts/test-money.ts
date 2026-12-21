@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { categoryOf, dailyAsks, inFreeMoney, trimDone, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
-import type { MoneyAccount, MoneyPlan, MoneyRepeat } from "../src/data/types";
+import { budgetStates, categoryOf, dailyAsks, freeSign, inFreeMoney, trimDone, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
+import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../src/data/types";
 import { planNotifications } from "../src/lib/notificationPlan";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
@@ -128,4 +128,44 @@ t("자산 매일 묻기: unanswered days of daily spendings, newest first; answe
   assert.equal(bell[0].body, "점심 8,000원, 오늘 나갔나요?");
   assert.equal(bell[0].at.getHours(), 21);
   assert.equal(planNotifications({ todos: [], reminders: [], events: [], categories: [], routines: [] } as never, new Date(2026, 11, 14, 10), { moneyDaily: { plans: [{ ...lunch, doneMonths: ["x:2026-12-14"] }], at: "21:00" } }).filter((n) => n.key === "money:2026-12-14").length, 0);
+});
+
+t("자산: 이체 plans and 예산 (user, 2026-12-21)", () => {
+  const main = { ...acc("통장", 1_000_000), isMain: true };
+  const accounts = [main, acc("적금", 0, false), acc("생활비", 100_000)];
+  const toSave = plan("적금 넣기", 300_000, "monthly", "2026-01-25", 1, { direction: "move", toAccountId: "적금" });
+  const between = plan("생활비 옮기기", 200_000, "monthly", "2026-01-20", 1, { direction: "move", accountId: "통장", toAccountId: "생활비" });
+  const back = plan("적금에서 빼기", 50_000, "monthly", "2026-01-28", 1, { direction: "move", accountId: "적금", toAccountId: "통장" });
+  assert.equal(freeSign(toSave, accounts), -1, "to savings: out of the free money");
+  assert.equal(freeSign(between, accounts), 0, "between two counted accounts: no change");
+  assert.equal(freeSign(back, accounts), 1, "from savings: into the free money");
+  const rec = (id: string, amount: number, extra: Partial<MoneyRecord> = {}): MoneyRecord =>
+    ({ id, kind: "out", amount, accountId: "통장", toAccountId: null, title: id, category: "food", day: "2026-12-11", planId: null, planPeriod: null, recordedAt: new Date(2026, 11, 11, 12).toISOString(), ...extra });
+  const records = [
+    rec("점심", 32_000),
+    rec("고정 식비", 10_000, { planId: "p", planPeriod: "2026-12" }), // a fixed spending marked as gone: not from the budget
+    rec("적금에서 밥", 7_000, { accountId: "적금" }), // from an account outside the free money
+    rec("지난달", 99_000, { day: "2026-11-20", recordedAt: new Date(2026, 10, 20).toISOString() }),
+    rec("버스", 5_000, { category: "move" }), // another kind
+  ];
+  const food = plan("식비 예산", 400_000, "monthly", "2026-12-01", 1, { direction: "budget", category: "food" });
+  const [b] = budgetStates([food, toSave], records, accounts, periodOf(now));
+  assert.deepEqual([b.spent, b.left, b.over], [32_000, 368_000, 0]);
+  const s = summarize(accounts, [toSave, between, back, food], now, 1, records);
+  assert.equal(s.leftOut, 300_000);
+  assert.equal(s.leftIn, 50_000);
+  assert.equal(s.budgetLeft, 368_000);
+  // spendable: 통장 1,000,000 - 32,000 - 10,000 - 5,000 + 생활비 100,000
+  assert.equal(s.spendable, 1_053_000);
+  assert.equal(s.free, 1_053_000 + 50_000 - 300_000 - 368_000);
+  // past the budget: only the part over it comes out of the free money
+  const over = summarize(accounts, [food], now, 1, [rec("회식", 450_000)]);
+  assert.equal(over.budgets[0].over, 50_000);
+  assert.equal(over.free, 1_100_000 - 450_000);
+  // 곧 나갈 돈 shows an 이체 to savings, not one between counted accounts
+  const soon = upcoming([toSave, between, food], new Date(2026, 11, 19), null, 7, 1, accounts).map((u) => u.plan.id);
+  assert.deepEqual(soon, ["적금 넣기"]);
+  // an 이체 and a 예산 come back from a saved copy as they were
+  assert.equal(normalizePlan(toSave).toAccountId, "적금");
+  assert.equal(normalizePlan(food).direction, "budget");
 });

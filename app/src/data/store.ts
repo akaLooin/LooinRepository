@@ -797,7 +797,7 @@ export function deleteMoneyPlan(id: string) {
  * Mark a plan as gone out this period, or not. Marking it leaves a 지출 record for what was still to go out (`out`:
  * the amount and its account), so the money leaves that account (user, 2026-12-12); unmarking takes the record away.
  */
-export function toggleMoneyPlanDone(id: string, month: string, out?: { amount: number; accountId: string | null }) {
+export function toggleMoneyPlanDone(id: string, month: string, out?: { amount: number; accountId: string | null; toAccountId?: string | null }) {
   const p = db.money_plans.find((x) => x.id === id);
   if (!p) return;
   const on = !p.doneMonths.includes(month);
@@ -806,7 +806,9 @@ export function toggleMoneyPlanDone(id: string, month: string, out?: { amount: n
   const plans = db.money_plans.map((x) => (x.id === id ? { ...x, doneMonths: trimDone([...done], today()) } : x));
   let records = db.money_records.filter((r) => !(r.planId === id && r.planPeriod === month));
   if (on && out && out.amount > 0) {
-    records = [...records, { id: newId(), kind: "out", amount: out.amount, accountId: out.accountId, toAccountId: null, title: p.title, category: p.category, day: today(), planId: id, planPeriod: month, recordedAt: now() }];
+    // an 이체 marked as done leaves an 옮김 record: out of one account, into the other (user, 2026-12-21)
+    const move = p.direction === "move";
+    records = [...records, { id: newId(), kind: move ? "move" : "out", amount: out.amount, accountId: out.accountId, toAccountId: move ? out.toAccountId ?? p.toAccountId ?? null : null, title: p.title, category: p.category, day: today(), planId: id, planPeriod: month, recordedAt: now() }];
   }
   set({ ...db, money_plans: plans, money_records: records });
 }

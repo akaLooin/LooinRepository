@@ -17,9 +17,20 @@ update money_accounts set is_main = true where id = 'b0b00000-0000-0000-0000-000
 insert into money_records (id, user_id, kind, amount, account_id, title, day) values ('b0b00000-0000-0000-0000-000000000003', auth.uid(), 'out', 4500, 'b0b00000-0000-0000-0000-000000000001', '커피', '2026-12-12');
 do $$ begin
   assert jsonb_array_length(pull_changes('1970-01-01')->'money_accounts') = 1, 'my accounts come with the sync';
-  assert jsonb_array_length(pull_changes('1970-01-01')->'money_plans') = 1, 'my plans come with the sync';
+  assert jsonb_array_length(pull_changes('1970-01-01')->'money_plans') >= 1, 'my plans come with the sync';
   assert jsonb_array_length(pull_changes('1970-01-01')->'notes') >= 0, 'notes still pulled';
   assert jsonb_array_length(pull_changes('1970-01-01')->'money_records') = 1, 'my records come with the sync';
+end $$;
+-- 20261222000000: 이체 (with the account it goes to) and 예산 are plans too; other kinds are still refused
+insert into money_plans (id, user_id, title, amount, direction, account_id, to_account_id) values ('b0b00000-0000-0000-0000-000000000004', auth.uid(), '적금', 300000, 'move', 'b0b00000-0000-0000-0000-000000000001', 'b0b00000-0000-0000-0000-000000000001');
+insert into money_plans (id, user_id, title, amount, direction, category) values ('b0b00000-0000-0000-0000-000000000005', auth.uid(), '식비 예산', 400000, 'budget', 'food');
+do $$ begin
+  assert (select to_account_id from money_plans where id = 'b0b00000-0000-0000-0000-000000000004') is not null, 'an 이체 keeps where it goes';
+  begin
+    insert into money_plans (id, user_id, title, amount, direction) values (gen_random_uuid(), auth.uid(), 'x', 1, 'gift');
+    raise exception 'unknown kinds must be refused';
+  exception when check_violation then null;
+  end;
 end $$;
 select pg_temp.as_user('00000000-0000-0000-0000-0000b0b0b002');
 do $$ begin

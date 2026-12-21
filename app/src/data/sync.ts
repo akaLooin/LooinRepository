@@ -68,6 +68,11 @@ export const waitsForZeroLengthSql = (table: string, row: unknown, error: string
   const e = row as { startDate?: string; endDate?: string; allDay?: boolean; startTime?: string; endTime?: string };
   return table === "events" && /check constraint/i.test(error) && !e.allDay && e.startDate === e.endDate && !!e.startTime && e.startTime === e.endTime;
 };
+/** An 이체 or 예산 refused by a server whose 20261222000000 SQL has not run yet (only 지출/수입 allowed): it waits. */
+export const waitsForMoneyPlanSql = (table: string, row: unknown, error: string) => {
+  const d = (row as { direction?: string }).direction;
+  return table === "money_plans" && /check constraint/i.test(error) && (d === "move" || d === "budget");
+};
 export const missingColumn = (error: string) => /column/i.test(error) && /does not exist|schema cache/i.test(error);
 
 /** Sends the outbox. Returns which ids went through (with the counter they had) and which the server refused. */
@@ -95,6 +100,7 @@ export async function push(state: LocalState, remote: Remote, userId: string) {
         // a newer column the server lacks (its SQL not run yet): the row waits on the phone and goes later
         if (one.error && missingColumn(one.error)) continue;
         if (one.error && waitsForZeroLengthSql(t, x, one.error)) continue;
+        if (one.error && waitsForMoneyPlanSql(t, x, one.error)) continue;
         if (one.error) rejected.push({ table: t, id: x.id, error: one.error });
         sent.upsert[t][x.id] = state.outbox.upsert[t][x.id];
       }

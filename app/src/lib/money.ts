@@ -26,7 +26,9 @@ const REPEATS: MoneyRepeat[] = ["once", "daily", "weekly", "monthly", "yearly"];
 /** Plans kept by the first version (month + day) become repeats: every month on that day, or once in that month. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function normalizePlan(p: any): MoneyPlan {
-  const base = { id: p.id, title: p.title ?? "", amount: Number(p.amount ?? 0), direction: p.direction === "in" ? "in" as const : "out" as const,
+  const direction: MoneyPlan["direction"] = p.direction === "in" || p.direction === "move" || p.direction === "budget" ? p.direction : "out";
+  const base = { id: p.id, title: p.title ?? "", amount: Number(p.amount ?? 0), direction,
+    ...(direction === "move" && typeof p.toAccountId === "string" && p.toAccountId ? { toAccountId: p.toAccountId } : {}),
     doneMonths: Array.isArray(p.doneMonths) ? p.doneMonths : [], sortOrder: Number(p.sortOrder ?? 0), category: typeof p.category === "string" && p.category ? p.category : "etc",
     // 나가는 계좌: kept through a restart and a pull (it was dropped here, so the spending fell back to the 주 계좌)
     ...(typeof p.accountId === "string" && p.accountId ? { accountId: p.accountId } : {}) };
@@ -198,6 +200,8 @@ export type MonthSummary = {
   daysLeft: number; // today included, to the period's end
   perDay: number; // free / daysLeft, 0 when nothing is free
   monthOut: number; // everything planned to go out this period
+  budgets: BudgetState[]; // 예산, each with what is spent and left this period
+  budgetLeft: number; // what the budgets still keep aside (not free)
   baseDate: Date | null;
   period: Period;
 };
@@ -236,6 +240,39 @@ export function inFreeMoney(p: Pick<MoneyPlan, "accountId">, accounts: MoneyAcco
   return !acc || acc.spendable;
 }
 
+/**
+ * What a plan does to the free money: -1 takes from it, +1 adds to it, 0 leaves it. A spending takes from it when
+ * its account counts (inFreeMoney). An 이체 (user, 2026-12-21) takes from it when it leaves a counted account for one
+ * that is not (savings), adds to it the other way round, and between two counted (or two uncounted) accounts changes
+ * nothing. A 예산 is never a plan of its own here (see budgetStates).
+ */
+export function freeSign(p: Pick<MoneyPlan, "direction" | "accountId" | "toAccountId">, accounts: MoneyAccount[]): -1 | 0 | 1 {
+  if (p.direction === "budget") return 0;
+  if (p.direction === "move") {
+    const to = p.toAccountId ? accounts.find((a) => a.id === p.toAccountId) : undefined;
+    const d = (to?.spendable ? 1 : 0) - (inFreeMoney(p, accounts) ? 1 : 0);
+    return d < 0 ? -1 : d > 0 ? 1 : 0;
+  }
+  if (!inFreeMoney(p, accounts)) return 0;
+  return p.direction === "in" ? 1 : -1;
+}
+export const isBudget = (p: Pick<MoneyPlan, "direction">) => p.direction === "budget";
+
+/**
+ * 예산 (user, 2026-12-21): money kept aside this month for a kind of spending (식비 40만원...). It is not free money;
+ * 지출 기록 of that kind written this month (from an account that counts) use it up first, and only what goes past
+ * it comes out of the free money. Starts again each month. Fixed spendings (a plan marked as gone out, a calendar
+ * check) are not taken from it: they are counted as 이번 달 지출 already.
+ */
+export type BudgetState = { plan: MoneyPlan; spent: number; left: number; over: number };
+export function budgetStates(plans: MoneyPlan[], records: MoneyRecord[], accounts: MoneyAccount[], period: Pick<Period, "start" | "end">): BudgetState[] {
+  return plans.filter(isBudget).map((plan) => {
+    const spent = records.filter((r) => r.kind === "out" && !r.planId && r.category === plan.category && r.day >= period.start && r.day <= period.end
+      && inFreeMoney({ accountId: r.accountId }, accounts)).reduce((n, r) => n + r.amount, 0);
+    return { plan, spent, left: Math.max(0, plan.amount - spent), over: Math.max(0, spent - plan.amount) };
+  });
+}
+
 export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Date, payday: Payday = 1, records: MoneyRecord[] = [], deductions: Deduction[] = []): MonthSummary {
   const baseDate = baseDateOf(accounts);
   const period = periodOf(now, payday);
@@ -243,14 +280,16 @@ export function summarize(accounts: MoneyAccount[], plans: MoneyPlan[], now: Dat
   const total = accounts.reduce((s, a) => s + bal(a), 0);
   const spendable = accounts.filter((a) => a.spendable).reduce((s, a) => s + bal(a), 0);
   let leftOut = 0, leftIn = 0, monthOut = 0;
-  for (const pm of planMonths(plans.filter((p) => inFreeMoney(p, accounts)), now, baseDate, payday)) {
-    if (pm.plan.direction === "in") leftIn += pm.amountLeft;
+  for (const pm of planMonths(plans.filter((p) => !isBudget(p) && freeSign(p, accounts) !== 0), now, baseDate, payday)) {
+    if (freeSign(pm.plan, accounts) > 0) leftIn += pm.amountLeft;
     else { leftOut += pm.amountLeft; monthOut += pm.amountMonth; }
   }
-  const free = spendable + leftIn - leftOut;
+  const budgets = budgetStates(plans, records, accounts, period);
+  const budgetLeft = budgets.reduce((n, b) => n + b.left, 0);
+  const free = spendable + leftIn - leftOut - budgetLeft;
   const e = period.endDate;
   const daysLeft = dayNo(e.getFullYear(), e.getMonth() + 1, e.getDate()) - dayNo(now.getFullYear(), now.getMonth() + 1, now.getDate()) + 1;
-  return { total, spendable, leftOut, leftIn, free, daysLeft, perDay: free > 0 ? Math.floor(free / daysLeft) : 0, monthOut, baseDate, period };
+  return { total, spendable, leftOut, leftIn, free, daysLeft, perDay: free > 0 ? Math.floor(free / daysLeft) : 0, monthOut, baseDate, period, budgets, budgetLeft };
 }
 
 export type Upcoming = { plan: MoneyPlan; date: string; inDays: number };
@@ -260,14 +299,14 @@ export type Upcoming = { plan: MoneyPlan; date: string; inDays: number };
  */
 export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, days = 7, payday: Payday = 1, accounts?: MoneyAccount[]): Upcoming[] {
   const out: Upcoming[] = [];
-  if (accounts) plans = plans.filter((p) => inFreeMoney(p, accounts));
+  if (accounts) plans = plans.filter((p) => freeSign(p, accounts) < 0);
   const nowPr = periodOf(now, payday);
   for (let i = 0; i <= days; i++) {
     const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
     const y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate();
     const pr = periodOf(t, payday);
     for (const p of plans) {
-      if (p.direction !== "out" || !occurrences(p, y, m).includes(d)) continue;
+      if ((p.direction !== "out" && p.direction !== "move") || !occurrences(p, y, m).includes(d)) continue;
       if (occurrenceState(p, dayKey(y, m, d), pr, pr.key === nowPr.key ? baseDate : null) !== "left") continue;
       out.push({ plan: p, date: dayKey(y, m, d), inDays: i });
     }
