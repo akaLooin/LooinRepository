@@ -102,8 +102,9 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
   const setStartDate = (d: Day) => put({ startDate: d, endDate: addDays(d, Math.max(0, daysBetween(e.startDate, e.endDate))) });
   const setStartTime = (hm: string) => {
     const length = e.startDate === e.endDate ? toMinutes(e.endTime ?? hm) - toMinutes(e.startTime ?? hm) : 60;
-    const end = Math.min(toMinutes(hm) + Math.max(length, 15), 24 * 60 - 5);
-    put(e.startDate === e.endDate ? { startTime: hm, endTime: fromMinutes(Math.max(end, toMinutes(hm) + 5)) } : { startTime: hm });
+    // the same length as before (it may be 0: start and end at the same time, as Google allows; user, 2026-12-21)
+    const end = Math.min(toMinutes(hm) + Math.max(length, 0), 24 * 60);
+    put(e.startDate === e.endDate ? { startTime: hm, endTime: fromMinutes(end) } : { startTime: hm });
   };
   const colors = [...new Set([...categories.map((x) => x.color.toUpperCase()), ...PRESET_COLORS])].slice(0, 12);
   const back = () => setSub("form");

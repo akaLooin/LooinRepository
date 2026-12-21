@@ -31,6 +31,8 @@ const base: EventFields = { title: "회의", start_date: "2026-11-24", end_date:
     const late = toGoogle({ ...base, start_time: "22:00", end_time: "24:00" }, TZ, palette, "#4A90E2");
     assert.equal(late.end.dateTime, "2026-11-25T00:00:00");
     assert.equal(fromGoogle({ ...late, start: { dateTime: "2026-11-24T22:00:00+09:00" }, end: { dateTime: "2026-11-25T00:00:00+09:00" } }, TZ, palette, "#4A90E2")!.fields.end_time, "24:00");
+    // a Google event that starts and ends at the same moment keeps that (user, 2026-12-21)
+    assert.equal(fromGoogle({ ...late, start: { dateTime: "2026-11-24T12:00:00+09:00" }, end: { dateTime: "2026-11-24T12:00:00+09:00" } }, TZ, palette, "#4A90E2")!.fields.end_time, "12:00");
     // colours: nearest Google colour; an event with no colour takes the calendar's
     assert.equal(toGoogle({ ...base, color: "#E00000" }, TZ, palette, "#4A90E2").colorId, "11");
     assert.equal(fromGoogle({ summary: "x", colorId: "10", start: { date: "2026-11-24" }, end: { date: "2026-11-25" } }, TZ, palette, "#123456")!.fields.color, "#0B8043");

@@ -150,7 +150,7 @@ export function EventDayScreen() {
     setDrag(null);
     setLocked(false);
     if (isReadOnlyEvent(b.e, prefs.googleReadOnlyCalendarIds)) return;
-    if (top === b.top && bottom === b.bottom && !moved) return;
+    if (top === b.top && bottom === b.end && !moved) return;
     const e = b.e;
     // an event over midnight held and moved: the whole event moves (across midnight if need be)
     if (moved !== undefined && e.startDate !== e.endDate) {
@@ -333,7 +333,7 @@ function EventBlock({ onLater, b, day, hour: H, drag, selected, scale, use24h, o
   // stretched with the handles; it is not moved by holding
   const partial = b.e.startDate !== b.e.endDate;
   const canTop = !partial || b.e.startDate === day, canBottom = !partial || b.e.endDate === day;
-  const start = partial ? b.top : toMinutes(b.e.startTime ?? "00:00"), end = partial ? b.bottom : toMinutes(b.e.endTime ?? "00:00");
+  const start = partial ? b.top : toMinutes(b.e.startTime ?? "00:00"), end = partial ? b.end : toMinutes(b.e.endTime ?? "00:00");
   // the latest values for the gesture handlers, which are made once
   const live = useRef({ b, start, end, scale, H, onTap, onHold, onDrag, onDrop, onCancel, selected, partial });
   live.current = { b, start, end, scale, H, onTap, onHold, onDrag, onDrop, onCancel, selected, partial };
@@ -389,7 +389,7 @@ function EventBlock({ onLater, b, day, hour: H, drag, selected, scale, use24h, o
 
   const height = Math.max(18, px(bottom - top) - 2);
   // over midnight: only the edge on this day follows a drag; the other stays the event's own time
-  const shownTimes = { startTime: canTop ? fromMinutes(top) : b.e.startTime, endTime: canBottom ? fromMinutes(bottom) : b.e.endTime };
+  const shownTimes = { startTime: canTop ? fromMinutes(top) : b.e.startTime, endTime: canBottom ? fromMinutes(drag ? bottom : b.end) : b.e.endTime }; // the real end, not the drawn minimum
   const label = `${b.e.title}, ${eventTimeLabel({ ...b.e, ...shownTimes }, use24h, 0)}`;
   const KNOB = 16;
   const actionsBelow = top < 60; // near midnight there is no room above

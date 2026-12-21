@@ -17,8 +17,10 @@ export function moveBlock(start: number, end: number, delta: number): { top: num
 
 /** One edge dragged by `delta` minutes: at least MIN_LENGTH long, within the day. */
 export function resizeBlock(start: number, end: number, edge: "top" | "bottom", delta: number): { top: number; bottom: number } {
-  if (edge === "top") return { top: Math.min(Math.max(0, snap(start + delta)), end - MIN_LENGTH), bottom: end };
-  return { top: start, bottom: Math.max(Math.min(DAY_MINUTES, snap(end + delta)), start + MIN_LENGTH) };
+  // an event already shorter than that is not made longer by touching a handle (user, 2026-12-21)
+  const min = Math.max(0, Math.min(MIN_LENGTH, end - start));
+  if (edge === "top") return { top: Math.min(Math.max(0, snap(start + delta)), end - min), bottom: end };
+  return { top: start, bottom: Math.max(Math.min(DAY_MINUTES, snap(end + delta)), start + min) };
 }
 
 /**

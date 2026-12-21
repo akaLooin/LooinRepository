@@ -63,6 +63,11 @@ export type PushPlan = { profile: number; upsert: Record<Table, Record<string, n
 export const missingTable = (error: string) => /does not exist|schema cache/i.test(error) && !/column/i.test(error);
 
 /** Supabase's answer for a column the server does not have yet ("Could not find the 'x' column of 't' in the schema cache"). */
+/** An event that starts and ends at the same moment, refused by a server whose 20261221000000 SQL has not run yet: it waits too. */
+export const waitsForZeroLengthSql = (table: string, row: unknown, error: string) => {
+  const e = row as { startDate?: string; endDate?: string; allDay?: boolean; startTime?: string; endTime?: string };
+  return table === "events" && /check constraint/i.test(error) && !e.allDay && e.startDate === e.endDate && !!e.startTime && e.startTime === e.endTime;
+};
 export const missingColumn = (error: string) => /column/i.test(error) && /does not exist|schema cache/i.test(error);
 
 /** Sends the outbox. Returns which ids went through (with the counter they had) and which the server refused. */
@@ -89,6 +94,7 @@ export async function push(state: LocalState, remote: Remote, userId: string) {
         const one = await remote.upsert(t, [conv(x)]);
         // a newer column the server lacks (its SQL not run yet): the row waits on the phone and goes later
         if (one.error && missingColumn(one.error)) continue;
+        if (one.error && waitsForZeroLengthSql(t, x, one.error)) continue;
         if (one.error) rejected.push({ table: t, id: x.id, error: one.error });
         sent.upsert[t][x.id] = state.outbox.upsert[t][x.id];
       }

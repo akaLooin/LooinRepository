@@ -6,7 +6,7 @@ import {
   AppText, Archive, BottomSheet, CollapseChevron, Button, Calendar, CalendarHeader, CategoryPill, Chip, ConfirmDialog, IconChip, MoodMark, ProfileHeader, ReorderableList, Search, TextAlignStart, TodoRow, useToast, Users, DragScrollView,
 } from "../../components";
 import {
-  addRoutineTodo, addTodo, arrangeTodos, deleteDiary, isDDayOn, isDDayToday, copyTodos, ddayLabel, deleteTodos, EndedCategoryError, manualRoutinesOn, materialize, moveTodos, selectCategories, selectDDays, selectEvents, toggleImportant, todosForDay, toggleTodo,
+  addRoutineTodo, addTodo, arrangeTodos, deleteDiary, isDDayOn, isDDayToday, copyTodos, ddayLabel, deleteTodos, EndedCategoryError, manualRoutinesOn, materialize, moveTodos, selectCategories, selectDDays, toggleImportant, todosForDay, toggleTodo,
   updateTodo, useDB,
 } from "../../data/store";
 import { arrangeByHeaders } from "../../lib/arrange";
@@ -29,6 +29,7 @@ import { smoothLayout } from "../../lib/motion";
 import { TodoSheets } from "./TodoSheets";
 import { takeHomeDay } from "../../lib/todoCalendar";
 import { eventBars, importantDays } from "../../lib/events";
+import { useCalendarEvents } from "../../lib/calendarView";
 import { FriendHome, ReactionLine } from "../social/FriendHome";
 import { CrewHome } from "../crew/CrewHome";
 import { useMyCrews } from "../../data/crews";
@@ -49,7 +50,7 @@ export function HomeScreen() {
   const db = useDB((d) => d);
   const prefs = usePrefs();
   const ddays = useDB(selectDDays);
-  const events = useDB(selectEvents);
+  const events = useCalendarEvents(); // 보기 설정: hidden calendars left out (user, 2026-12-21)
   // 캘린더 종류 (user's feature): the 할 일 캘린더 (clovers, events as thin lines) or the 일정 캘린더 (events as bars;
   // a date opens its hour grid, and there are no to-dos below)
   const eventMode = prefs.calendarKind === "span";

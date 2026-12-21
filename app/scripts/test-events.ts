@@ -57,6 +57,12 @@ t("일정: time labels and checks", () => {
   assert.equal(eventProblem(ev("x", { startTime: "10:00", endTime: "09:00" })), "끝나는 시간이 시작 시간보다 빨라요");
   assert.equal(eventProblem(ev("x", { startTime: "22:00", endTime: "02:00", endDate: "2026-11-19" })), null);
   assert.equal(eventProblem(ev("x", { endDate: "2026-11-17", allDay: true })), "끝나는 날이 시작하는 날보다 빨라요");
+  // start and end at the same moment is fine (Google allows it; user, 2026-12-21), and a one-minute event stays one minute
+  assert.equal(eventProblem(ev("x", { startTime: "12:00", endTime: "12:00" })), null);
+  const short = dayBlocks([ev("s", { startTime: "12:00", endTime: "12:01" })], "2026-11-18")[0];
+  assert.equal(short.end, 12 * 60 + 1);
+  assert.ok(short.bottom >= short.top + 20, "still drawn tall enough to tap");
+  assert.equal(resizeBlock(720, 721, "bottom", 0).bottom, 721, "touching a handle does not stretch a short event");
 });
 
 t("일정: alarms ring before the start, 종일 before 9:00, and are planned", () => {

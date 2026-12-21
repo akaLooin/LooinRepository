@@ -28,6 +28,12 @@ begin
     (gen_random_uuid(), '00000000-0000-0000-0000-0000000000b2', 'x', '2026-11-18', '2026-11-18', true)$q$), 'no events for someone else';
   assert jsonb_array_length(pull_changes('1970-01-01')->'events') = 3, 'sync pulls my events';
 end $$;
+do $$ begin
+  -- 20261221000000: start and end at the same moment (Google allows it)
+  insert into events (id, user_id, title, start_date, end_date, all_day, start_time, end_time) values
+    ('3e000000-0000-0000-0000-000000000009', auth.uid(), '알림만', '2026-11-18', '2026-11-18', false, '12:00', '12:00');
+  delete from events where id = '3e000000-0000-0000-0000-000000000009';
+end $$;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
 do $$ begin
   assert (select count(*) from events) = 0, 'someone else''s events are invisible';

@@ -335,7 +335,8 @@ export function importantDayColors(
   return out;
 }
 
-export type Block = { e: CalEvent; top: number; bottom: number; col: number; cols: number };
+/** `bottom` is where the block is drawn to (at least `minLength`, so a short event can still be tapped); `end` is its real end. */
+export type Block = { e: CalEvent; top: number; bottom: number; end: number; col: number; cols: number };
 
 /**
  * Timed one-day events as blocks in the hour grid (minutes from midnight). Overlapping events share the width:
@@ -347,7 +348,7 @@ export function dayBlocks(events: CalEvent[], day: Day, minLength = 20): Block[]
       // over midnight: from its start to the end of the first day, whole middle days, then up to its end
       const top = e.startDate === day ? toMinutes(e.startTime!) : 0;
       const end = e.endDate === day ? toMinutes(e.endTime!) : DAY_MINUTES;
-      return { e, top, bottom: Math.min(DAY_MINUTES, Math.max(end, top + minLength)) };
+      return { e, top, end: Math.min(DAY_MINUTES, end), bottom: Math.min(DAY_MINUTES, Math.max(end, top + minLength)) };
     })
     .sort((a, b) => a.top - b.top || b.bottom - a.bottom);
   const out: Block[] = [];
@@ -400,7 +401,7 @@ export function eventProblem(e: Pick<CalEvent, "title" | "startDate" | "endDate"
   if (e.endDate < e.startDate) return "끝나는 날이 시작하는 날보다 빨라요";
   if (!e.allDay) {
     if (!e.startTime || !e.endTime) return "시간을 골라 주세요";
-    if (e.startDate === e.endDate && toMinutes(e.endTime) <= toMinutes(e.startTime)) return "끝나는 시간이 시작 시간보다 빨라요";
+    if (e.startDate === e.endDate && toMinutes(e.endTime) < toMinutes(e.startTime)) return "끝나는 시간이 시작 시간보다 빨라요";
   }
   return null;
 }

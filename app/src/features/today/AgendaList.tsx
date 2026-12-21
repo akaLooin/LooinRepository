@@ -101,7 +101,7 @@ export function AgendaList({ day, notice, drop, selecting, onSelecting }: {
   const eventGlow = (e: CalEvent) => (colours.ownColour(e) ? e.color : glowOf(e.categoryId, e.color));
   const band = eventsOn(shownEvents, day).filter(inBand).map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map((x) => x.e);
   const timed: Item[] = [
-    ...dayBlocks(shownEvents, day).map((b) => ({ kind: "event" as const, at: b.top, e: b.e, from: b.top, to: b.bottom })),
+    ...dayBlocks(shownEvents, day).map((b) => ({ kind: "event" as const, at: b.top, e: b.e, from: b.top, to: b.end })),
     ...todos.filter((t) => timeOf(t) !== null).map((t) => ({ kind: "todo" as const, at: timeOf(t)!, t })),
   ].sort((a, b) => a.at - b.at || (a.kind === "event" && b.kind === "event" ? rank(a.e) - rank(b.e) : 0));
   // grouped by category (user, 2026-11-21): inside a category 강조 to-dos first, done ones last, then the user's order

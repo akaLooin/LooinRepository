@@ -191,7 +191,8 @@ export function fromGoogle(g: GEvent, tz: string, palette: Record<string, string
     startDate = s.date; startTime = s.time; endDate = e.date; endTime = e.time;
     // ending at midnight: "until 24:00" of the day before (the app's way)
     if (endTime === "00:00" && endDate > startDate) { endDate = addDays(endDate, -1); endTime = "24:00"; }
-    if (endDate === startDate && endTime <= startTime) endTime = startTime === "23:59" ? "24:00" : `${pad(Math.min(23, Number(startTime.slice(0, 2)) + 1))}:${startTime.slice(3)}`;
+    // start and end at the same moment is allowed (Google allows it; user, 2026-12-21); only an end before the start is fixed
+    if (endDate === startDate && endTime < startTime) endTime = startTime === "23:59" ? "24:00" : `${pad(Math.min(23, Number(startTime.slice(0, 2)) + 1))}:${startTime.slice(3)}`;
   }
   const rec = fromRecurrence(g.recurrence, startDate, allDay, g.start.timeZone || tz);
   // the alarm as Google really rings it: the event's own, or (useDefault) the calendar's default

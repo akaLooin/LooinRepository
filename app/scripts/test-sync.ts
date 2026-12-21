@@ -1,6 +1,6 @@
 // Two devices, one fake server. npx tsx scripts/test-sync.ts
 import assert from "node:assert/strict";
-import { applyPull, emptyOutbox, push, settle, sinceFor, track, type LocalState, type Remote } from "../src/data/sync";
+import { applyPull, emptyOutbox, waitsForZeroLengthSql, push, settle, sinceFor, track, type LocalState, type Remote } from "../src/data/sync";
 import type { DB } from "../src/data/types";
 
 const USER = "11111111-1111-1111-1111-111111111111";
@@ -155,4 +155,13 @@ const t = async (name: string, fn: () => Promise<void>) => { await fn(); console
     assert.equal(C.db.todos[0].title, "바뀜");
     assert.notEqual(C.db, before);
   });
+  // an event starting and ending at the same moment waits on the phone until the server's SQL allows it (2026-12-21)
+  {
+    const zero = { startDate: "2026-12-21", endDate: "2026-12-21", allDay: false, startTime: "12:00", endTime: "12:00" };
+    const err = 'new row for relation "events" violates check constraint "events_check2"';
+    assert.equal(waitsForZeroLengthSql("events", zero, err), true);
+    assert.equal(waitsForZeroLengthSql("events", { ...zero, endTime: "11:00" }, err), false);
+    assert.equal(waitsForZeroLengthSql("todos", zero, err), false);
+    console.log("ok a same-moment event waits for the server's SQL instead of being dropped");
+  }
 })().catch((e) => { console.error(e); process.exit(1); });

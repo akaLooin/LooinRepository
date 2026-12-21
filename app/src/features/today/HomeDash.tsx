@@ -3,7 +3,8 @@ import { Fragment, useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { AppText, ChevronRight, GlowTint, NeonText, Search, TodoRow, useFrame, useGlowOf, useToast } from "../../components";
 import { usePrefs } from "../../data/prefs";
-import { ddayLabel, isDDayToday, selectActiveCategories, selectCategories, selectDDays, selectEvents, todosForDay, toggleTodo, useDB } from "../../data/store";
+import { useCalendarEvents } from "../../lib/calendarView";
+import { ddayLabel, isDDayToday, selectActiveCategories, selectCategories, selectDDays, todosForDay, toggleTodo, useDB } from "../../data/store";
 import { addDays, daysBetween, parseDay, today, WEEKDAY_LABELS, weekday, weekStart, type Day } from "../../lib/dates";
 import { clock, dayBlocks, eventsOn, eventTimeLabel, fromMinutes, inBand, eventDone } from "../../lib/events";
 import { peekHomeDay, requestHomeDay } from "../../lib/todoCalendar";
@@ -40,7 +41,7 @@ export function HomeDash() {
   const db = useDB((d) => d);
   const hybrid = useHybrid();
   const notesSwipe = useNotesSwipe();
-  const shownEvents = useDB(selectEvents);
+  const shownEvents = useCalendarEvents(); // 보기 설정: hidden calendars left out here too (user, 2026-12-21)
   const glowOf = useGlowOf();
   const cats = useDB(selectActiveCategories);
   const ddays = useDB(selectDDays);
