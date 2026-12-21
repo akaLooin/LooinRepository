@@ -10,7 +10,7 @@
 **친구·일정 공개 범위(11-24~26, SQL 20261128·29)**: 친구 = 서로 팔로우, 응원 `cheer()`, 카테고리별 공개 범위·`friend_events()`. 자세한 건 build-log.
 **메모장(12-07)**: 표 `notes`, `features/notes/`, 홈·달력에서 오른쪽으로 밀면 메모장(`lib/notesDrawer.ts`, `NotesPushed`). 자세한 건 build-log.
 **12-08·09**: 하이브리드 모드(`EventCheck`, `toggleEventDone`), 일정 카테고리 순서, 스킨 7개, 스티커 마크 친구들(`components/Sticker.tsx`), 일기 오늘의 노래. SQL은 20261204000000까지 실행 완료. 자세한 건 build-log.
-**12-11~12**: 메모장 패널 타이핑 수정, 하루 알림(`prefs.dailyReminders/remindersPaused`). **자산(12-12, 나만 보기, SQL 33~36 실행 완료)**: 계산 `lib/money.ts`·`lib/moneyCalendar.ts`(테스트 `test-money*.ts`), 화면 `features/money/MoneyScreen.tsx`, 훅 `useMoneyPlans`, 오른쪽→왼쪽 밀기 = 자산 창(`lib/moneyDrawer.ts`). 월급날 기준 한 달, 분류·거르기, 기록 지출/수입/옮김(`money_records`), 잔액 = 직접 적은 금액 ± 그 뒤 기록 − 체크한 캘린더 지출, 주 계좌·순서. 지출 캘린더 = 구글 캘린더 하나, 일정 시트 설명 아래 **지출 금액·지출 계좌**(`events.spend_amount/spend_account_id`, `features/events/SpendFields.tsx`, 립마크에만; 옛 설명 '지출 금액: ??원'도 읽음), 하이브리드 체크 = 나간 돈, '월급날' 라벨 = 월급날. 여유 자금 안 넣는 계좌의 지출은 계산·곧 나갈 돈에서 뺌(`inFreeMoney`), 요약 아래 빠른 기록 버튼, 매일 지출 묻기(`dailyAsks`, `features/money/DailyAsk.tsx`, doneMonths `d:/x:날짜`, 캘린더는 prefs `moneyCalSkip`, 밤 9시 알림 `money:날짜`), 기록 계좌 = 목록. ≡ 메뉴 = 오른쪽 패널(`components/SidePanel.tsx`), 달력 탭 다시 누르면 오늘. 자세한 건 build-log "HANDOFF에서 옮김 (12-12)". 다음 후보: 예상 수입, 결제일 알림.
+**12-11~12**: 메모장 패널 타이핑 수정, 하루 알림(`prefs.dailyReminders/remindersPaused`). **자산(12-12, 나만 보기, SQL 33~36 실행 완료)**: 계산 `lib/money.ts`·`lib/moneyCalendar.ts`(테스트 `test-money*.ts`), 화면 `features/money/MoneyScreen.tsx`, 훅 `useMoneyPlans`, 오른쪽→왼쪽 밀기 = 자산 창(`lib/moneyDrawer.ts`). 월급날 기준 한 달, 분류·거르기, 기록 지출/수입/옮김(`money_records`), 잔액 = 직접 적은 금액 ± 그 뒤 기록 − 체크한 캘린더 지출, 주 계좌·순서. 지출 캘린더 = 구글 캘린더 하나, 일정 시트 설명 아래 **지출 금액·지출 계좌**(`events.spend_amount/spend_account_id`, `features/events/SpendFields.tsx`, 립마크에만; 옛 설명 '지출 금액: ??원'도 읽음), 하이브리드 체크 = 나간 돈, '월급날' 라벨 = 월급날. 여유 자금 안 넣는 계좌의 지출은 계산·곧 나갈 돈에서 뺌(`inFreeMoney`), 요약 아래 빠른 기록 버튼, 매일 지출 묻기(`dailyAsks`, `features/money/DailyAsk.tsx`, doneMonths `d:/x:날짜`, 캘린더는 prefs `moneyCalSkip`, 밤 9시 알림 `money:날짜`), 기록 계좌 = 목록. ≡ 메뉴 = 오른쪽 패널(`components/SidePanel.tsx`), 달력 탭 다시 누르면 오늘. 자세한 건 build-log "HANDOFF에서 옮김 (12-12)".
 **속도(12-16)**: 기기 저장 = 표마다 따로(`data/localCopy.ts`, v2, 옛 v1도 읽음), 0.7초 모아 저장·나갈 때 바로; 받은 게 같으면 화면 안 다시 그림(`applyPull`); 날짜별 색인(`todosForDay`, `eventsOn`), 반복 일정 계산 `repeatDays`; 달력 넘김 앞뒤 한 달만 그림. 측정 도구는 build-log.
 **12-21**: 시작=끝 일정 허용(SQL 37, `Block.end` = 실제 끝, 그리기만 최소 20분), 숨긴 캘린더는 홈에서도 숨김(`useCalendarEvents`). 자산: 이체 계획(`direction` move, `toAccountId`, `freeSign`)·예산(`direction` budget, `budgetStates`, `BudgetCard`), SQL 38.
 todo mate 개인용 재구현(Expo + Supabase).
@@ -37,7 +37,6 @@ todo mate 개인용 재구현(Expo + Supabase).
 ## APK · 업데이트
 - **EAS Update(11-20)**: 푸시하면 GitHub Actions가 preview·design 채널로 보냄(`.github/workflows/eas-update.yml`, 비밀 `EXPO_TOKEN` 필요). 이용자 할 일: 토큰 만들어 GitHub 비밀에 넣기 + 업데이트 기능 든 APK 한 번 더 빌드(backend.md 22). 네이티브 바뀌면 app.json version 올리고 새 APK 안내
 - EAS로 빌드(`cd app` → `npx.cmd eas-cli build --platform android --profile preview`), 순서 `replica/backend.md` 7번. projectId는 app.json. 푸시용 google-services.json은 EAS 파일 변수(저장소에 없음)
-- 이용자 할 일 남음: Supabase Redirect URL `todomateclone://**`(backend.md 8)
 
 ## 2단계(친구·대화·크루) 완료 — 자세한 건 `replica/build-log.md`, `replica/backend.md` 9~18
 - 친구·대화·스티커·할 일 캘린더·푸시✅·피드·일기·크루 1·2차
@@ -50,7 +49,7 @@ todo mate 개인용 재구현(Expo + Supabase).
 ## Claude 연결 (12-11): `supabase/functions/lipmark-mcp` (MCP 서버: 할 일 보기·더하기·끝내기, 주인 한 명만). 이용자 할 일: PC-TODO F
 
 ## 알려진 한계
-- 실제 Supabase 대상 동기화는 폰 로그인까지만 확인, 두 기기 동시 사용은 가짜 서버 테스트로만 확인
+- 두 기기 동시 사용은 가짜 서버 테스트로만 확인
 - `npm audit`: Expo 빌드 도구 쪽 moderate 8개(앱 번들 아님)
 - 비밀번호 재설정: 앱 쪽 완료(로그인 → 비밀번호를 잊으셨나요?, 설정 → 비밀번호 바꾸기). Supabase 대시보드에 Redirect URL `todomateclone://**` 추가 필요(backend.md 8번), APK에서만 링크 동작
 
