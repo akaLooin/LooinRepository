@@ -28,7 +28,7 @@ jobs:
             "20261214000000 money_plans account_id" \
             "20261215000000 events spend_amount" \
             "20261215000000 events spend_account_id" \
-  "20261222000000 money_plans to_account_id"; do
+            "20261222000000 money_plans to_account_id"; do
             set -- $item
             body=$(curl -s "$SUPABASE_URL/rest/v1/$2?select=$3&limit=0" -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
             if echo "$body" | grep -qE '"(42703|42P01|PGRST204|PGRST205)"'; then echo "MISSING $1 $2.$3"; fail=1; else echo "OK      $1 $2.$3"; fi
