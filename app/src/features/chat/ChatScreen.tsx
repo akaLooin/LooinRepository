@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
-import { AppText, KeyboardSpacer, ChevronLeft, Image as ImageIcon, Send, SmilePlus, Sticker, StoredImage, ZoomPhoto } from "../../components";
+import { ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
+import { AppText, KeyboardSpacer, ChevronLeft, Image as ImageIcon, Send, SmilePlus, Sticker, StoredImage, ZoomPhoto, TypingInput } from "../../components";
 import { loadThread, markRead, newMessageId, sendMessage, type Message, type Thread } from "../../data/chat";
 import { usePrefs } from "../../data/prefs";
 import { chatItems, isBigEmoji, mergeMessages } from "../../lib/chat";
@@ -177,7 +177,7 @@ export function ChatScreen() {
             <ImageIcon size={24} color={c.textMuted} />
           </Pressable>
           <View style={{ flex: 1, minHeight: 40, borderRadius: 20, backgroundColor: c.surface, flexDirection: "row", alignItems: "flex-end", paddingLeft: 14, paddingRight: 6 }}>
-            <TextInput value={text} onChangeText={setText} placeholder="메시지 입력" placeholderTextColor={c.textPlaceholder} multiline maxLength={2000}
+            <TypingInput value={text} onChangeText={setText} placeholder="메시지 입력" placeholderTextColor={c.textPlaceholder} multiline maxLength={2000}
               accessibilityLabel="메시지 입력" editable={!!thread}
               style={{ flex: 1, color: c.text, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, paddingVertical: 9, maxHeight: 120, outlineStyle: "none" as never }} />
             <Pressable onPress={() => { Keyboard.dismiss(); setEmoji(true); }} disabled={!thread} hitSlop={6} accessibilityRole="button" accessibilityLabel="스티커·이모지 보내기" style={{ height: 40, justifyContent: "center", paddingHorizontal: 4 }}>

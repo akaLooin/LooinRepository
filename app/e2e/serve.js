@@ -6,4 +6,4 @@ http.createServer((q, r) => {
   if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
   r.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" });
   fs.createReadStream(f).pipe(r);
-}).listen(8765);
+}).listen(Number(process.argv[3]) || 8765);

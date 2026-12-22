@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
-import { AppText, ChevronRight, RipplePressable, ScreenHeader } from "../../components";
+import { Modal, Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
+import { AppText, ChevronRight, RipplePressable, ScreenHeader, TypingInput } from "../../components";
 import { fontFamily, ScaledRoot, tokens, useInsets, useTheme } from "../../theme";
 
 /** A rounded row with a label, its value and ›, as on the original's 프로필 and 계정 screens. */
@@ -106,7 +106,7 @@ export function EditFieldScreen({ title, initial, max, multiline, placeholder, v
       <View style={{ paddingHorizontal: tokens.layout.gutter, paddingTop: 8, gap: 8 }}>
         <View style={{ borderRadius: tokens.radius.md, backgroundColor: c.surfaceRow, paddingHorizontal: 16, paddingVertical: multiline ? 14 : 0,
           minHeight: multiline ? 140 : 52, flexDirection: multiline ? "column" : "row", alignItems: multiline ? "stretch" : "center" }}>
-          <TextInput value={text} onChangeText={(v) => { setText(v.slice(0, max)); setError(undefined); }} autoFocus multiline={multiline}
+          <TypingInput value={text} onChangeText={(v) => { setText(v); setError(undefined); }} maxLength={max} autoFocus multiline={multiline}
             placeholder={placeholder} placeholderTextColor={c.textPlaceholder} accessibilityLabel={title} onSubmitEditing={multiline ? undefined : save}
             style={{ flex: 1, color: c.text, fontFamily: fontFamily(500), fontSize: tokens.type.bodyLg.size, minHeight: multiline ? 90 : 52,
               textAlignVertical: multiline ? "top" : "center", outlineStyle: "none" as never }} />

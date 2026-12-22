@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, ConfirmDialog, ScreenHeader, StoredImage, useToast } from "../../components";
+import { Pressable, ScrollView, View } from "react-native";
+import { AppText, ConfirmDialog, ScreenHeader, StoredImage, useToast, TypingInput } from "../../components";
 import { createCrew, crewDetail, deleteCrew, setCrewFlash, updateCrew } from "../../data/crews";
 import { today } from "../../lib/dates";
 import { pickPhoto } from "../../lib/photos";
@@ -67,10 +67,10 @@ export function CrewCreateScreen() {
           <AppText variant="helper" color="saturday" style={{ textDecorationLine: "underline" }}>크루 이미지</AppText>
         </Pressable>
         <View style={{ borderRadius: tokens.radius.md, backgroundColor: c.surface, paddingHorizontal: 14, height: 52, justifyContent: "center" }}>
-          <TextInput value={name} onChangeText={(t) => setName(t.slice(0, 30))} placeholder="크루 이름" placeholderTextColor={c.textPlaceholder} accessibilityLabel="크루 이름" style={field} />
+          <TypingInput value={name} onChangeText={setName} maxLength={30} placeholder="크루 이름" placeholderTextColor={c.textPlaceholder} accessibilityLabel="크루 이름" style={field} />
         </View>
         <View style={{ borderRadius: tokens.radius.md, backgroundColor: c.surface, padding: 14, minHeight: 130 }}>
-          <TextInput value={desc} onChangeText={(t) => setDesc(t.slice(0, 100))} multiline placeholder="크루 소개" placeholderTextColor={c.textPlaceholder}
+          <TypingInput value={desc} onChangeText={setDesc} maxLength={100} multiline placeholder="크루 소개" placeholderTextColor={c.textPlaceholder}
             accessibilityLabel="크루 소개" style={{ ...field, fontSize: tokens.type.body.size, minHeight: 100, textAlignVertical: "top" }} />
           <AppText variant="small" color="textMuted" style={{ alignSelf: "flex-end" }}>{`${desc.length} / 100`}</AppText>
         </View>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Platform, TextInput, View, type TextInputInstance, type ViewInstance } from "react-native";
-import { Clover, useReveal } from "../../components";
+import { Platform, View, type TextInputInstance, type ViewInstance } from "react-native";
+import { Clover, useReveal, TypingInput } from "../../components";
 import { fontFamily, tokens, useTheme, visibleOn } from "../../theme";
 import { DESIGN_TRIAL } from "../../lib/variant";
 
@@ -46,7 +46,7 @@ export function InlineTodoInput({ color, initial = "", editing = !!initial, focu
     <View ref={row} collapsable={false}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 }}>
       <Clover size={tokens.size.cloverTodo} state={{ kind: "todoOpen" }} />
-      <TextInput
+      <TypingInput
         ref={input}
         autoFocus={focusOnOpen}
         value={text}

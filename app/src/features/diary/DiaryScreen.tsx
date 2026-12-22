@@ -4,11 +4,12 @@ import { onKeyboard } from "../../lib/keyboardEvents";
 import { useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
+import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import {
   AppText, BottomSheet, Button, ChevronDown, ConfirmDialog, ZoomPhoto, Image, MoodGauge, MoodMark, KeyboardSpacer, RadioCheck, ScreenHeader, Slider, SmilePlus, Sticker, StoredImage, Thermometer,
   useToast, VisibilityIcon, Music, VisibilityTiles, VISIBILITY_WORD, type Visibility, Droplet, Stamp, RomanceGauge, ROMANCE_STAGES, romanceStage,
+  TypingInput,
 } from "../../components";
 import { saveDiary, selectDiary, useDB } from "../../data/store";
 import { reactionsOnMine, type Reaction } from "../../data/social";
@@ -136,8 +137,8 @@ export function DiaryScreen() {
   const songField = (key: keyof DiarySong, label: string, placeholder: string, extra?: object) => (
     <View style={{ gap: 4 }}>
       <AppText variant="helper" weight={700} color="textSecondary">{label}</AppText>
-      {/* keeps its own text (see useOwnText): a value sent back while typing mixed up Korean letters */}
-      <TextInput key={`${key}${songKey}`} defaultValue={songDraft[key] ?? ""} onChangeText={(v) => setSongDraft((d) => ({ ...d, [key]: v }))} placeholder={placeholder}
+      {/* keeps its own text (see TypingInput): a value sent back while typing mixed up Korean letters */}
+      <TypingInput key={`${key}${songKey}`} value={songDraft[key] ?? ""} onChangeText={(v) => setSongDraft((d) => ({ ...d, [key]: v }))} placeholder={placeholder}
         placeholderTextColor={c.textPlaceholder} accessibilityLabel={label} maxLength={key === "url" ? 500 : 80} {...extra}
         style={{ height: 46, paddingHorizontal: 14, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, color: c.text, fontFamily: fontFamily(400), fontSize: tokens.type.body.size, outlineStyle: "none" as never }} />
     </View>
@@ -292,9 +293,9 @@ export function DiaryScreen() {
               a.contentH = h;
               if (a.caretAtEnd && !images.length && h > a.boxTop + a.boxH) box.current?.scrollToEnd({ animated: false });
             }}>
-            <TextInput
+            <TypingInput
               key={`body${bodyKey}`}
-              defaultValue={body.current}
+              value={body.current}
               onChangeText={setBody}
               multiline
               scrollEnabled={false}
@@ -393,9 +394,9 @@ export function DiaryScreen() {
             </Pressable>
           </View>
         ))}
-        <TextInput
+        <TypingInput
           key={`body${bodyKey}`}
-          defaultValue={body.current}
+          value={body.current}
           onChangeText={setBody}
           multiline
           placeholder="오늘은 어떤 하루였나요?"

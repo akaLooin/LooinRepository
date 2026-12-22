@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, BottomSheet, Button, Check, ColorCodeInput, ConfirmDialog, Plus, PRESET_COLORS, RadioList, ScreenHeader, Trash2, useFrame, ChevronUp, ChevronDown } from "../../components";
+import { Pressable, ScrollView, View } from "react-native";
+import { AppText, BottomSheet, Button, Check, ColorCodeInput, ConfirmDialog, Plus, PRESET_COLORS, RadioList, ScreenHeader, Trash2, useFrame, ChevronUp, ChevronDown, TypingInput } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { deleteEventCategory, moveEventCategory, saveEventCategory, selectActiveCategories, selectEventCategories, useDB } from "../../data/store";
 import { goBack } from "../../lib/nav";
@@ -143,7 +143,7 @@ export function EventCategoriesScreen() {
           )) : <AppText variant="body" color="textMuted" style={{ padding: 16 }}>아직 일정 카테고리가 없어요</AppText>}
         </Card>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 }}>
-          <TextInput value={name} onChangeText={setName} onSubmitEditing={add} placeholder="새 카테고리 이름 (예: 수업, 약속)" placeholderTextColor={c.textPlaceholder} maxLength={40}
+          <TypingInput value={name} onChangeText={setName} onSubmitEditing={add} placeholder="새 카테고리 이름 (예: 수업, 약속)" placeholderTextColor={c.textPlaceholder} maxLength={40}
             accessibilityLabel="새 일정 카테고리 이름" returnKeyType="done" style={input} />
           <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="카테고리 추가"
             style={{ width: 46, height: 46, borderRadius: tokens.radius.md, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
@@ -155,7 +155,7 @@ export function EventCategoriesScreen() {
         onPick={(hex) => { if (picked) saveEventCategory({ id: picked.id, title: picked.title, color: hex }); setColorOf(null); }} />
       <BottomSheet visible={!!renaming} onClose={() => setRenaming(null)} title="이름 바꾸기"
         right={renaming ? { label: "완료", onPress: () => { const k = list.find((x) => x.id === renaming.id); if (k && renaming.title.trim()) saveEventCategory({ id: k.id, title: renaming.title.trim(), color: k.color }); setRenaming(null); } } : undefined}>
-        {renaming ? <TextInput value={renaming.title} onChangeText={(title) => setRenaming({ ...renaming, title })} autoFocus maxLength={40} accessibilityLabel="카테고리 이름" style={{ ...input, flex: undefined }} /> : null}
+        {renaming ? <TypingInput value={renaming.title} onChangeText={(title) => setRenaming({ ...renaming, title })} autoFocus maxLength={40} accessibilityLabel="카테고리 이름" style={{ ...input, flex: undefined }} /> : null}
       </BottomSheet>
       <ConfirmDialog visible={!!removing} message="이 카테고리를 지울까요? 일정은 남고 카테고리만 없어져요." cancel="취소" ok="지우기" danger
         onCancel={() => setRemoving(null)} onOk={() => { if (removing) deleteEventCategory(removing); setRemoving(null); }} />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { router, useIsFocused } from "expo-router";
 import { Keyboard, PanResponder, Pressable, TextInput, View } from "react-native";
-import { AppText, BottomSheet, Check, ChevronRight, Clover, GlowTint, KeyboardSpacer, useGlowOf } from "../../components";
+import { AppText, BottomSheet, Check, ChevronRight, Clover, GlowTint, KeyboardSpacer, useGlowOf, TypingInput } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
 import { addTodo, ddayLabel, EndedCategoryError, nextOccurrence, selectActiveCategories, selectDDays, todosForDay, useDB } from "../../data/store";
 import { addDays, parseDay, today, WEEKDAY_LABELS, weekday, weekStart, type Day } from "../../lib/dates";
@@ -133,7 +133,7 @@ export function QuickAdd({ day, cats, lastId, notice }: { day: Day | null; cats:
   return (
     <View style={{ paddingHorizontal: G, paddingTop: 8, paddingBottom: 10, backgroundColor: c.bg }}>
       <View style={{ height: 48, borderRadius: skin.square ? 3 : 24, backgroundColor: c.surface, flexDirection: "row", alignItems: "center", paddingLeft: 18, paddingRight: 6, gap: 8, ...(skin.square ? { borderWidth: 2, borderColor: c.text } : {}) }}>
-        <TextInput ref={input} onFocus={() => { want.current = true; }} onBlur={onBlur} value={text} onChangeText={setText} onSubmitEditing={submit} blurOnSubmit={false} returnKeyType="done"
+        <TypingInput ref={input} onFocus={() => { want.current = true; }} onBlur={onBlur} value={text} onChangeText={setText} onSubmitEditing={submit} blurOnSubmit={false} returnKeyType="done"
           placeholder={day ? t("quickadd.placeholder", { date: `${parseDay(day).m}월 ${parseDay(day).d}일` }) : "날짜 없이 보관할 할 일"} placeholderTextColor={c.textPlaceholder} accessibilityLabel="할 일 추가"
           style={{ flex: 1, minWidth: 0, color: c.text, fontSize: tokens.type.bodyLg.size, fontFamily: fontFamily(400), paddingVertical: 0, outlineStyle: "none" as never }} />
         <Pressable onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel={`카테고리 ${cat.title}, 바꾸기`}

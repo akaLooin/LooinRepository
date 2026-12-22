@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Linking, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Linking, Pressable, ScrollView, View } from "react-native";
 import {
   AppText, BottomSheet, Bell, Button, Calendar, ConfirmDialog, Check, ChevronLeft, ChevronRight, Clock, ColorCodeInput, FileText, MemoInput, Pencil, PillButton, Sparkles,
   CalendarCheck, CalendarDays, Globe, Lock, MapPin, Paperclip, Plus, Users, Video, PRESET_COLORS, Repeat, Tag, TileButton, useGlowColor, TimeGrid, Toggle, Trash2, X,
+  TypingInput,
 } from "../../components";
 import { usePrefs } from "../../data/prefs";
 import { deleteEvent, findEvent, saveEvent, saveEventCategory, selectEventCategories, toggleEventImportant, useDB, type EventScope } from "../../data/store";
@@ -263,7 +264,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
           {eventCats.filter((k) => !prefs.googleReadOnlyCategoryIds.includes(k.id) || e.categoryId === k.id).map((k) => choice(k.id, k.title, k.color))}
         </ScrollView>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 }}>
-          <TextInput value={newCat} onChangeText={setNewCat} placeholder="새 카테고리 이름" placeholderTextColor={c.textPlaceholder} maxLength={40} accessibilityLabel="새 일정 카테고리 이름"
+          <TypingInput value={newCat} onChangeText={setNewCat} placeholder="새 카테고리 이름" placeholderTextColor={c.textPlaceholder} maxLength={40} accessibilityLabel="새 일정 카테고리 이름"
             style={{ flex: 1, height: 44, paddingHorizontal: 14, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, color: c.text, fontFamily: fontFamily(400), fontSize: tokens.type.body.size, outlineStyle: "none" as never }} />
           <Pressable onPress={() => {
             const title = newCat.trim();
@@ -388,7 +389,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
       <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520, flexShrink: 1 }}>
         <AppText variant="bodyLg" weight={700} style={{ marginBottom: 6 }}>참석자</AppText>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <TextInput value={guest} onChangeText={(t) => { setGuest(t); setProblem(null); }} placeholder="이메일 주소로 사용자 추가" placeholderTextColor={c.textPlaceholder}
+          <TypingInput value={guest} onChangeText={(t) => { setGuest(t); setProblem(null); }} placeholder="이메일 주소로 사용자 추가" placeholderTextColor={c.textPlaceholder}
             accessibilityLabel="참석자 이메일" autoCapitalize="none" keyboardType="email-address" returnKeyType="done" onSubmitEditing={addGuest} maxLength={200}
             style={{ flex: 1, outlineStyle: "none" as never, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, color: c.text, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.divider }} />
           <PillButton onPress={addGuest} a11y="참석자 추가"><Plus size={18} color={c.text} /></PillButton>
@@ -449,8 +450,8 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
     const icon = (I: typeof Bell) => <I size={22} color={c.textMuted} />;
     body = (
       <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520, flexShrink: 1 }}>
-        {/* keeps its own text (see useOwnText in Form.tsx): a value sent back while typing mixed up Korean letters */}
-        <TextInput key={formKey} defaultValue={e.title} onChangeText={(title) => put({ title })} placeholder="제목 추가" placeholderTextColor={c.textPlaceholder} autoFocus={!e.id}
+        {/* keeps its own text (see TypingInput): a value sent back while typing mixed up Korean letters */}
+        <TypingInput key={formKey} value={e.title} onChangeText={(title) => put({ title })} placeholder="제목 추가" placeholderTextColor={c.textPlaceholder} autoFocus={!e.id}
           accessibilityLabel="일정 제목" maxLength={100} returnKeyType="done"
           style={{ outlineStyle: "none" as never, fontFamily: fontFamily(600), fontSize: 24, color: c.text, paddingVertical: 8 }} />
         <AppText variant="body" color="textSecondary" style={{ marginBottom: 8 }}>{`${dayLabel(e.startDate)} · ${eventTimeLabel({ ...e, id: "" }, prefs.use24h, parseDay(today()).y)}`}</AppText>
@@ -509,7 +510,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
         {/* 장소 (user, 2026-11-23: what Google has, editable here too) */}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 50 }}>
           {icon(MapPin)}
-          <TextInput key={`loc${formKey}`} defaultValue={e.location ?? ""} onChangeText={(location) => put({ location })} placeholder="장소 추가" placeholderTextColor={c.textPlaceholder}
+          <TypingInput key={`loc${formKey}`} value={e.location ?? ""} onChangeText={(location) => put({ location })} placeholder="장소 추가" placeholderTextColor={c.textPlaceholder}
             accessibilityLabel="장소" maxLength={500} style={{ flex: 1, outlineStyle: "none" as never, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, color: c.text, paddingVertical: 10 }} />
         </View>
         {/* 참석자 · 화상 회의 (Google's guests and Meet; only for an event kept in a Google calendar) */}

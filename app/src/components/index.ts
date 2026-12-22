@@ -36,3 +36,4 @@ export * from "./TabPills";
 export * from "./Portal";
 export * from "./SkinDecor";
 export * from "./UpdateCurtain";
+export * from "./TypingInput";

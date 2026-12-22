@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, BottomSheet, Button, ScreenHeader } from "../../components";
+import { Pressable, ScrollView, View } from "react-native";
+import { AppText, BottomSheet, Button, ScreenHeader, TypingInput } from "../../components";
 import { updateProfile, useDB } from "../../data/store";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
@@ -51,7 +51,7 @@ export function InterestsScreen() {
         </View>
       </ScrollView>
       <BottomSheet visible={adding} onClose={() => setAdding(false)} title="관심사 직접 등록">
-        <TextInput value={text} onChangeText={setText} autoFocus placeholder="예: 독서" placeholderTextColor={c.textPlaceholder} accessibilityLabel="관심사 입력"
+        <TypingInput value={text} onChangeText={setText} autoFocus placeholder="예: 독서" placeholderTextColor={c.textPlaceholder} accessibilityLabel="관심사 입력"
           onSubmitEditing={addOwn} maxLength={20}
           style={{ height: 52, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, color: c.text, paddingHorizontal: 16,
             fontFamily: fontFamily(500), fontSize: tokens.type.bodyLg.size, outlineStyle: "none" as never }} />

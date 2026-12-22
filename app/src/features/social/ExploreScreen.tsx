@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, Search, X } from "../../components";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
+import { AppText, Search, X, TypingInput } from "../../components";
 import { searchPeople, type Person } from "../../data/social";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
 import { PersonRow } from "./PersonRow";
@@ -43,7 +43,7 @@ export function ExploreScreen({ embedded }: { embedded?: boolean } = {}) {
       <View style={{ paddingHorizontal: G, paddingTop: 10, paddingBottom: 12 }}>
         <View style={{ height: 44, borderRadius: 22, backgroundColor: c.surface, flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 10, gap: 8 }}>
           <Search size={18} color={c.textMuted} />
-          <TextInput value={q} onChangeText={setQ} placeholder="계정 또는 크루" placeholderTextColor={c.textPlaceholder} autoCapitalize="none" autoCorrect={false}
+          <TypingInput value={q} onChangeText={setQ} placeholder="계정 또는 크루" placeholderTextColor={c.textPlaceholder} autoCapitalize="none" autoCorrect={false}
             accessibilityLabel="계정 또는 크루 찾기" returnKeyType="search"
             style={{ flex: 1, color: c.text, fontSize: tokens.type.bodyLg.size, fontFamily: fontFamily(400), paddingVertical: 0, outlineStyle: "none" as never }} />
           {busy ? <ActivityIndicator size="small" color={c.textMuted} /> : null}

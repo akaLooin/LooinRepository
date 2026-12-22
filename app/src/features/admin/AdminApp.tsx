@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, Bell, Button, ConfirmDialog, Megaphone, Palette, Settings, Toggle, useToast } from "../../components";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
+import { AppText, Bell, Button, ConfirmDialog, Megaphone, Palette, Settings, Toggle, useToast, TypingInput } from "../../components";
 import { Type } from "lucide-react-native";
 import { ColorsEditor, FeaturesEditor, TextsEditor } from "./AdminEditors";
 import { supabase } from "../../lib/supabase";
@@ -82,7 +82,7 @@ function Card({ children }: { children: React.ReactNode }) {
 function Field({ value, onChange, placeholder, lines = 1, max }: { value: string; onChange: (s: string) => void; placeholder: string; lines?: number; max: number }) {
   const { c } = useTheme();
   return (
-    <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.textPlaceholder} multiline={lines > 1} maxLength={max}
+    <TypingInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.textPlaceholder} multiline={lines > 1} maxLength={max}
       accessibilityLabel={placeholder}
       style={{ minHeight: lines > 1 ? 22 * lines + 24 : 48, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, color: c.text, paddingHorizontal: 14, paddingVertical: 12,
         fontFamily: fontFamily(500), fontSize: tokens.type.bodyLg.size, textAlignVertical: lines > 1 ? "top" : "center", outlineStyle: "none" as never }} />

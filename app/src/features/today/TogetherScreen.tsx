@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, Bell, ChevronRight, Plus, Search, Send, StoredImage, X } from "../../components";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
+import { AppText, Bell, ChevronRight, Plus, Search, Send, StoredImage, X, TypingInput } from "../../components";
 import { useUnreadConversations } from "../../data/chat";
 import { useMyCrews } from "../../data/crews";
 import { searchPeople, useFollowing, type Person } from "../../data/social";
@@ -146,7 +146,7 @@ function FindPeople({ onOpen }: { onOpen: (p: Person) => void }) {
     <View style={{ paddingTop: 8 }}>
       <View style={{ height: 44, borderRadius: 22, backgroundColor: c.surface, flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 10, gap: 8 }}>
         <Search size={18} color={c.textMuted} />
-        <TextInput value={q} onChangeText={setQ} placeholder="닉네임 또는 ID" placeholderTextColor={c.textPlaceholder} autoCapitalize="none" autoCorrect={false} autoFocus
+        <TypingInput value={q} onChangeText={setQ} placeholder="닉네임 또는 ID" placeholderTextColor={c.textPlaceholder} autoCapitalize="none" autoCorrect={false} autoFocus
           accessibilityLabel="닉네임 또는 ID로 찾기" returnKeyType="search"
           style={{ flex: 1, color: c.text, fontSize: tokens.type.bodyLg.size, fontFamily: fontFamily(400), paddingVertical: 0, outlineStyle: "none" as never }} />
         {busy ? <ActivityIndicator size="small" color={c.textMuted} /> : null}

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, TextInput, View } from "react-native";
 import {
   AppText, ArrowRight, ArrowUpDown, BottomSheet, Bus, CalendarDays, Button, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ConfirmDialog, Minus, CreditCard, Ellipsis, Gift, House, Lock, PiggyBank, Plus,
   ScreenHeader, Shield, ShoppingBag, Smartphone, Toggle, Tv, useToast, Utensils, X,
+  TypingInput,
 } from "../../components";
 import { getPrefs, setPref, usePrefs } from "../../data/prefs";
 import { useMoneyPlans } from "./useMoneyPlans";
@@ -600,7 +601,7 @@ function PaydaySheet({ value, fromCalendar, onClose }: { value: number; fromCale
   );
 }
 
-/** A labelled text field. Words keep their own text (see useOwnText); amounts show commas as they are typed. */
+/** A labelled text field. Words keep their own text (see TypingInput); amounts show commas as they are typed. */
 function Field({ label, value, onChange, placeholder, kind = "text" }: { label: string; value: string; onChange: (s: string) => void; placeholder: string; kind?: "text" | "won" | "count" }) {
   const { c } = useTheme();
   const style = { height: 48, paddingHorizontal: 14, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, color: c.text, fontFamily: fontFamily(kind === "text" ? 400 : 700), fontSize: tokens.type.bodyLg.size, outlineStyle: "none" as never };
@@ -608,7 +609,7 @@ function Field({ label, value, onChange, placeholder, kind = "text" }: { label: 
     <View style={{ gap: 4 }}>
       <AppText variant="helper" weight={700} color="textSecondary">{label}</AppText>
       {kind === "text" ? (
-        <TextInput defaultValue={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.textPlaceholder} accessibilityLabel={label} style={style} />
+        <TypingInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.textPlaceholder} accessibilityLabel={label} style={style} />
       ) : (
         // digits only (no Korean letters to mix up), so the value can be sent back with its commas (user, 2026-12-12)
         <TextInput value={kind === "won" ? commaDigits(value) : value.replace(/[^0-9]/g, "")} onChangeText={(t) => onChange(t.replace(/[^0-9]/g, ""))}

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
-import { AppText, ScreenHeader, useToast } from "../../components";
+import { ScrollView, View } from "react-native";
+import { AppText, ScreenHeader, useToast, TypingInput } from "../../components";
 import { applyCrew, crewDetail, setCrewFlash, type CrewDetail } from "../../data/crews";
 import { today } from "../../lib/dates";
 import { goBack } from "../../lib/nav";
@@ -49,7 +49,7 @@ export function CrewApplyScreen() {
           </View>
         ) : null}
         <View style={{ borderRadius: tokens.radius.md, backgroundColor: c.surface, padding: 14, minHeight: 150 }}>
-          <TextInput value={message} onChangeText={(t) => setMessage(t.slice(0, 200))} multiline placeholder="크루에 보낼 메시지를 입력하세요" placeholderTextColor={c.textPlaceholder}
+          <TypingInput value={message} onChangeText={setMessage} maxLength={200} multiline placeholder="크루에 보낼 메시지를 입력하세요" placeholderTextColor={c.textPlaceholder}
             accessibilityLabel="크루에 보낼 메시지" style={{ flex: 1, minHeight: 110, color: c.text, fontFamily: fontFamily(400), fontSize: tokens.type.body.size, textAlignVertical: "top", outlineStyle: "none" as never }} />
           <AppText variant="small" color="textMuted" style={{ alignSelf: "flex-end" }}>{`${message.length} / 200`}</AppText>
         </View>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
-import { AppText, Button, ChevronDown, ChevronUp, Minus, Plus, Search, Toggle } from "../../components";
+import { Pressable, View } from "react-native";
+import { AppText, Button, ChevronDown, ChevronUp, Minus, Plus, Search, Toggle, TypingInput } from "../../components";
 import { refreshAppConfig } from "../../lib/appConfig";
 import { featureOn, numberOf, parseConfig, textOf, type AppConfig } from "../../lib/configRules";
 import { COLOR_ROLES, FEATURES, HOME_CARDS, NUMBERS, TEXTS, type ColorRole, type FeatureKey, type HomeCard, type NumberKey, type TextKey } from "../../lib/remoteCatalog";
@@ -55,7 +55,7 @@ function Line({ children, first }: { children: React.ReactNode; first?: boolean 
 function Input({ value, onChange, placeholder, lines = 1, max = 80, mono }: { value: string; onChange: (s: string) => void; placeholder: string; lines?: number; max?: number; mono?: boolean }) {
   const { c } = useTheme();
   return (
-    <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.textPlaceholder} multiline={lines > 1} maxLength={max}
+    <TypingInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.textPlaceholder} multiline={lines > 1} maxLength={max}
       autoCapitalize="none" autoCorrect={false} accessibilityLabel={placeholder}
       style={{ flex: 1, minHeight: lines > 1 ? 22 * lines + 20 : 42, borderRadius: tokens.radius.md, backgroundColor: c.surfaceInput, color: c.text, paddingHorizontal: 12, paddingVertical: 10,
         fontFamily: fontFamily(mono ? 600 : 500), fontSize: tokens.type.body.size, textAlignVertical: lines > 1 ? "top" : "center", outlineStyle: "none" as never }} />
@@ -210,7 +210,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (s: string) =
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 42, paddingHorizontal: 12, borderRadius: 21, backgroundColor: c.surfaceInput }}>
       <Search size={16} color={c.textMuted} />
-      <TextInput value={value} onChangeText={onChange} placeholder="찾기 (예: 홈, 오전)" placeholderTextColor={c.textPlaceholder} accessibilityLabel="문구 찾기"
+      <TypingInput value={value} onChangeText={onChange} placeholder="찾기 (예: 홈, 오전)" placeholderTextColor={c.textPlaceholder} accessibilityLabel="문구 찾기"
         style={{ flex: 1, color: c.text, fontFamily: fontFamily(500), fontSize: tokens.type.body.size, paddingVertical: 0, outlineStyle: "none" as never }} />
     </View>
   );

@@ -143,3 +143,11 @@
   - aef97d1 feat: 매일 묻기 for daily fixed spendings (나갔어요 / 안 나갔어요 on 자산 and home, an evening notice while unanswered); the record sheet picks accounts from a list
   - 8579be1 Merge branch 'claude/replica-skill-install-ll9jb4' of https://github.com/akaLooin/LooinRepository into claude/replica-skill-install-ll9jb4
   - 50544a4 feat: spendings from an account kept out of the free money stay out of it and of 곧 나갈 돈; quick 지출 / 수입 / 옮김 buttons above the accounts; fix: a written spending keeps its account after a restart or a pull
+
+## 2026-12-22 06:59 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD 7294a43
+- 커밋 안 된 파일: 0개
+- 최근 커밋:
+  - 7294a43 docs: PC-TODO 37 done (google-calendar redeployed)
+  - 23f4a3a docs: PC-TODO 38 done (to_account_id confirmed by the schema check)
+  - a260f09 ci: fix the schema check's indentation

@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, Pressable, TextInput, View } from "react-native";
-import { AppText, Check, ChevronLeft, MoodMark, Search, TabPills, X } from "../../components";
+import { FlatList, Pressable, View } from "react-native";
+import { AppText, Check, ChevronLeft, MoodMark, Search, TabPills, X, TypingInput } from "../../components";
 import { useDB } from "../../data/store";
 import { parseDay, WEEKDAY_LABELS, weekday, type Day } from "../../lib/dates";
 import { goBack } from "../../lib/nav";
@@ -87,7 +87,7 @@ export function SearchScreen() {
         </Pressable>
         <View style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: c.surface, flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 10, gap: 8 }}>
           <Search size={18} color={c.textMuted} />
-          <TextInput value={q} onChangeText={setQ} placeholder="할 일, 메모, 일기" placeholderTextColor={c.textPlaceholder} autoFocus autoCorrect={false}
+          <TypingInput value={q} onChangeText={setQ} placeholder="할 일, 메모, 일기" placeholderTextColor={c.textPlaceholder} autoFocus autoCorrect={false}
             accessibilityLabel="할 일과 일기 검색" returnKeyType="search"
             style={{ flex: 1, minWidth: 0, color: c.text, fontSize: tokens.type.bodyLg.size, fontFamily: fontFamily(400), paddingVertical: 0, outlineStyle: "none" as never }} />
           {q ? <Pressable onPress={() => setQ("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="지우기"><X size={18} color={c.textMuted} /></Pressable> : null}

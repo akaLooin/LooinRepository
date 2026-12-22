@@ -1,18 +1,19 @@
 # HANDOFF — 지금 어디까지 왔나
 
-마지막 갱신: 2026-12-21 · 브랜치 `claude/replica-skill-install-ll9jb4` (main보다 앞섬, PR 없음)
+마지막 갱신: 2026-12-22 · 브랜치 `claude/replica-skill-install-ll9jb4` (main보다 앞섬, PR 없음)
 
 ## 한 줄 요약
 **이름(11-21)**: 메인 앱 = 립마크(Lib Mark, 디자인 앱 빌드), 복사 앱 = 기존 앱, 관리자 앱 = 립마크 관리자, 원본 앱 = todo mate. 아이콘 `app/assets/libmark/`(노트 + 초록 리본 책갈피 + 별 표시, 관리자는 주황 리본); 이름·아이콘은 새 APK부터(메인·관리자). 메인 앱 공지사항은 관리자 앱에서 쓴 것만(복사 앱의 기본 공지 숨김), 관리 메뉴에서 할 일 캘린더 뺌.
 **시작 속도(11-22)**: 업데이트 안 기다림(`fallbackToCacheTimeout` 0), 받은 업데이트는 나갈 때 적용(`lib/quietUpdates.ts`), 저장된 계정으로 바로 열기(`peekSavedUserId`).
 **11-23 1~11차**: 내비게이션 바, 앱 안 시트, 스킨, 달력 넘김, 일정 반복·카테고리, 지금 업데이트 등. 자세한 건 build-log "HANDOFF에서 옮김 (12-16)".
-**구글 캘린더 양방향(11-23~)**: 서버 함수 `supabase/functions/google-calendar`, 변환 `_shared/gcal.ts`, 앱 `lib/googleCalendar.ts`. 모든 항목 양쪽, 실시간(watch → `/notify` → Realtime), 라벨(캘린더마다, 이름 포함, 자동 새로 받기). 자세한 건 `replica/build-log.md` "HANDOFF에서 옮김 (12-09)". **PC 할 일: `docs/context/PC-TODO.md`**.
+**구글 캘린더 양방향(11-23~)**: 서버 함수 `supabase/functions/google-calendar`, 변환 `_shared/gcal.ts`, 앱 `lib/googleCalendar.ts`. 모든 항목 양쪽, 실시간(watch → `/notify` → Realtime), 라벨(캘린더마다, 이름 포함, 자동 새로 받기). 자세한 건 build-log (12-09). **PC 할 일: `docs/context/PC-TODO.md`**.
 **친구·일정 공개 범위(11-24~26, SQL 20261128·29)**: 친구 = 서로 팔로우, 응원 `cheer()`, 카테고리별 공개 범위·`friend_events()`. 자세한 건 build-log.
 **메모장(12-07)**: 표 `notes`, `features/notes/`, 홈·달력에서 오른쪽으로 밀면 메모장(`lib/notesDrawer.ts`, `NotesPushed`). 자세한 건 build-log.
 **12-08·09**: 하이브리드 모드(`EventCheck`, `toggleEventDone`), 일정 카테고리 순서, 스킨 7개, 스티커 마크 친구들(`components/Sticker.tsx`), 일기 오늘의 노래. SQL은 20261204000000까지 실행 완료. 자세한 건 build-log.
 **12-11~12**: 메모장 패널 타이핑 수정, 하루 알림(`prefs.dailyReminders/remindersPaused`). **자산(12-12, 나만 보기, SQL 33~36 실행 완료)**: 계산 `lib/money.ts`·`lib/moneyCalendar.ts`(테스트 `test-money*.ts`), 화면 `features/money/MoneyScreen.tsx`, 훅 `useMoneyPlans`, 오른쪽→왼쪽 밀기 = 자산 창(`lib/moneyDrawer.ts`). 월급날 기준 한 달, 분류·거르기, 기록 지출/수입/옮김(`money_records`), 잔액 = 직접 적은 금액 ± 그 뒤 기록 − 체크한 캘린더 지출, 주 계좌·순서. 지출 캘린더 = 구글 캘린더 하나, 일정 시트 설명 아래 **지출 금액·지출 계좌**(`events.spend_amount/spend_account_id`, `features/events/SpendFields.tsx`, 립마크에만; 옛 설명 '지출 금액: ??원'도 읽음), 하이브리드 체크 = 나간 돈, '월급날' 라벨 = 월급날. 여유 자금 안 넣는 계좌의 지출은 계산·곧 나갈 돈에서 뺌(`inFreeMoney`), 요약 아래 빠른 기록 버튼, 매일 지출 묻기(`dailyAsks`, `features/money/DailyAsk.tsx`, doneMonths `d:/x:날짜`, 캘린더는 prefs `moneyCalSkip`, 밤 9시 알림 `money:날짜`), 기록 계좌 = 목록. ≡ 메뉴 = 오른쪽 패널(`components/SidePanel.tsx`), 달력 탭 다시 누르면 오늘. 자세한 건 build-log "HANDOFF에서 옮김 (12-12)".
 **속도(12-16)**: 기기 저장 = 표마다 따로(`data/localCopy.ts`, v2, 옛 v1도 읽음), 0.7초 모아 저장·나갈 때 바로; 받은 게 같으면 화면 안 다시 그림(`applyPull`); 날짜별 색인(`todosForDay`, `eventsOn`), 반복 일정 계산 `repeatDays`; 달력 넘김 앞뒤 한 달만 그림. 측정 도구는 build-log.
 **12-21**: 시작=끝 일정 허용(SQL 37, `Block.end` = 실제 끝, 그리기만 최소 20분), 숨긴 캘린더는 홈에서도 숨김(`useCalendarEvents`). 자산: 이체 계획(`direction` move, `toAccountId`, `freeSign`)·예산(`direction` budget, `budgetStates`, `BudgetCard`), SQL 38.
+**12-22 글자 두 배 입력 수정**: 글 입력칸은 모두 `components/TypingInput.tsx`(치는 동안 앱이 다시 쓰지 않음, `lib/typedEcho.ts`). 그냥 `TextInput`은 숫자·색상 코드·로그인만(테스트가 막음). 폰 확인 대기.
 todo mate 개인용 재구현(Expo + Supabase).
 
 ## 진행 현황 (`replica/features.csv`의 clone 열)

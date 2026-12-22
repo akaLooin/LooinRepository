@@ -47,3 +47,4 @@ node e2e/slice.js /tmp/shots                              # second argument: whe
 
 Unit tests (no browser): `npm test`.
 | saved-copy.js | the saved copy: first save writes every table, reload keeps a new to-do, an old one-entry copy still loads and is rewritten |
+| typing.js | (main app build, `APP_VARIANT=design`; first argument: address) Korean composed letter by letter: the app never rewrites a word field while typing; adding or ✕ empties it |

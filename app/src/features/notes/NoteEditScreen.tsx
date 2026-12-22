@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
-import { AppText, ConfirmDialog, KeyboardSpacer, ScreenHeader, Trash2 } from "../../components";
+import { Pressable, ScrollView, View } from "react-native";
+import { AppText, ConfirmDialog, KeyboardSpacer, ScreenHeader, Trash2, TypingInput } from "../../components";
 import { deleteNote, saveNote, useDB } from "../../data/store";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
@@ -61,10 +61,10 @@ export function NoteEditor({ noteId: param, onDone, inPanel }: { noteId: string;
             ))}
           </View>
         </View>
-        <TextInput defaultValue={text.current.title} onChangeText={(t) => { text.current.title = t; soon(); }} placeholder="제목" placeholderTextColor={c.textPlaceholder}
+        <TypingInput value={text.current.title} onChangeText={(t) => { text.current.title = t; soon(); }} placeholder="제목" placeholderTextColor={c.textPlaceholder}
           accessibilityLabel="메모 제목" autoFocus={!existing} returnKeyType="next"
           style={{ outlineStyle: "none" as never, fontFamily: fontFamily(700), fontSize: 22, color: c.text, paddingVertical: 10 }} />
-        <TextInput defaultValue={text.current.body} onChangeText={(t) => { text.current.body = t; soon(); }} placeholder="내용을 적어 보세요" placeholderTextColor={c.textPlaceholder}
+        <TypingInput value={text.current.body} onChangeText={(t) => { text.current.body = t; soon(); }} placeholder="내용을 적어 보세요" placeholderTextColor={c.textPlaceholder}
           accessibilityLabel="메모 내용" multiline textAlignVertical="top"
           style={{ outlineStyle: "none" as never, fontFamily: fontFamily(400), fontSize: tokens.type.bodyLg.size, lineHeight: tokens.type.bodyLg.size * 1.6, color: c.text, minHeight: 320, paddingVertical: 6 }} />
         {existing || id.current ? (
