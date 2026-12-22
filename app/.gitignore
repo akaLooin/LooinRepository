@@ -42,3 +42,6 @@ yarn-error.*
 
 # Firebase config for push (has keys; stays local, uploaded to EAS as a file variable)
 google-services.json
+
+# screenshots the browser checks leave when run from app/
+/*.png
