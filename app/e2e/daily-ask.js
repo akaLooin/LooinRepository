@@ -34,6 +34,16 @@ const { chromium } = require("playwright");
   if (shots) { await p.getByText("매일 지출 확인 알림").first().scrollIntoViewIfNeeded(); await p.screenshot({ path: `${shots}/daily-money.png` }); }
   await seed([month]);
   out.monthShown = /이번 달치 모두 나감/.test(await card.innerText());
-  await p.getByLabel("점심 매일 묻기").click(); await p.waitForTimeout(600); out.monthAsksAgain = await p.getByLabel("점심 오늘 나갔어요").count();
+  await p.getByLabel("점심 매일 묻기").click(); await p.waitForTimeout(1300); out.monthAsksAgain = await p.getByLabel("점심 오늘 나갔어요").count();
+  // a daily 이체 is asked too, and leaves an 옮김 record
+  await p.evaluate(({ day }) => {
+    const at = new Date(new Date().setHours(0, 0, 1)).toISOString();
+    localStorage.setItem("todomate:demo:money_accounts", JSON.stringify([{ id: "a1", name: "통장", amount: 100000, spendable: true, sortOrder: 0, updatedAt: at, isMain: true }, { id: "a2", name: "적금", amount: 0, spendable: false, sortOrder: 1, updatedAt: at }]));
+    localStorage.setItem("todomate:demo:money_records", "[]");
+    localStorage.setItem("todomate:demo:money_plans", JSON.stringify([{ id: "m1", title: "매일 적금", amount: 5000, direction: "move", toAccountId: "a2", repeat: "daily", every: 1, start: day.slice(0, 8) + "01", noDate: false, doneMonths: [], sortOrder: 0, category: "etc" }]));
+  }, { day }); await go("/");
+  await p.getByLabel("매일 적금 오늘 옮겼어요").click(); await p.waitForTimeout(1200);
+  out.moveRecord = (await read("money_records")).map((r) => `${r.kind} ${r.amount} ${r.accountId}>${r.toAccountId}`);
+  if (shots) await p.screenshot({ path: `${shots}/daily-move.png` });
   console.log(JSON.stringify({ ...out, errs }, null, 1)); await b.close();
 })();

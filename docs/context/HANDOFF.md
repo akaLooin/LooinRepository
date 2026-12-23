@@ -14,7 +14,7 @@
 **속도(12-16)**: 기기 저장 = 표마다 따로(`data/localCopy.ts`, v2, 옛 v1도 읽음), 0.7초 모아 저장·나갈 때 바로; 받은 게 같으면 화면 안 다시 그림(`applyPull`); 날짜별 색인(`todosForDay`, `eventsOn`), 반복 일정 계산 `repeatDays`; 달력 넘김 앞뒤 한 달만 그림. 측정 도구는 build-log.
 **12-21**: 시작=끝 일정 허용(SQL 37, `Block.end` = 실제 끝, 그리기만 최소 20분), 숨긴 캘린더는 홈에서도 숨김(`useCalendarEvents`). 자산: 이체 계획(`direction` move, `toAccountId`, `freeSign`)·예산(`direction` budget, `budgetStates`, `BudgetCard`), SQL 38.
 **12-22 글자 두 배 입력 수정**: 글 입력칸은 모두 `components/TypingInput.tsx`(치는 동안 앱이 다시 쓰지 않음, `lib/typedEcho.ts`). 그냥 `TextInput`은 숫자·색상 코드·로그인만(테스트가 막음). 폰 확인 대기.
-**12-23 매일 지출 묻기**: 답한 뒤에도 홈 카드에 남음(`dailyToday`, '바꾸기'), 자산의 동그라미는 매일 지출이면 오늘까지만 답함(전에는 한 달치를 끝내서 다음 월급날까지 안 물음), 한 달치로 표시된 것은 '매일 묻기'로 되돌림. `e2e/daily-ask.js`. 이용자 폰의 실제 원인은 확인 대기.
+**12-23 매일 지출 묻기**: 답한 뒤에도 홈 카드에 남음(`dailyToday`, '바꾸기'), 자산의 동그라미는 매일 지출이면 오늘까지만 답함(전에는 한 달치를 끝내서 다음 월급날까지 안 물음), 한 달치로 표시된 것은 '매일 묻기'로 되돌림. `e2e/daily-ask.js`. '매일' 판정은 `dailyIds`: 반복이 매일인 지출·이체 + 앞뒤 일주일에 3일 이상 나가는 것(월~금 반복, 같은 제목의 하루짜리 일정들). 폰 확인 대기.
 todo mate 개인용 재구현(Expo + Supabase).
 
 ## 진행 현황 (`replica/features.csv`의 clone 열)

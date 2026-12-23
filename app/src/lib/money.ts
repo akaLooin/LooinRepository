@@ -316,8 +316,32 @@ export function upcoming(plans: MoneyPlan[], now: Date, baseDate: Date | null, d
 
 /** When the evening question rings (매일 묻기). */
 export const MONEY_ASK_AT = "21:00";
-/** A fixed spending that goes out every day (or every few days): asked about each day (user, 2026-12-14). */
-export const isDailyPlan = (p: MoneyPlan) => p.direction === "out" && p.repeat === "daily" && !p.noDate;
+/**
+ * The spendings and 이체 that go out (nearly) every day, asked about each day (user, 2026-12-14). Not only the ones
+ * set to repeat 매일 (user, 2026-12-23: some were never asked): also those that fall on 3 or more days of a week
+ * around `now`, such as 매주 월~금, or a one-time event written again for each day under the same title.
+ */
+export function dailyIds(plans: MoneyPlan[], now: Date): Set<string> {
+  const ids = new Set<string>();
+  const groups = new Map<string, { ids: string[]; days: Set<number> }>(); // days from today, -6..6
+  const around = Array.from({ length: 13 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + i - 6));
+  for (const p of plans) {
+    if ((p.direction !== "out" && p.direction !== "move") || p.noDate) continue;
+    if (p.repeat === "daily") { ids.add(p.id); continue; }
+    if (p.repeat === "monthly" || p.repeat === "yearly") continue;
+    const name = p.title.replace(/\s/g, "");
+    const key = name ? `${p.direction}|${name}` : p.id;
+    const g = groups.get(key) ?? { ids: [], days: new Set<number>() };
+    g.ids.push(p.id);
+    around.forEach((t, i) => { if (occurrences(p, t.getFullYear(), t.getMonth() + 1).includes(t.getDate())) g.days.add(i - 6); });
+    groups.set(key, g);
+  }
+  for (const g of groups.values()) {
+    const within = (a: number) => [...g.days].filter((d) => d >= a && d <= a + 6).length;
+    if ([-6, -3, 0].some((a) => within(a) >= 3)) g.ids.forEach((id) => ids.add(id));
+  }
+  return ids;
+}
 
 export type DailyAsk = { plan: MoneyPlan; date: string };
 /**
@@ -327,6 +351,7 @@ export type DailyAsk = { plan: MoneyPlan; date: string };
  */
 export function dailyAsks(plans: MoneyPlan[], now: Date, baseDate: Date | null, payday: Payday = 1, back = 7): DailyAsk[] {
   const out: DailyAsk[] = [];
+  const daily = dailyIds(plans, now);
   const b = baseDate ? dayKey(baseDate.getFullYear(), baseDate.getMonth() + 1, baseDate.getDate()) : null;
   for (let i = 0; i <= back; i++) {
     const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
@@ -335,7 +360,7 @@ export function dailyAsks(plans: MoneyPlan[], now: Date, baseDate: Date | null, 
     if (b && date < b) break;
     const pr = periodOf(t, payday);
     for (const p of plans) {
-      if (!isDailyPlan(p) || !occurrences(p, y, m).includes(d)) continue;
+      if (!daily.has(p.id) || !occurrences(p, y, m).includes(d)) continue;
       if (occurrenceState(p, date, pr, null) === "left") out.push({ plan: p, date });
     }
   }
@@ -347,7 +372,8 @@ export type DailyToday = { plan: MoneyPlan; date: string; state: "ask" | "gone" 
 /** Every daily fixed spending that falls on today, answered or not, so home can keep showing it (user, 2026-12-23). */
 export function dailyToday(plans: MoneyPlan[], now: Date, payday: Payday = 1): DailyToday[] {
   const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate(), date = dayKey(y, m, d), pr = periodOf(now, payday);
-  return plans.filter((p) => isDailyPlan(p) && occurrences(p, y, m).includes(d)).map((plan) => {
+  const daily = dailyIds(plans, now);
+  return plans.filter((p) => daily.has(p.id) && occurrences(p, y, m).includes(d)).map((plan) => {
     const s = occurrenceState(plan, date, pr, null);
     return { plan, date, state: plan.doneMonths.includes(pr.key) ? "month" : s === "done" ? "gone" : s === "skip" ? "notGone" : "ask" };
   });

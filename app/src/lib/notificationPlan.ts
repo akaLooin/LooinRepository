@@ -4,7 +4,7 @@ import type { DB } from "../data/types";
 import { addDays, toDay } from "./dates";
 import { alarmTimes, clock, expandEvents } from "./events";
 import type { MoneyPlan } from "../data/types";
-import { isDailyPlan, occurrences, won } from "./money";
+import { dailyIds, occurrences, won } from "./money";
 
 export type PlannedNotification = { key: string; at: Date; title: string; body: string };
 
@@ -29,7 +29,8 @@ export type PlanOptions = { reminders?: boolean; paused?: string[];
 /** The daily fixed spendings of a day not answered yet (for the evening question). */
 export function dailyLeftOn(plans: MoneyPlan[], day: string): MoneyPlan[] {
   const [y, m, d] = day.split("-").map(Number);
-  return plans.filter((p) => isDailyPlan(p) && occurrences(p, y, m).includes(d) && !p.doneMonths.includes(`d:${day}`) && !p.doneMonths.includes(`x:${day}`) && !p.doneDates?.includes(day));
+  const daily = dailyIds(plans, new Date(y, m - 1, d));
+  return plans.filter((p) => daily.has(p.id) && occurrences(p, y, m).includes(d) && !p.doneMonths.includes(`d:${day}`) && !p.doneMonths.includes(`x:${day}`) && !p.doneDates?.includes(day));
 }
 
 export function planNotifications(db: DB, now: Date, opts: PlanOptions = {}): PlannedNotification[] {

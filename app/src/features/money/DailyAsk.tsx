@@ -40,6 +40,11 @@ export function answerAsk(a: DailyAsk, gone: boolean, mainId: string | null, acc
   }
 }
 
+/** "나갔어요", or "옮겼어요" for an 이체 between accounts. */
+const verb = (a: { plan: DailyAsk["plan"] }) => (a.plan.direction === "move" ? "옮겼어요" : "나갔어요");
+/** marked for the whole period (a one-time spending has only today, so that reads as today's answer) */
+const wholeMonth = (x: DailyToday) => x.state === "month" && x.plan.repeat !== "once";
+
 const dayName = (d: string) => {
   const t = today();
   if (d === t) return "오늘";
@@ -73,7 +78,7 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
     <View style={[{ padding: 14, gap: 4, borderRadius: tokens.radius.lg, backgroundColor: c.surface }, style]} accessibilityLabel="매일 나가는 지출 확인">
       <AppText variant="body" weight={800}>{asks.length ? "매일 나가는 지출, 나갔나요?" : "매일 나가는 지출"}</AppText>
       <AppText variant="small" color="textMuted" style={{ marginBottom: 4 }}>
-        {asks.length ? "답하면 나간 것은 그 계좌에서 빠지고, 안 나간 것은 이번 달 지출에서 빠져요" : settled.some((x) => x.state === "month") ? "이번 달치를 한 번에 표시한 지출은 매일 묻지 않아요" : "오늘은 모두 확인했어요. 내일 다시 물어볼게요"}
+        {asks.length ? "답하면 나간 것은 그 계좌에서 빠지고, 안 나간 것은 이번 달 지출에서 빠져요" : settled.some(wholeMonth) ? "이번 달치를 한 번에 표시한 지출은 매일 묻지 않아요" : "오늘은 모두 확인했어요. 내일 다시 물어볼게요"}
       </AppText>
       {asks.slice(0, max).map((a) => (
         <View key={`${a.plan.id}-${a.date}`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.divider }}>
@@ -81,8 +86,8 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
             <AppText variant="body" weight={700} numberOfLines={1}>{a.plan.title || "이름 없음"}</AppText>
             <AppText variant="small" color="textMuted">{`${dayName(a.date)} · ${won(a.plan.amount)}`}</AppText>
           </View>
-          {btn("안 나갔어요", () => answerAsk(a, false, main, ids), false, `${a.plan.title} ${dayName(a.date)} 안 나갔어요`)}
-          {btn("나갔어요", () => answerAsk(a, true, main, ids), true, `${a.plan.title} ${dayName(a.date)} 나갔어요`)}
+          {btn(`안 ${verb(a)}`, () => answerAsk(a, false, main, ids), false, `${a.plan.title} ${dayName(a.date)} 안 ${verb(a)}`)}
+          {btn(verb(a), () => answerAsk(a, true, main, ids), true, `${a.plan.title} ${dayName(a.date)} ${verb(a)}`)}
         </View>
       ))}
       {asks.length > max ? <AppText variant="small" color="textMuted">{`외 ${asks.length - max}개는 자산 화면에서 확인할 수 있어요`}</AppText> : null}
@@ -90,9 +95,9 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
         <View key={`${x.plan.id}-today`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.divider }}>
           <View style={{ flex: 1 }}>
             <AppText variant="body" weight={700} color="textSecondary" numberOfLines={1}>{x.plan.title || "이름 없음"}</AppText>
-            <AppText variant="small" color="textMuted">{`${x.state === "month" ? "이번 달치 모두 나감" : x.state === "gone" ? "오늘 나갔어요" : "오늘 안 나갔어요"} · ${won(x.plan.amount)}`}</AppText>
+            <AppText variant="small" color="textMuted">{`${wholeMonth(x) ? "이번 달치 모두 나감" : x.state === "notGone" ? `오늘 안 ${verb(x)}` : `오늘 ${verb(x)}`} · ${won(x.plan.amount)}`}</AppText>
           </View>
-          {btn(x.state === "month" ? "매일 묻기" : "바꾸기", () => takeBack(x, month), false, `${x.plan.title} ${x.state === "month" ? "매일 묻기" : "오늘 답 바꾸기"}`)}
+          {btn(wholeMonth(x) ? "매일 묻기" : "바꾸기", () => takeBack(x, month), false, `${x.plan.title} ${wholeMonth(x) ? "매일 묻기" : "오늘 답 바꾸기"}`)}
         </View>
       ))}
     </View>

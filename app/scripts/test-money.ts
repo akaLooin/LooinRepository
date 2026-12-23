@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { budgetStates, categoryOf, dailyAsks, dailyToday, freeSign, inFreeMoney, trimDone, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
+import { budgetStates, categoryOf, dailyAsks, dailyIds, dailyToday, freeSign, inFreeMoney, trimDone, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
 import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../src/data/types";
 import { planNotifications } from "../src/lib/notificationPlan";
 
@@ -107,6 +107,21 @@ t("자산: a spending keeps its account (나가는 계좌) through normalizePlan
   const p = normalizePlan({ id: "x", title: "t", amount: 1, direction: "out", repeat: "monthly", every: 1, start: "2026-12-01", noDate: false, doneMonths: [], sortOrder: 0, category: "etc", accountId: "S" });
   assert.equal(p.accountId, "S");
   assert.equal(normalizePlan({ ...p, accountId: null }).accountId, undefined);
+});
+
+t("자산 매일 묻기: 이체, weekday repeats and events written for each day are asked too; weekly and monthly ones are not", () => {
+  const n = new Date(2026, 11, 23); // Wednesday
+  const cal = (id: string, repeat: MoneyRepeat, dates: string[], title = id) => plan(id, 5000, repeat, dates[0], 1, { dates, title, eventId: id });
+  const plans = [
+    plan("move", 5000, "daily", "2026-12-01", 1, { direction: "move", toAccountId: "S" }),
+    cal("weekdays", "weekly", ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"]),
+    cal("s1", "once", ["2026-12-21"], "점심"), cal("s2", "once", ["2026-12-22"], "점심"), cal("s3", "once", ["2026-12-23"], "점심"),
+    plan("weekly", 5000, "weekly", "2026-12-23"), plan("rent", 5000, "monthly", "2026-12-23"), plan("once", 5000, "once", "2026-12-23"),
+    plan("budget", 5000, "daily", "2026-12-01", 1, { direction: "budget" }),
+  ];
+  assert.deepEqual([...dailyIds(plans, n)].sort(), ["move", "s1", "s2", "s3", "weekdays"]);
+  assert.deepEqual(dailyAsks(plans, n, n, 1).map((a) => a.plan.id), ["move", "weekdays", "s3"]);
+  assert.ok(planNotifications({ todos: [], events: [], reminders: [], routines: [], categories: [], routine_skips: [], money_plans: [] } as never, new Date(2026, 11, 23, 10), { moneyDaily: { plans: [plans[0]], at: "21:00" } }).some((x) => x.key === "money:2026-12-23"));
 });
 
 t("자산 매일 묻기: today stays listed once answered, and a mark on the whole month is told apart", () => {

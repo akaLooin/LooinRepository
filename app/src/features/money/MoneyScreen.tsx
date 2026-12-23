@@ -12,7 +12,7 @@ import { replanNotifications } from "../../data/notifications";
 import { deleteMoneyAccount, deleteMoneyPlan, deleteMoneyRecord, moveMoneyAccount, saveMoneyAccount, saveMoneyPlan, saveMoneyRecord, toggleEventDone, toggleMoneyPlanDone, useDB } from "../../data/store";
 import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../../data/types";
 import { parseDay, today } from "../../lib/dates";
-import { accountBalance, categoryOf, commaDigits, dailyToday, freeSign, inFreeMoney, isDailyPlan, type BudgetState, mainAccount, MONEY_ASK_AT, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
+import { accountBalance, categoryOf, commaDigits, dailyIds, dailyToday, freeSign, inFreeMoney, type BudgetState, mainAccount, MONEY_ASK_AT, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
 
@@ -75,6 +75,7 @@ export function MoneyBody() {
   const now = new Date();
   const s = summarize(accounts, allPlans, now, paydayRule, records, deductions);
   const month = s.period.key;
+  const daily = dailyIds(allPlans, now);
   // 이번 달 지출: spendings and 이체 between accounts (user, 2026-12-21)
   const months = planMonths(allPlans.filter((p) => p.direction === "out" || p.direction === "move"), now, s.baseDate, paydayRule);
   const pd = s.period.startDate.getDate();
@@ -101,11 +102,11 @@ export function MoneyBody() {
    */
   const toggleDone = (pm: PlanMonth) => {
     const p = pm.plan;
-    if (!p.eventId && isDailyPlan(p) && !p.doneMonths.includes(month)) {
+    if (!p.eventId && p.repeat !== "once" && daily.has(p.id) && !p.doneMonths.includes(month)) {
       // a daily one: the circle answers its days up to today, not the whole month (that ended the daily question
       // until the next payday; user, 2026-12-23). Pressed again, today's answer is taken back.
       const due = pm.left.filter((d) => d && d <= today());
-      const answered = dailyToday([p], now, paydayRule).find((x) => x.state === "gone" || x.state === "notGone");
+      const answered = dailyToday(allPlans, now, paydayRule).find((x) => x.plan.id === p.id && (x.state === "gone" || x.state === "notGone"));
       if (due.length) due.forEach((date) => answerAsk({ plan: p, date }, true, main?.id ?? null, accounts.map((a) => a.id)));
       else if (answered) takeBack(answered, month);
       else notice("다가올 지출은 그날이 되면 체크할 수 있어요");
@@ -323,7 +324,7 @@ export function MoneyBody() {
             </View>
           );
         })}
-        {allPlans.some(isDailyPlan) ? (
+        {daily.size ? (
           // 매일 묻기 알림 (user, 2026-12-14): an evening notice while a daily fixed spending of that day is not answered
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
             <View style={{ flex: 1 }}>

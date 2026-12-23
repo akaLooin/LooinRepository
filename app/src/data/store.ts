@@ -824,7 +824,8 @@ export function answerDailySpend(id: string, date: string, gone: boolean, accoun
   keys.push(`${gone ? "d" : "x"}:${date}`);
   const plans = db.money_plans.map((x) => (x.id === id ? { ...x, doneMonths: trimDone(keys, today()) } : x));
   let records = db.money_records.filter((r) => !(r.planId === id && r.planPeriod === `d:${date}`));
-  if (gone && p.amount > 0) records = [...records, { id: newId(), kind: "out", amount: p.amount, accountId, toAccountId: null, title: p.title, category: p.category, day: date, planId: id, planPeriod: `d:${date}`, recordedAt: now() }];
+  const move = p.direction === "move"; // a daily 이체 leaves an 옮김 record
+  if (gone && p.amount > 0) records = [...records, { id: newId(), kind: move ? "move" : "out", amount: p.amount, accountId, toAccountId: move ? p.toAccountId ?? null : null, title: p.title, category: p.category, day: date, planId: id, planPeriod: `d:${date}`, recordedAt: now() }];
   set({ ...db, money_plans: plans, money_records: records });
 }
 
