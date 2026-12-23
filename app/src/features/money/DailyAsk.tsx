@@ -2,11 +2,28 @@ import { Pressable, View, type ViewStyle } from "react-native";
 import { AppText } from "../../components";
 import { getPrefs, setPref } from "../../data/prefs";
 import { replanNotifications } from "../../data/notifications";
-import { answerDailySpend, toggleEventDone, useDB } from "../../data/store";
+import { answerDailySpend, toggleEventDone, toggleMoneyPlanDone, unanswerDailySpend, useDB } from "../../data/store";
 import { addDays, parseDay, today } from "../../lib/dates";
-import { baseDateOf, dailyAsks, mainAccount, won, type DailyAsk } from "../../lib/money";
+import { baseDateOf, dailyAsks, dailyToday, mainAccount, periodOf, won, type DailyAsk, type DailyToday } from "../../lib/money";
 import { tokens, useTheme } from "../../theme";
 import { useMoneyPlans } from "./useMoneyPlans";
+
+const checkOnCalendar = ({ plan: p, date }: DailyAsk) => {
+  const own = p.dateIds?.[date];
+  toggleEventDone(own ? { id: own, startDate: date } : { id: `${p.eventId}~${date}`, occurrence: date, startDate: date });
+};
+
+/** Take today's answer back (or the mark on the whole month), so it is asked again. */
+export function takeBack(a: DailyToday, month: string) {
+  const p = a.plan;
+  if (a.state === "month") {
+    if (p.eventId) setPref("moneyCalDone", getPrefs().moneyCalDone.filter((k) => k !== `${p.eventId}|${month}`));
+    else toggleMoneyPlanDone(p.id, month);
+  } else if (!p.eventId) unanswerDailySpend(p.id, a.date);
+  else if (a.state === "gone") checkOnCalendar(a);
+  else setPref("moneyCalSkip", getPrefs().moneyCalSkip.filter((k) => k !== `${p.eventId}|x:${a.date}`));
+  replanNotifications();
+}
 
 /** Answer one day of a daily fixed spending: written ones leave a record, calendar ones are checked on the calendar. */
 export function answerAsk(a: DailyAsk, gone: boolean, mainId: string | null, accountIds: string[]) {
@@ -16,10 +33,8 @@ export function answerAsk(a: DailyAsk, gone: boolean, mainId: string | null, acc
     answerDailySpend(p.id, a.date, gone, acc);
     return;
   }
-  if (gone) {
-    const own = p.dateIds?.[a.date];
-    toggleEventDone(own ? { id: own, startDate: a.date } : { id: `${p.eventId}~${a.date}`, occurrence: a.date, startDate: a.date });
-  } else {
+  if (gone) checkOnCalendar(a);
+  else {
     setPref("moneyCalSkip", [...getPrefs().moneyCalSkip.filter((k) => k.slice(k.lastIndexOf("|x:") + 3) >= addDays(today(), -100)), `${p.eventId}|x:${a.date}`]);
     replanNotifications();
   }
@@ -35,14 +50,17 @@ const dayName = (d: string) => {
 
 /**
  * 매일 묻기 (user, 2026-12-14): the daily fixed spendings of the last week not answered yet, each with 나갔어요 /
- * 안 나갔어요. Nothing is shown when every one is answered.
+ * 안 나갔어요. Today's stay on the card after they are answered, with 바꾸기 (user, 2026-12-23: the card seemed to be
+ * gone). Nothing is shown only when no daily spending falls on today and none is left to answer.
  */
 export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: number }) {
   const { c } = useTheme();
   const accounts = useDB((d) => d.money_accounts);
   const { plans, payday } = useMoneyPlans();
   const asks = dailyAsks(plans, new Date(), baseDateOf(accounts), payday);
-  if (!asks.length) return null;
+  const settled = dailyToday(plans, new Date(), payday).filter((x) => x.state !== "ask");
+  if (!asks.length && !settled.length) return null;
+  const month = periodOf(new Date(), payday).key;
   const main = mainAccount(accounts)?.id ?? null;
   const ids = accounts.map((a) => a.id);
   const btn = (label: string, on: () => void, primary: boolean, a11y: string) => (
@@ -53,8 +71,10 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
   );
   return (
     <View style={[{ padding: 14, gap: 4, borderRadius: tokens.radius.lg, backgroundColor: c.surface }, style]} accessibilityLabel="매일 나가는 지출 확인">
-      <AppText variant="body" weight={800}>매일 나가는 지출, 나갔나요?</AppText>
-      <AppText variant="small" color="textMuted" style={{ marginBottom: 4 }}>답하면 나간 것은 그 계좌에서 빠지고, 안 나간 것은 이번 달 지출에서 빠져요</AppText>
+      <AppText variant="body" weight={800}>{asks.length ? "매일 나가는 지출, 나갔나요?" : "매일 나가는 지출"}</AppText>
+      <AppText variant="small" color="textMuted" style={{ marginBottom: 4 }}>
+        {asks.length ? "답하면 나간 것은 그 계좌에서 빠지고, 안 나간 것은 이번 달 지출에서 빠져요" : settled.some((x) => x.state === "month") ? "이번 달치를 한 번에 표시한 지출은 매일 묻지 않아요" : "오늘은 모두 확인했어요. 내일 다시 물어볼게요"}
+      </AppText>
       {asks.slice(0, max).map((a) => (
         <View key={`${a.plan.id}-${a.date}`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.divider }}>
           <View style={{ flex: 1 }}>
@@ -66,6 +86,15 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
         </View>
       ))}
       {asks.length > max ? <AppText variant="small" color="textMuted">{`외 ${asks.length - max}개는 자산 화면에서 확인할 수 있어요`}</AppText> : null}
+      {settled.map((x) => (
+        <View key={`${x.plan.id}-today`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.divider }}>
+          <View style={{ flex: 1 }}>
+            <AppText variant="body" weight={700} color="textSecondary" numberOfLines={1}>{x.plan.title || "이름 없음"}</AppText>
+            <AppText variant="small" color="textMuted">{`${x.state === "month" ? "이번 달치 모두 나감" : x.state === "gone" ? "오늘 나갔어요" : "오늘 안 나갔어요"} · ${won(x.plan.amount)}`}</AppText>
+          </View>
+          {btn(x.state === "month" ? "매일 묻기" : "바꾸기", () => takeBack(x, month), false, `${x.plan.title} ${x.state === "month" ? "매일 묻기" : "오늘 답 바꾸기"}`)}
+        </View>
+      ))}
     </View>
   );
 }

@@ -342,6 +342,17 @@ export function dailyAsks(plans: MoneyPlan[], now: Date, baseDate: Date | null, 
   return out;
 }
 
+/** How today stands for a daily fixed spending: not answered, answered, or its whole month was marked as gone out. */
+export type DailyToday = { plan: MoneyPlan; date: string; state: "ask" | "gone" | "notGone" | "month" };
+/** Every daily fixed spending that falls on today, answered or not, so home can keep showing it (user, 2026-12-23). */
+export function dailyToday(plans: MoneyPlan[], now: Date, payday: Payday = 1): DailyToday[] {
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate(), date = dayKey(y, m, d), pr = periodOf(now, payday);
+  return plans.filter((p) => isDailyPlan(p) && occurrences(p, y, m).includes(d)).map((plan) => {
+    const s = occurrenceState(plan, date, pr, null);
+    return { plan, date, state: plan.doneMonths.includes(pr.key) ? "month" : s === "done" ? "gone" : s === "skip" ? "notGone" : "ask" };
+  });
+}
+
 /** doneMonths kept short: the last 24 month keys and the day answers of the last 100 days. */
 export function trimDone(keys: string[], todayKey: string): string[] {
   const [y, m, d] = todayKey.split("-").map(Number);

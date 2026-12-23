@@ -48,3 +48,4 @@ node e2e/slice.js /tmp/shots                              # second argument: whe
 Unit tests (no browser): `npm test`.
 | saved-copy.js | the saved copy: first save writes every table, reload keeps a new to-do, an old one-entry copy still loads and is rewritten |
 | typing.js | (main app build, `APP_VARIANT=design`; first argument: address) Korean composed letter by letter: the app never rewrites a word field while typing; adding or ✕ empties it |
+| daily-ask.js | (main app build; address, then a folder for screenshots) 매일 나가는 지출: asked on home, stays after the answer, 바꾸기, the circle in 자산 answers only days up to today, 매일 묻기 after a whole-month mark |

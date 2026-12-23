@@ -7,12 +7,12 @@ import {
 } from "../../components";
 import { getPrefs, setPref, usePrefs } from "../../data/prefs";
 import { useMoneyPlans } from "./useMoneyPlans";
-import { DailyAskCard } from "./DailyAsk";
+import { answerAsk, DailyAskCard, takeBack } from "./DailyAsk";
 import { replanNotifications } from "../../data/notifications";
 import { deleteMoneyAccount, deleteMoneyPlan, deleteMoneyRecord, moveMoneyAccount, saveMoneyAccount, saveMoneyPlan, saveMoneyRecord, toggleEventDone, toggleMoneyPlanDone, useDB } from "../../data/store";
 import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../../data/types";
 import { parseDay, today } from "../../lib/dates";
-import { accountBalance, categoryOf, commaDigits, freeSign, inFreeMoney, isDailyPlan, type BudgetState, mainAccount, MONEY_ASK_AT, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
+import { accountBalance, categoryOf, commaDigits, dailyToday, freeSign, inFreeMoney, isDailyPlan, type BudgetState, mainAccount, MONEY_ASK_AT, MONEY_CATEGORIES, parseWon, periodLabel, planMonths, repeatLabel, summarize, won, type PlanMonth } from "../../lib/money";
 import { goBack } from "../../lib/nav";
 import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
 
@@ -101,6 +101,16 @@ export function MoneyBody() {
    */
   const toggleDone = (pm: PlanMonth) => {
     const p = pm.plan;
+    if (!p.eventId && isDailyPlan(p) && !p.doneMonths.includes(month)) {
+      // a daily one: the circle answers its days up to today, not the whole month (that ended the daily question
+      // until the next payday; user, 2026-12-23). Pressed again, today's answer is taken back.
+      const due = pm.left.filter((d) => d && d <= today());
+      const answered = dailyToday([p], now, paydayRule).find((x) => x.state === "gone" || x.state === "notGone");
+      if (due.length) due.forEach((date) => answerAsk({ plan: p, date }, true, main?.id ?? null, accounts.map((a) => a.id)));
+      else if (answered) takeBack(answered, month);
+      else notice("다가올 지출은 그날이 되면 체크할 수 있어요");
+      return;
+    }
     if (!p.eventId) {
       const acc = p.accountId && accounts.some((a) => a.id === p.accountId) ? p.accountId : main?.id ?? null;
       return toggleMoneyPlanDone(p.id, month, { amount: pm.amountLeft, accountId: acc, toAccountId: p.toAccountId ?? null });
@@ -313,8 +323,6 @@ export function MoneyBody() {
             </View>
           );
         })}
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 18, alignItems: "flex-start" }}>
-          <Lock size={14} color={c.textMuted} />
         {allPlans.some(isDailyPlan) ? (
           // 매일 묻기 알림 (user, 2026-12-14): an evening notice while a daily fixed spending of that day is not answered
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
@@ -325,6 +333,8 @@ export function MoneyBody() {
             <Toggle value={prefs.moneyDailyAsk} onChange={(v) => { setPref("moneyDailyAsk", v); replanNotifications(); }} label="매일 지출 확인 알림" />
           </View>
         ) : null}
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 18, alignItems: "flex-start" }}>
+          <Lock size={14} color={c.textMuted} />
           <AppText variant="small" color="textMuted" style={{ flex: 1 }}>
             {"자산은 나만 볼 수 있어요. 계좌 잔액은 직접 적은 금액에서 그 뒤의 기록과 달력에서 체크한 지출을 더하고 빼서 계산해요. 금액을 직접 다시 적으면 그때부터 새로 계산해요. 지출의 동그라미를 누르면 그 계좌(정하지 않았으면 주 계좌)에서 빠져나가요."}
             {missingAccounts.length ? `\n지출 캘린더의 '지출 계좌'와 이름이 맞는 계좌가 없어 주 계좌로 계산했어요: ${missingAccounts.join(", ")}` : ""}

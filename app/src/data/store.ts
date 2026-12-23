@@ -828,6 +828,13 @@ export function answerDailySpend(id: string, date: string, gone: boolean, accoun
   set({ ...db, money_plans: plans, money_records: records });
 }
 
+/** Take back one day's answer: it is asked again, and the record it left is gone. */
+export function unanswerDailySpend(id: string, date: string) {
+  set({ ...db,
+    money_plans: db.money_plans.map((x) => (x.id === id ? { ...x, doneMonths: x.doneMonths.filter((k) => k !== `d:${date}` && k !== `x:${date}`) } : x)),
+    money_records: db.money_records.filter((r) => !(r.planId === id && r.planPeriod === `d:${date}`)) });
+}
+
 export function deleteNote(id: string) {
   set({ ...db, notes: db.notes.filter((n) => n.id !== id) });
 }

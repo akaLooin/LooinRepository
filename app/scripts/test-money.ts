@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { budgetStates, categoryOf, dailyAsks, freeSign, inFreeMoney, trimDone, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
+import { budgetStates, categoryOf, dailyAsks, dailyToday, freeSign, inFreeMoney, trimDone, commaDigits, normalizePlan, occurrences, parseWon, periodLabel, periodOf, planMonths, repeatLabel, summarize, upcoming, won } from "../src/lib/money";
 import type { MoneyAccount, MoneyPlan, MoneyRecord, MoneyRepeat } from "../src/data/types";
 import { planNotifications } from "../src/lib/notificationPlan";
 
@@ -107,6 +107,18 @@ t("자산: a spending keeps its account (나가는 계좌) through normalizePlan
   const p = normalizePlan({ id: "x", title: "t", amount: 1, direction: "out", repeat: "monthly", every: 1, start: "2026-12-01", noDate: false, doneMonths: [], sortOrder: 0, category: "etc", accountId: "S" });
   assert.equal(p.accountId, "S");
   assert.equal(normalizePlan({ ...p, accountId: null }).accountId, undefined);
+});
+
+t("자산 매일 묻기: today stays listed once answered, and a mark on the whole month is told apart", () => {
+  const n = new Date(2026, 11, 14);
+  const st = (doneMonths: string[], extra: Partial<MoneyPlan> = {}) => dailyToday([plan("l", 8000, "daily", "2026-12-01", 1, { doneMonths, ...extra })], n, 1).map((x) => x.state);
+  assert.deepEqual(st([]), ["ask"]);
+  assert.deepEqual(st(["d:2026-12-14"]), ["gone"]);
+  assert.deepEqual(st([], { doneDates: ["2026-12-14"] }), ["gone"]);
+  assert.deepEqual(st(["x:2026-12-14"]), ["notGone"]);
+  assert.deepEqual(st(["2026-12"]), ["month"]);
+  assert.deepEqual(st(["d:2026-12-13"]), ["ask"]); // the next day asks again
+  assert.deepEqual(dailyToday([plan("r", 1, "monthly", "2026-12-14")], n, 1), []);
 });
 
 t("자산 매일 묻기: unanswered days of daily spendings, newest first; answered ones (d: / x:) drop out of the asks and of what is left", () => {
