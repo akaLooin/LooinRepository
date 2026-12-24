@@ -64,6 +64,8 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
   const [customOnly, setCustomOnly] = useState(false);
   const [formKey, setFormKey] = useState(0); // a new draft: the title field starts afresh
   const eventCats = useDB(selectEventCategories);
+  // a time of a repeat changed on its own: what it does not say itself comes from the repeat (지출 금액 · 지출 계좌)
+  const series = useDB((d) => (draft?.instanceOf ? d.events.find((x) => x.id === draft.instanceOf!.split("|")[0]) : undefined));
   const saved = useDB((d) => !!draft && !!findEvent(d, draft.id));
   useEffect(() => { setE(draft); setSub("form"); setProblem(null); setAsking(false); setScopeAsk(false); setNewCat(""); setGuest(""); setFormKey((n) => n + 1); }, [draft]);
   if (!e) return <BottomSheet visible={false} onClose={onClose}>{null}</BottomSheet>;
@@ -540,7 +542,7 @@ export function EventEditor({ draft, onClose, onSaved }: { draft: EventDraft | n
           <View style={{ flex: 1 }}><MemoInput value={e.memo} onChangeText={(memo) => put({ memo })} placeholder="설명 추가" /></View>
         </View>
         {DESIGN_TRIAL && e.googleCalendarId && e.googleCalendarId === prefs.moneyCalendarId ? (
-          <SpendFields amount={e.spendAmount} accountId={e.spendAccountId} onChange={put} />
+          <SpendFields amount={e.spendAmount ?? series?.spendAmount} accountId={e.spendAccountId ?? series?.spendAccountId} oneOfRepeat={!!(e.occurrence || e.instanceOf)} onChange={put} />
         ) : null}
         {/* an event already saved can be deleted right here (user, 2026-11-23: without going into the timeline) */}
         {saved ? (

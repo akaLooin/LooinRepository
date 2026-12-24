@@ -77,6 +77,19 @@ export function calendarPaydays(events: CalEvent[], calendarId: string | null, l
   return { dates, clashes: [...perMonth].filter(([, n]) => n > 1).map(([m]) => m) };
 }
 
+/**
+ * What an event spends and from which account. A time of a repeat changed on its own ("이 일정만") keeps what was
+ * written for that time, and takes the rest from its repeat (user, 2026-12-24: its account was ignored).
+ */
+export function spendOf(e: CalEvent, series?: CalEvent): { amount: number | null; accountId?: string; accountName?: string } {
+  const own = e.spendAmount && e.spendAmount > 0 ? e.spendAmount : null;
+  const base = series ? spendOf(series) : null;
+  // the old description lines count only while nothing was picked in the event sheet, here or on the repeat
+  const amount = own ?? (series?.spendAmount ? base!.amount : parseSpendMemo(e.memo) ?? base?.amount ?? null);
+  const accountId = e.spendAccountId || base?.accountId || undefined;
+  return { amount, accountId, accountName: accountId ? undefined : parseSpendAccount(e.memo) ?? base?.accountName };
+}
+
 export type CalendarSpendings = { plans: MoneyPlan[]; skipped: string[] };
 /**
  * The spending calendar's events as spendings (id "cal:<event id>"), with their times from `today` − 70 to + 70 days
@@ -94,32 +107,36 @@ export function calendarSpendings(events: CalEvent[], calendarId: string | null,
   const extra = new Map<string, Day[]>(); // a time of a repeat changed on its own stays a time of that repeat
   const extraDone = new Map<string, Day[]>();
   const extraIds = new Map<string, Record<string, string>>();
+  const apart = new Map<string, CalEvent>(); // ...unless its amount or account differs: then a spending of its own
   for (const e of mine) {
     const series = e.instanceOf?.split("|")[0];
     if (!series || !byId.has(series)) continue;
+    const a = spendOf(e, byId.get(series)), b = spendOf(byId.get(series)!);
+    if (a.amount !== b.amount || a.accountId !== b.accountId || a.accountName !== b.accountName) { apart.set(e.id, byId.get(series)!); continue; }
     extra.set(series, [...(extra.get(series) ?? []), e.startDate]);
     extraIds.set(series, { ...(extraIds.get(series) ?? {}), [e.startDate]: e.id });
     if (eventDone(e)) extraDone.set(series, [...(extraDone.get(series) ?? []), e.startDate]);
   }
   for (const e of mine) {
     const series = e.instanceOf?.split("|")[0];
-    if (series && byId.has(series)) continue;
-    const amount = e.spendAmount && e.spendAmount > 0 ? e.spendAmount : parseSpendMemo(e.memo);
+    const from1 = apart.get(e.id);
+    if (series && byId.has(series) && !from1) continue;
+    const { amount, accountId, accountName } = spendOf(e, from1);
     if (amount === null) { skipped.push(e.title); continue; }
     const parsed = { name: e.title.trim() || "이름 없음", amount };
     const times = expandEvents([e], from, to);
     const dates = [...new Set([...times.map((x) => x.startDate), ...(extra.get(e.id) ?? [])])].filter((d) => d >= from && d <= to).sort();
     // 하이브리드 모드: a time checked off on the calendar has gone out (user, 2026-12-12)
     const doneDates = [...times.filter((x) => eventDone(x)).map((x) => x.startDate), ...(extraDone.get(e.id) ?? [])];
-    const r = e.repeat;
+    const r = e.repeat ?? from1?.repeat; // a time kept apart still belongs to a daily / weekly spending (매일 묻기)
     plans.push({
       id: `cal:${e.id}`, title: parsed.name, amount: parsed.amount, direction: "out",
       repeat: r ? KIND[r.kind] : "once", every: r?.every ?? 1, start: e.startDate, noDate: false,
       doneMonths: done.filter((k) => k.startsWith(`${e.id}|`)).map((k) => k.slice(e.id.length + 1)),
-      sortOrder: 0, category: categories[e.id] ?? guessCategory(parsed.name),
-      dates, doneDates, eventId: e.id, label: r ? eventRepeatLabel(r, e.startDate) : undefined,
-      ...(e.spendAccountId ? { accountId: e.spendAccountId } : {}),
-      accountName: e.spendAccountId ? undefined : parseSpendAccount(e.memo) ?? undefined, dateIds: extraIds.get(e.id),
+      sortOrder: 0, category: categories[e.id] ?? (from1 ? categories[from1.id] : undefined) ?? guessCategory(parsed.name),
+      dates, doneDates, eventId: e.id, label: from1 ? "반복 중 이날만 따로" : r ? eventRepeatLabel(r, e.startDate) : undefined,
+      ...(accountId ? { accountId } : {}),
+      accountName, dateIds: extraIds.get(e.id),
     });
   }
   return { plans, skipped };

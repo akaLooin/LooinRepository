@@ -68,6 +68,8 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
   const month = periodOf(new Date(), payday).key;
   const main = mainAccount(accounts)?.id ?? null;
   const ids = accounts.map((a) => a.id);
+  // which account it leaves, so a wrong one is seen before answering (user, 2026-12-24)
+  const from = (p: DailyAsk["plan"]) => { const a = accounts.find((x) => x.id === p.accountId) ?? mainAccount(accounts); return a ? ` · ${a.name || "이름 없음"}` : ""; };
   const btn = (label: string, on: () => void, primary: boolean, a11y: string) => (
     <Pressable onPress={on} accessibilityRole="button" accessibilityLabel={a11y}
       style={({ pressed }) => ({ height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: "center", opacity: pressed ? 0.7 : 1, backgroundColor: primary ? c.accent : c.surfaceButton })}>
@@ -84,7 +86,7 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
         <View key={`${a.plan.id}-${a.date}`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.divider }}>
           <View style={{ flex: 1 }}>
             <AppText variant="body" weight={700} numberOfLines={1}>{a.plan.title || "이름 없음"}</AppText>
-            <AppText variant="small" color="textMuted">{`${dayName(a.date)} · ${won(a.plan.amount)}`}</AppText>
+            <AppText variant="small" color="textMuted">{`${dayName(a.date)} · ${won(a.plan.amount)}${from(a.plan)}`}</AppText>
           </View>
           {btn(`안 ${verb(a)}`, () => answerAsk(a, false, main, ids), false, `${a.plan.title} ${dayName(a.date)} 안 ${verb(a)}`)}
           {btn(verb(a), () => answerAsk(a, true, main, ids), true, `${a.plan.title} ${dayName(a.date)} ${verb(a)}`)}
@@ -95,7 +97,7 @@ export function DailyAskCard({ style, max = 5 }: { style?: ViewStyle; max?: numb
         <View key={`${x.plan.id}-today`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.divider }}>
           <View style={{ flex: 1 }}>
             <AppText variant="body" weight={700} color="textSecondary" numberOfLines={1}>{x.plan.title || "이름 없음"}</AppText>
-            <AppText variant="small" color="textMuted">{`${wholeMonth(x) ? "이번 달치 모두 나감" : x.state === "notGone" ? `오늘 안 ${verb(x)}` : `오늘 ${verb(x)}`} · ${won(x.plan.amount)}`}</AppText>
+            <AppText variant="small" color="textMuted">{`${wholeMonth(x) ? "이번 달치 모두 나감" : x.state === "notGone" ? `오늘 안 ${verb(x)}` : `오늘 ${verb(x)}`} · ${won(x.plan.amount)}${from(x.plan)}`}</AppText>
           </View>
           {btn(wholeMonth(x) ? "매일 묻기" : "바꾸기", () => takeBack(x, month), false, `${x.plan.title} ${wholeMonth(x) ? "매일 묻기" : "오늘 답 바꾸기"}`)}
         </View>

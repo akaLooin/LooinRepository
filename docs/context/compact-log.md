@@ -151,3 +151,16 @@
   - 7294a43 docs: PC-TODO 37 done (google-calendar redeployed)
   - 23f4a3a docs: PC-TODO 38 done (to_account_id confirmed by the schema check)
   - a260f09 ci: fix the schema check's indentation
+
+## 2026-12-24 05:20 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD ae1b6d1
+- 커밋 안 된 파일: 5개
+  - `pp/scripts/test-money-calendar.ts`
+  - `app/src/features/events/EventSheets.tsx`
+  - `app/src/features/events/SpendFields.tsx`
+  - `app/src/features/money/DailyAsk.tsx`
+  - `app/src/lib/moneyCalendar.ts`
+- 최근 커밋:
+  - ae1b6d1 fix: the daily question also covers daily 이체 and spendings that go out on 3 or more days of a week (weekday repeats, an event written for each day)
+  - 2b6c5e7 fix: the daily spending question stays on home after it is answered (바꾸기), and the circle in 자산 answers only the days up to today instead of ending the question for the month
+  - 929292f chore: drop test screenshots, ignore them in app/

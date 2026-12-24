@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { calendarPaydays, calendarSpendings, findAccount, guessCategory, parseSpendAccount, parseSpendMemo, spendAccounts } from "../src/lib/moneyCalendar";
-import { accountBalance, mainAccount, periodOf, summarize, planMonths, repeatLabel } from "../src/lib/money";
+import { accountBalance, mainAccount, dailyIds, periodOf, summarize, planMonths, repeatLabel } from "../src/lib/money";
 import type { CalEvent } from "../src/lib/events";
 
 const t = (n: string, f: () => void) => { f(); console.log("ok", n); };
@@ -128,6 +128,25 @@ t("지출 계좌: the account named in the description, else the 주 계좌; che
   assert.deepEqual(missing, ["없는 계좌"]);
   // 21 Dec is not a time of the repeat: left out
   assert.deepEqual(deductions, [{ accountId: "C", amount: 17_000, date: "2026-11-20" }, { accountId: "C", amount: 17_000, date: "2026-12-20" }, { accountId: "A", amount: 50_000, date: "2026-12-12" }]);
+});
+
+t("지출 계좌: one time of a repeat changed on its own uses its own account and amount, else the repeat's", () => {
+  const accounts = [
+    { id: "A", name: "월급 통장", amount: 0, spendable: true, sortOrder: 1, updatedAt: "2026-12-01T00:00:00.000Z", isMain: true },
+    { id: "C", name: "카드 통장", amount: 0, spendable: true, sortOrder: 2, updatedAt: "2026-12-01T00:00:00.000Z" },
+  ];
+  const one = (id: string, day: string, extra: Partial<CalEvent>, of = "s") => ev(id, "점심", day, { instanceOf: `${of}|${day}`, doneDates: [day], ...extra });
+  const s = ev("s", "점심", "2026-12-08", { repeat: { kind: "daily" }, spendAmount: 8_000, skipDates: ["2026-12-09", "2026-12-10", "2026-12-11"], doneDates: ["2026-12-08"] });
+  const run = (events: CalEvent[]) => { const { plans } = calendarSpendings(events, "money@cal", "2026-12-12", [], {}); return { plans, ...spendAccounts(plans, events, accounts) }; };
+  const r = run([s, one("o1", "2026-12-09", { spendAmount: 8_000, spendAccountId: "C" }), one("o2", "2026-12-10", {}), one("o3", "2026-12-11", { spendAmount: 9_500 })]);
+  const by = (d: string) => r.deductions.filter((x) => x.date === d).map((x) => [x.accountId, x.amount]);
+  assert.deepEqual([by("2026-12-08"), by("2026-12-09"), by("2026-12-10"), by("2026-12-11")], [[["A", 8_000]], [["C", 8_000]], [["A", 8_000]], [["A", 9_500]]]);
+  assert.deepEqual([...dailyIds(r.plans, new Date(2026, 11, 11))].sort(), ["cal:o1", "cal:o3", "cal:s"]); // still asked daily
+  // the repeat goes from the card, one time from the 주 계좌 (written by its id), one says nothing
+  const q = run([{ ...s, spendAccountId: "C" }, one("o1", "2026-12-09", { spendAccountId: "A" }), one("o2", "2026-12-10", {})]);
+  assert.deepEqual(q.deductions.map((x) => `${x.accountId} ${x.date}`).sort(), ["A 2026-12-09", "C 2026-12-08", "C 2026-12-10"]);
+  // only the one time has an amount
+  assert.deepEqual(run([{ ...s, spendAmount: undefined }, one("o1", "2026-12-09", { spendAmount: 3_000 })]).deductions, [{ accountId: "A", amount: 3_000, date: "2026-12-09" }]);
 });
 
 t("지출 금액 · 지출 계좌 written in the event sheet win over the description; a deleted account falls back to the 주 계좌", () => {

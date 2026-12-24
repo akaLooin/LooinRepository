@@ -9,17 +9,18 @@ const accountsOf = (d: { money_accounts: MoneyAccount[] }) => d.money_accounts;
 
 /**
  * 지출 금액 · 지출 계좌 (user, 2026-12-12): shown under the description of an event in the 지출 캘린더, instead of
- * writing them into the description. No amount = not a spending; no account = the 주 계좌.
+ * writing them into the description. No amount = not a spending; no account = the 주 계좌. In one time of
+ * a repeat the 주 계좌 is written by its id, since nothing there means "as the repeat".
  */
-export function SpendFields({ amount, accountId, onChange }: { amount?: number | null; accountId?: string | null; onChange: (patch: { spendAmount?: number | null; spendAccountId?: string | null }) => void }) {
+export function SpendFields({ amount, accountId, oneOfRepeat, onChange }: { amount?: number | null; accountId?: string | null; oneOfRepeat?: boolean; onChange: (patch: { spendAmount?: number | null; spendAccountId?: string | null }) => void }) {
   const { c } = useTheme();
   const accounts = [...useDB(accountsOf)].sort((a, b) => a.sortOrder - b.sortOrder);
   const main = mainAccount(accounts);
-  const picked = accountId && accounts.some((a) => a.id === accountId) ? accountId : null;
+  const picked = accountId && accountId !== main?.id && accounts.some((a) => a.id === accountId) ? accountId : null;
   const chip = (id: string | null, label: string) => {
     const on = picked === id;
     return (
-      <Pressable key={id ?? "main"} onPress={() => onChange({ spendAccountId: id })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`지출 계좌 ${label}`}
+      <Pressable key={id ?? "main"} onPress={() => onChange({ spendAccountId: id ?? (oneOfRepeat ? main?.id ?? null : null) })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`지출 계좌 ${label}`}
         style={{ height: 30, paddingHorizontal: 10, borderRadius: 15, justifyContent: "center", backgroundColor: on ? c.selectedBg : c.surfaceButton }}>
         <AppText variant="small" weight={700} color={on ? "onSelected" : "textSecondary"}>{label}</AppText>
       </Pressable>

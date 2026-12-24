@@ -1,6 +1,6 @@
 # HANDOFF — 지금 어디까지 왔나
 
-마지막 갱신: 2026-12-23 · 브랜치 `claude/replica-skill-install-ll9jb4` (main보다 앞섬, PR 없음)
+마지막 갱신: 2026-12-24 · 브랜치 `claude/replica-skill-install-ll9jb4` (main보다 앞섬, PR 없음)
 
 ## 한 줄 요약
 **이름(11-21)**: 메인 앱 = 립마크(Lib Mark, 디자인 앱 빌드), 복사 앱 = 기존 앱, 관리자 앱 = 립마크 관리자, 원본 앱 = todo mate. 아이콘 `app/assets/libmark/`(노트 + 초록 리본 책갈피 + 별 표시, 관리자는 주황 리본); 이름·아이콘은 새 APK부터(메인·관리자). 메인 앱 공지사항은 관리자 앱에서 쓴 것만(복사 앱의 기본 공지 숨김), 관리 메뉴에서 할 일 캘린더 뺌.
@@ -15,6 +15,7 @@
 **12-21**: 시작=끝 일정 허용(SQL 37, `Block.end` = 실제 끝, 그리기만 최소 20분), 숨긴 캘린더는 홈에서도 숨김(`useCalendarEvents`). 자산: 이체 계획(`direction` move, `toAccountId`, `freeSign`)·예산(`direction` budget, `budgetStates`, `BudgetCard`), SQL 38.
 **12-22 글자 두 배 입력 수정**: 글 입력칸은 모두 `components/TypingInput.tsx`(치는 동안 앱이 다시 쓰지 않음, `lib/typedEcho.ts`). 그냥 `TextInput`은 숫자·색상 코드·로그인만(테스트가 막음). 폰 확인 대기.
 **12-23 매일 지출 묻기**: 답한 뒤에도 홈 카드에 남음(`dailyToday`, '바꾸기'), 자산의 동그라미는 매일 지출이면 오늘까지만 답함(전에는 한 달치를 끝내서 다음 월급날까지 안 물음), 한 달치로 표시된 것은 '매일 묻기'로 되돌림. `e2e/daily-ask.js`. '매일' 판정은 `dailyIds`: 반복이 매일인 지출·이체 + 앞뒤 일주일에 3일 이상 나가는 것(월~금 반복, 같은 제목의 하루짜리 일정들). 폰 확인 대기.
+**12-24 지출 계좌**: 반복 지출 일정에서 "이 일정만" 고친 날은 그날의 계좌·금액을 씀(`spendOf`, 다르면 따로 된 지출로), 안 정한 것은 반복의 것. 매일 묻기 카드에 계좌 이름. `e2e/spend-account.js`. 폰 확인 대기.
 todo mate 개인용 재구현(Expo + Supabase).
 
 ## 진행 현황 (`replica/features.csv`의 clone 열)
