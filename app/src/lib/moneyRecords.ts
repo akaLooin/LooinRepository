@@ -1,0 +1,50 @@
+/**
+ * 기록 as shown in 자산 (user, 2026-12-30: easier to read, dates and order in line). Newest day first; within a day the
+ * latest time first, then the ones without a known time, last written first. Pure, for tests.
+ */
+import type { MoneyPlan, MoneyRecord } from "../data/types";
+import type { CalEvent } from "./events";
+
+export type RecordKind = MoneyRecord["kind"];
+export type RecordLine = {
+  key: string; day: string; time: string | null; at: string; kind: RecordKind; title: string; amount: number; category: string;
+  accountId: string | null; toAccountId: string | null;
+  /** what it opens: a written record, or the 지출 캘린더 spending it was checked off from */
+  record?: MoneyRecord; plan?: MoneyPlan;
+};
+export type RecordDay = { day: string; lines: RecordLine[]; out: number; in: number };
+
+const pad = (n: number) => String(n).padStart(2, "0");
+/**
+ * When a record was written, as its time, if that was on its own day. One left by a fixed spending (the circle, 매일
+ * 묻기) has none: the moment it was answered says nothing about when the money went.
+ */
+export function recordTime(r: Pick<MoneyRecord, "day" | "recordedAt" | "planId">): string | null {
+  if (r.planId) return null;
+  const d = new Date(r.recordedAt);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` === r.day ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : null;
+}
+
+/** The written records and the calendar spendings checked off from `start` to `end`. */
+export function recordLines(records: MoneyRecord[], plans: MoneyPlan[], events: CalEvent[], start: string, end: string): RecordLine[] {
+  const within = (d: string) => d >= start && d <= end;
+  const byId = new Map(events.map((e) => [e.id, e]));
+  const calTime = (p: MoneyPlan, day: string) => { const e = byId.get(p.dateIds?.[day] ?? p.eventId!); return e && !e.allDay && e.startTime ? e.startTime : null; };
+  return [
+    ...records.filter((r) => within(r.day)).map((r): RecordLine => ({ key: r.id, day: r.day, time: recordTime(r), at: r.recordedAt, kind: r.kind, amount: r.amount, category: r.category,
+      title: r.title || (r.kind === "move" ? "옮김" : r.kind === "in" ? "수입" : "지출"), accountId: r.accountId, toAccountId: r.toAccountId, record: r })),
+    ...plans.filter((p) => p.eventId).flatMap((p) => (p.doneDates ?? []).filter(within).map((day): RecordLine => ({ key: `${p.id}|${day}`, day, time: calTime(p, day), at: "", kind: "out", amount: p.amount,
+      category: p.category, title: p.title, accountId: p.accountId ?? null, toAccountId: null, plan: p }))),
+  ];
+}
+
+/** By day, in the order above. 옮김 is in neither total: the money only changed places. */
+export function recordDays(lines: RecordLine[]): RecordDay[] {
+  const days = new Map<string, RecordLine[]>();
+  for (const l of lines) days.set(l.day, [...(days.get(l.day) ?? []), l]);
+  const sum = (xs: RecordLine[], k: RecordKind) => xs.reduce((n, l) => (l.kind === k ? n + l.amount : n), 0);
+  return [...days].sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, xs]) => ({
+    day, out: sum(xs, "out"), in: sum(xs, "in"),
+    lines: xs.sort((a, b) => Number(!a.time) - Number(!b.time) || (b.time ?? "").localeCompare(a.time ?? "") || b.at.localeCompare(a.at) || a.title.localeCompare(b.title) || a.key.localeCompare(b.key)),
+  }));
+}

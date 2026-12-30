@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import {
-  AppText, ArrowRight, ArrowUpDown, BottomSheet, Bus, CalendarDays, Button, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ConfirmDialog, Minus, CreditCard, Ellipsis, Gift, House, Lock, PiggyBank, Plus,
-  ScreenHeader, Shield, ShoppingBag, Smartphone, Toggle, Tv, useToast, Utensils, X,
-  TypingInput,
+  AppText, ArrowRight, ArrowUpDown, BottomSheet, CalendarDays, Button, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ConfirmDialog, Minus, Lock, PiggyBank, Plus, ScreenHeader, Toggle, useToast, X, TypingInput,
 } from "../../components";
 import { getPrefs, setPref, usePrefs } from "../../data/prefs";
 import { useMoneyPlans } from "./useMoneyPlans";
+import { CATEGORY_ICONS, Chip, WD } from "./parts";
+import { RecordList } from "./RecordList";
+import { recordLines } from "../../lib/moneyRecords";
 import { answerAsk, DailyAskCard, takeBack } from "./DailyAsk";
 import { replanNotifications } from "../../data/notifications";
 import { deleteMoneyAccount, deleteMoneyPlan, deleteMoneyRecord, moveMoneyAccount, saveMoneyAccount, saveMoneyPlan, saveMoneyRecord, toggleEventDone, toggleMoneyPlanDone, useDB } from "../../data/store";
@@ -24,11 +25,6 @@ import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
  */
 type Sheet = { kind: "account"; item?: MoneyAccount; balance?: number } | { kind: "plan"; item?: MoneyPlan } | { kind: "payday" } | { kind: "calendar" } | { kind: "calPlan"; item: MoneyPlan }
   | { kind: "record"; item?: MoneyRecord; start?: MoneyRecord["kind"] } | { kind: "budget" } | null;
-
-const CATEGORY_ICONS: Record<string, typeof House> = {
-  home: House, phone: Smartphone, sub: Tv, insure: Shield, loan: CreditCard, move: Bus, food: Utensils, life: ShoppingBag, gift: Gift, etc: Ellipsis,
-};
-const WD = "일월화수목금토";
 
 const byOrder = <T extends { sortOrder: number }>(xs: T[]) => [...xs].sort((a, b) => a.sortOrder - b.sortOrder);
 const accountsOf = (d: { money_accounts: MoneyAccount[] }) => d.money_accounts;
@@ -63,6 +59,7 @@ export function MoneyBody() {
   const insets = useInsets();
   const accounts = byOrder(useDB(accountsOf));
   const { plans: allPlans, calendar, paydays, payday: paydayRule, fromCalendar, records, deductions, missingAccounts } = useMoneyPlans();
+  const events = useDB((d) => d.events);
   const [ordering, setOrdering] = useState(false);
   const balanceOf = (a: MoneyAccount) => accountBalance(a, records, deductions);
   const main = mainAccount(accounts);
@@ -86,16 +83,7 @@ export function MoneyBody() {
   const G = tokens.layout.gutter;
   const accName = (id: string | null | undefined) => accounts.find((a) => a.id === id)?.name ?? "계좌 없음";
   // 기록 of this period: written ones, and the calendar spendings checked off (from the calendar)
-  const periodRecords = records.filter((r) => r.day >= s.period.start && r.day <= s.period.end);
-  const calChecked = allPlans.filter((p) => p.eventId).flatMap((p) => (p.doneDates ?? []).filter((d) => d >= s.period.start && d <= s.period.end).map((d) => ({ p, d })));
-  type Line = { key: string; day: string; kind: MoneyRecord["kind"]; title: string; amount: number; account: string; onPress: () => void; fromCalendar?: boolean };
-  const lines: Line[] = [
-    ...periodRecords.map((r) => ({ key: r.id, day: r.day, kind: r.kind, title: r.title || (r.kind === "move" ? "옮김" : r.kind === "in" ? "수입" : "지출"), amount: r.amount,
-      account: r.kind === "move" ? `${accName(r.accountId)} → ${accName(r.toAccountId)}` : accName(r.accountId), onPress: () => setSheet({ kind: "record", item: r }) })),
-    ...calChecked.map(({ p, d }) => ({ key: `${p.id}|${d}`, day: d, kind: "out" as const, title: p.title, amount: p.amount, account: accName(p.accountId), onPress: () => setSheet({ kind: "calPlan", item: p }), fromCalendar: true })),
-  ].sort((a, b) => b.day.localeCompare(a.day) || a.key.localeCompare(b.key));
-  const recOut = lines.filter((l) => l.kind === "out").reduce((n, l) => n + l.amount, 0);
-  const recIn = lines.filter((l) => l.kind === "in").reduce((n, l) => n + l.amount, 0);
+  const lines = recordLines(records, allPlans, events, s.period.start, s.period.end);
   /**
    * The circle: a written spending leaves a 지출 record from its account (or the 주 계좌); a 지출 캘린더 one checks off
    * its times up to today on the calendar too (하이브리드 모드, user 2026-12-12), or takes the checks off again.
@@ -300,30 +288,8 @@ export function MoneyBody() {
           </>
         ) : null}
         {/* 기록: 지출 / 수입 / 옮김 (user, 2026-12-12) */}
-        {section("기록", lines.length ? `이번 달 지출 ${won(recOut)} · 수입 ${won(recIn)}` : "쓴 돈, 들어온 돈, 계좌끼리 옮긴 돈", { label: "기록 추가", short: "기록", onPress: () => setSheet({ kind: "record" }) })}
-        {lines.length === 0 ? <AppText variant="body" color="textMuted">아직 이번 달 기록이 없어요. 지출을 동그라미로 표시하거나 달력에서 체크해도 여기에 남아요.</AppText> : null}
-        {lines.map((l, i) => {
-          const head = i === 0 || lines[i - 1].day !== l.day;
-          const d = parseDay(l.day);
-          const KindIcon = l.kind === "in" ? Plus : l.kind === "move" ? ArrowRight : Minus;
-          return (
-            <View key={l.key}>
-              {head ? <AppText variant="small" weight={700} color="textMuted" style={{ marginTop: i ? 10 : 0, marginBottom: 4 }}>{`${d.m}월 ${d.d}일 (${WD[new Date(d.y, d.m - 1, d.d).getDay()]})`}</AppText> : null}
-              <Pressable onPress={l.onPress} accessibilityRole="button" accessibilityLabel={`${l.title} ${l.kind === "in" ? "수입" : l.kind === "move" ? "옮김" : "지출"} ${won(l.amount)}, ${l.account}`}
-                style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, paddingHorizontal: 12, marginBottom: 6, borderRadius: tokens.radius.md, backgroundColor: pressed ? c.surfaceRow : c.surface })}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceStrong }}><KindIcon size={14} color={c.text} strokeWidth={2.6} /></View>
-                <View style={{ flex: 1 }}>
-                  <AppText variant="body" weight={700} numberOfLines={1}>{l.title}</AppText>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                    {l.fromCalendar ? <CalendarDays size={11} color={c.textMuted} /> : null}
-                    <AppText variant="small" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>{l.fromCalendar ? `달력에서 체크 · ${l.account}` : l.account}</AppText>
-                  </View>
-                </View>
-                <AppText variant="body" weight={800} color={l.kind === "in" ? "accent" : "text"}>{`${l.kind === "in" ? "+" : l.kind === "out" ? "-" : ""}${won(l.amount)}`}</AppText>
-              </Pressable>
-            </View>
-          );
-        })}
+        {section("기록", lines.length ? "최근 날짜부터, 같은 날은 늦은 시간부터" : "쓴 돈, 들어온 돈, 계좌끼리 옮긴 돈", { label: "기록 추가", short: "기록", onPress: () => setSheet({ kind: "record" }) })}
+        <RecordList lines={lines} accountName={accName} onOpen={(l) => setSheet(l.plan ? { kind: "calPlan", item: l.plan } : { kind: "record", item: l.record })} />
         {daily.size ? (
           // 매일 묻기 알림 (user, 2026-12-14): an evening notice while a daily fixed spending of that day is not answered
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
@@ -360,17 +326,6 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
       <AppText variant="body" weight={strong ? 800 : 500} color={strong ? "text" : "textSecondary"} style={{ flex: 1 }}>{label}</AppText>
       <AppText variant="body" weight={strong ? 800 : 600}>{value}</AppText>
     </View>
-  );
-}
-
-function Chip({ label, on, onPress, small, icon: Icon }: { label: string; on: boolean; onPress: () => void; small?: boolean; icon?: typeof House }) {
-  const { c } = useTheme();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}
-      style={{ flexDirection: "row", alignItems: "center", gap: 4, height: small ? 30 : 32, paddingHorizontal: small ? 10 : 12, borderRadius: 16, backgroundColor: on ? c.selectedBg : c.surface }}>
-      {Icon ? <Icon size={13} color={on ? c.onSelected : c.textSecondary} /> : null}
-      <AppText variant="small" weight={700} color={on ? "onSelected" : "textSecondary"}>{label}</AppText>
-    </Pressable>
   );
 }
 
