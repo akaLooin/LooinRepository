@@ -131,3 +131,8 @@ The user saw text and icons bigger than the original. Sizes had been measured as
 **속도 점검(12-16)**: 큰 데이터(할 일 3,600·일정 2,000·일기 400)를 넣고 CPU 6배 느리게 한 웹 빌드로 측정. 느렸던 곳: 반복 일정 펼치기(첫 계산 ~1초) → `repeatDays`(날짜 수 계산), 달력 칸마다 모든 막대·할 일 훑기 → 페이지 거르기·`rowBars` 메모·`todosForDay`/`eventsOn` 날짜 색인, 탭마다 1.5MB 전체 저장 → 표마다 저장(`localCopy.ts`)·0.7초 모으기, 1분마다 동기화가 바뀐 게 없어도 화면 전체를 다시 그림 → `applyPull`이 같으면 그대로. 달력 탭 긴 작업 2.4초→1.5초, 다음 달 1.2초→0.6초(6배 느린 상태 기준). 남은 건 화면 그리기 자체. 저장 형식 확인은 `e2e/saved-copy.js`.
 
 **12-22 글자가 두 배로 입력되던 문제**: 안드로이드 RN은 `value`뿐 아니라 `defaultValue`가 바뀌어도 입력칸 글 전체를 다시 쓴다(`TextInput.js`의 `text`, `ReactEditText.maybeSetText`). 한글 조합 중에 그러면 키보드가 조합 자리를 잃어 치던 글자가 두 번 남는다. 옛 `useOwnText`는 `defaultValue`에 매번 새 글을 넘겨 막지 못했다. `TypingInput`은 처음 글만 넘기고, 앱이 바꾼 글(비우기, 불러오기)만 써넣는다. 확인: `e2e/typing.js`(네 글자 치는 동안 다시 쓴 횟수 12 → 0). `dd`, `edge`, `pomodoro` e2e는 고치기 전에도 같은 곳에서 멈춤.
+
+## 자산 기록 달력 (2027-01-02)
+- `RecordList` 위에 달 이동과 달력/목록 바꾸기, `MonthGrid`(날짜 칸에 짧은 금액 `shortWon`), 고른 날의 `DayCard`.
+- 한 달은 월급날 기준. 지난달들은 `periodBack`으로 이어 붙여 월급날이 달마다 달라도 빠지거나 겹치는 날이 없음.
+- 지출 캘린더는 오늘 앞뒤 70일만 읽으므로, 지난달은 그달을 중심으로 다시 읽음(`useRecordMonth`).

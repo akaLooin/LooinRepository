@@ -63,13 +63,13 @@ const sameColor = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export type Paydays = { dates: Day[]; clashes: string[] };
 /**
  * 월급날 from the 지출 캘린더 (user, 2026-12-12): its events coloured with a label named 월급날, with their times from
- * `today` − 70 to + 70 days. `clashes` lists the months ("2026-12") with more than one payday, which the caller warns
+ * `today` − `back` to + 70 days. `clashes` lists the months ("2026-12") with more than one payday, which the caller warns
  * about (and then keeps the payday set by hand).
  */
-export function calendarPaydays(events: CalEvent[], calendarId: string | null, labels: { hex: string; name?: string }[], today: Day): Paydays {
+export function calendarPaydays(events: CalEvent[], calendarId: string | null, labels: { hex: string; name?: string }[], today: Day, back = 70): Paydays {
   const hexes = labels.filter((l) => isPaydayLabel(l.name)).map((l) => l.hex);
   if (!calendarId || !hexes.length) return { dates: [], clashes: [] };
-  const from = addDays(today, -70), to = addDays(today, 70);
+  const from = addDays(today, -back), to = addDays(today, 70);
   const mine = events.filter((e) => e.googleCalendarId === calendarId && hexes.some((h) => sameColor(h, e.color)));
   const dates = [...new Set(expandEvents(mine, from, to).map((x) => x.startDate))].filter((d) => d >= from && d <= to).sort();
   const perMonth = new Map<string, number>();

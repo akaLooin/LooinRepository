@@ -164,3 +164,11 @@
   - ae1b6d1 fix: the daily question also covers daily 이체 and spendings that go out on 3 or more days of a week (weekday repeats, an event written for each day)
   - 2b6c5e7 fix: the daily spending question stays on home after it is answered (바꾸기), and the circle in 자산 answers only the days up to today instead of ending the question for the month
   - 929292f chore: drop test screenshots, ignore them in app/
+
+## 2027-01-02 03:49 UTC · auto
+- 브랜치: claude/replica-skill-install-ll9jb4 · HEAD df0d358
+- 커밋 안 된 파일: 0개
+- 최근 커밋:
+  - df0d358 feat: 자산 기록 redesigned: one card a day with its total, newest day and latest time first, category icons, 지출 / 수입 / 옮김 filters, older days behind 더 보기
+  - f1b9e2a fix: one time of a repeating spending event uses the 지출 계좌 and amount picked for it (they were ignored for the repeat's, so it left the 주 계좌); the daily question names the account
+  - ae1b6d1 fix: the daily question also covers daily 이체 and spendings that go out on 3 or more days of a week (weekday repeats, an event written for each day)

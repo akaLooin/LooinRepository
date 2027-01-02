@@ -50,4 +50,4 @@ Unit tests (no browser): `npm test`.
 | typing.js | (main app build, `APP_VARIANT=design`; first argument: address) Korean composed letter by letter: the app never rewrites a word field while typing; adding or ✕ empties it |
 | daily-ask.js | (main app build; address, then a folder for screenshots) 매일 나가는 지출: asked on home, stays after the answer, 바꾸기, the circle in 자산 answers only days up to today, 매일 묻기 after a whole-month mark |
 | spend-account.js | (main app build; address, then a folder for screenshots) 지출 계좌 picked for one time or the whole of a repeating 지출 캘린더 event: the answered spending leaves that account |
-| money-records.js | (main app build; address, then a folder for screenshots) 자산 기록: a card a day in order, totals, filters, 더 보기, a row opens its sheet |
+| money-records.js | (main app build; address, then a folder for screenshots) 자산 기록: the month calendar and the months before, then the list: a card a day in order, totals, filters, 더 보기, a row opens its sheet |

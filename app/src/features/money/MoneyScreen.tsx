@@ -7,7 +7,7 @@ import { getPrefs, setPref, usePrefs } from "../../data/prefs";
 import { useMoneyPlans } from "./useMoneyPlans";
 import { CATEGORY_ICONS, Chip, WD } from "./parts";
 import { RecordList } from "./RecordList";
-import { recordLines } from "../../lib/moneyRecords";
+import { useRecordMonth } from "./useRecordMonth";
 import { answerAsk, DailyAskCard, takeBack } from "./DailyAsk";
 import { replanNotifications } from "../../data/notifications";
 import { deleteMoneyAccount, deleteMoneyPlan, deleteMoneyRecord, moveMoneyAccount, saveMoneyAccount, saveMoneyPlan, saveMoneyRecord, toggleEventDone, toggleMoneyPlanDone, useDB } from "../../data/store";
@@ -24,7 +24,7 @@ import { fontFamily, tokens, useInsets, useTheme } from "../../theme";
  * in from the right on 홈/달력.
  */
 type Sheet = { kind: "account"; item?: MoneyAccount; balance?: number } | { kind: "plan"; item?: MoneyPlan } | { kind: "payday" } | { kind: "calendar" } | { kind: "calPlan"; item: MoneyPlan }
-  | { kind: "record"; item?: MoneyRecord; start?: MoneyRecord["kind"] } | { kind: "budget" } | null;
+  | { kind: "record"; item?: MoneyRecord; start?: MoneyRecord["kind"]; day?: string } | { kind: "budget" } | null;
 
 const byOrder = <T extends { sortOrder: number }>(xs: T[]) => [...xs].sort((a, b) => a.sortOrder - b.sortOrder);
 const accountsOf = (d: { money_accounts: MoneyAccount[] }) => d.money_accounts;
@@ -58,8 +58,8 @@ export function MoneyBody() {
   const { c } = useTheme();
   const insets = useInsets();
   const accounts = byOrder(useDB(accountsOf));
-  const { plans: allPlans, calendar, paydays, payday: paydayRule, fromCalendar, records, deductions, missingAccounts } = useMoneyPlans();
-  const events = useDB((d) => d.events);
+  const money = useMoneyPlans();
+  const { plans: allPlans, calendar, paydays, payday: paydayRule, fromCalendar, records, deductions, missingAccounts } = money;
   const [ordering, setOrdering] = useState(false);
   const balanceOf = (a: MoneyAccount) => accountBalance(a, records, deductions);
   const main = mainAccount(accounts);
@@ -82,8 +82,9 @@ export function MoneyBody() {
   const shownPlans = months.filter((pm) => (status === "all" || (status === "left") !== isGone(pm)) && (!cat || pm.plan.category === cat));
   const G = tokens.layout.gutter;
   const accName = (id: string | null | undefined) => accounts.find((a) => a.id === id)?.name ?? "계좌 없음";
-  // 기록 of this period: written ones, and the calendar spendings checked off (from the calendar)
-  const lines = recordLines(records, allPlans, events, s.period.start, s.period.end);
+  // 기록 of this period, or one before: written ones, and the calendar spendings checked off (from the calendar)
+  const [back, setBack] = useState(0);
+  const recordMonth = useRecordMonth(back, money);
   /**
    * The circle: a written spending leaves a 지출 record from its account (or the 주 계좌); a 지출 캘린더 one checks off
    * its times up to today on the calendar too (하이브리드 모드, user 2026-12-12), or takes the checks off again.
@@ -288,8 +289,8 @@ export function MoneyBody() {
           </>
         ) : null}
         {/* 기록: 지출 / 수입 / 옮김 (user, 2026-12-12) */}
-        {section("기록", lines.length ? "최근 날짜부터, 같은 날은 늦은 시간부터" : "쓴 돈, 들어온 돈, 계좌끼리 옮긴 돈", { label: "기록 추가", short: "기록", onPress: () => setSheet({ kind: "record" }) })}
-        <RecordList lines={lines} accountName={accName} onOpen={(l) => setSheet(l.plan ? { kind: "calPlan", item: l.plan } : { kind: "record", item: l.record })} />
+        {section("기록", prefs.moneyRecordView === "calendar" ? "날짜를 누르면 그날 기록이 보여요" : "최근 날짜부터, 같은 날은 늦은 시간부터", { label: "기록 추가", short: "기록", onPress: () => setSheet({ kind: "record" }) })}
+        <RecordList {...recordMonth} back={back} onBack={setBack} onAdd={(day) => setSheet({ kind: "record", day })} accountName={accName} onOpen={(l) => setSheet(l.plan ? { kind: "calPlan", item: l.plan } : { kind: "record", item: l.record })} />
         {daily.size ? (
           // 매일 묻기 알림 (user, 2026-12-14): an evening notice while a daily fixed spending of that day is not answered
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
@@ -309,7 +310,7 @@ export function MoneyBody() {
         </View>
       </ScrollView>
       {sheet?.kind === "account" ? <AccountSheet item={sheet.item} balance={sheet.balance} onClose={() => setSheet(null)} notice={notice} /> : null}
-      {sheet?.kind === "record" ? <RecordSheet item={sheet.item} start={sheet.start} accounts={accounts} balanceOf={balanceOf} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
+      {sheet?.kind === "record" ? <RecordSheet item={sheet.item} start={sheet.start} onDay={sheet.day} accounts={accounts} balanceOf={balanceOf} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "plan" ? <PlanSheet item={sheet.item} accounts={accounts} mainId={main?.id ?? null} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "budget" ? <BudgetSheet budgets={s.budgets} onClose={() => setSheet(null)} notice={notice} /> : null}
       {sheet?.kind === "payday" ? <PaydaySheet value={payday} fromCalendar={fromCalendar} onClose={() => setSheet(null)} /> : null}
@@ -433,7 +434,7 @@ function CalPlanSheet({ item, accountName, isMain, onClose }: { item: MoneyPlan;
 
 const RECORD_KINDS: [MoneyRecord["kind"], string][] = [["out", "지출"], ["in", "수입"], ["move", "옮김"]];
 /** 기록 한 줄: 지출 (from an account) / 수입 (into one) / 옮김 (from one account to another). */
-function RecordSheet({ item, start, accounts, balanceOf, mainId, onClose, notice }: { item?: MoneyRecord; start?: MoneyRecord["kind"]; accounts: MoneyAccount[]; balanceOf: (a: MoneyAccount) => number; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
+function RecordSheet({ item, start, onDay, accounts, balanceOf, mainId, onClose, notice }: { item?: MoneyRecord; start?: MoneyRecord["kind"]; onDay?: string; accounts: MoneyAccount[]; balanceOf: (a: MoneyAccount) => number; mainId: string | null; onClose: () => void; notice: (s: string) => void }) {
   const { c } = useTheme();
   const [kind, setKind] = useState<MoneyRecord["kind"]>(item?.kind ?? start ?? "out");
   const [amount, setAmount] = useState(item ? String(item.amount) : "");
@@ -441,7 +442,7 @@ function RecordSheet({ item, start, accounts, balanceOf, mainId, onClose, notice
   const [category, setCategory] = useState(item?.category ?? "etc");
   const [from, setFrom] = useState<string | null>(item?.accountId ?? mainId);
   const [to, setTo] = useState<string | null>(item?.toAccountId ?? accounts.find((a) => a.id !== (item?.accountId ?? mainId))?.id ?? null);
-  const [day, setDay] = useState(item?.day ?? today());
+  const [day, setDay] = useState(item?.day ?? onDay ?? today());
   const [picking, setPicking] = useState(false);
   const [ym, setYm] = useState(() => ({ y: parseDay(day).y, m: parseDay(day).m }));
   const [asking, setAsking] = useState(false);

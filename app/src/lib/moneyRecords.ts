@@ -3,7 +3,9 @@
  * latest time first, then the ones without a known time, last written first. Pure, for tests.
  */
 import type { MoneyPlan, MoneyRecord } from "../data/types";
+import { addDays, daysBetween, weekStart, type Day } from "./dates";
 import type { CalEvent } from "./events";
+import { periodLabel, periodOf, type Payday, type Period } from "./money";
 
 export type RecordKind = MoneyRecord["kind"];
 export type RecordLine = {
@@ -12,7 +14,7 @@ export type RecordLine = {
   /** what it opens: a written record, or the 지출 캘린더 spending it was checked off from */
   record?: MoneyRecord; plan?: MoneyPlan;
 };
-export type RecordDay = { day: string; lines: RecordLine[]; out: number; in: number };
+export type RecordDay = { day: string; lines: RecordLine[]; out: number; in: number; moved: number };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 /**
@@ -44,7 +46,37 @@ export function recordDays(lines: RecordLine[]): RecordDay[] {
   for (const l of lines) days.set(l.day, [...(days.get(l.day) ?? []), l]);
   const sum = (xs: RecordLine[], k: RecordKind) => xs.reduce((n, l) => (l.kind === k ? n + l.amount : n), 0);
   return [...days].sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, xs]) => ({
-    day, out: sum(xs, "out"), in: sum(xs, "in"),
+    day, out: sum(xs, "out"), in: sum(xs, "in"), moved: sum(xs, "move"),
     lines: xs.sort((a, b) => Number(!a.time) - Number(!b.time) || (b.time ?? "").localeCompare(a.time ?? "") || b.at.localeCompare(a.at) || a.title.localeCompare(b.title) || a.key.localeCompare(b.key)),
   }));
+}
+
+/**
+ * 기록 as a calendar (user, 2027-01-02). The month counted from payday, `back` of them before this one; each ends the
+ * day before the next begins, so no day is left out or shown twice where the paydays move.
+ */
+export function periodBack(now: Date, payday: Payday, back: number): Period {
+  let p = periodOf(now, payday);
+  for (let i = 0; i < back; i++) {
+    const s = p.startDate, endDate = new Date(s.getFullYear(), s.getMonth(), s.getDate() - 1), end = addDays(p.start, -1);
+    const q = periodOf(endDate, payday);
+    p = { ...q, end, endDate, days: daysBetween(q.start, end) + 1 };
+  }
+  return p;
+}
+/** The label with its year when that is not this year's. */
+export const recordPeriodLabel = (p: Period, now: Date) => `${p.endDate.getFullYear() === now.getFullYear() ? "" : `${p.endDate.getFullYear()}년 `}${periodLabel(p)}`;
+
+/** The period's days as weeks of 7; cells before its start and after its end are null. */
+export function periodGrid(start: Day, end: Day, sundayFirst = true): (Day | null)[][] {
+  const rows: (Day | null)[][] = [];
+  for (let w = weekStart(start, sundayFirst); w <= end; w = addDays(w, 7))
+    rows.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)).map((d) => (d >= start && d <= end ? d : null)));
+  return rows;
+}
+
+/** An amount short enough for a calendar cell: "48,200", "12.3만", "123만", "1.2억". Cut, never rounded up. */
+export function shortWon(n: number): string {
+  const unit = (x: number, u: string) => `${x < 100 ? Math.floor(x * 10) / 10 : Math.floor(x).toLocaleString("en-US")}${u}`;
+  return n < 100_000 ? n.toLocaleString("en-US") : n < 100_000_000 ? unit(n / 10_000, "만") : unit(n / 100_000_000, "억");
 }
