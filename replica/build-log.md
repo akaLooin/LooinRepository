@@ -134,5 +134,5 @@ The user saw text and icons bigger than the original. Sizes had been measured as
 
 ## 자산 기록 달력 (2027-01-02)
 - `RecordList` 위에 달 이동과 달력/목록 바꾸기, `MonthGrid`(날짜 칸에 짧은 금액 `shortWon`), 고른 날의 `DayCard`.
-- 한 달은 월급날 기준. 지난달들은 `periodBack`으로 이어 붙여 월급날이 달마다 달라도 빠지거나 겹치는 날이 없음.
+- 기록의 한 달은 1일~말일(`monthBack`). 처음엔 월급날 기준이었으나 이용자 요청으로 바꿈.
 - 지출 캘린더는 오늘 앞뒤 70일만 읽으므로, 지난달은 그달을 중심으로 다시 읽음(`useRecordMonth`).

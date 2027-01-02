@@ -5,6 +5,7 @@ const { chromium } = require("playwright");
 (async () => {
   const base = process.argv[2] || "http://localhost:8765", shots = process.argv[3];
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 411, height: 891 } }); p.setDefaultTimeout(8000);
+  const NOW = new Date(2027, 0, 20, 23, 30); await p.clock.setFixedTime(NOW); // mid-month, the payday on the 21st
   const out = {}, errs = []; p.on("pageerror", (e) => errs.push(String(e)));
   const go = async (path) => { await p.goto(base + path, { waitUntil: "networkidle" }); await p.waitForTimeout(1200); };
   try {
@@ -27,22 +28,23 @@ const { chromium } = require("playwright");
     });
     await go("/money");
     const rows = () => p.evaluate(() => [...document.querySelectorAll('[role="button"]')].map((e) => e.getAttribute("aria-label") || "").filter((l) => /(지출|수입|옮김) [\d,]+원, /.test(l)).map((l) => l.replace(/ (지출|수입|옮김) .*/, "")));
-    const cell = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return p.getByRole("button", { name: new RegExp(`^${d.getMonth() + 1}월 ${d.getDate()}일(,|$)(?!에)`) }); };
+    const cell = (n) => { const d = new Date(NOW); d.setDate(d.getDate() - n); return p.getByRole("button", { name: new RegExp(`^${d.getMonth() + 1}월 ${d.getDate()}일(,|$)(?!에)`) }); };
     const shot = async (n) => { if (shots) { await p.getByRole("button", { name: "이전 달 기록" }).evaluate((e) => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/${n}.png` }); } };
     out.todayEmpty = await p.getByText("기록이 없어요. 눌러서 추가하기").count();
     out.cell = await cell(1).getAttribute("aria-label");
     await cell(1).click(); await p.waitForTimeout(300); out.dayRows = await rows(); await shot("records-calendar");
     await cell(3).click(); await p.getByRole("button", { name: /일에 기록 추가$/ }).click(); await p.waitForTimeout(500);
-    { const d = new Date(); d.setDate(d.getDate() - 3); out.addsOnDay = await p.getByRole("button", { name: `날짜 ${d.getMonth() + 1}월 ${d.getDate()}일`, exact: true }).count() === 1; }
+    { const d = new Date(NOW); d.setDate(d.getDate() - 3); out.addsOnDay = await p.getByRole("button", { name: `날짜 ${d.getMonth() + 1}월 ${d.getDate()}일`, exact: true }).count() === 1; }
     if (shots) await p.screenshot({ path: `${shots}/records-add.png` });
     await p.keyboard.press("Escape"); await go("/money");
+    out.month = await p.getByText(/^1월$/).count(); out.cells = await p.getByRole("button", { name: /^\d+월 \d+일, / }).count();
     out.nextOff = await p.getByRole("button", { name: "다음 달 기록" }).isDisabled();
-    await p.getByRole("button", { name: "이전 달 기록" }).click(); await p.waitForTimeout(400); out.monthBefore = await rows(); await shot("records-before");
+    await p.getByRole("button", { name: "이전 달 기록" }).click(); await p.waitForTimeout(400); out.monthBefore = [await p.getByText("2026년 12월").count(), await rows()]; await shot("records-before");
     out.olderOff = await p.getByRole("button", { name: "이전 달 기록" }).isDisabled();
     await p.getByRole("button", { name: "다음 달 기록" }).click();
     await p.getByRole("radio", { name: "목록" }).click(); await p.waitForTimeout(300);
     out.order = (await rows()).slice(0, 7);
-    const snap = async (n) => { if (shots) { await p.getByText("기록", { exact: true }).last().scrollIntoViewIfNeeded(); await p.getByText("이번 달 나간 돈").evaluate((e) => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/${n}.png` }); } };
+    const snap = async (n) => { if (shots) { await p.getByText("기록", { exact: true }).last().scrollIntoViewIfNeeded(); await p.getByText("1월 나간 돈").evaluate((e) => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/${n}.png` }); } };
     await snap("records");
     const before = (await rows()).length; await p.getByText(/^이전 기록 \d+개 더 보기$/).click(); await p.waitForTimeout(300); out.more = (await rows()).length > before;
     await p.getByRole("radio", { name: "옮김 1" }).click(); await p.waitForTimeout(300); out.onlyMoves = await rows(); await snap("records-moves");

@@ -17,7 +17,7 @@
 **12-23 매일 지출 묻기**: 답한 뒤에도 홈 카드에 남음(`dailyToday`, '바꾸기'), 자산의 동그라미는 매일 지출이면 오늘까지만 답함(전에는 한 달치를 끝내서 다음 월급날까지 안 물음), 한 달치로 표시된 것은 '매일 묻기'로 되돌림. `e2e/daily-ask.js`. '매일' 판정은 `dailyIds`: 반복이 매일인 지출·이체 + 앞뒤 일주일에 3일 이상 나가는 것(월~금 반복, 같은 제목의 하루짜리 일정들). 폰 확인 대기.
 **12-24 지출 계좌**: 반복 지출 일정에서 "이 일정만" 고친 날은 그날의 계좌·금액을 씀(`spendOf`, 다르면 따로 된 지출로), 안 정한 것은 반복의 것. 매일 묻기 카드에 계좌 이름. `e2e/spend-account.js`. 폰 확인 대기.
 **12-30 자산 기록 리디자인**: 날짜마다 카드 하나(합계 포함), 순서 = 최근 날짜 → 늦은 시간 → 시간 모름(`lib/moneyRecords.ts`), 거르기·더 보기(`features/money/RecordList.tsx`, 공용 `parts.tsx`). `e2e/money-records.js`. 폰 확인 대기.
-**2027-01-02 자산 기록 달력**: 기록이 달력으로 먼저 보임(날마다 나간 돈·들어온 돈, 누르면 아래에 그날 기록, 그날로 추가), ◀ ▶ 지난달, 목록으로 바꾸기(prefs `moneyRecordView`). 한 달 = 월급날 기준(`periodBack`, `periodGrid`), 지난달 계산 `features/money/useRecordMonth.ts`. 폰 확인 대기.
+**2027-01-02 자산 기록 달력**: 기록이 달력으로 먼저 보임(날마다 나간 돈·들어온 돈, 누르면 아래에 그날 기록, 그날로 추가), ◀ ▶ 지난달, 목록으로 바꾸기(prefs `moneyRecordView`). 기록의 한 달 = 1일~말일(이용자 결정, `monthBack`; 자산의 나머지는 월급날 기준), 지난달 계산 `features/money/useRecordMonth.ts`. 폰 확인 대기.
 todo mate 개인용 재구현(Expo + Supabase).
 
 ## 진행 현황 (`replica/features.csv`의 clone 열)

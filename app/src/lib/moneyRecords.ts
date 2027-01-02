@@ -3,9 +3,8 @@
  * latest time first, then the ones without a known time, last written first. Pure, for tests.
  */
 import type { MoneyPlan, MoneyRecord } from "../data/types";
-import { addDays, daysBetween, weekStart, type Day } from "./dates";
 import type { CalEvent } from "./events";
-import { periodLabel, periodOf, type Payday, type Period } from "./money";
+import { periodOf, type Period } from "./money";
 
 export type RecordKind = MoneyRecord["kind"];
 export type RecordLine = {
@@ -52,28 +51,12 @@ export function recordDays(lines: RecordLine[]): RecordDay[] {
 }
 
 /**
- * 기록 as a calendar (user, 2027-01-02). The month counted from payday, `back` of them before this one; each ends the
- * day before the next begins, so no day is left out or shown twice where the paydays move.
+ * 기록 as a calendar (user, 2027-01-02): the calendar month, the 1st to its last day, `back` months before this one. The
+ * rest of 자산 counts from payday.
  */
-export function periodBack(now: Date, payday: Payday, back: number): Period {
-  let p = periodOf(now, payday);
-  for (let i = 0; i < back; i++) {
-    const s = p.startDate, endDate = new Date(s.getFullYear(), s.getMonth(), s.getDate() - 1), end = addDays(p.start, -1);
-    const q = periodOf(endDate, payday);
-    p = { ...q, end, endDate, days: daysBetween(q.start, end) + 1 };
-  }
-  return p;
-}
-/** The label with its year when that is not this year's. */
-export const recordPeriodLabel = (p: Period, now: Date) => `${p.endDate.getFullYear() === now.getFullYear() ? "" : `${p.endDate.getFullYear()}년 `}${periodLabel(p)}`;
-
-/** The period's days as weeks of 7; cells before its start and after its end are null. */
-export function periodGrid(start: Day, end: Day, sundayFirst = true): (Day | null)[][] {
-  const rows: (Day | null)[][] = [];
-  for (let w = weekStart(start, sundayFirst); w <= end; w = addDays(w, 7))
-    rows.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)).map((d) => (d >= start && d <= end ? d : null)));
-  return rows;
-}
+export const monthBack = (now: Date, back: number): Period => periodOf(new Date(now.getFullYear(), now.getMonth() - back, 1), 1);
+/** "1월", with its year when that is not this year's. */
+export const recordMonthLabel = (p: Period, now: Date) => `${p.startDate.getFullYear() === now.getFullYear() ? "" : `${p.startDate.getFullYear()}년 `}${p.startDate.getMonth() + 1}월`;
 
 /** An amount short enough for a calendar cell: "48,200", "12.3만", "123만", "1.2억". Cut, never rounded up. */
 export function shortWon(n: number): string {

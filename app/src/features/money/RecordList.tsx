@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { AppText, ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Plus } from "../../components";
 import { setPref, usePrefs } from "../../data/prefs";
-import { addDays, parseDay, today, weekday, weekdayLabels, type Day } from "../../lib/dates";
+import { addDays, monthGrid, parseDay, today, weekday, weekdayLabels, type Day } from "../../lib/dates";
 import { clock } from "../../lib/events";
 import { categoryOf, won, type Period } from "../../lib/money";
-import { periodGrid, recordDays, recordPeriodLabel, shortWon, type RecordDay, type RecordKind, type RecordLine } from "../../lib/moneyRecords";
+import { recordDays, recordMonthLabel, shortWon, type RecordDay, type RecordKind, type RecordLine } from "../../lib/moneyRecords";
 import { tokens, useTheme } from "../../theme";
 import { CATEGORY_ICONS, Chip, WD } from "./parts";
 
@@ -41,6 +41,7 @@ export function RecordList({ lines, period, back, hasOlder, onBack, accountName,
       <AppText variant="bodyLg" weight={800} color={color} numberOfLines={1} adjustsFontSizeToFit style={digits}>{value}</AppText>
     </View>
   );
+  const month = recordMonthLabel(period, new Date());
   const inPeriod = (d: Day | null) => !!d && d >= period.start && d <= period.end;
   // the day picked, else today, else (a month before) the last day with a record
   const at = inPeriod(day) ? day! : inPeriod(today()) ? today() : days[0]?.day ?? null;
@@ -56,7 +57,7 @@ export function RecordList({ lines, period, back, hasOlder, onBack, accountName,
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         {turn("이전 달 기록", back + 1, hasOlder, ChevronLeft)}
-        <AppText variant="body" weight={800} numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, textAlign: "center" }}>{recordPeriodLabel(period, new Date())}</AppText>
+        <AppText variant="body" weight={800} numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, textAlign: "center" }}>{month}</AppText>
         {turn("다음 달 기록", back - 1, back > 0, ChevronRight)}
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 4, marginLeft: 4 }}>
           <Chip label="달력" on={view === "calendar"} onPress={() => setPref("moneyRecordView", "calendar")} />
@@ -64,9 +65,9 @@ export function RecordList({ lines, period, back, hasOlder, onBack, accountName,
         </View>
       </View>
       <View style={{ flexDirection: "row", gap: 12, padding: 14, borderRadius: tokens.radius.lg, backgroundColor: c.surface }}>
-        {sum(back ? "나간 돈" : "이번 달 나간 돈", won(total("out")), "text")}
+        {sum(`${period.startDate.getMonth() + 1}월 나간 돈`, won(total("out")), "text")}
         <View style={{ width: 1, backgroundColor: c.sectionLine }} />
-        {sum(back ? "들어온 돈" : "이번 달 들어온 돈", won(total("in")), total("in") ? "accent" : "text")}
+        {sum(`${period.startDate.getMonth() + 1}월 들어온 돈`, won(total("in")), total("in") ? "accent" : "text")}
       </View>
       {kinds.length > 1 ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -112,18 +113,17 @@ function MonthGrid({ period, days, picked, onPick }: { period: Period; days: Rec
           <AppText key={w} variant="small" weight={700} color={w === "일" ? "sunday" : w === "토" ? "saturday" : "textMuted"} style={{ flex: 1, textAlign: "center" }}>{w}</AppText>
         ))}
       </View>
-      {periodGrid(period.start, period.end, weekStartsSunday).map((row, i) => (
+      {monthGrid(period.startDate.getFullYear(), period.startDate.getMonth() + 1, weekStartsSunday).map((row, i) => (
         <View key={i} style={{ flexDirection: "row" }}>
           {row.map((day, k) => {
             if (!day) return <View key={k} style={{ flex: 1 }} />;
             const d = byDay.get(day), p = parseDay(day), wd = weekday(day), on = day === picked;
-            const first = day === period.start || p.d === 1; // the month's number where one begins
             const label = [`${p.m}월 ${p.d}일`, day === t ? "오늘" : null, d?.out ? `나간 돈 ${won(d.out)}` : null, d?.in ? `들어온 돈 ${won(d.in)}` : null, d?.moved ? `옮긴 돈 ${won(d.moved)}` : null, d ? null : "기록 없음"].filter(Boolean).join(", ");
             return (
               <Pressable key={k} onPress={() => onPick(day)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}
                 style={({ pressed }) => ({ flex: 1, minWidth: 0, height: 58, alignItems: "center", paddingTop: 3, borderRadius: tokens.radius.md, backgroundColor: on || pressed ? c.surfaceRow : "transparent" })}>
                 <View style={{ height: 22, minWidth: 22, paddingHorizontal: 4, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.selectedBg : day === t ? c.surfaceStrong : "transparent" }}>
-                  <AppText variant="small" weight={d || on ? 800 : 500} color={on ? "onSelected" : wd === 0 ? "sunday" : wd === 6 ? "saturday" : d ? "text" : "textMuted"}>{first ? `${p.m}/${p.d}` : String(p.d)}</AppText>
+                  <AppText variant="small" weight={d || on ? 800 : 500} color={on ? "onSelected" : wd === 0 ? "sunday" : wd === 6 ? "saturday" : d ? "text" : "textMuted"}>{String(p.d)}</AppText>
                 </View>
                 {d?.out ? amount(shortWon(d.out), "text") : null}
                 {d?.in ? amount(`+${shortWon(d.in)}`, "accent") : null}
